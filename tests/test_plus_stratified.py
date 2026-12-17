@@ -35,3 +35,17 @@ def test_same_visible_policy_and_distinct_launcher():
     assert cfg["code"] == visible.config()["code"]
     assert cfg["launcher_sha"] == sha256(Path(stratified.__file__).read_bytes()).hexdigest()
     assert not cfg["paced"] and cfg["model"] is None and cfg["mesa"]
+
+
+def test_plus280_is_independent_and_uses_a_single_simulator(monkeypatch):
+    from scripts import plus_local
+    old = stratified.jobs()
+    monkeypatch.setenv("AIRDIVE_PLUS_ROSTER", "plus280")
+    cfg = plus_local.config()
+    rows = cfg["jobs"]
+    assert cfg["workers"] == 1 and len(rows) == 280 and cfg["paced"]
+    assert {stratified.base.digest(j) for j in old}.isdisjoint(map(stratified.base.digest, rows))
+    assert set(Counter(stratified.perturbation(j) for j in rows).values()) == {40}
+    monkeypatch.setenv("AIRDIVE_PLUS_ROSTER", "../something")
+    with pytest.raises(ValueError):
+        stratified.jobs()

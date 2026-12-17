@@ -25,12 +25,22 @@ def perturbation(job):
     return base.CHANGES[bisect_right(bounds, task)-1]
 
 
+GRID_SHA256 = "589a6643949facb69113cfebda30715cb099700d6b0ef0c77f9627136307b058"
+
+
 def jobs():
-    rows = base.libero_inventory.jsonl(MANIFEST)
+    roster = os.environ.get("AIRDIVE_PLUS_ROSTER", "stratified56")
+    if roster not in ("stratified56", "plus280"):
+        raise ValueError("Unknown LIBERO-Plus roster")
+    path = MANIFEST.with_name(roster + ".jsonl")
+    if roster == "plus280" and sha256(path.read_bytes()).hexdigest() != GRID_SHA256:
+        raise ValueError("Unexpected LIBERO-Plus grid digest")
+    rows = base.libero_inventory.jsonl(path)
+    per_cell = 10 if roster == "plus280" else 2
     cells = Counter((j["suite"], perturbation(j)) for j in rows)
-    if (len({base.digest(j) for j in rows}) != 56 or len(cells) != 28
-            or set(cells.values()) != {2} or any(j["episode"] != 0 or j["seed"] != 0 for j in rows)):
-        raise ValueError("Expected two distinct seed-zero instances per family and perturbation")
+    if (len({base.digest(j) for j in rows}) != 28*per_cell or len(cells) != 28
+            or set(cells.values()) != {per_cell} or any(j["episode"] != 0 or j["seed"] != 0 for j in rows)):
+        raise ValueError("Expected a balanced grid of distinct seed-zero instances")
     return rows
 
 

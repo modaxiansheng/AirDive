@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AirDive — Training-free robot manipulation</title>
+<meta name="description" content="Explore early motion in robot simulation. Inspect paired trials, first-motion timing and success with local, frozen models.">
+<meta property="og:image" content="https://modaxiansheng.github.io/AirDive/cover.webp">
+<meta name="theme-color" content="#f8f9f5">
+<link rel="icon" type="image/svg+xml" href="mark.svg">
+<link rel="stylesheet" href="site.css">
+<script src="records.js" defer></script>
+<script src="arm.js" defer></script>
+<script src="site.js" defer></script>
+</head>
+<body>
+<header class="wrap">
+<a href="#top" class="brand" aria-label="AirDive home"><svg viewBox="0 0 52 40" aria-hidden="true" width="44" height="34" fill="currentColor"><path d="M1 37 21 3h10L11 37zm15 0L33 8l5 9-12 20z"/><circle cx="40" cy="31" r="7" fill="#f15d35"/></svg>AirDive</a>
+<nav aria-label="Sections"><a href="#method">Method</a><a href="#timing">Timeline</a><a href="#results">Results</a><a href="#models">Models</a></nav>
+<a href="https://github.com/modaxiansheng/AirDive" class="git"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .6a11.6 11.6 0 0 0-3.67 22.61c.58.1.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.73.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.78 2.71 1.27 3.37.97.1-.75.4-1.26.73-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.3 1.2-3.12-.12-.29-.52-1.47.11-3.08 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.81 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.61.24 2.79.12 3.08.74.82 1.18 1.85 1.18 3.12 0 4.45-2.71 5.43-5.3 5.72.42.36.79 1.07.79 2.16v3.17c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .6Z"/></svg>GitHub ↗</a>
+</header>
+<main id="top">
+<section class="hero wrap">
+<div class="intro">
+<div class="eyebrow"><i></i> ROBOT MANIPULATION &nbsp; / &nbsp; SIMULATION</div>
+<h1>AirDive<span>.</span></h1>
+<h2>Start moving while<br>the model thinks.</h2>
+<p>AirDive uses depth and language to guide the first reach. A frozen model runs in parallel. The controller checks the plan before contact.</p>
+<div class="actions"><a href="#timing" class="button">Explore the trials <span>↓</span></a><a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/docs/setup.md">Run locally ↗</a></div>
+</div>
+<div class="stage">
+<div class="cap"><span class="mono"><b>01</b> / PICK &amp; PLACE</span><span class="mono">ILLUSTRATION</span></div>
+<canvas id="arm" width="1280" height="1000" aria-label="An articulated arm approaches, grasps and places an orange block. This is a schematic."></canvas>
+<div class="controls">
+<button type="button" class="play" id="armPlay" aria-label="Pause illustration">Ⅱ</button>
+<input type="range" min="0" max="1000" value="70" aria-label="Manipulation cycle" id="armTime">
+<span class="mono" id="phase">APPROACH</span></div>
+</div>
+</section>
+<div class="band">
+<div class="wrap metrics">
+<div><div class="mono">LIBERO BASE &nbsp; / &nbsp; FIXED SAMPLE</div><strong>90.0<span>%</span></strong><p>72 successes in 80 trials</p></div>
+<div><div class="mono">FIRST MOTION &nbsp; / &nbsp; P95</div><strong>41.93<span> ms</span></strong><p>1 mm reached in all 80 trials</p></div>
+<div><div class="mono">POLICY TIME &nbsp; / &nbsp; MEAN</div><strong>8.01<span> s</span></strong><p>Includes unsuccessful attempts</p></div>
+</div>
+</div>
+<section class="wrap section" id="method">
+<div class="eyebrow"><i></i> 01 &nbsp; THE CONTROLLER</div>
+<div class="head"><h2>From pixels to contact</h2><a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/docs/architecture.md">Read the method ↗</a></div>
+<div class="methodGrid">
+<article><svg viewBox="0 0 320 128" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M60 38V14h24m152 0h24v24m0 52v24h-24m-152 0H60V90"/><path d="m160 26 38 18v40l-38 18-38-18V44Z" fill="#ff794a" stroke="none"/><path d="m122 44 38 18 38-18m-38 18v40" stroke="#fff"/><path d="M95 64H47m178 0h48M160 7v12m0 90v12" stroke="#81a190"/></g></svg><h3>Find a reachable point</h3><p>Calibrated RGB-D maps image regions into the workspace. The hand stays open during a short approach.</p></article>
+<article><svg viewBox="0 0 320 128" aria-hidden="true"><path d="M48 44h195M48 83h110l32-39m0 0 32 39h42" fill="none" stroke="#aec2b8" stroke-width="2" stroke-dasharray="4 5"/><rect x="47" y="34" width="143" height="20" rx="10" fill="#163f36"/><rect x="48" y="73" width="110" height="20" rx="10" fill="#f26941"/><circle cx="223" cy="83" r="8" fill="#247a5f"/><path d="M190 12v104" stroke="currentColor" stroke-dasharray="4 5"/></svg><h3>Overlap planning and motion</h3><p>The model ranks candidate skills. In the early execution experiment a unique geometric match can proceed before the reply arrives.</p></article>
+<article><svg viewBox="0 0 320 128" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M160 15v24m-22 0h44M138 39l-18 18v34m62-52 18 18v34"/><path stroke="#5d9d82" stroke-width="2" d="M69 78h33l-8-8m8 8-8 8m157-8h-33l8-8m-8 8 8 8"/></g><rect x="133" y="59" width="54" height="44" rx="5" fill="#f26941"/></svg><h3>Check the grasp</h3><p>The feedback controller reads the gripper opening after lifting. A missed grasp can trigger a fresh view and a different contact point.</p></article>
+</div>
+</section>
+<section class="wrap section" id="timing">
+<div class="eyebrow"><i></i> 02 &nbsp; PAIRED EXPERIMENT</div>
+<div class="head"><h2>Where did the time go?</h2><a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/results/paired-timing.json">24 pairs · JSON ↗</a></div>
+<p class="lead">Each pair uses the same instruction and starting state. The simulation keeps stepping while the model ranks skills. A long wait can use up the available steps.</p>
+<div class="lab">
+<div class="pairbar"><label for="pair">Recorded trial</label><select id="pair"></select><button id="next" aria-label="Next pair">→</button></div>
+<div class="legend"><span>Time to decision</span><span>Control after decision</span><span>Model reply</span></div>
+<div id="lanes"></div>
+<div class="controls">
+<button type="button" class="play" id="timePlay" aria-label="Replay measured timeline">▶</button>
+<input type="range" id="timer" min="0" max="1000" value="1000" aria-label="Time in paired trial"><output id="seconds" class="mono"></output></div>
+<p id="explanation"></p>
+</div>
+<p class="note">This CPU pilot covers 8 Base and 16 PRO pairs. Waiting succeeded in <b>11/24</b> trials and early execution in <b>18/24</b>. The 18 early successes used geometric decisions. Median decision time fell from 8.19 s to 0.94 s. First-motion P95 rose from 45.22 ms to 76.13 ms. Some motions only cleared the camera. The main GPU batch above is separate. <a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/evaluation.md#paired-libero-execution">Protocol ↗</a></p>
+</section>
+<section class="wrap section" id="results">
+<div class="eyebrow"><i></i> 03 &nbsp; RESULTS EXPLORER</div>
+<div class="head"><h2>Every trial counts.</h2><a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/results/episodes.csv">492 records · CSV ↗</a></div>
+<p class="lead">Choose a batch, then select a square to inspect a trial. Each square represents one simulation, including failures and episodes with no motion.</p>
+<div class="explore">
+<div class="batch"><label for="batch">Evaluation batch</label><select id="batch"></select><h3 id="rate"></h3><p id="stat"></p><p id="scope"></p></div>
+<div class="matrix"><div id="dots"></div><div id="detail" aria-live="polite"></div></div>
+</div>
+<p class="note">All batches here are fixed samples. RoboTwin also has a separate 34-task extension with 0 successes in 61 scored trials and 7 initialization errors. RoboDojo experiments are tracked separately. Hardware, camera views and timing vary across suites. <a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/evaluation.md">Evaluation guide ↗</a></p>
+</section>
+<section id="models">
+<div class="wrap section">
+<div class="eyebrow"><i></i> 04 &nbsp; REPRODUCE</div>
+<div class="head"><h2>Frozen models. Local runs.</h2><a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/docs/models.md">Model registry ↗</a></div>
+<p class="lead">Inspect the results and pinned model revisions with Python 3.10 or later. These commands use the standard library and do not load a simulator or checkpoint.</p>
+<div class="terminal"><button id="copy">Copy</button><pre><code id="command">git clone https://github.com/modaxiansheng/AirDive.git
+cd AirDive
+python -m scripts.model_check --list
+python -m scripts.report --check
+python -m scripts.eval base40 --dry-run</code></pre></div>
+<p class="note">AirDive keeps model weights fixed. Developers refined the skills and language rules on development examples. The results include familiar tasks and do not establish zero-shot performance on arbitrary new tasks.</p>
+</div>
+</section>
+</main>
+<footer class="wrap"><a href="#top" class="brand"><svg viewBox="0 0 52 40" aria-hidden="true" width="44" height="34" fill="currentColor"><path d="M1 37 21 3h10L11 37zm15 0L33 8l5 9-12 20z"/><circle cx="40" cy="31" r="7" fill="#f15d35"/></svg>AirDive</a><a href="https://github.com/modaxiansheng/AirDive/blob/main/LICENSE">Apache 2.0</a><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

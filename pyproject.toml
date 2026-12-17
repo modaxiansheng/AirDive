@@ -13,6 +13,7 @@ dependencies = ["numpy>=1.24", "Pillow>=9.1", "scipy>=1.10", "opencv-python>=4.6
 
 [project.optional-dependencies]
 model = ["torch>=2.6", "transformers==4.51.3", "torchvision>=0.21"]
+dojo = ["torch>=2.7", "transformers==5.10.4", "torchvision>=0.22"]
 planner = ["torch>=2.7", "transformers==5.27.1"]
 test = ["pytest>=7"]
 
@@ -21,3 +22,6 @@ include = ["airdive*", "scripts"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+scripts = ["models.json"]

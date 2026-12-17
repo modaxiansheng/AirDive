@@ -26,6 +26,8 @@ RENDER = 2
 def config(_variant="live"):
     cfg = _original("live")
     h = sha256(bytes.fromhex(cfg["code"])+b"scripts/plus_local.py\0"+Path(__file__).read_bytes())
+    if len(cfg["jobs"]) == 280:
+        cfg["workers"] = 1
     return dict(cfg, code=h.hexdigest(), model=MODEL, device="cpu", transport="loopback",
                 inference_threads=THREADS, mesa_threads=RENDER)
 

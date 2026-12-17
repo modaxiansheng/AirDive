@@ -51,7 +51,7 @@ def _task(variant, suite, name, index):
         raise IndexError(f"Unknown task {index} in {variant}/{suite}")
     if variant == "pro":
         # PRO's published directories use the base filenames, even for
-        # changed instructions. Resolve them explicitly on both main and rpent.
+        # changed instructions. Resolve them explicitly on both supported layouts.
         import torch
         from liberopro.liberopro import get_libero_path
 

@@ -36,8 +36,14 @@ def jsonl(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("variant", choices=("base", "pro"))
-    for job in jobs(parser.parse_args().variant):
-        print(json.dumps(job, separators=(",", ":")))
+    parser.add_argument("--episodes", type=int, nargs="+", default=[0],
+                        help="One or more distinct zero-based initial state indices")
+    args = parser.parse_args()
+    if len(set(args.episodes)) != len(args.episodes) or not all(0 <= i < 50 for i in args.episodes):
+        parser.error("Use distinct initial states in the range 0–49")
+    for index in args.episodes:
+        for job in jobs(args.variant):
+            print(json.dumps(dict(job, episode=index), separators=(",", ":")))
 
 
 if __name__ == "__main__":

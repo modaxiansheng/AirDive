@@ -1,21 +1,29 @@
-# AirDive
+[![AirDive. Training-free robot manipulation with frozen models and RGB-D feedback.](docs/cover.webp)](https://modaxiansheng.github.io/AirDive/)
 
-**Training-free robot manipulation with early motion and RGB-D feedback**
+<p align="center">
+  <b><a href="https://modaxiansheng.github.io/AirDive/">Interactive project page ↗</a></b>
+  &nbsp; · &nbsp; <a href="docs/setup.md">Setup</a>
+  &nbsp; · &nbsp; <a href="docs/models.md">Frozen models</a>
+  &nbsp; · &nbsp; <a href="docs/architecture.md">Method</a>
+  &nbsp; · &nbsp; <a href="docs/evaluation.md">Evaluation</a>
+  &nbsp; · &nbsp; <a href="results/AirDive-results.csv">Results</a>
+</p>
 
-[Setup](docs/setup.md) · [Run an evaluation](docs/evaluation.md) · [How it works](docs/architecture.md) · [Results](results/AirDive-results.csv) · [Trial data](results/episodes.csv)
+## AirDive
 
-A robot can start approaching a visible object while a frozen model is still choosing how to handle it. AirDive estimates an open-gripper approach from calibrated depth, checks the rest of the plan before contact and continues from the measured hand pose. The controller can wait when the image does not support a move.
+**How much can a robot do before its model replies?** AirDive uses calibrated RGB-D to estimate a reachable point while a frozen model processes the instruction. The gripper can approach with open fingers, then check the plan before contact. When the scene is ambiguous, the controller can wait.
 
-On 40 LIBERO Base tasks evaluated at two initial states each, AirDive succeeded in **72 of 80 trials**. All 80 crossed the 1 mm displacement threshold. First-motion P95 was **41.93 ms**. On LIBERO-90, 51 of the 90 trials found no applicable skill and never moved. The tables below show both outcomes.
+In the published LIBERO Base sample, AirDive succeeded in **72 of 80 trials** across 40 tasks. Every trial reached 1 mm of hand motion. First-motion P95 was **41.93 ms**. On LIBERO-90, 51 of 90 trials found no applicable skill and never moved. [Inspect the individual trials](https://modaxiansheng.github.io/AirDive/#results) or [download the records](results/episodes.csv).
 
 ## Start here
 
-Use Python 3.10 or newer from the repository root. The following commands inspect the published trial data and preview a run without loading a simulator or model.
+The core package needs Python 3.10 or newer. Use a separate Python 3.11+ environment for the Qwen3.5 ranking worker. The following commands inspect the published trial data and preview a run without loading a simulator or model.
 
 ```bash
 git clone https://github.com/modaxiansheng/AirDive.git
 cd AirDive
 python -m scripts.report --check
+python -m scripts.model_check --list
 python -m scripts.eval --list
 python -m scripts.eval base40 --dry-run
 ```
@@ -25,6 +33,7 @@ For a simulation, follow the [environment setup](docs/setup.md) first. Install t
 ```bash
 python -m pip install -e '.[test]'
 python -m pytest -q
+python -m scripts.model_check ranker --weights "$QWEN35_DIR" --full
 python -m scripts.eval base40 --device 0 --output runs/base40 \
   --weights "$QWEN35_DIR" --model-python "$PLANNER_PYTHON"
 ```
@@ -36,6 +45,29 @@ See the [evaluation guide](docs/evaluation.md) for the other batches. The [RoboT
 - **Early approach.** [Source estimation](airdive_fast/source.py) and [short open-gripper movements](airdive_fast/evaluate.py) can run during language inference. The Base controller limits this preview to three control steps when the destination still needs confirmation.
 - **Contact and transfer.** [Feedback control](airdive/control.py) tracks the measured hand pose. The [tabletop controller](scripts/twin_table.py) uses depth and visual grounding. The [kitchen feedback experiment](scripts/kitchen_feedback.py) checks changes in the scene between attempts.
 - **Motion measurement.** A command can precede actual motion. AirDive tracks when the hand first moves 1 mm. On RoboTwin it checks the commanded arm after each [physics step](scripts/tick_twin.py). The measurement includes any wrist motion to clear the camera.
+
+## What changes when a decision comes early?
+
+![A CPU trial with the same initial state. Waiting consumed 158 of 220 steps. Early execution succeeded in 144 steps.](docs/timing.svg)
+
+In this [24-pair CPU pilot](results/paired-timing.json), each pair shared a starting state, instruction and step budget. Eight outcomes changed from failure to success and one changed from success to failure. The early controller used a unique geometric match in every successful run. The model replied in parallel.
+
+| Dispatch | Success | Median decision | Median policy time | First-motion P95 |
+|---|---:|---:|---:|---:|
+| Wait for ranking | 11/24 | 8.19 s | 11.07 s | 45.22 ms |
+| Allow early execution | 18/24 | 0.94 s | 8.35 s | 76.13 ms |
+
+Earlier decisions left more simulation steps for the task. First-motion P95 **increased** in this comparison. Motion includes camera clearance, so it can precede the decision in both runs. The pilot uses 8 Base and 16 PRO pairs, separate from the main GPU results. [Scrub through every pair](https://modaxiansheng.github.io/AirDive/#timing).
+
+## Reproduce the experiments
+
+| Question | Code and protocol |
+|---|---|
+| When can the robot move before ranking finishes? | [Compare waiting and early execution](docs/evaluation.md#paired-libero-execution) on identical initial states. The log separates actions chosen by RGB-D rules from those chosen with model scores. |
+| Does performance hold across seven perturbations? | [Run the 280-trial LIBERO-Plus grid](docs/evaluation.md#libero-plus-grid) with one local CPU ranker, one simulator and the perturbed agent camera. |
+| How does the controller recover after a missed grasp? | [RoboDojo feedback](docs/robodojo.md#experimental-feedback-controllers) uses a fresh RGB-D view to look for a different contact. It can stage a block between arms when a supported area is visible. |
+
+The experimental [RoboTwin wrist recovery](scripts/twin_clearance.py), [RoboCasa surface contact](scripts/kitchen_surface.py) and [RoboDojo transfer](scripts/dojo_transfer.py) controllers have separate schedules. The table below retains the original published batches.
 
 ## Results
 

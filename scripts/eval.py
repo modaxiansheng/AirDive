@@ -51,6 +51,7 @@ BATCHES = {
     "robosuite": Batch("scripts.native_suite", 6),
     "aloha": Batch("airdive_aloha.evaluate", 2),
     "dm-control": Batch("airdive_dm.evaluate", 3),
+    "plus280": Batch("scripts.plus_local", 280, "plus280", GGUF),
     "plus56": Batch("scripts.plus_local", 56, "stratified56", GGUF),
 }
 
@@ -161,16 +162,16 @@ def launch(args):
             cmd += ["--jobs", str(jobs)]
     if batch.model == GGUF:
         if args.model_python or args.device is not None:
-            raise ValueError("plus56 uses --llama-server on CPU. Omit --model-python and --device.")
+            raise ValueError("LIBERO-Plus uses --llama-server on CPU. Omit --model-python and --device.")
         if not dry and not weights.is_file():
             raise ValueError("Provide a local GGUF file with --weights")
         env.update(AIRDIVE_LLAMA_SERVER=executable(args.llama_server, "llama-server", dry),
-                   AIRDIVE_GGUF=model, AIRDIVE_PLUS_OUTPUT=output,
+                   AIRDIVE_GGUF=model, AIRDIVE_PLUS_OUTPUT=output, AIRDIVE_PLUS_ROSTER=batch.roster,
                    CUDA_VISIBLE_DEVICES="", LIBGL_ALWAYS_SOFTWARE="1", LP_NUM_THREADS="2")
         return cmd, env
 
     if args.llama_server:
-        raise ValueError("--llama-server applies only to plus56")
+        raise ValueError("--llama-server applies only to LIBERO-Plus")
     if not dry and not weights.is_dir():
         raise ValueError("Provide a local checkpoint directory with --weights")
     worker = executable(args.model_python, "model-python", dry)
@@ -466,10 +467,10 @@ def main(argv=None):
                         help="Use CPU for the final 62 pro-rest or 4 casa-target jobs")
     parser.add_argument("--resume", action="store_true", help="Resume a matching run in --output")
     parser.add_argument("--output", type=Path, help="Dedicated directory for this batch")
-    parser.add_argument("--weights", type=Path, help="Local model directory or GGUF file for plus56")
+    parser.add_argument("--weights", type=Path, help="Local model directory or GGUF file for LIBERO-Plus")
     parser.add_argument("--model-python", help="Python executable for the model worker")
     parser.add_argument("--sim-python", default=sys.executable, help="Simulator Python (default current Python)")
-    parser.add_argument("--llama-server", help="Local llama-server executable for plus56")
+    parser.add_argument("--llama-server", help="Local llama-server executable for LIBERO-Plus")
     parser.add_argument("--device", help="Single GPU selector (defaults to AIRDIVE_DEVICE or CUDA_VISIBLE_DEVICES)")
     parser.add_argument("--egl-device", help="MuJoCo EGL index (defaults to MUJOCO_EGL_DEVICE_ID)")
     parser.add_argument("--seed", type=int, choices=(7, 8, 9), help="Seed for casa-feedback (default 7)")

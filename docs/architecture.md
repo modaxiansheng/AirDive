@@ -22,7 +22,7 @@ AirDive can approach a cup while the model is still processing the instruction. 
 | Gym ALOHA | The [dual-arm controller](../airdive_aloha/policy.py) uses top-view colour and depth, checks the pick plan before descent and tracks joint targets for handover or insertion. |
 | dm_control | The [Jaco controller](../airdive_dm/jaco.py) combines front-view depth proposals with an image region and uses a damped Jacobian to command joint velocities. |
 
-All visual planners use [Qwen2.5-VL-3B-Instruct](../airdive/qwen.py). The evaluator supplies task descriptions for robosuite, Gym ALOHA and dm_control. A recorded model call alone does not establish that it improved success.
+The visual planners in the published table use [Qwen2.5-VL-3B-Instruct](../airdive/qwen.py). The separate [RoboDojo path](robodojo.md) uses Qwen3.5-4B with RGB-D feedback. The evaluator supplies task descriptions for robosuite, Gym ALOHA and dm_control. A recorded model call alone does not establish that it improved success.
 
 ## Reading the clocks
 

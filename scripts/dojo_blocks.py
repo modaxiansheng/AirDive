@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from itertools import combinations
+from itertools import combinations, permutations
 import re
 
 import cv2
@@ -20,6 +20,37 @@ class Block:
     height: float
     side: float
     colour: str | None
+    hue: float | None = None
+
+
+def _face_hue(rgb):
+    hsv = cv2.cvtColor(rgb.reshape(-1, 1, 3), cv2.COLOR_RGB2HSV)[:, 0]
+    visible = hsv[(hsv[:, 1] >= 65) & (hsv[:, 2] >= 45), 0]
+    if len(visible) < max(6, len(rgb) * .3):
+        return None
+    # The two ends of the OpenCV hue interval meet at red.
+    vector = np.mean(np.exp(1j * (np.pi / 90) * visible))
+    if abs(vector) < .92:
+        return None
+    return float((np.angle(vector) * 90 / np.pi) % 180)
+
+
+def _assign_colours(blocks, expected):
+    """Assign each requested colour once, deferring on a weak or ambiguous match."""
+    palette = dict(red=0, orange=16, yellow=30, green=60, cyan=90,
+                   blue=118, purple=144, pink=164)
+    if (len(blocks) != len(expected) or not expected.issubset(palette)
+            or any(b.hue is None for b in blocks)):
+        return {}
+    ranked = []
+    for names in permutations(sorted(expected)):
+        errors = [abs((b.hue-palette[name]+90) % 180-90) for b, name in zip(blocks, names)]
+        ranked.append((sum(errors), max(errors), names))
+    ranked.sort()
+    cost, largest, labels = ranked[0]
+    if largest > 13 or (len(ranked) > 1 and ranked[1][0] - cost < 7):
+        return {}
+    return dict(zip(labels, blocks))
 
 
 def _colour(rgb):
@@ -47,7 +78,7 @@ def _box(x, y, w, h, centre, width, height):
                  zip(edges, (width, height) * 2, (np.floor, np.floor, np.ceil, np.ceil)))
 
 
-def _blocks(obs):
+def _blocks(obs, *, contextual=False):
     cloud, valid = crop(obs.camera, (0, 0, 1000, 1000))
     z = cloud[:, :, 2] - obs.table_z
     height, width = z.shape
@@ -90,14 +121,16 @@ def _blocks(obs):
             continue
         box = _box(x, y, w, h, pixel[:2] / pixel[2] + .5, width, height)
         if box is not None:
-            yield Block(box, np.asarray(centre), top, side, _colour(obs.camera.rgb[region][face]))
+            pixels = obs.camera.rgb[region][face]
+            yield Block(box, np.asarray(centre), top, side, _colour(pixels),
+                        _face_hue(pixels) if contextual else None)
 
 
 def _overlap(a, b):
     return max(a[0], b[0]) < min(a[2], b[2]) and max(a[1], b[1]) < min(a[3], b[3])
 
 
-def stack_plan(obs, history):
+def stack_plan(obs, history, *, contextual=False):
     """Return one visible pick-and-place pair, or defer on uncertain geometry."""
     text = obs.instruction.lower()
     ordered = ordered_stack(text)
@@ -110,7 +143,7 @@ def stack_plan(obs, history):
     elif re.search(r"\b(?:order|bottom|top|onto|on)\b", text):
         return None
     try:
-        blocks = list(_blocks(obs))
+        blocks = list(_blocks(obs, contextual=contextual))
     except (PlanningError, np.linalg.LinAlgError):
         return None
     if len(blocks) != 3 and not (history and len(blocks) == 2):
@@ -131,6 +164,8 @@ def stack_plan(obs, history):
         names = (following if second else ordered)[1]
         by_colour = {b.colour: b for b in blocks}
         expected = {name.rsplit(" ", 1)[0] for name in names + following[1]}
+        if contextual and set(by_colour) != expected:
+            by_colour = _assign_colours(blocks, expected)
         if len(by_colour) != len(blocks) or set(by_colour) != expected:
             return None
         source, target = (by_colour.get(name.rsplit(" ", 1)[0]) for name in names)

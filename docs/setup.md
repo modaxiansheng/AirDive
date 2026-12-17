@@ -2,6 +2,8 @@
 
 Use a source checkout on Linux with Python 3.10 or newer. Run commands from the repository root. Supply the simulator assets, initial states and model files locally. No demonstration trajectories or training jobs are required.
 
+Verify the [pinned models and digests](models.md) before starting the simulators.
+
 ## Python environments
 
 Use the simulator's Python for evaluation and a separate Python for each GPU model. Keep LIBERO Base and Plus in separate environments because they share an import name.
@@ -13,7 +15,7 @@ python -m pip install -e .
 python -m pip check
 ```
 
-For GPU inference, install one model extra per environment. The extras pin different Transformers versions.
+For GPU inference, install one model extra per environment. The Qwen3.5 ranking worker requires Python 3.11 or newer for [Transformers 5.27.1](https://pypi.org/project/transformers/5.27.1/). The extras pin different Transformers versions.
 
 | Used by | Install in the model environment | Local checkpoint |
 | --- | --- | --- |

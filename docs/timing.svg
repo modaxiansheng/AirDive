@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 306" role="img" aria-labelledby="label desc">
+<title id="label">Two CPU runs with one starting state</title>
+<desc id="desc">Waiting 158 steps left 62 steps for control. Early execution finished successfully after 144 steps. The model was still running.</desc>
+<rect width="1160" height="306" rx="22" fill="#102e29"/>
+<g font-family="Arial, sans-serif" fill="#eef8ef">
+<g font-family="monospace" font-size="16" fill="#b6d8c9" letter-spacing="1">
+<text x="42" y="45">LIBERO SPATIAL   /   SAME INITIAL STATE   /   CPU</text>
+<text x="1116" y="45" text-anchor="end">220 STEP LIMIT</text>
+</g>
+<g transform="translate(243 0)">
+<path d="M0 81h878M0 73v16M199 73v16M399 73v16M598 73v16M798 73v16M878 73v16" stroke="#84ae9c"/>
+<g font-size="16" text-anchor="middle" fill="#d3e9df"><text x="0" y="107">0</text><text x="199" y="107">50</text><text x="399" y="107">100</text><text x="598" y="107">150</text><text x="798" y="107">200</text></g>
+<rect y="122" width="878" height="53" rx="7" fill="#b7e6cf"/>
+<path d="M7 122H631V175H7Q0 175 0 168V129Q0 122 7 122" fill="#ffa47c"/>
+<rect y="206" width="878" height="53" rx="7" fill="#23463c"/>
+<rect y="206" width="575" height="53" rx="7" fill="#b7e6cf"/>
+<g font-size="21" fill="#11382c"><text x="20" y="156">158 waiting steps</text><text x="651" y="156">62 other steps</text>
+<text x="20" y="240">144 steps to success</text></g>
+<text x="595" y="240" font-size="20">76 steps unused</text>
+</g>
+<g font-size="23" font-weight="bold"><text x="42" y="141">Wait for ranking</text><text x="42" y="225">Execute early</text></g>
+<g font-size="18"><text x="42" y="167" fill="#ffb9a1">Timed out</text><text x="42" y="252" fill="#a5ebc7">Success</text></g>
+</g></svg>

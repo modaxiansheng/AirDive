@@ -165,3 +165,45 @@ The server accepts loopback requests only and shuts down after the batch.
 python -m scripts.eval plus56 --output runs/plus56 \
   --weights "$GGUF" --llama-server "$LLAMA_SERVER"
 ```
+
+## LIBERO-Plus grid
+
+The [280-job roster](../configs/smoke/plus280.jsonl) selects one public instance per original task and perturbation type. All 40 original tasks have seven perturbations. The draw used the selection seed `20261218-280` and excluded the 168 previously scheduled instances. Every job uses episode 0 and environment seed 0. This is a stratified sample of the 10,030 instances. It runs one simulator, two Mesa threads and one local three-thread text ranker. The launcher checks the roster digest before inference.
+
+```sh
+python -m scripts.eval plus280 --output runs/plus280 \
+  --weights "$GGUF" --llama-server "$LLAMA_SERVER"
+python -m scripts.eval --check-run runs/plus280
+```
+
+## Paired LIBERO execution
+
+Use the [experimental CPU dispatcher](../scripts/libero_overlap.py) to compare two policies with the same initial states and model. Both request a local Qwen3.5-4B ranking. The wait condition can start a high approach while it waits for scores. The overlap condition can proceed with a single language-matched skill when RGB-D supports its open-hand approach. The simulator runs at up to 20 Hz and charges neutral waiting steps to the native budget.
+
+From the Base simulator environment, set `QWEN35_DIR` and `PLANNER_PYTHON` to the [local checkpoint and model interpreter](models.md). Use a software EGL device. Keep one writer per output directory.
+
+```sh
+mkdir -p runs
+export AIRDIVE_DEVICE=cpu CUDA_VISIBLE_DEVICES='' LIBGL_ALWAYS_SOFTWARE=1
+export MUJOCO_GL=egl PYOPENGL_PLATFORM=egl LP_NUM_THREADS=1
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+python -m scripts.libero_inventory base --episodes 5 6 7 > runs/base120.jsonl
+for mode in wait overlap
+do
+  python -m scripts.libero_overlap --registry steady --dispatch "$mode" \
+    --mesa --paced --jobs runs/base120.jsonl --output "runs/base120-$mode" \
+    --python "$PLANNER_PYTHON" --weights "$QWEN35_DIR"
+done
+```
+
+For the four-axis PRO sample, switch to the PRO simulator environment and generate the job list with `python -m scripts.libero_inventory pro --episodes 1 > runs/pro160.jsonl`. Repeat the loop with `--registry transfer`, `--jobs runs/pro160.jsonl` and `--output "runs/pro160-$mode"`.
+
+Pair by job ID and verify the initial state and instruction digests. A `unique_rgbd_rule` decision uses the geometric skill. Its model response is logged as `shadow_model`. A `ranked` decision uses model scores. A `no_dispatch` trial remains in the denominator. Compare first motion, decision time, policy time including the pending reply and native success separately. A 1 mm movement can come from clearing the camera.
+
+### Inspect the paired pilot
+
+The [pilot data](../results/paired-timing.json) contain the 24 paired jobs used in the [interactive timeline](https://modaxiansheng.github.io/AirDive/#timing). Each record contains the job and two sets of observed timings. Only pairs with matching initial-state and instruction digests are included. The CPU experiment used Qwen3.5-4B in FP32, Mesa rendering, an optional calibrated overhead view and a control loop paced at up to 20 Hz.
+
+All time fields use milliseconds from policy entry. `motion` records the first 1 mm of displacement. `decision` marks skill selection, `reply` the ranker return, `end` the end of control and `time` the overall policy duration including any pending reply. The step budget includes `hold` steps. A `direct` decision uses geometric checks and a `ranked` decision uses the model scores. Trial outcomes use native simulator success.
+
+Run `python -m scripts.site_data --check` to verify that the project page matches these records and the [episode table](../results/episodes.csv). To preview the page offline, open [index.html](index.html) with its sibling assets in the same folder. The animated arm is a kinematic illustration. The two timelines and trial explorer use measured records.

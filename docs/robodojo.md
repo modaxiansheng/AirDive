@@ -46,6 +46,16 @@ The default command remains `python -m scripts.dojo_eval`. To test changes, keep
 - `scripts.dojo_adaptive` removes trailing motion qualifiers from object descriptions and resolves ordered color stacks. For three visible blocks it can infer the next transfer from the calibrated depth map and top faces. It checks the observed stack height before the next placement. These local decisions are labeled `rgbd-components`, with zero generated tokens. Other observations go to the frozen visual planner. The grasp controller excludes likely finger surfaces and checks narrow sections of long objects.
 - `scripts.dojo_reach` adds a wrist-orientation fallback. When the native inverse-kinematics solver cannot reach the next downward pose, the controller tests up to four bounded tilts toward the target. It submits exactly one native action per step. The trial includes proposal and recovery counts. All solve time is part of policy time.
 
+- `scripts.dojo_feedback` combines the reach fallback with fresh-view grasp retries, contextual colour matching, block staging between arms and RGB-D proposals for buttons, slots and alignment. Its event log records local actions. Use the same input list with a separate output directory.
+
+```sh
+"$SIM_PYTHON" -m scripts.dojo_feedback --jobs "$RUN_DIR/first.jsonl" \
+    --output "$RUN_DIR/feedback" --mode stream --max-plans 4 \
+    --weights "$QWEN_DIR" --model-python "$MODEL_PYTHON" --fail-fast
+```
+
+Match the number of planning attempts across controllers when comparing results.
+
 The feedback paths use hand-designed skills. Keep development cases separate from held-out evaluation. A fast geometric decision is not a model response. Motion timing covers active policy actions, with return-to-home steps recorded separately. The adaptive scripts record their own fingerprints in addition to the base evaluator's schedule. Preserve the full source revision for every run.
 
 ## Check shard results
@@ -58,3 +68,9 @@ python -m scripts.dojo_audit --manifest "$RUN_DIR/plan/manifest.json" \
 ```
 
 The audit checks unique IDs, file digests, schedules, native budgets and displacement records. It reports incomplete shards, errors, rejected plans, missing motion and timing separately. The first model request can be expensive. The cold and warm groups in this report approximate episode order under a single continuous worker per shard. For restarts or a mix of geometric and model decisions, use each trial's planner records and worker logs to identify the actual first model call.
+
+### Experimental transfer checks
+
+Use `python -m scripts.dojo_transfer` with the same arguments as `scripts.dojo_feedback` and a fresh output directory. Its generic pick path estimates the pinch point while the destination is decoded. It compares the reach to both endpoints, can stage a narrow object on a visible patch between the arms and checks finger aperture after lifting. An apparent miss leads to a fresh observation before the next attempt. Aperture is only a proxy for a retained grasp. The final success signal comes from the simulator.
+
+This path can delay the first movement while waiting for the destination. Keep its results separate from earlier feedback runs and compare the same initial conditions and plan budgets.

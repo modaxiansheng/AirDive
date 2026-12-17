@@ -24,7 +24,7 @@ PLUS_SMOKE = {
 
 def jobs(variant="base", full=False):
     if variant == "pro":
-        # Reproduce the RPent inventory order, including smoke task 9, init 49.
+        # Reproduce the reference inventory order, including smoke task 9, init 49.
         for name in ("libero_goal", "libero_spatial", "libero_10", "libero_object"):
             for suffix in ("object", "swap", "lan", "task"):
                 for task in (range(10) if full else (9,)):
@@ -56,7 +56,7 @@ def check_pro_reference(rows, path):
         target = (ref["suite"], int(ref["task"]), int(ref["init_state"]),
                   int(ref["env_seed"]), int(ref["max_steps"]))
         if actual != target:
-            raise ValueError(f"RPent CSV mismatch on line {i}: {actual} vs {target}")
+            raise ValueError(f"Reference CSV mismatch on line {i}: {actual} vs {target}")
 
 
 if __name__ == "__main__":
@@ -65,7 +65,7 @@ if __name__ == "__main__":
     parser.add_argument("--full", action="store_true",
                         help="All evaluation rows in the selected inventory. Default is smoke.")
     parser.add_argument("--reference-csv", type=Path,
-                        help="Check PRO against existing RPent jobs_smoke.csv or jobs_full.csv")
+                        help="Check PRO against existing jobs_smoke.csv or jobs_full.csv")
     args = parser.parse_args()
     rows = list(jobs(args.variant, args.full))
     if args.reference_csv:

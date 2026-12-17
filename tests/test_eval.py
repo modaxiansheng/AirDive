@@ -30,7 +30,7 @@ class EvalTests(TestCase):
         with redirect_stdout(stream), patch.object(cli.subprocess, "run") as run:
             self.assertEqual(cli.main(["--list"]), 0)
             run.assert_not_called()
-        self.assertEqual(len(stream.getvalue().splitlines()), 16)
+        self.assertEqual(len(stream.getvalue().splitlines()), 17)
         for name, batch in cli.BATCHES.items():
             with self.subTest(name=name):
                 self.assertIn(name, stream.getvalue())
@@ -39,6 +39,13 @@ class EvalTests(TestCase):
                 self.assertIn("HF_HUB_OFFLINE=1", cmd)
                 self.assertIn("TRANSFORMERS_OFFLINE=1", cmd)
                 self.assertTrue((cli.ROOT / (batch.module.replace(".", "/")+".py")).is_file())
+
+    def test_plus_grid_selects_one_roster_in_the_worker(self):
+        for name, roster in (("plus56", "stratified56"), ("plus280", "plus280")):
+            cmd = self.preview(name)
+            self.assertIn(f"AIRDIVE_PLUS_ROSTER={roster}", cmd)
+            self.assertIn("CUDA_VISIBLE_DEVICES=", cmd)
+            self.assertEqual(len(cli.roster(cli.BATCHES[name])), cli.BATCHES[name].count)
 
     def test_libero_pacing_and_manifests(self):
         for name, expected in (
