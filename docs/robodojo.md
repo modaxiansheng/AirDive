@@ -38,3 +38,23 @@ Assign one shard per worker with a distinct output directory and Kit log. Use th
 ## Timing
 
 Read `startup.json` separately for model loading. Each trial records reset time, policy time, the native step budget and the first measured displacement of at least 1 mm after the observation. The first request can include substantial kernel compilation. Report cold and warm timings separately, include coverage of trials without motion and keep the hardware and observation protocol fixed. A successful smoke test alone does not establish a suite score.
+
+## Experimental feedback controllers
+
+The default command remains `python -m scripts.dojo_eval`. To test changes, keep the same job list, settings and model, change the module name and choose a **new** output directory. Compare all episodes by task, seed and layout. Never overwrite a result when switching controllers.
+
+- `scripts.dojo_adaptive` removes trailing motion qualifiers from object descriptions and resolves ordered color stacks. For three visible blocks it can infer the next transfer from the calibrated depth map and top faces. It checks the observed stack height before the next placement. These local decisions are labeled `rgbd-components`, with zero generated tokens. Other observations go to the frozen visual planner. The grasp controller excludes likely finger surfaces and checks narrow sections of long objects.
+- `scripts.dojo_reach` adds a wrist-orientation fallback. When the native inverse-kinematics solver cannot reach the next downward pose, the controller tests up to four bounded tilts toward the target. It submits exactly one native action per step. The trial includes proposal and recovery counts. All solve time is part of policy time.
+
+The feedback paths use hand-designed skills. Keep development cases separate from held-out evaluation. A fast geometric decision is not a model response. Motion timing covers active policy actions, with return-to-home steps recorded separately. The adaptive scripts record their own fingerprints in addition to the base evaluator's schedule. Preserve the full source revision for every run.
+
+## Check shard results
+
+Use a directory structure such as `runs/shard-000/out/`, with the original job lists beside their manifest. Run the audit with the same checkout used for evaluation.
+
+```bash
+python -m scripts.dojo_audit --manifest "$RUN_DIR/plan/manifest.json" \
+    --runs "$RUN_DIR/runs" --output "$RUN_DIR/audit.json"
+```
+
+The audit checks unique IDs, file digests, schedules, native budgets and displacement records. It reports incomplete shards, errors, rejected plans, missing motion and timing separately. The first model request can be expensive. The cold and warm groups in this report approximate episode order under a single continuous worker per shard. For restarts or a mix of geometric and model decisions, use each trial's planner records and worker logs to identify the actual first model call.

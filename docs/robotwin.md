@@ -59,3 +59,27 @@ checks displacement only after complete actions. Include only observed
 crossings in latency percentiles and report missing crossings separately.
 The physics tick rate measures simulator throughput. A single arm command
 can span many physics ticks.
+
+## Coverage of the other 34 tasks
+
+All 100 scheduled task and seed pairs were attempted once for scoring. A
+simulator error can be retried during diagnosis. Only one record per pair
+counts in the audit. No failed seed was replaced.
+
+| Batch | Scheduled | Completed | Successes | Setup errors | No measured motion among completed trials |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Initial 16 tasks | 32 | 32 | 22 | 0 | 0 |
+| Next 17 tasks | 34 | 31 | 0 | 3 | 6 |
+| Last 17 tasks | 34 | 30 | 0 | 4 | 7 |
+| All 50 tasks | 100 | 93 | 22 | 7 | 13 |
+
+In the original group all 32 episodes used a specialized controller. Of the
+61 completed extension episodes, 53 used generic control and eight used a
+specialized controller. Eight completed episodes executed zero actions.
+The initial group therefore overstates performance on the wider task set.
+
+RoboTwin rejected both seeds for `dump_bin_bigbin`, `shake_bottle` and
+`shake_bottle_horizontally`, plus seed 0 for `pick_diverse_bottles`, due
+to unstable objects at reset. Those seven records lack a task outcome.
+The incomplete batches are excluded from the main CSV. Timing is not pooled
+across the SXM and PCIe devices used for the extension.

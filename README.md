@@ -39,7 +39,7 @@ See the [evaluation guide](docs/evaluation.md) for the other batches. The [RoboT
 
 ## Results
 
-Only complete batches are shown. The 68-trial RoboTwin extension is still being evaluated.
+The table contains complete batches. In the [RoboTwin extension](docs/robotwin.md#coverage-of-the-other-34-tasks), none of 61 completed episodes succeeded. Seven more layouts failed during initialization. The 22/32 result applies only to the original 16 tasks.
 
 The public [episode ledger](results/episodes.csv) covers **492** controller trials, including failures and continuous-reward tasks. Each trial ID is the first 16 hexadecimal characters of SHA-256 over its sorted job JSON. The [roster checks](tests/test_ledger.py) match IDs to tasks, including both RoboTwin seeds when local descriptions are available. The ledger excludes camera frames, original benchmark text, machine locations and model weights. [Recompute the summaries](scripts/report.py) with the standard library.
 
