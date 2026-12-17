@@ -54,6 +54,19 @@ BATCHES = {
     "plus56": Batch("scripts.plus_local", 56, "stratified56", GGUF),
 }
 
+CPU_TAILS = {
+    "pro-rest": Batch("scripts.cpu_transfer", 62, "pro_remaining", RANKER),
+    "casa-target": Batch("scripts.cpu_kitchen", 4),
+}
+
+
+def selected_batch(args):
+    if not args.cpu_tail:
+        return BATCHES[args.name]
+    if args.name not in CPU_TAILS:
+        raise ValueError("--cpu-tail applies only to pro-rest and casa-target")
+    return CPU_TAILS[args.name]
+
 
 def kitchen_tasks(name):
     transfer = (CONFIG / "kitchen_transfer.txt").read_text().split()
@@ -76,8 +89,42 @@ def executable(value, option, dry_run):
     return str(Path(found).absolute())
 
 
+def worker_environment(args, batch):
+    if args.cpu_tail:
+        if args.device is not None or args.egl_device is not None:
+            raise ValueError("Omit GPU and EGL selectors for --cpu-tail")
+        env = dict(AIRDIVE_DEVICE="cpu", CUDA_VISIBLE_DEVICES="", LIBGL_ALWAYS_SOFTWARE="1",
+                   LP_NUM_THREADS="1", PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1")
+        # Prefer the Mesa vendor on mixed GPU/CPU hosts. The simulator also
+        # verifies that it found a unique software EGL device before rollout.
+        vendor = os.getenv("__EGL_VENDOR_LIBRARY_FILENAMES")
+        if not vendor:
+            for root in os.getenv("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(os.pathsep):
+                path = Path(root) / "glvnd/egl_vendor.d/50_mesa.json"
+                if root and path.is_file():
+                    vendor = str(path)
+                    break
+        if vendor:
+            env["__EGL_VENDOR_LIBRARY_FILENAMES"] = vendor
+        return env
+    device = args.device if args.device is not None else (
+        os.getenv("AIRDIVE_DEVICE") or os.getenv("CUDA_VISIBLE_DEVICES"))
+    if not device or not re.fullmatch(r"[0-9]+|(?:GPU|MIG)-[a-zA-Z0-9/-]+", device):
+        if not args.dry_run or args.device is not None:
+            raise ValueError("Select one GPU with --device or AIRDIVE_DEVICE")
+        device = "<gpu>"
+    env = dict(AIRDIVE_DEVICE=device, CUDA_DEVICE_ORDER="PCI_BUS_ID", AIRDIVE_MODEL_GIB="10")
+    if batch.module != TWIN:
+        egl = args.egl_device if args.egl_device is not None else os.getenv("MUJOCO_EGL_DEVICE_ID")
+        if egl is not None:
+            if not re.fullmatch("[0-9]+", egl):
+                raise ValueError("Expected a nonnegative EGL device index")
+            env["MUJOCO_EGL_DEVICE_ID"] = egl
+    return env
+
+
 def launch(args):
-    batch = BATCHES[args.name]
+    batch = selected_batch(args)
     dry = args.dry_run
     if args.seed is not None and args.name != "casa-feedback":
         raise ValueError("--seed applies only to casa-feedback")
@@ -106,7 +153,7 @@ def launch(args):
         raise ValueError("--egl-device applies only to GPU MuJoCo batches")
     if batch.roster:
         jobs = CONFIG / (batch.roster + ".jsonl")
-        if not dry:
+        if not dry or args.cpu_tail:
             if not jobs.is_file() and batch.module == TWIN:
                 raise ValueError("Generate the three local rosters with python -m scripts.robotwin_roster")
             roster(batch)
@@ -127,30 +174,20 @@ def launch(args):
     if not dry and not weights.is_dir():
         raise ValueError("Provide a local checkpoint directory with --weights")
     worker = executable(args.model_python, "model-python", dry)
-    device = args.device if args.device is not None else (
-        os.getenv("AIRDIVE_DEVICE") or os.getenv("CUDA_VISIBLE_DEVICES"))
-    if not device or not re.fullmatch(r"[0-9]+|(?:GPU|MIG)-[a-zA-Z0-9/-]+", device):
-        if not dry or args.device is not None:
-            raise ValueError("Select one GPU with --device or AIRDIVE_DEVICE")
-        device = "<gpu>"
-    env.update(AIRDIVE_DEVICE=device, CUDA_DEVICE_ORDER="PCI_BUS_ID", AIRDIVE_MODEL_GIB="10")
-    if batch.module != TWIN:
-        egl = args.egl_device if args.egl_device is not None else os.getenv("MUJOCO_EGL_DEVICE_ID")
-        if egl is not None:
-            if not re.fullmatch("[0-9]+", egl):
-                raise ValueError("Expected a nonnegative EGL device index")
-            env["MUJOCO_EGL_DEVICE_ID"] = egl
+    env.update(worker_environment(args, batch))
     cmd += ["--output", output, "--weights", model,
             "--python" if batch.model == RANKER else "--model-python", worker]
     if batch.model == RANKER:
         cmd += ["--retry-errors", "--paced"]
+        if args.cpu_tail:
+            cmd.append("--mesa")
     elif batch.module == TWIN:
         env["CUDA_VISIBLE_DEVICES"] = env["AIRDIVE_DEVICE"]
         cmd += ["--mode", "stream", "--max-plans", "2", "--frames", "--retry-errors"]
-    elif batch.module == CASA or args.name == "casa-feedback":
+    elif args.name.startswith("casa-"):
         cmd += ["--split", "target", "--seed", str(args.seed or 7), "--max-plans", "1"]
-        if batch.module == CASA:
-            for task in kitchen_tasks(args.name):
+        if args.name != "casa-feedback":
+            for task in kitchen_tasks(args.name)[-batch.count:]:
                 cmd += ["--task", task]
     return cmd, env
 
@@ -167,6 +204,8 @@ def roster(batch):
     jobs = [json.loads(s) for s in path.read_text().splitlines() if s.strip()]
     if len(jobs) != batch.count or len(set(map(trial_id, jobs))) != batch.count:
         raise ValueError(f"Expected {batch.count} distinct jobs in {path.name}")
+    if batch == CPU_TAILS["pro-rest"] and jobs != roster(BATCHES["pro-rest"])[-batch.count:]:
+        raise ValueError("The CPU task list differs from the final 62 pro-rest jobs")
     return jobs
 
 
@@ -342,7 +381,7 @@ def print_check(folder):
 
 def prepare_resume(folder, args, env):
     cfg = manifest(folder)
-    batch = BATCHES[args.name]
+    batch = selected_batch(args)
     scheduled = batch.module == TWIN or args.name == "aloha"
     require((folder / "schedule.json").exists() == scheduled, "Incompatible manifest type")
     device = "cpu" if batch.model == GGUF else env["AIRDIVE_DEVICE"]
@@ -350,9 +389,9 @@ def prepare_resume(folder, args, env):
     require(len(cfg["jobs"]) == batch.count, "Different batch size")
     if batch.roster:
         require(cfg["jobs"] == roster(batch), "Job list changed")
-    elif batch.module == CASA or args.name == "casa-feedback":
-        tasks = kitchen_tasks(args.name) if batch.module == CASA else (
-            "CloseBlenderLid", "CloseDrawer", "PickPlaceCounterToSink")
+    elif args.name.startswith("casa-"):
+        tasks = (("CloseBlenderLid", "CloseDrawer", "PickPlaceCounterToSink")
+                 if args.name == "casa-feedback" else kitchen_tasks(args.name)[-batch.count:])
         expected = [dict(task=t, split="target", seed=args.seed or 7) for t in tasks]
         require(cfg["jobs"] == expected, "Kitchen tasks or seed changed")
     if batch.model != GGUF:
@@ -423,6 +462,8 @@ def main(argv=None):
     modes.add_argument("--list", action="store_true", help="List batches, episode counts and models")
     modes.add_argument("--dry-run", action="store_true", help="Print the worker command without running it")
     modes.add_argument("--check-run", type=Path, help="Check one run offline and print JSON")
+    parser.add_argument("--cpu-tail", action="store_true",
+                        help="Use CPU for the final 62 pro-rest or 4 casa-target jobs")
     parser.add_argument("--resume", action="store_true", help="Resume a matching run in --output")
     parser.add_argument("--output", type=Path, help="Dedicated directory for this batch")
     parser.add_argument("--weights", type=Path, help="Local model directory or GGUF file for plus56")
@@ -434,11 +475,12 @@ def main(argv=None):
     parser.add_argument("--seed", type=int, choices=(7, 8, 9), help="Seed for casa-feedback (default 7)")
     args = parser.parse_args(argv)
     if args.check_run or args.list:
+        allowed = {"list", "cpu_tail"} if args.list else {"check_run"}
         if any(value != parser.get_default(key) for key, value in vars(args).items()
-               if key not in ("check_run", "list")):
+               if key not in allowed):
             parser.error("Run --check-run and --list without launch arguments")
     if args.list:
-        for name, batch in BATCHES.items():
+        for name, batch in (CPU_TAILS if args.cpu_tail else BATCHES).items():
             print(f"{name:16} {batch.count:3}  {batch.model}")
         return 0
     try:
@@ -447,10 +489,16 @@ def main(argv=None):
         if not args.name:
             parser.error("Choose a batch or use --list")
         cmd, overrides = launch(args)
+        # Let the CPU renderer select its validated Mesa device even if the
+        # parent shell still selects an EGL index from a previous GPU run.
+        unset = ["MUJOCO_EGL_DEVICE_ID"] if args.cpu_tail else []
         if args.dry_run:
-            print(shlex.join(["env", *(f"{k}={v}" for k, v in overrides.items()), *cmd]))
+            options = [arg for key in unset for arg in ("-u", key)]
+            print(shlex.join(["env", *options, *(f"{k}={v}" for k, v in overrides.items()), *cmd]))
             return 0
         env = dict(os.environ, **overrides)
+        for key in unset:
+            env.pop(key, None)
         with output_lock(args, env) as (folder, fd):
             status = subprocess.run(cmd, env=env, pass_fds=(fd,)).returncode
             return status or print_check(folder)

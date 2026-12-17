@@ -113,6 +113,47 @@ python -m scripts.eval table32 --output runs/table32 \
   --weights "$WEIGHTS" --model-python "$MODEL_PYTHON"
 ```
 
+## CPU runs for LIBERO-PRO and RoboCasa365
+
+`--cpu-tail` selects the same jobs in the same order as the end of a full
+batch. It always selects these fixed subsets, independent of previous runs.
+The default 16 batches still use their full lists.
+
+| Batch | Full list | CPU subset, counting from 1 | Local checkpoint |
+| --- | ---: | ---: | --- |
+| `pro-rest` | 80 | 19–80 (62 jobs) | Qwen3.5-4B |
+| `casa-target` | 46 | 43–46 (4 jobs) | Qwen2.5-VL-3B-Instruct |
+
+```sh
+python -m scripts.eval --list --cpu-tail
+python -m scripts.eval pro-rest --cpu-tail --dry-run
+python -m scripts.eval casa-target --cpu-tail --dry-run
+```
+
+Install Mesa software EGL in each simulator environment. The launcher
+hides CUDA and uses one Mesa thread. Each frozen model runs in float32
+with four CPU threads. If needed, set `__EGL_VENDOR_LIBRARY_FILENAMES`
+to the local Mesa vendor JSON. The simulator verifies software rendering
+at startup. Omit `--device` and `--egl-device`.
+
+Run each command in its corresponding simulator environment. Use the
+local weights and model interpreter for that checkpoint. PRO also needs
+the usual LIBERO-PRO asset configuration.
+
+```sh
+python -m scripts.eval pro-rest --cpu-tail --output runs/pro-cpu62 \
+  --weights "$PRO_WEIGHTS" --model-python "$PRO_MODEL_PYTHON"
+python -m scripts.eval casa-target --cpu-tail --output runs/casa-cpu4 \
+  --weights "$CASA_WEIGHTS" --model-python "$CASA_MODEL_PYTHON"
+python -m scripts.eval --check-run runs/pro-cpu62
+python -m scripts.eval --check-run runs/casa-cpu4
+```
+
+Keep CPU and GPU outputs in separate directories. To resume a CPU run,
+repeat its launch command with both `--cpu-tail` and `--resume`. The
+directory lock and inspection rules above apply. Count each job once
+when combining coverage. Report latency by device.
+
 ## CPU evaluation for LIBERO-Plus
 
 Use a Mesa software EGL environment with LIBERO-Plus installed. Set `GGUF`

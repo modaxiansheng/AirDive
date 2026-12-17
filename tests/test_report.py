@@ -13,7 +13,7 @@ def examples():
         for group, count in groups.items():
             for i in range(count):
                 continuous = name == "dm_control"
-                rows.append(dict(benchmark=name, group=group,
+                rows.append(dict(benchmark=name, group=group, backend="a800-bf16",
                                  uid=sha256(f"{name}:{group}:{i}".encode()).hexdigest()[:16],
                                  policy_s="3", with_setup_s="4", mean_reward=".2" if continuous else "",
                                  success="" if continuous else str(int(i == 0)),
@@ -21,12 +21,19 @@ def examples():
     return rows
 
 
-def test_accounting():
+def test_accounting(monkeypatch):
+    monkeypatch.setattr(report, "SIZES", {
+        "LIBERO-Base": {"base40": 40, "base-second": 40},
+        "dm_control": {"dm-control": 3},
+    })
     summaries = list(report.compute(examples()))
     base = summaries[0]
-    assert base["episodes"] == 40 and base["successes"] == 1
-    assert base["no_motion"] == 39 and base["first_motion_p95_ms"] == 100
-    assert base["success_with_motion_100ms_n"] == 1
+    assert base["episodes"] == 80 and base["successes"] == 2
+    assert base["backend"] == "a800-bf16" and base["mean_reward"] == ""
+    assert base["no_motion"] == 78 and base["first_motion_p95_ms"] == 100
+    assert base["success_with_motion_100ms_n"] == 2
+    assert summaries[-1]["success_pct"] == ""
+    assert summaries[-1]["mean_reward"] == .2
     assert report.quantile([0, 20, 40], .95) == 38
 
 
@@ -43,6 +50,67 @@ def test_reject_invalid_ledger(mutation):
         rows[0]["success"] = ""
     with pytest.raises(ValueError):
         list(report.compute(rows))
+
+
+@pytest.mark.parametrize("backend", [None, "", "mixed", "gpu"])
+def test_requires_known_backend(backend):
+    rows = examples()
+    if backend is None:
+        del rows[0]["backend"]
+    else:
+        rows[0]["backend"] = backend
+    with pytest.raises(ValueError, match="backend"):
+        report.render(rows)
+
+
+def test_mixed_groups_keep_success_and_split_timing(monkeypatch):
+    monkeypatch.setattr(report, "SIZES", {"test": {"first": 3, "second": 1}})
+    rows = examples()
+    rows[0].update(backend="cpu-gguf", first_motion_ms="500", policy_s="4")
+    rows[1].update(backend="cpu-fp32", first_motion_ms="300", success="1")
+    rows[2].update(backend="cpu-fp32")
+    table = list(report.compute(rows))
+    assert [r["selection"] for r in table] == [
+        "all", "all/a800-bf16", "all/cpu-fp32", "all/cpu-gguf",
+        "first", "first/cpu-fp32", "first/cpu-gguf", "second",
+    ]
+    overall, gpu, fp32, gguf, first, _, _, second = table
+    for row in (overall, first):
+        assert row["backend"] == "mixed"
+        assert row["with_motion"] == row["successes"] == row["episodes"] - 1
+        assert row["no_motion"] == 1
+        for field in ("first_motion_p50_ms", "first_motion_p95_ms", "successful_completion_mean_s",
+                      "episode_mean_s", "with_setup_mean_s", "success_with_motion_100ms_n",
+                      "success_with_motion_300ms_n", "success_with_motion_500ms_n"):
+            assert row[field] == ""
+    assert overall["success_pct"] == 75 and first["success_pct"] == 66.667
+    assert gpu["backend"] == second["backend"] == "a800-bf16"
+    assert gpu["success_with_motion_100ms_n"] == 1
+    assert fp32["backend"] == "cpu-fp32" and fp32["success_pct"] == 50
+    assert fp32["first_motion_p95_ms"] == 300 and fp32["success_with_motion_300ms_n"] == 1
+    assert gguf["backend"] == "cpu-gguf" and gguf["successful_completion_mean_s"] == 4
+    assert gguf["success_with_motion_300ms_n"] == 0 and gguf["success_with_motion_500ms_n"] == 1
+    assert report.render(rows) == report.render(rows[::-1])
+
+
+def test_mixed_reward_is_mean_over_episodes(monkeypatch):
+    monkeypatch.setattr(report, "SIZES", {"dm_control": {"single": 3}})
+    rows = examples()
+    rows[0].update(backend="cpu-gguf", mean_reward="1")
+    rows[1].update(mean_reward="0")
+    overall, gpu, cpu = report.compute(rows)
+    assert overall["mean_reward"] == .4
+    assert gpu["mean_reward"] == .1 and cpu["mean_reward"] == 1
+    assert overall["episode_mean_s"] == "" and gpu["episode_mean_s"] == 3
+    for row in (overall, gpu, cpu):
+        assert row["successes"] == row["success_pct"] == row["success_with_motion_500ms_n"] == ""
+
+
+def test_single_batch_rosters(monkeypatch):
+    monkeypatch.setattr(report, "SIZES", {"LIBERO-PRO": {"pro80": 80},
+                                          "RoboTwin 2.0": {"table32": 32}})
+    table = list(report.compute(examples()))
+    assert [(r["selection"], r["episodes"]) for r in table] == [("all", 80), ("all", 32)]
 
 
 def test_published_summary():

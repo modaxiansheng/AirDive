@@ -9,19 +9,19 @@ import re
 
 
 ROOT = Path(__file__).resolve().parents[1]
+BACKENDS = ("a800-bf16", "cpu-fp32", "cpu-gguf")
 SIZES = {
-    "LIBERO-Base": {
-        "base40": 40
-    },
-    "LIBERO-PRO": {
-        "pro80": 80
-    },
-    "LIBERO-Plus": {
-        "plus56": 56
-    },
-    "RoboTwin 2.0": {
-        "table32": 32
-    }
+    "LIBERO-Base": {"base40": 40, "base-second": 40},
+    "LIBERO-PRO": {"pro80": 80},
+    "LIBERO-Plus": {"plus56": 56},
+    "LIBERO-90": {"long10": 10, "long-rest": 80},
+    "RoboTwin 2.0": {"table32": 32},
+    "RoboCasa365 Target50": {"atomic_seen": 18, "composite_seen": 16, "composite_unseen": 16},
+    "RoboCasa365 extra": {"other-atomic": 4},
+    "RoboCasa365 feedback": {"feedback": 9},
+    "robosuite": {"Lift": 3, "Stack": 3},
+    "Gym ALOHA": {"aloha": 2},
+    "dm_control": {"dm-control": 3},
 }
 
 
@@ -49,21 +49,36 @@ def mean(values):
 
 def summarize(name, selection, rows):
     binary = name != "dm_control"
+    mixed = len({r["backend"] for r in rows}) > 1
     motion = [number(r["first_motion_ms"]) for r in rows if r["first_motion_ms"]]
     successes = [r for r in rows if r["success"] == "1"]
-    row = dict(benchmark=name, selection=selection, episodes=len(rows),
+    row = dict(benchmark=name, selection=selection,
+               backend="mixed" if mixed else rows[0]["backend"], episodes=len(rows),
                successes=len(successes) if binary else "",
                success_pct=round(100*len(successes)/len(rows), 3) if binary else "",
+               mean_reward="" if binary else mean([number(r["mean_reward"]) for r in rows]),
                with_motion=len(motion), no_motion=len(rows)-len(motion),
-               first_motion_p50_ms=quantile(motion, .50), first_motion_p95_ms=quantile(motion, .95),
-               successful_completion_mean_s=mean([number(r["policy_s"]) for r in successes]),
-               episode_mean_s=mean([number(r["policy_s"]) for r in rows]),
-               with_setup_mean_s=mean([number(r["with_setup_s"]) for r in rows]))
+               first_motion_p50_ms="" if mixed else quantile(motion, .50),
+               first_motion_p95_ms="" if mixed else quantile(motion, .95),
+               successful_completion_mean_s="" if mixed else mean([number(r["policy_s"]) for r in successes]),
+               episode_mean_s="" if mixed else mean([number(r["policy_s"]) for r in rows]),
+               with_setup_mean_s="" if mixed else mean([number(r["with_setup_s"]) for r in rows]))
     for ms in (100, 300, 500):
         row[f"success_with_motion_{ms}ms_n"] = sum(
             bool(r["first_motion_ms"]) and number(r["first_motion_ms"]) <= ms
-            for r in successes) if binary else ""
+            for r in successes) if binary and not mixed else ""
     return row
+
+
+def summaries(name, selection, rows):
+    """Keep each timing distribution specific to one inference backend."""
+    summary = summarize(name, selection, rows)
+    yield summary
+    if summary["backend"] == "mixed":
+        for backend in BACKENDS:
+            subset = [r for r in rows if r["backend"] == backend]
+            if subset:
+                yield summarize(name, f"{selection}/{backend}", subset)
 
 
 def compute(rows):
@@ -73,6 +88,8 @@ def compute(rows):
         raise ValueError("Missing or extra trial records")
     seen = set()
     for row in rows:
+        if row.get("backend") not in BACKENDS:
+            raise ValueError("Missing or invalid inference backend")
         uid = row["benchmark"], row["uid"]
         if uid in seen or not re.fullmatch("[0-9a-f]{16}", row["uid"]):
             raise ValueError("Duplicate or invalid trial ID")
@@ -89,10 +106,10 @@ def compute(rows):
             raise ValueError("Motion outside episode")
     for name, groups in SIZES.items():
         trials = [r for r in rows if r["benchmark"] == name]
-        yield summarize(name, "all", trials)
+        yield from summaries(name, "all", trials)
         if len(groups) > 1:
             for group in groups:
-                yield summarize(name, group, [r for r in trials if r["group"] == group])
+                yield from summaries(name, group, [r for r in trials if r["group"] == group])
 
 
 def render(rows):

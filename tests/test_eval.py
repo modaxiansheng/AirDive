@@ -97,6 +97,52 @@ class EvalTests(TestCase):
         self.assertIn("LP_NUM_THREADS=2", cmd)
         self.assertNotIn("--model-python", cmd)
 
+    def test_cpu_tail_catalog_and_environment(self):
+        stream = StringIO()
+        with redirect_stdout(stream):
+            self.assertEqual(cli.main(["--list", "--cpu-tail"]), 0)
+        self.assertEqual([line.split()[:2] for line in stream.getvalue().splitlines()],
+                         [["pro-rest", "62"], ["casa-target", "4"]])
+        for name, module in (("pro-rest", "scripts.cpu_transfer"), ("casa-target", "scripts.cpu_kitchen")):
+            with self.subTest(name=name), patch.dict(os.environ, {
+                    "AIRDIVE_DEVICE": "1", "CUDA_VISIBLE_DEVICES": "1", "MUJOCO_EGL_DEVICE_ID": "7",
+                    "__EGL_VENDOR_LIBRARY_FILENAMES": "custom Mesa.json"}):
+                cmd = self.preview(name, "--cpu-tail", "--model-python", "local python")
+                self.assertEqual(option(cmd, "-m"), module)
+                self.assertTrue((cli.ROOT / (module.replace(".", "/") + ".py")).is_file())
+                for value in ("AIRDIVE_DEVICE=cpu", "CUDA_VISIBLE_DEVICES=", "LIBGL_ALWAYS_SOFTWARE=1",
+                              "LP_NUM_THREADS=1", "OMP_NUM_THREADS=1", "OPENBLAS_NUM_THREADS=1",
+                              "MKL_NUM_THREADS=1", "MUJOCO_GL=egl", "PYOPENGL_PLATFORM=egl",
+                              "__EGL_VENDOR_LIBRARY_FILENAMES=custom Mesa.json",
+                              "HF_HUB_OFFLINE=1", "TRANSFORMERS_OFFLINE=1"):
+                    self.assertIn(value, cmd)
+                self.assertNotIn("MUJOCO_EGL_DEVICE_ID=7", cmd)
+                self.assertEqual(cmd[:3], ["env", "-u", "MUJOCO_EGL_DEVICE_ID"])
+                self.assertEqual(option(cmd, "--python" if name == "pro-rest" else "--model-python"),
+                                 "local python")
+
+    def test_cpu_tail_preserves_full_roster_order_and_identity(self):
+        def jobs(cmd):
+            return [json.loads(s) for s in Path(option(cmd, "--jobs")).read_text().splitlines()]
+
+        def tasks(cmd):
+            return [cmd[i+1] for i, v in enumerate(cmd) if v == "--task"]
+
+        pro = self.preview("pro-rest")
+        tail = self.preview("pro-rest", "--cpu-tail")
+        self.assertEqual((len(jobs(pro)), len(jobs(tail))), (80, 62))
+        self.assertEqual(jobs(tail), jobs(pro)[-62:])
+        self.assertTrue({"--mesa", "--paced", "--retry-errors"}.issubset(tail))
+        self.assertNotIn("--mesa", pro)
+        casa = self.preview("casa-target")
+        tail = self.preview("casa-target", "--cpu-tail")
+        self.assertEqual((len(tasks(casa)), len(tasks(tail))), (46, 4))
+        self.assertEqual(tasks(tail), tasks(casa)[-4:])
+        self.assertEqual(tasks(tail), ["SeparateFreezerRack", "WaffleReheat",
+                                       "WashFruitColander", "WeighIngredients"])
+        self.assertEqual([option(tail, key) for key in ("--split", "--seed", "--max-plans")],
+                         ["target", "7", "1"])
+
     def test_subprocess_uses_interpreters_and_returns_exit_status(self):
         with TemporaryDirectory() as root, patch.dict(os.environ, {"AIRDIVE_DEVICE": "3"}), \
                 patch.object(cli.subprocess, "run") as run:
@@ -119,6 +165,11 @@ class EvalTests(TestCase):
                      ["base40", "--dry-run", "--egl-device", "-1"],
                      ["table32", "--dry-run", "--egl-device", "0"],
                      ["plus56", "--dry-run", "--egl-device", "0"],
+                     ["base40", "--dry-run", "--cpu-tail"],
+                     ["pro-rest", "--dry-run", "--cpu-tail", "--device", "1"],
+                     ["casa-target", "--dry-run", "--cpu-tail", "--egl-device", "0"],
+                     ["casa-target", "--dry-run", "--cpu-tail", "--seed", "9"],
+                     ["--cpu-tail", "--check-run", "."],
                      ["base40", "--check-run", "."], ["--list", "--check-run", "."],
                      ["dm-control", "--dry-run", "--llama-server", "unused"]):
             with self.subTest(args=args), redirect_stderr(StringIO()), patch.object(cli.subprocess, "run") as run:
@@ -295,6 +346,35 @@ class RunTests(TestCase):
             worker.assert_called_once()
         self.assertEqual(next(self.folder.glob(f"prior-*/{path.name}")).read_bytes(), before)
         self.assertEqual(path.read_bytes(), before)
+
+    def test_cpu_tail_resume_requires_the_recorded_device_and_exact_jobs(self):
+        for name, jobs in (
+            ("pro-rest", cli.roster(cli.BATCHES["pro-rest"])[-62:]),
+            ("casa-target", [dict(task=t, split="target", seed=7)
+                             for t in cli.kitchen_tasks("casa-target")[-4:]])
+        ):
+            args = [name, "--cpu-tail", *self.args[3:]]
+            cfg = dict(weights=str(Path.cwd().resolve()), paced=True)
+            if name == "pro-rest":
+                cfg["mesa"] = True
+            else:
+                cfg["suite"] = "robocasa365"
+            self.schedule(jobs, device="0", **cfg)
+            self.rejected(*args)
+            self.schedule(jobs[::-1], device="cpu", **cfg)
+            self.rejected(*args)
+            self.schedule(jobs, device="cpu", **cfg)
+            with patch.object(cli.subprocess, "run") as worker, redirect_stdout(StringIO()), \
+                    patch.dict(os.environ, {"MUJOCO_EGL_DEVICE_ID": "7"}):
+                worker.return_value.returncode = 0
+                self.assertEqual(cli.main(args), 1)
+                self.assertEqual(worker.call_args.kwargs["env"]["AIRDIVE_DEVICE"], "cpu")
+                self.assertEqual(worker.call_args.kwargs["env"]["CUDA_VISIBLE_DEVICES"], "")
+                self.assertNotIn("MUJOCO_EGL_DEVICE_ID", worker.call_args.kwargs["env"])
+            report = self.check(1)
+            self.assertEqual(report["device"], "cpu")
+            self.assertEqual(report["missing"], len(jobs))
+            self.assertIsNone(report["success_pct"])
 
     def test_another_launcher_cannot_use_the_same_output(self):
         import fcntl

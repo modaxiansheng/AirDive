@@ -1,5 +1,25 @@
-benchmark,selection,episodes,successes,success_pct,with_motion,no_motion,first_motion_p50_ms,first_motion_p95_ms,successful_completion_mean_s,episode_mean_s,with_setup_mean_s,success_with_motion_100ms_n,success_with_motion_300ms_n,success_with_motion_500ms_n
-LIBERO-Base,all,40,38,95.0,40,0,27.9586,40.6207,8.12256,8.25652,12.01593,38,38,38
-LIBERO-PRO,all,80,62,77.5,73,7,31.6733,191.5991,7.79634,6.83011,10.80667,54,62,62
-LIBERO-Plus,all,56,49,87.5,54,2,113.5105,328.0976,19.1981,18.679,23.17684,18,46,48
-RoboTwin 2.0,all,32,22,68.75,32,0,226.5215,254.5422,4.05183,4.79507,27.44201,0,22,22
+benchmark,selection,backend,episodes,successes,success_pct,mean_reward,with_motion,no_motion,first_motion_p50_ms,first_motion_p95_ms,successful_completion_mean_s,episode_mean_s,with_setup_mean_s,success_with_motion_100ms_n,success_with_motion_300ms_n,success_with_motion_500ms_n
+LIBERO-Base,all,a800-bf16,80,72,90.0,,80,0,29.0583,41.9285,8.02359,8.00669,11.89593,72,72,72
+LIBERO-Base,base40,a800-bf16,40,38,95.0,,40,0,27.9586,40.6207,8.12256,8.25652,12.01593,38,38,38
+LIBERO-Base,base-second,a800-bf16,40,34,85.0,,40,0,29.1627,42.0673,7.91298,7.75685,11.77593,34,34,34
+LIBERO-PRO,all,a800-bf16,80,62,77.5,,73,7,31.6733,191.5991,7.79634,6.83011,10.80667,54,62,62
+LIBERO-Plus,all,cpu-gguf,56,49,87.5,,54,2,113.5105,328.0976,19.1981,18.679,23.17684,18,46,48
+LIBERO-90,all,a800-bf16,90,26,28.889,,39,51,77.2498,220.395,6.63025,3.05321,7.75164,15,26,26
+LIBERO-90,long10,a800-bf16,10,5,50.0,,6,4,106.0036,216.333,7.1632,4.02676,9.19167,3,5,5
+LIBERO-90,long-rest,a800-bf16,80,21,26.25,,33,47,77.2498,213.5966,6.50336,2.93152,7.57164,12,21,21
+RoboTwin 2.0,all,a800-bf16,32,22,68.75,,32,0,226.5215,254.5422,4.05183,4.79507,27.44201,0,22,22
+RoboCasa365 Target50,all,mixed,50,0,0.0,,35,15,,,,,,,,
+RoboCasa365 Target50,all/a800-bf16,a800-bf16,46,0,0.0,,33,13,809.0545,1360.7835,,3.84839,17.29264,0,0,0
+RoboCasa365 Target50,all/cpu-fp32,cpu-fp32,4,0,0.0,,2,2,40219.2524,43563.9968,,102.06246,128.44105,0,0,0
+RoboCasa365 Target50,atomic_seen,a800-bf16,18,0,0.0,,14,4,795.1263,1358.6114,,3.51546,15.63195,0,0,0
+RoboCasa365 Target50,composite_seen,a800-bf16,16,0,0.0,,12,4,801.3263,830.369,,3.41961,14.05895,0,0,0
+RoboCasa365 Target50,composite_unseen,mixed,16,0,0.0,,9,7,,,,,,,,
+RoboCasa365 Target50,composite_unseen/a800-bf16,a800-bf16,12,0,0.0,,7,5,821.9345,1343.5457,,4.91947,24.09525,0,0,0
+RoboCasa365 Target50,composite_unseen/cpu-fp32,cpu-fp32,4,0,0.0,,2,2,40219.2524,43563.9968,,102.06246,128.44105,0,0,0
+RoboCasa365 extra,all,a800-bf16,4,0,0.0,,3,1,812.7441,816.1185,,2.67828,14.62483,0,0,0
+RoboCasa365 feedback,all,a800-bf16,9,3,33.333,,6,3,107.7991,645.1497,6.26452,4.05244,15.95634,3,3,3
+robosuite,all,a800-bf16,6,6,100.0,,6,0,22.101,69.1111,4.21016,4.21016,6.35717,6,6,6
+robosuite,Lift,a800-bf16,3,3,100.0,,3,0,21.0811,78.329,2.89141,2.89141,5.27755,3,3,3
+robosuite,Stack,a800-bf16,3,3,100.0,,3,0,22.1217,22.3495,5.52891,5.52891,7.43678,3,3,3
+Gym ALOHA,all,a800-bf16,2,1,50.0,,2,0,13.72,15.9964,2.5131,2.24673,2.81376,1,1,1
+dm_control,all,a800-bf16,3,,,0.28,3,0,18.1793,1221.3892,,10.4463,10.81765,,,
