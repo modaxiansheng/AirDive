@@ -25,6 +25,7 @@ The core package needs Python 3.10 or newer. Use a separate Python 3.11+ environ
 git clone https://github.com/modaxiansheng/AirDive.git
 cd AirDive
 python -m scripts.base_report
+python -m scripts.plus_report
 python -m scripts.base_schedule
 python -m scripts.report --check
 python -m scripts.model_check --list
@@ -92,6 +93,14 @@ The experimental [RoboTwin wrist recovery](scripts/twin_clearance.py), [RoboCasa
 | **All** | **1,843/2,000** | **408.07 ms** | **17** | **1,624/2,000** |
 
 Qwen3.5-4B returned a ranking in every trial. Its ranking selected the skill in 70 cases. Language and geometry rules selected the skill in the remaining 1,930. The clock includes camera clearance. On Object, the first segment after clearing the view began at 1,158.09 ms P95. The first 1 mm alone says little about progress toward the task.
+
+### LIBERO-Plus · 40 tasks under seven changes
+
+The stratified CPU run succeeded in **197/280 trials (70.36%)**. Each original task contributed one instance of each change. Scores ranged from 21/40 for language changes to 35/40 for background changes. Of 83 failures, 48 had no matching skill, 9 stalled during motion and 26 ended with the goal unmet.
+
+The first-motion P95 was 514.62 ms across the 252 trials with a measured displacement. In 71 of 280 trials, the hand moved within 100 ms and the task succeeded. This sample uses a quantized Qwen3-VL-4B text ranker on CPU. Its latency and success rate depend on a different setup from Base. The earlier 56-instance sample remains separate.
+
+[Inspect all 280 outcomes](https://modaxiansheng.github.io/AirDive/#plus-grid) · [Sampling and metrics](docs/evaluation.md#libero-plus-grid) · [Trial data](results/plus-280.csv)
 
 ### Earlier fixed samples
 

@@ -178,6 +178,30 @@ python -m scripts.eval plus280 --output runs/plus280 \
 python -m scripts.eval --check-run runs/plus280
 ```
 
+[Inspect every trial](https://modaxiansheng.github.io/AirDive/#plus-grid) or run `python -m scripts.plus_report` with Python 3.10 or later. This checks the [trial table](../results/plus-280.csv), roster digest, trial IDs, time ranges, task coverage and chart. The launcher uses the same roster as the measured run. The published code includes portability changes. Results come from the original experiment.
+
+| Change | Native successes | No segment | No measured motion | First motion P95 | Started within 100 ms and succeeded |
+|---|---:|---:|---:|---:|---:|
+| Language | 21/40 | 16 | 15 | 231.65 ms | 10 |
+| Layout | 24/40 | 1 | 1 | 214.04 ms | 11 |
+| Sensor noise | 24/40 | 7 | 6 | 1,283.81 ms | 3 |
+| Lighting | 30/40 | 3 | 2 | 488.77 ms | 1 |
+| Viewpoint | 31/40 | 3 | 3 | 252.25 ms | 14 |
+| Robot pose | 32/40 | 2 | 0 | 243.56 ms | 15 |
+| Background | 35/40 | 1 | 1 | 243.13 ms | 17 |
+| **All** | **197/280** | **33** | **28** | **514.62 ms** | **71** |
+
+Each trial used a single 256 × 256 perturbed RGB-D camera, 10 settling steps and the suite's native step limit. A local [Qwen3-VL-4B text ranker](models.md) answered one request per trial with prompt caching disabled. The controller tried ranked skills until one accepted or execution stopped. A skill can reject a request even after a preliminary approach. The table records both the first ranked skill and the selected skill. The ranker only saw text.
+
+- `base_task` indexes the original task within its suite. `task` indexes the perturbed instance. Both are zero-based. The original task and category are analysis labels, unavailable to skill selection.
+- `success` is the environment result. The outcomes are success (197), no matching skill (48), a stalled motion (9) and execution ending without the goal predicate (26). No failures were dropped.
+- `first_motion_ms` is the first returned end-effector position at least 1 mm from the initial position. The clock starts after reset and before ranking. Five trials crossed the threshold during holds alone. Missing motion times are blank and excluded from the percentile. All trials count toward the 100 ms success metric.
+- `first_segment_ms` timestamps a commanded segment. `first_nonclearing_ms` excludes the camera-clearing segment. Neither measures displacement. `holds` counts neutral steps against the native budget. Commands were paced at up to 20 Hz.
+- `request_ms` covers the request and reply. `model_ready_ms` measures from the policy clock origin. `episode_s` includes environment setup and reset, excludes model loading and has a median of 16.26 s. Shared CPU load affects these timings.
+- Digests identify the original settled state, instruction and source record. Original simulator assets, prompts from the benchmark and machine paths stay outside this table. The chart rounds timing fields for display.
+
+The 280 instances are disjoint from the earlier scheduled instances. The underlying task families recur across runs. This sample cannot estimate performance on unseen tasks or establish the result on all 10,030 instances.
+
 ## Paired LIBERO execution
 
 Use the [experimental CPU dispatcher](../scripts/libero_overlap.py) to compare two policies with the same initial states and model. Both request a local Qwen3.5-4B ranking. The wait condition can start a high approach while it waits for scores. The overlap condition can proceed with a single language-matched skill when RGB-D supports its open-hand approach. The simulator runs at up to 20 Hz and charges neutral waiting steps to the native budget.
