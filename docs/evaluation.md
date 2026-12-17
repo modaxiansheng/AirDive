@@ -1,8 +1,10 @@
 # Run an evaluation
 
-From the repository root, use Python 3.10 or newer. These commands only need
-the standard library. A preview prints the command with placeholders for
-missing paths and skips checks for installed models and simulators.
+From the repository root, use Python 3.10 or newer. Listing, previewing and
+checking runs only need the standard library. A preview prints the worker
+command with placeholders for missing paths. It skips checks for installed
+models and simulators and leaves the output directory untouched. Launch
+through `scripts.eval` to keep the directory checks and lock enabled.
 
 ```sh
 python -m scripts.eval --list
@@ -12,14 +14,18 @@ python -m scripts.eval casa-feedback --seed 9 --dry-run
 
 ## Local setup
 
-Install the chosen simulator with its assets and configure rendering before
-running a batch. MuJoCo uses EGL. Set `MUJOCO_EGL_DEVICE_ID` to the appropriate
-EGL index if needed. RoboTwin uses SAPIEN and Vulkan. Keep LIBERO and
+Install the chosen simulator with its assets on Linux and configure rendering
+before running a batch. MuJoCo uses EGL. Select the renderer with
+`--egl-device` or `MUJOCO_EGL_DEVICE_ID`. On multi-GPU hosts, verify the EGL
+index for the intended GPU. CUDA and EGL can use different device numbers.
+Omitting both settings leaves renderer selection to the simulator.
+RoboTwin uses SAPIEN and Vulkan. Keep LIBERO and
 LIBERO-Plus in separate environments because both import as `libero`.
 
 Run the launcher from the simulator environment or pass `--sim-python`.
-For GPU batches, set `AIRDIVE_DEVICE` to a single GPU selector or pass
-`--device`. The launcher also accepts a single `CUDA_VISIBLE_DEVICES` value.
+For GPU batches, pass `--device` or set `AIRDIVE_DEVICE` to a single CUDA
+index or GPU UUID. The launcher uses PCI bus ordering and falls back to a
+single `CUDA_VISIBLE_DEVICES` value. Choose only an allocated device.
 Set `WEIGHTS` to the local checkpoint directory for the selected model and
 `MODEL_PYTHON` to the Python executable in its inference environment.
 Workers load local weights with Hugging Face offline mode enabled.
@@ -29,9 +35,54 @@ python -m scripts.eval base40 --output runs/base40 \
   --weights "$WEIGHTS" --model-python "$MODEL_PYTHON"
 ```
 
-Use a separate output directory for each batch and seed. The evaluators save
-the job list, startup information and individual JSON records. Check for missing
-jobs and records containing `error` even if the process exits successfully.
+## Inspect and resume a run
+
+Use a new or empty output directory for each batch, device and seed.
+Inspect an existing directory at any time without starting a model or
+simulator. The check reads the saved job list and individual JSON records.
+
+```sh
+python -m scripts.eval --check-run runs/base40
+```
+
+The JSON summary covers one run and its recorded device. It lists completed
+trials, missing IDs, runtime errors, invalid traces and unexpected files.
+The checker verifies job identity, step coverage and timing. It checks the
+1 mm threshold where displacement is recorded, and matches RoboTwin motion
+to the measured physics tick. For traces without displacement samples,
+including LIBERO, it checks the recorded timestamp against the commanded
+interval. This check cannot reconstruct unrecorded poses.
+
+The success percentage uses the native boolean success flag across all
+scheduled trials. For dm_control the checker verifies the reward sequence
+and reports the average of the episode means. Both metrics require a
+complete run. A completed failure with no motion stays in the denominator.
+`first_motion_p95_ms` uses linear interpolation over the `with_motion`
+completed trials, including failures. It is provisional during a run and
+null when no motion has been observed. `no_motion` counts completed trials
+with an explicit null timestamp. A missing field makes the record invalid.
+
+The checker exits with 0 for a complete run, 1 for outstanding or invalid
+trials, and 2 for invalid arguments or an unreadable manifest. After the
+worker exits successfully, the launcher runs this check automatically.
+Worker failures propagate their original exit code.
+
+To continue an interrupted run, repeat its launch command with `--resume`.
+
+```sh
+python -m scripts.eval base40 --output runs/base40 --resume \
+  --weights "$WEIGHTS" --model-python "$MODEL_PYTHON"
+```
+
+The launcher holds an advisory directory lock during execution. Keep the
+original device, job list, seed, model and code. The evaluator checks its
+saved configuration before writing. The launcher refuses malformed records,
+unexpected JSON files and unfinished temporary writes. Inspect these before
+choosing a new directory. Completed trials, including failed attempts at
+the task, stay in place. LIBERO, RoboTwin and robosuite retry runtime errors
+after the launcher copies those records into a `prior-*` subdirectory.
+RoboCasa365, Gym ALOHA and dm_control require a fresh directory if runtime
+errors exist. All evaluators can continue missing trials.
 
 ## Batches
 
