@@ -110,11 +110,29 @@ def _app(root):
         sys.argv = original_argv[:1]
         parser = argparse.ArgumentParser()
         AppLauncher.add_app_launcher_args(parser)
-        args = parser.parse_args(["--headless", "--enable_cameras"])
+        flags = ["--headless", "--enable_cameras"]
+        experience = os.environ.get("AIRDIVE_KIT_EXPERIENCE")
+        if experience:
+            flags.extend(["--experience", str(Path(experience).resolve(strict=True))])
+        args = parser.parse_args(flags)
         args.video = True
-        args.kit_args = "--enable isaacsim.replicator.behavior --enable isaacsim.sensors.camera"
+        args.kit_args = (" --/app/extensions/registryEnabled=false"
+                         " --/renderer/multiGpu/enabled=false --/renderer/activeGpu=0"
+                         " --/physics/cudaDevice=0 --/plugins/carb.tasking.plugin/threadCount=8"
+                         " --enable isaacsim.replicator.behavior --enable isaacsim.sensors.camera")
+        log = os.getenv("AIRDIVE_KIT_LOG")
+        if log:
+            args.kit_args += f" --/log/file={log}"
         add_zero_delay_kit_args(args)
         launcher = AppLauncher(args)
+        mirror = os.getenv("AIRDIVE_OFFLINE_ASSETS")
+        if mirror:
+            import omni.client
+            directory = Path(mirror).resolve(strict=True)
+            omni.client.set_retries(0, 0, 0)
+            for domain in ("omniverse-content-production.s3-us-west-2.amazonaws.com",
+                           "omniverse-content-production.s3.us-west-2.amazonaws.com"):
+                omni.client.set_alias(f"https://{domain}/", directory.as_uri() + "/")
     finally:
         sys.argv = original_argv
     _runtime = (root, launcher)
@@ -135,6 +153,9 @@ def _configuration(root, task, seed):
              for name in ("sim", "camera", "scene", "robot")}
     parts["sim"]["scene"]["num_envs"] = 1
     parts["sim"]["seed"] = [0]
+    from importlib.metadata import version
+    if version("isaacsim").startswith("6."):
+        parts["sim"]["use_fabric"] = True
     parts["task_env"] = load_yaml(root / "task" / "RoboDojo" / "config" / (task + ".yml"))
     cfg["observation"]["vision"].update(depth=True, intrinsic_matrix=True, extrinsic_matrix=True)
     parts.update(eval_cfg=cfg, deploy_cfg={"policy_name": "AirDive", "port": 0})

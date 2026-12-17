@@ -1,0 +1,40 @@
+# RoboDojo with a frozen visual planner
+
+This is an experimental RGB-D evaluation path for the dual-X5 simulator. It uses a head camera, depth, camera calibration, arm state and the task instruction. It drives native joint actions and reads the task's final success and score. Extra depth and calibration change the observation protocol. Keep these experiments separate from RGB-only leaderboards and from the fixed results in this repository.
+
+## Local requirements
+
+Use an existing RoboDojo installation with the evaluation layouts, X5 assets, Isaac Lab, cuRobo and a working headless renderer. The development run used a locally adapted Isaac Sim 6.1 installation, the December 2026 asset set and a single visible BF16 GPU. Stock simulator compatibility depends on the installed checkout. Check the native demo in that environment first.
+
+Use a separate Python environment with a local Qwen3.5-4B checkpoint, its processor, safetensors, PyTorch and Transformers. The tested worker used PyTorch 2.13.0+cu130 and Transformers 5.10.4. Both environments need the AirDive core dependencies. The worker uses local files only and disables gradients. Its 10 GiB PyTorch allocator limit excludes the simulator and driver allocations.
+
+From the AirDive checkout, set `SIM_PYTHON`, `MODEL_PYTHON`, `ROBODOJO_ROOT`, `QWEN_DIR` and `RUN_DIR` to absolute paths. Use a worker with one visible GPU and a writable, executable temporary directory. Keep the renderer and the model on the same assigned device. Use an isolated checkout or writable runtime directory for each simulation worker.
+
+```bash
+mkdir -p "$RUN_DIR"
+export PYTHONPATH="$PWD:$ROBODOJO_ROOT:$ROBODOJO_ROOT/XPolicyLab"
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+export AIRDIVE_KIT_LOG="$RUN_DIR/kit.log"
+"$SIM_PYTHON" -m scripts.robodojo_jobs --root "$ROBODOJO_ROOT" \
+    --task general_pickup --seed 0 > "$RUN_DIR/first.jsonl"
+"$SIM_PYTHON" -m scripts.dojo_eval --jobs "$RUN_DIR/first.jsonl" \
+    --output "$RUN_DIR/first" --mode stream --max-plans 2 \
+    --weights "$QWEN_DIR" --model-python "$MODEL_PYTHON" --fail-fast
+```
+
+Set `AIRDIVE_KIT_EXPERIENCE` if the launcher requires an explicit headless rendering experience. For offline rendering, set `AIRDIVE_OFFLINE_ASSETS` to an existing local mirror of the Omniverse content hierarchy, including the required materials and textures under `Materials/2023_1/Base`. Inspect the Kit log for missing dependencies. No model weights, simulator assets, layouts or demonstrations are distributed here.
+
+## Parallel evaluation
+
+```bash
+"$SIM_PYTHON" -m scripts.dojo_shards --root "$ROBODOJO_ROOT" \
+    --shards 8 --output "$RUN_DIR/plan"
+```
+
+This writes a new directory with eight JSONL files and a manifest. No GPU jobs are submitted. The default inventory has 54 runnable configurations at 25 or 50 layouts each, repeated for seeds 0, 1 and 2. The generator checks 6,300 unique job IDs, records the digest of each shard and balances the sum of native step limits. The simulator verifies individual layouts at reset.
+
+Assign one shard per worker with a distinct output directory and Kit log. Use the same command as above with `--jobs "$RUN_DIR/plan/shard-000.jsonl"` and `--output "$RUN_DIR/shard-000"` for worker zero. Resume by repeating the command with the same settings. Existing records are skipped. Preserve error records when diagnosing runtime issues. A simulator error has no native verdict.
+
+## Timing
+
+Read `startup.json` separately for model loading. Each trial records reset time, policy time, the native step budget and the first measured displacement of at least 1 mm after the observation. The first request can include substantial kernel compilation. Report cold and warm timings separately, include coverage of trials without motion and keep the hardware and observation protocol fixed. A successful smoke test alone does not establish a suite score.

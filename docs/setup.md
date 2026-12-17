@@ -37,6 +37,10 @@ Versions below describe the recorded setup for each simulator.
 | dm_control | The `dm_control.manipulation` Jaco tasks with MuJoCo, the `front_close` camera and depth rendering. |
 | RoboTwin | RoboTwin 2.0, SAPIEN, cuRobo, Vulkan and the ALOHA-AgileX assets. Set `ROBOTWIN_ROOT` to the simulator checkout and [generate the task lists](robotwin.md). |
 
+### RoboDojo
+
+Follow the [RoboDojo guide](robodojo.md) for the separate Qwen3.5 visual environment, native simulator setup and sharded launcher.
+
 ### LIBERO paths
 
 Set `LIBERO_CONFIG_PATH` to a writable directory containing the appropriate `config.yaml` for each variant. Its `bddl_files` and `init_states` entries must point to the directories containing the suite subdirectories. Keep scene assets where that simulator package expects them. Use trusted initial states only. The [PRO loader](../airdive/adapters/libero.py) deserializes NumPy arrays with `torch.load(..., weights_only=False)`.
