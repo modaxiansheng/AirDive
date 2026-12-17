@@ -12,6 +12,8 @@ python -m scripts.eval base40 --dry-run
 python -m scripts.eval casa-feedback --seed 9 --dry-run
 ```
 
+For the [2,000-trial LIBERO Base run and its 200 matched controls](base.md), use `python -m scripts.base_report`. The 80-trial Base sample in the original ledger uses a different protocol.
+
 ## Local setup
 
 Install the chosen simulator with its assets on Linux and configure rendering

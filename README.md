@@ -6,14 +6,16 @@
   &nbsp; · &nbsp; <a href="docs/models.md">Frozen models</a>
   &nbsp; · &nbsp; <a href="docs/architecture.md">Method</a>
   &nbsp; · &nbsp; <a href="docs/evaluation.md">Evaluation</a>
-  &nbsp; · &nbsp; <a href="results/AirDive-results.csv">Results</a>
+  &nbsp; · &nbsp; <a href="docs/base.md">Base results</a>
 </p>
 
 ## AirDive
 
 **How much can a robot do before its model replies?** AirDive uses calibrated RGB-D to estimate a reachable point while a frozen model processes the instruction. The gripper can approach with open fingers, then check the plan before contact. When the scene is ambiguous, the controller can wait.
 
-In the published LIBERO Base sample, AirDive succeeded in **72 of 80 trials** across 40 tasks. Every trial reached 1 mm of hand motion. First-motion P95 was **41.93 ms**. On LIBERO-90, 51 of 90 trials found no applicable skill and never moved. [Inspect the individual trials](https://modaxiansheng.github.io/AirDive/#results) or [download the records](results/episodes.csv).
+AirDive completed **1,843 of 2,000 LIBERO Base trials (92.15%)** across 40 tasks. The hand moved at least 1 mm in 1,983 trials. Median first motion was **58.36 ms** and P95 was **408.07 ms**. In 1,624 trials the hand moved within 100 ms and the task ultimately succeeded.
+
+[Explore all 40 tasks](https://modaxiansheng.github.io/AirDive/#base-run) · [Read the protocol](docs/base.md) · [Download the 2,000 records](results/base-2000.csv)
 
 ## Start here
 
@@ -22,6 +24,7 @@ The core package needs Python 3.10 or newer. Use a separate Python 3.11+ environ
 ```bash
 git clone https://github.com/modaxiansheng/AirDive.git
 cd AirDive
+python -m scripts.base_report
 python -m scripts.report --check
 python -m scripts.model_check --list
 python -m scripts.eval --list
@@ -48,6 +51,10 @@ See the [evaluation guide](docs/evaluation.md) for the other batches. The [RoboT
 
 ## What changes when a decision comes early?
 
+On the A800, waiting for ranking succeeded in **186/200** matched Base trials. Overlapping ranking and control succeeded in **183/200**. First-motion P95 increased from **269.64 to 414.96 ms**. The number starting within 100 ms and eventually succeeding increased from 160 to 165. [Inspect the paired records](docs/base.md#matched-control).
+
+### CPU pilot
+
 ![A CPU trial with the same initial state. Waiting consumed 158 of 220 steps. Early execution succeeded in 144 steps.](docs/timing.svg)
 
 In this [24-pair CPU pilot](results/paired-timing.json), each pair shared a starting state, instruction and step budget. Eight outcomes changed from failure to success and one changed from success to failure. The early controller used a unique geometric match in every successful run. The model replied in parallel.
@@ -71,9 +78,23 @@ The experimental [RoboTwin wrist recovery](scripts/twin_clearance.py), [RoboCasa
 
 ## Results
 
+### LIBERO Base · 50 initial states per task
+
+| Suite | Success | First motion P95 | No motion | Started within 100 ms and succeeded |
+|---|---:|---:|---:|---:|
+| Spatial | 496/500 | 69.73 ms | 0 | 494/500 |
+| Object | 496/500 | 15.76 ms | 0 | 496/500 |
+| Goal | 465/500 | 145.04 ms | 0 | 425/500 |
+| Long | 386/500 | 461.74 ms | 17 | 209/500 |
+| **All** | **1,843/2,000** | **408.07 ms** | **17** | **1,624/2,000** |
+
+Qwen3.5-4B returned a ranking in every trial. Its ranking selected the skill in 70 cases. Language and geometry rules selected the skill in the remaining 1,930. The clock includes camera clearance. On Object, the first segment after clearing the view began at 1,158.09 ms P95. The first 1 mm alone says little about progress toward the task.
+
+### Earlier fixed samples
+
 The table contains complete batches. In the [RoboTwin extension](docs/robotwin.md#coverage-of-the-other-34-tasks), none of 61 completed episodes succeeded. Seven more layouts failed during initialization. The 22/32 result applies only to the original 16 tasks.
 
-The public [episode ledger](results/episodes.csv) covers **492** controller trials, including failures and continuous-reward tasks. Each trial ID is the first 16 hexadecimal characters of SHA-256 over its sorted job JSON. The [roster checks](tests/test_ledger.py) match IDs to tasks, including both RoboTwin seeds when local descriptions are available. The ledger excludes camera frames, original benchmark text, machine locations and model weights. [Recompute the summaries](scripts/report.py) with the standard library.
+The earlier [episode ledger](results/episodes.csv) covers **492** controller trials, including failures and continuous-reward tasks. Each trial ID is the first 16 hexadecimal characters of SHA-256 over its sorted job JSON. The [roster checks](tests/test_ledger.py) match IDs to tasks, including both RoboTwin seeds when local descriptions are available. The ledger excludes camera frames, original benchmark text, machine locations and model weights. [Recompute the summaries](scripts/report.py) with the standard library.
 
 | Evaluation | Outcome | Moved | P95 (ms) | Started within 100 ms and succeeded | Policy mean (s) |
 |---|---:|---:|---:|---:|---:|
