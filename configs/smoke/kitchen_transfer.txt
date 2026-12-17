@@ -1,0 +1,8 @@
+OpenDrawer
+OpenBlenderLid
+CloseMicrowave
+TurnOnSinkFaucet
+PickPlaceSinkToCounter
+PickPlaceCounterToCabinet
+PickPlaceCabinetToCounter
+PickPlaceCounterToDrawer

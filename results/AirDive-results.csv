@@ -1,0 +1,5 @@
+benchmark,selection,episodes,successes,success_pct,with_motion,no_motion,first_motion_p50_ms,first_motion_p95_ms,successful_completion_mean_s,episode_mean_s,with_setup_mean_s,success_with_motion_100ms_n,success_with_motion_300ms_n,success_with_motion_500ms_n
+LIBERO-Base,all,40,38,95.0,40,0,27.9586,40.6207,8.12256,8.25652,12.01593,38,38,38
+LIBERO-PRO,all,80,62,77.5,73,7,31.6733,191.5991,7.79634,6.83011,10.80667,54,62,62
+LIBERO-Plus,all,56,49,87.5,54,2,113.5105,328.0976,19.1981,18.679,23.17684,18,46,48
+RoboTwin 2.0,all,32,22,68.75,32,0,226.5215,254.5422,4.05183,4.79507,27.44201,0,22,22

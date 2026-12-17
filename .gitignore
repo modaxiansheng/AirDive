@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.egg-info/
+runs/
+runtime/
+*.gguf
+configs/smoke/table32.jsonl
+configs/smoke/twin*.jsonl
+.env
+*.safetensors
+*.pt
+*.pth
+*.log
+build/
+dist/
