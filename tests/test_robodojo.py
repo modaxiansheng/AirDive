@@ -72,6 +72,22 @@ class RoboDojoTests(unittest.TestCase):
                 task.reset()
             app.assert_not_called()
 
+    def test_cpu_articulations_keep_their_physics_objects(self):
+        for source in ({}, {"device": "cpu", "use_fabric": True}):
+            robodojo._configure_fabric(source, {"Articulation": [{}]}, "6.1.0")
+            self.assertFalse(source["use_fabric"])
+
+    def test_fabric_retains_native_cloth_and_legacy_settings(self):
+        sim = {}
+        robodojo._configure_fabric(sim, {"Garment": [{}]}, "6.1.0")
+        robodojo._configure_fabric(sim, {"Geometry": [{}]}, "5.1.0")
+        self.assertEqual(sim, {})
+        robodojo._configure_fabric(sim, {"Geometry": [{}]}, "6.1.0")
+        self.assertTrue(sim["use_fabric"])
+        gpu = {"device": "cuda:0"}
+        robodojo._configure_fabric(gpu, {"Articulation": [{}]}, "6.1.0")
+        self.assertTrue(gpu["use_fabric"])
+
     def _episode(self):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)

@@ -140,6 +140,20 @@ def _app(root):
     return launcher.app
 
 
+def _configure_fabric(sim, scene, isaac_version):
+    """Respect the simulator's CPU restriction for articulated assets."""
+    if not isaac_version.startswith("6."):
+        return
+    # With CPU physics, RoboDojo drops jointed objects when Fabric is on.
+    # The simulator selects the backend itself for cloth scenes.
+    if "Garment" in scene:
+        return
+    if sim.get("device", "cpu") == "cpu" and "Articulation" in scene:
+        sim["use_fabric"] = False
+    else:
+        sim["use_fabric"] = True
+
+
 def _configuration(root, task, seed):
     from omegaconf import OmegaConf
     from utils.load_file import load_yaml
@@ -154,9 +168,8 @@ def _configuration(root, task, seed):
     parts["sim"]["scene"]["num_envs"] = 1
     parts["sim"]["seed"] = [0]
     from importlib.metadata import version
-    if version("isaacsim").startswith("6."):
-        parts["sim"]["use_fabric"] = True
     parts["task_env"] = load_yaml(root / "task" / "RoboDojo" / "config" / (task + ".yml"))
+    _configure_fabric(parts["sim"], parts["task_env"], version("isaacsim"))
     cfg["observation"]["vision"].update(depth=True, intrinsic_matrix=True, extrinsic_matrix=True)
     parts.update(eval_cfg=cfg, deploy_cfg={"policy_name": "AirDive", "port": 0})
     config = process_randomization(OmegaConf.create(parts))
