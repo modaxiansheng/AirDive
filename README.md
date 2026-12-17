@@ -25,6 +25,7 @@ The core package needs Python 3.10 or newer. Use a separate Python 3.11+ environ
 git clone https://github.com/modaxiansheng/AirDive.git
 cd AirDive
 python -m scripts.base_report
+python -m scripts.base_schedule
 python -m scripts.report --check
 python -m scripts.model_check --list
 python -m scripts.eval --list
@@ -67,6 +68,8 @@ In this [24-pair CPU pilot](results/paired-timing.json), each pair shared a star
 Earlier decisions left more simulation steps for the task. First-motion P95 **increased** in this comparison. Motion includes camera clearance, so it can precede the decision in both runs. The pilot uses 8 Base and 16 PRO pairs, separate from the main GPU results. [Scrub through every pair](https://modaxiansheng.github.io/AirDive/#timing).
 
 ## Reproduce the experiments
+
+The [Base GPU schedule](docs/base.md#rebuild-the-gpu-schedule) reproduces the ordered jobs from the 2,000-trial run. Its environment and source signatures are documented separately.
 
 | Question | Code and protocol |
 |---|---|

@@ -4,6 +4,8 @@ Use a source checkout on Linux with Python 3.10 or newer. Run commands from the 
 
 Verify the [pinned models and digests](models.md) before starting the simulators.
 
+For the 2,000-trial LIBERO Base run, use the [separate GPU and simulator environment record](base.md#rebuild-the-gpu-schedule). The earlier evaluation environments follow below.
+
 ## Python environments
 
 Use the simulator's Python for evaluation and a separate Python for each GPU model. Keep LIBERO Base and Plus in separate environments because they share an import name.
