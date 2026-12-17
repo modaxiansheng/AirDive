@@ -39,14 +39,14 @@ See the [evaluation guide](docs/evaluation.md) for the other batches. The [RoboT
 
 ## Results
 
-Only complete batches are shown. Work continues on the remaining 80 LIBERO-PRO cases and the remaining 68 RoboTwin trials.
+Only complete batches are shown. The 68-trial RoboTwin extension is still being evaluated.
 
-The public [episode ledger](results/episodes.csv) covers **412** controller trials, including failures and continuous-reward tasks. Each trial ID is the first 16 hexadecimal characters of SHA-256 over its sorted job JSON. The [roster checks](tests/test_ledger.py) match IDs to tasks, including both RoboTwin seeds when local descriptions are available. The ledger excludes camera frames, original benchmark text, machine locations and model weights. [Recompute the summaries](scripts/report.py) with the standard library.
+The public [episode ledger](results/episodes.csv) covers **492** controller trials, including failures and continuous-reward tasks. Each trial ID is the first 16 hexadecimal characters of SHA-256 over its sorted job JSON. The [roster checks](tests/test_ledger.py) match IDs to tasks, including both RoboTwin seeds when local descriptions are available. The ledger excludes camera frames, original benchmark text, machine locations and model weights. [Recompute the summaries](scripts/report.py) with the standard library.
 
 | Evaluation | Outcome | Moved | P95 (ms) | Started within 100 ms and succeeded | Policy mean (s) |
 |---|---:|---:|---:|---:|---:|
 | LIBERO-Base | 72/80 (90.00%) | 80/80 | 41.93 | 72/80 | 8.01 |
-| LIBERO-PRO | 62/80 (77.50%) | 73/80 | 191.60 | 54/80 | 6.83 |
+| LIBERO-PRO | 87/160 (54.38%) | 150/160 | — | — | — |
 | LIBERO-Plus | 49/56 (87.50%) | 54/56 | 328.10 | 18/56 | 18.68 |
 | LIBERO-90 | 26/90 (28.89%) | 39/90 | 220.40 | 15/90 | 3.05 |
 | RoboTwin 2.0 | 22/32 (68.75%) | 32/32 | 254.54 | 0/32 | 4.80 |
@@ -57,7 +57,7 @@ The public [episode ledger](results/episodes.csv) covers **412** controller tria
 | Gym ALOHA | 1/2 (50.00%) | 2/2 | 16.00 | 1/2 | 2.25 |
 | dm_control | 0.28 mean reward | 3/3 | 1221.39 | — | 10.45 |
 
-RoboCasa365 Target50 used the A800 for 46 trials and CPU for the final 4. The CPU runs used the same frozen weights with FP32 and Mesa rendering. Mixed rows leave P95, time-limited counts and mean duration blank. The [summary CSV](results/AirDive-results.csv) gives timing separately for each device.
+LIBERO-PRO used the A800 SXM for 98 trials and CPU for the final 62. RoboCasa365 Target50 used the A800 SXM for 46 trials and CPU for the final 4. The CPU runs used the same frozen weights with FP32 and Mesa rendering. Mixed rows leave P95, time-limited counts and mean duration blank. The [summary CSV](results/AirDive-results.csv) gives timing separately for each device.
 
 RoboCasa365 Target50 uses a single plan with the mobile base stationary. Its three groups are reported separately in the CSV. Four additional atomic tasks and a three-task feedback experiment are separate evaluations. The feedback experiment uses three seeds and can revisit a Target50 instance with a different controller. All three feedback successes came from closing a drawer. Gym ALOHA and robosuite are small diagnostic runs. The dm_control value averages the three per-episode mean rewards. Each episode lasted 250 steps.
 
@@ -71,6 +71,8 @@ These subsets of the table above appear once in the episode ledger. Results diff
 | PRO, development subset | 62/80 (77.50%) | 73/80 | 191.60 | 54/80 | 6.83 |
 | Plus, seven perturbations | 49/56 (87.50%) | 54/56 | 328.10 | 18/56 | 18.68 |
 | RoboTwin, 16 tasks | 22/32 (68.75%) | 32/32 | 254.54 | 0/32 | 4.80 |
+
+The ledger labels A800 SXM runs as `a800-bf16`, A800 PCIe runs as `a800-pcie-bf16`, full-precision CPU runs as `cpu-fp32` and quantized Plus runs as `cpu-gguf`.
 
 ## Interpretation
 

@@ -13,7 +13,7 @@ def examples():
         for group, count in groups.items():
             for i in range(count):
                 continuous = name == "dm_control"
-                rows.append(dict(benchmark=name, group=group, backend="a800-bf16",
+                rows.append(dict(benchmark=name, group=group, backend="a800-bf16", steps="3",
                                  uid=sha256(f"{name}:{group}:{i}".encode()).hexdigest()[:16],
                                  policy_s="3", with_setup_s="4", mean_reward=".2" if continuous else "",
                                  success="" if continuous else str(int(i == 0)),
@@ -63,6 +63,53 @@ def test_requires_known_backend(backend):
         report.render(rows)
 
 
+@pytest.mark.parametrize("steps", [None, "", " ", "-1", "+1", "1.0", "2e3", " 1", 1, True])
+def test_steps_must_be_unsigned_decimal_text(steps):
+    rows = examples()
+    if steps is None:
+        del rows[0]["steps"]
+    else:
+        rows[0]["steps"] = steps
+    with pytest.raises(ValueError, match="steps"):
+        report.render(rows)
+
+
+def test_zero_steps_require_absent_motion(monkeypatch):
+    monkeypatch.setattr(report, "SIZES", {"RoboTwin 2.0": {"table32": 1}})
+    rows = examples()
+    rows[0].update(steps="0", success="0", first_motion_ms="")
+    summary, = report.compute(rows)
+    assert summary["episodes"] == summary["no_motion"] == 1
+    assert summary["first_motion_p95_ms"] == ""
+    rows[0]["first_motion_ms"] = "0"
+    with pytest.raises(ValueError, match="zero steps"):
+        report.render(rows)
+
+
+def assert_mixed_timing_hidden(row):
+    assert row["backend"] == "mixed"
+    for field in ("first_motion_p50_ms", "first_motion_p95_ms", "successful_completion_mean_s",
+                  "episode_mean_s", "with_setup_mean_s", "success_with_motion_100ms_n",
+                  "success_with_motion_300ms_n", "success_with_motion_500ms_n"):
+        assert row[field] == ""
+
+
+def test_a800_sxm_and_pcie_have_separate_clocks(monkeypatch):
+    monkeypatch.setattr(report, "SIZES", {"RoboTwin 2.0": {"table32": 1, "twin-a": 1}})
+    rows = examples()
+    rows[1].update(backend="a800-pcie-bf16", first_motion_ms="450",
+                   policy_s="5", with_setup_s="7")
+    overall, sxm, pcie, table, extra = report.compute(rows)
+    assert_mixed_timing_hidden(overall)
+    assert overall["successes"] == 2 and overall["success_pct"] == 100
+    assert sxm["selection"] == "all/a800-bf16" and pcie["selection"] == "all/a800-pcie-bf16"
+    assert sxm["backend"] == table["backend"] == "a800-bf16"
+    assert pcie["backend"] == extra["backend"] == "a800-pcie-bf16"
+    assert sxm["first_motion_p95_ms"] == 100 and pcie["first_motion_p95_ms"] == 450
+    assert sxm["episode_mean_s"] == 3 and pcie["episode_mean_s"] == 5
+    assert sxm["success_with_motion_100ms_n"] == 1 and pcie["success_with_motion_100ms_n"] == 0
+
+
 def test_mixed_groups_keep_success_and_split_timing(monkeypatch):
     monkeypatch.setattr(report, "SIZES", {"test": {"first": 3, "second": 1}})
     rows = examples()
@@ -76,13 +123,9 @@ def test_mixed_groups_keep_success_and_split_timing(monkeypatch):
     ]
     overall, gpu, fp32, gguf, first, _, _, second = table
     for row in (overall, first):
-        assert row["backend"] == "mixed"
+        assert_mixed_timing_hidden(row)
         assert row["with_motion"] == row["successes"] == row["episodes"] - 1
         assert row["no_motion"] == 1
-        for field in ("first_motion_p50_ms", "first_motion_p95_ms", "successful_completion_mean_s",
-                      "episode_mean_s", "with_setup_mean_s", "success_with_motion_100ms_n",
-                      "success_with_motion_300ms_n", "success_with_motion_500ms_n"):
-            assert row[field] == ""
     assert overall["success_pct"] == 75 and first["success_pct"] == 66.667
     assert gpu["backend"] == second["backend"] == "a800-bf16"
     assert gpu["success_with_motion_100ms_n"] == 1

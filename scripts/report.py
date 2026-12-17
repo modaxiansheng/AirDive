@@ -9,10 +9,11 @@ import re
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BACKENDS = ("a800-bf16", "cpu-fp32", "cpu-gguf")
+# The original a800-bf16 label identifies the SXM runs.
+BACKENDS = ("a800-bf16", "a800-pcie-bf16", "cpu-fp32", "cpu-gguf")
 SIZES = {
     "LIBERO-Base": {"base40": 40, "base-second": 40},
-    "LIBERO-PRO": {"pro80": 80},
+    "LIBERO-PRO": {"pro80": 80, "pro-rest": 80},
     "LIBERO-Plus": {"plus56": 56},
     "LIBERO-90": {"long10": 10, "long-rest": 80},
     "RoboTwin 2.0": {"table32": 32},
@@ -90,6 +91,11 @@ def compute(rows):
     for row in rows:
         if row.get("backend") not in BACKENDS:
             raise ValueError("Missing or invalid inference backend")
+        steps = row.get("steps")
+        if not isinstance(steps, str) or not re.fullmatch("[0-9]+", steps):
+            raise ValueError("Expected a nonnegative integer string for steps")
+        if int(steps) == 0 and row["first_motion_ms"] != "":
+            raise ValueError("Motion recorded with zero steps")
         uid = row["benchmark"], row["uid"]
         if uid in seen or not re.fullmatch("[0-9a-f]{16}", row["uid"]):
             raise ValueError("Duplicate or invalid trial ID")
