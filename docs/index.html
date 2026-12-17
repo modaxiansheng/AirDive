@@ -12,6 +12,9 @@
 <link rel="stylesheet" href="base-explorer.css">
 <script src="base-run.js" defer></script>
 <script src="base-explorer.js" defer></script>
+<link rel="stylesheet" href="pro-explorer.css">
+<script src="pro-run.js" defer></script>
+<script src="pro-explorer.js" defer></script>
 <link rel="stylesheet" href="plus-explorer.css">
 <script src="plus-run.js" defer></script>
 <script src="plus-explorer.js" defer></script>
@@ -78,8 +81,28 @@
 <div class="wrap">
 <p class="note">The model answered all 2,000 requests. It selected skills in 70 trials. The controller used RGB-D and language rules for the other 1,930. In 200 matched trials, waiting succeeded 186 times and overlapping succeeded 183 times. First-motion P95 rose from 269.64 to 414.96 ms with overlap. <a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/docs/base.md">Inspect the comparison ↗</a></p>
 </div>
+<section class="wrap section" id="pro-run" aria-labelledby="pr-title">
+<div class="eyebrow"><i></i> 04 &nbsp; LIBERO-PRO &nbsp; / &nbsp; 8,000 TRIALS</div>
+<div class="head"><h2 id="pr-title">Where the policy breaks</h2><a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/docs/pro.md">Protocol &amp; data ↗</a></div>
+<p class="lead">AirDive solved 6,082 of 8,000 trials (76.025%). Changing the object was hardest at 60.30%. Across all four changes, 27 task combinations accounted for 1,350 of the 1,918 failures.</p>
+<div id="pr-panel">
+  <div class="pr-top"><div class="pr-modes" role="group" aria-label="Count per 50 trials"></div><span id="pr-total"></span></div>
+  <div class="pr-key"><span id="pr-hint"></span><span class="pr-ramp">0 <i></i> 50</span></div>
+  <div class="pr-matrix" role="group" aria-label="Counts by task and change"></div>
+  <div class="pr-strip">
+    <div class="pr-selection">
+      <span id="pr-name"></span>
+      <span id="pr-summary"></span>
+      <a id="pr-csv" href="https://github.com/modaxiansheng/AirDive/tree/main/results">Axis CSV ↗</a>
+    </div>
+    <div id="pr-states" role="group" aria-label="Inspect initial state 0 to 49"></div>
+    <div id="pr-detail" aria-live="polite"></div>
+  </div>
+</div>
+<p class="note">Each cell counts 50 initial states. Select a cell, then a state to inspect the measured run. First motion means 1 mm of displacement, including drift or clearing the camera. The 501 trials without motion stay in the success denominator. First-motion P95 was 686.61 ms across 7,499 moving trials.</p>
+</section>
 <section class="wrap section" id="plus-grid" aria-labelledby="pg-title">
-<div class="eyebrow"><i></i> 04 &nbsp; LIBERO-PLUS &nbsp; / &nbsp; CPU SAMPLE</div>
+<div class="eyebrow"><i></i> 05 &nbsp; LIBERO-PLUS &nbsp; / &nbsp; CPU SAMPLE</div>
 <div class="head"><h2 id="pg-title">Seven ways the scene changes</h2><a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/results/plus-280.csv">280 records · CSV ↗</a></div>
 <p class="lead">AirDive succeeded in 197 of 280 trials (70.36%). Each column follows one original task across seven changes. Select a trial to see its outcome and timing.</p>
 <div class="pg-lab">
@@ -93,9 +116,9 @@
 <p class="note">A frozen Qwen3-VL-4B ranked the skills from the instruction. The controller used one perturbed RGB-D view. In 33 trials it issued no motion segment. Five of these still crossed the 1 mm threshold during holds. The sample covers one instance per task and change out of 10,030 available instances. <a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/docs/evaluation.md#libero-plus-grid">Sampling and measurements ↗</a></p>
 </section>
 <section class="wrap section" id="results">
-<div class="eyebrow"><i></i> 05 &nbsp; EARLIER EXPERIMENTS</div>
+<div class="eyebrow"><i></i> 06 &nbsp; EARLIER EXPERIMENTS</div>
 <div class="head"><h2>Explore the earlier samples</h2><a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/results/episodes.csv">492 records · CSV ↗</a></div>
-<p class="lead">These fixed samples use earlier evaluation settings. Keep their timing separate from the full Base run. Choose a batch and select a square to inspect a trial.</p>
+<p class="lead">These fixed samples use earlier evaluation settings. Keep their timing separate from the full Base and PRO runs. Choose a batch and select a square to inspect a trial.</p>
 <div class="explore">
 <div class="batch"><label for="batch">Evaluation batch</label><select id="batch"></select><h3 id="rate"></h3><p id="stat"></p><p id="scope"></p></div>
 <div class="matrix"><div id="dots"></div><div id="detail" aria-live="polite"></div></div>
@@ -104,7 +127,7 @@
 </section>
 <section id="models">
 <div class="wrap section">
-<div class="eyebrow"><i></i> 06 &nbsp; REPRODUCE</div>
+<div class="eyebrow"><i></i> 07 &nbsp; REPRODUCE</div>
 <div class="head"><h2>Frozen models. Local runs.</h2><a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/docs/models.md">Model registry ↗</a></div>
 <p class="lead">Inspect the results and pinned model revisions with Python 3.10 or later. These commands use the standard library and do not load a simulator or checkpoint.</p>
 <div class="terminal"><button id="copy">Copy</button><pre><code id="command">git clone https://github.com/modaxiansheng/AirDive.git

@@ -7,6 +7,7 @@
   &nbsp; · &nbsp; <a href="docs/architecture.md">Method</a>
   &nbsp; · &nbsp; <a href="docs/evaluation.md">Evaluation</a>
   &nbsp; · &nbsp; <a href="docs/base.md">Base results</a>
+  &nbsp; · &nbsp; <a href="docs/pro.md">PRO results</a>
 </p>
 
 ## AirDive
@@ -17,6 +18,10 @@ AirDive completed **1,843 of 2,000 LIBERO Base trials (92.15%)** across 40 tasks
 
 [Explore all 40 tasks](https://modaxiansheng.github.io/AirDive/#base-run) · [Read the protocol](docs/base.md) · [Download the 2,000 records](results/base-2000.csv)
 
+Across **8,000 LIBERO-PRO trials**, AirDive solved **6,082 (76.025%)**. Success ranged from **60.30%** on object changes to **91.65%** on language changes. In 501 trials the hand never moved 1 mm. First-motion P95 across the other 7,499 trials was **686.61 ms**.
+
+[Explore 160 task combinations](https://modaxiansheng.github.io/AirDive/#pro-run) · [Check the four tables and rebuild the schedule](docs/pro.md)
+
 ## Start here
 
 The core package needs Python 3.10 or newer. Use a separate Python 3.11+ environment for the Qwen3.5 ranking worker. The following commands inspect the published trial data and preview a run without loading a simulator or model.
@@ -25,6 +30,7 @@ The core package needs Python 3.10 or newer. Use a separate Python 3.11+ environ
 git clone https://github.com/modaxiansheng/AirDive.git
 cd AirDive
 python -m scripts.base_report
+python -m scripts.pro_report
 python -m scripts.plus_report
 python -m scripts.base_schedule
 python -m scripts.report --check

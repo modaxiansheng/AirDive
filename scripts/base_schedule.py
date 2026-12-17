@@ -1,4 +1,4 @@
-"""Rebuild the published 7-way LIBERO Base schedule without simulator imports."""
+"""Rebuild the published 7-way LIBERO Base and PRO schedules without simulator imports."""
 from __future__ import annotations
 
 import argparse
@@ -26,22 +26,30 @@ STAGES = {"base200": ("base200", "overlap"), "wait200": ("base200", "wait"),
           "base1800": ("base1800", "overlap")}
 
 
-def schedule():
+PRO_STAGES = {"pro800": ("pro800", "overlap"), "pro7200": ("pro7200", "overlap")}
+PRO_SHA = "f85b7bacfe98d4ee0a0ffa14d6067f725077def3bfd1e125931edc318cf64099"
+
+
+def schedule(pro=False):
     pilot = range(8, 13)
     stages = {"base200": pilot, "base1800": [e for e in range(50) if e not in pilot]}
+    names = SUITES
+    if pro:
+        stages = dict(zip(PRO_STAGES, stages.values()))
+        names = [s + "_" + a for s in SUITES for a in ("object", "swap", "task", "lan")]
     manifests = {}
     for name, states in stages.items():
         workers = [[] for _ in range(7)]
         for k, episode in enumerate(states):
-            rows = [dict(suite=s, variant="base", task=t, episode=episode, seed=2026)
-                    for s in SUITES for t in range(10)]
+            rows = [dict(suite=s, variant="pro" if pro else "base", task=t, episode=episode, seed=2026)
+                    for s in names for t in range(10)]
             random.Random(20261218 + episode).shuffle(rows)
             for i, row in enumerate(rows):
                 workers[(k * len(rows) + i) % 7].append(row)
         for i, batch in enumerate(workers):
             manifests[name, i] = "".join(json.dumps(j, separators=(",", ":")) + "\n"
                                          for j in batch).encode()
-    check(sha256(b"".join(manifests.values())).hexdigest() == SCHEDULE_SHA,
+    check(sha256(b"".join(manifests.values())).hexdigest() == (PRO_SHA if pro else SCHEDULE_SHA),
           "Roster bytes differ from the original manifests")
     return manifests
 
@@ -98,7 +106,7 @@ def environment(device):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--stage", choices=STAGES)
+    cli.add_argument("--stage", choices=STAGES | PRO_STAGES)
     cli.add_argument("--shard", type=int, choices=range(7))
     cli.add_argument("--run", action="store_true", help="Run the selected shard using local assets")
     cli.add_argument("--device", help="One allocated CUDA device, as visible to the ranker")
@@ -106,7 +114,11 @@ def main():
     cli.add_argument("--weights", type=Path, help="Local Qwen3.5-4B directory")
     cli.add_argument("--output", type=Path, help="New directory for this shard")
     args = cli.parse_args()
-    manifests = verify()
+    if args.stage in PRO_STAGES:
+        from scripts.pro_report import verify as verify_pro
+        _, manifests = verify_pro()
+    else:
+        manifests = verify()
     if args.stage is None and args.shard is None and not args.run:
         print("Verified 14 manifests, both public dispatch signatures and 2,200 table rows.")
         for mode in CODE_SHA:
@@ -114,7 +126,7 @@ def main():
         return
     if args.stage is None or args.shard is None:
         cli.error("select both --stage and --shard")
-    name, mode = STAGES[args.stage]
+    name, mode = (STAGES | PRO_STAGES)[args.stage]
     data = manifests[name, args.shard]
     if not args.run:
         sys.stdout.buffer.write(data)

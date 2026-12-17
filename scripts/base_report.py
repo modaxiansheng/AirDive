@@ -29,12 +29,12 @@ def check(ok, message):
         raise ValueError(message)
 
 
-def job(row):
+def job(row, variant="base"):
     return dict(suite=row["suite"], task=row["task"], episode=row["episode"],
-                seed=row["seed"], variant="base")
+                seed=row["seed"], variant=variant)
 
 
-def parse(row):
+def parse(row, *, axis=None):
     r = dict(row)
     for k in ("task", "episode", "seed", "success", "model_selected", "steps",
               "budget", "holds", "cleared_view"):
@@ -49,11 +49,16 @@ def parse(row):
             continue
         r[k] = float(r[k])
         check(math.isfinite(r[k]) and r[k] >= 0, f"Invalid {k}")
-    check(r["seed"] == 2026 and r["suite"] in SUITES, "Wrong input")
-    check(0 <= r["holds"] <= r["steps"] <= r["budget"] == BUDGET[r["suite"]],
+    family = r["suite"]
+    if axis is not None:
+        family, _, suffix = family.rpartition("_")
+        check(axis in ("lan", "object", "swap", "task") and suffix == axis, "Wrong axis")
+    check(r["seed"] == 2026 and family in SUITES, "Wrong input")
+    check(0 <= r["holds"] <= r["steps"] <= r["budget"] == BUDGET[family],
           "Wrong step budget")
     check(0 <= r["task"] < 10 and 0 <= r["episode"] < 50, "Task or state outside roster")
-    key = hashlib.sha256(json.dumps(job(r), sort_keys=True).encode()).hexdigest()[:16]
+    payload = job(r, "base" if axis is None else "pro")
+    key = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:16]
     check(r["id"] == key, "Job digest mismatch")
     check(r["policy_s"] <= r["episode_s"] and
           max(r["model_ready_ms"], r["control_end_ms"]) <= 1000*r["policy_s"] + .05,
