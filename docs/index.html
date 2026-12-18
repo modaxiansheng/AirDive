@@ -21,11 +21,14 @@
 <script src="records.js" defer></script>
 <script src="arm.js" defer></script>
 <script src="site.js" defer></script>
+<link rel="stylesheet" href="checkpoint.css">
+<script src="checkpoint-data.js" defer></script>
+<script src="checkpoint.js" defer></script>
 </head>
 <body>
 <header class="wrap">
 <a href="#top" class="brand" aria-label="AirDive home"><svg viewBox="0 0 52 40" aria-hidden="true" width="44" height="34" fill="currentColor"><path d="M1 37 21 3h10L11 37zm15 0L33 8l5 9-12 20z"/><circle cx="40" cy="31" r="7" fill="#f15d35"/></svg>AirDive</a>
-<nav aria-label="Sections"><a href="#method">Method</a><a href="#timing">Timeline</a><a href="#base-run">Results</a><a href="#models">Models</a></nav>
+<nav aria-label="Sections"><a href="#method">Method</a><a href="#timing">Timeline</a><a href="#checkpoint">Results</a><a href="#models">Models</a></nav>
 <a href="https://github.com/modaxiansheng/AirDive" class="git"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .6a11.6 11.6 0 0 0-3.67 22.61c.58.1.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.73.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.78 2.71 1.27 3.37.97.1-.75.4-1.26.73-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.3 1.2-3.12-.12-.29-.52-1.47.11-3.08 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.81 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.61.24 2.79.12 3.08.74.82 1.18 1.85 1.18 3.12 0 4.45-2.71 5.43-5.3 5.72.42.36.79 1.07.79 2.16v3.17c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .6Z"/></svg>GitHub ↗</a>
 </header>
 <main id="top">
@@ -35,7 +38,7 @@
 <h1>AirDive<span>.</span></h1>
 <h2>Start moving while<br>the model thinks.</h2>
 <p>AirDive uses depth and language to guide the first reach. A frozen model runs in parallel. The controller checks the plan before contact.</p>
-<div class="actions"><a href="#base-run" class="button">Explore the trials <span>↓</span></a><a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/docs/setup.md">Run locally ↗</a></div>
+<div class="actions"><a href="#checkpoint" class="button">Explore the trials <span>↓</span></a><a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/docs/setup.md">Run locally ↗</a></div>
 </div>
 <div class="stage">
 <div class="cap"><span class="mono"><b>01</b> / PICK &amp; PLACE</span><span class="mono">ILLUSTRATION</span></div>
@@ -48,9 +51,9 @@
 </section>
 <div class="band">
 <div class="wrap metrics">
-<div><div class="mono">LIBERO BASE &nbsp; / &nbsp; ALL 40 TASKS</div><strong>92.15<span>%</span></strong><p>1,843 successes in 2,000 trials</p></div>
-<div><div class="mono">FIRST MOTION &nbsp; / &nbsp; P95</div><strong>408.07<span> ms</span></strong><p>1,983 trials reached 1 mm</p></div>
-<div><div class="mono">START ≤100 MS &amp; SUCCEED</div><strong>81.2<span>%</span></strong><p>1,624 of 2,000 trials</p></div>
+<div><div class="mono">LIBERO BASE &nbsp; / &nbsp; POSE</div><strong>92.20<span>%</span></strong><p>1,844 successes in 2,000 trials</p></div>
+<div><div class="mono">FIRST MOTION &nbsp; / &nbsp; P95</div><strong>73.36<span> ms</span></strong><p>1,999 trials reached 1 mm</p></div>
+<div><div class="mono">START ≤100 MS &amp; SUCCEED</div><strong>90.15<span>%</span></strong><p>1,803 of 2,000 trials</p></div>
 </div>
 </div>
 <section class="wrap section" id="method">
@@ -76,6 +79,17 @@
 <p id="explanation"></p>
 </div>
 <p class="note">This CPU pilot covers 8 Base and 16 PRO pairs. Waiting succeeded in <b>11/24</b> trials and early execution in <b>18/24</b>. The 18 early successes used geometric decisions. Median decision time fell from 8.19 s to 0.94 s. First-motion P95 rose from 45.22 ms to 76.13 ms. Some motions only cleared the camera. The main GPU batch above is separate. <a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/evaluation.md#paired-libero-execution">Protocol ↗</a></p>
+</section>
+<section class="wrap section" id="checkpoint" aria-labelledby="checkpoint-title">
+  <div class="eyebrow"><i aria-hidden="true"></i> RESULTS &nbsp; / &nbsp; BENCHMARKS</div>
+  <div class="head">
+    <h2 id="checkpoint-title">Seven benchmarks at a glance</h2>
+    <span class="mono" id="cp-date"></span>
+  </div>
+  <p class="lead">Each run uses its own controller version and trial set. Select a row to inspect the protocol. The detailed explorers below include earlier runs. <a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/checkpoint.md">Protocols and trial data ↗</a></p>
+  <div id="cp-panel">
+    <noscript>Enable JavaScript to compare runs.</noscript>
+  </div>
 </section>
 <section class="wrap section" id="base-run"></section>
 <div class="wrap">

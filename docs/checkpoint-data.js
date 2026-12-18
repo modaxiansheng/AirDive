@@ -1,0 +1,96 @@
+window.AIRDIVE_CHECKPOINT = {
+  "as_of": "2026-12-18",
+  "rows": [
+    {
+      "id": "base",
+      "name": "LIBERO Base",
+      "label": "40 tasks × 50 episodes",
+      "version": "Pose",
+      "wins": 1844,
+      "scored": 2000,
+      "planned": 2000,
+      "p95_ms": 73.36,
+      "target": 92,
+      "status": "met",
+      "note": "The 100 ms P95 goal also passed. One trial had no motion. The run includes 200 development cases."
+    },
+    {
+      "id": "pro",
+      "name": "LIBERO-PRO",
+      "label": "Four axes · states 0–34",
+      "version": "Joint",
+      "wins": 4544,
+      "scored": 5600,
+      "planned": 8000,
+      "p95_ms": 423.76,
+      "target": 80,
+      "status": "provisional",
+      "note": "Intermediate paired subset. The earlier full run scored 6,082/8,000. Object changes remain the hardest axis."
+    },
+    {
+      "id": "plus",
+      "name": "LIBERO-Plus",
+      "label": "40 tasks × 7 changes",
+      "version": "Q4 · second panel",
+      "wins": 223,
+      "scored": 280,
+      "planned": 280,
+      "p95_ms": 864.3,
+      "target": 75,
+      "status": "met",
+      "note": "The first panel scored 227/280. The two panels share 240 source states. The separate joint version scored 151/262 before stopping."
+    },
+    {
+      "id": "libero90",
+      "name": "LIBERO-90",
+      "label": "90 tasks × 50 episodes",
+      "version": "Full roster",
+      "wins": 1341,
+      "scored": 4500,
+      "planned": 4500,
+      "p95_ms": 480.06,
+      "target": null,
+      "status": "below",
+      "note": "2,517 episodes had no measured first motion. P95 covers the moving subset only."
+    },
+    {
+      "id": "robotwin",
+      "name": "RoboTwin 2.0",
+      "label": "Randomized · 50 tasks",
+      "version": "Stopped",
+      "wins": 39,
+      "scored": 225,
+      "planned": 250,
+      "p95_ms": null,
+      "target": null,
+      "status": "below",
+      "note": "329 candidates screened. 50 expert rejections and 54 technical exceptions excluded. 25 valid outcomes still missing."
+    },
+    {
+      "id": "casa",
+      "name": "RoboCasa365",
+      "label": "Target50 · 5 seeds",
+      "version": "Target kitchens",
+      "wins": 0,
+      "scored": 250,
+      "planned": 250,
+      "p95_ms": null,
+      "target": null,
+      "status": "below",
+      "note": "Internal Target50 protocol. All 250 attempts failed. Results from later drawer development runs are excluded."
+    },
+    {
+      "id": "dojo",
+      "name": "RoboDojo",
+      "label": "54 configurations · partial",
+      "version": "Four rounds · stopped",
+      "wins": 210,
+      "scored": 3924,
+      "planned": 6300,
+      "p95_ms": null,
+      "target": null,
+      "status": "below",
+      "note": "Pooled binary outcomes. 31 technical exceptions and 2,345 pending trials excluded. This is not the five-dimension score."
+    }
+  ]
+};

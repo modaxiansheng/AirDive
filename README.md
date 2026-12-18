@@ -14,13 +14,27 @@
 
 **How much can a robot do before its model replies?** AirDive uses calibrated RGB-D to estimate a reachable point while a frozen model processes the instruction. The gripper can approach with open fingers, then check the plan before contact. When the scene is ambiguous, the controller can wait.
 
-AirDive completed **1,843 of 2,000 LIBERO Base trials (92.15%)** across 40 tasks. The hand moved at least 1 mm in 1,983 trials. Median first motion was **58.36 ms** and P95 was **408.07 ms**. In 1,624 trials the hand moved within 100 ms and the task ultimately succeeded.
+## Seven benchmarks · 18 December 2026
 
-[Explore all 40 tasks](https://modaxiansheng.github.io/AirDive/#base-run) · [Read the protocol](docs/base.md) · [Download the 2,000 records](results/base-2000.csv)
+**The Base pose controller completed 1,844/2,000 trials.** First-motion P95 fell from 408.07 to 73.36 ms. It moved within 100 ms and ultimately succeeded in 1,803 trials. A move to clear the view can count toward that figure. Only 1,168 trials progressed toward a task waypoint within 100 ms and finished successfully.
 
-Across **8,000 LIBERO-PRO trials**, AirDive solved **6,082 (76.025%)**. Success ranged from **60.30%** on object changes to **91.65%** on language changes. In 501 trials the hand never moved 1 mm. First-motion P95 across the other 7,499 trials was **686.61 ms**.
+| Benchmark | Run | Success | Scope and decision |
+|---|---|---:|---|
+| [LIBERO Base](docs/joint-libero.md) | Pose | **92.20%** · 1,844/2,000 | Both goals met, including P95 ≤100 ms |
+| [LIBERO-Plus](docs/plus-panels.md) | Q4 development / second panel | **81.07%** · 227/280 and **79.64%** · 223/280 | Both stratified panels clear 75%. They share 240 source states |
+| [LIBERO-PRO](results/checkpoint/pro-joint.csv) | Joint | **81.14%** · 4,544/5,600 | Provisional. 70% of the 8,000-trial roster |
+| [LIBERO-90](results/checkpoint/libero-90.csv) | Full roster | 29.80% · 1,341/4,500 | 2,517 trials without measured motion |
+| [RoboTwin 2.0](results/checkpoint/robotwin-random.csv) | Randomized | 17.33% · 39/225 | Stopped after screening 329 candidates. Target was 250 valid outcomes |
+| [RoboCasa365](results/checkpoint/robocasa-target50.csv) | Target50 | 0.00% · 0/250 | Internal target kitchens, five seeds per task |
+| [RoboDojo](results/checkpoint/robodojo-by-config.csv) | Four rounds | 5.35% · 210/3,924 | Stopped. Pooled partial result across 54 configurations |
 
-[Explore 160 task combinations](https://modaxiansheng.github.io/AirDive/#pro-run) · [Check the four tables and rebuild the schedule](docs/pro.md)
+These runs use different controller versions. The joint controller reached 190/200 on the Base pilot with a 101.70 ms first-motion P95. On Plus, it succeeded in 151/262 scored trials. **No single version has cleared all three goals.** The last four benchmarks have no preset success threshold.
+
+[Interactive results](https://modaxiansheng.github.io/AirDive/#checkpoint) · [Protocols, paired tests and limitations](docs/checkpoint.md) · [Download the tables](results/checkpoint) · [Model files and hashes](docs/models.md)
+
+### What happens when the target changes position?
+
+On six carton layouts, both proximity and a frozen visual model succeeded six times. After exchanging the carton positions in simulation, proximity succeeded **0/6** and the order-checked model succeeded **6/6**. The model paid for that robustness with a median selection time of 7.10 s on CPU. This [small diagnostic](docs/checkpoint.md#carton-position-test) is separate from benchmark scores.
 
 ## Start here
 
@@ -29,6 +43,8 @@ The core package needs Python 3.10 or newer. Use a separate Python 3.11+ environ
 ```bash
 git clone https://github.com/modaxiansheng/AirDive.git
 cd AirDive
+python -m scripts.checkpoint_report
+python -m scripts.plus_panels
 python -m scripts.base_report
 python -m scripts.pro_report
 python -m scripts.plus_report
@@ -86,7 +102,9 @@ The [Base GPU schedule](docs/base.md#rebuild-the-gpu-schedule) reproduces the or
 
 The experimental [RoboTwin wrist recovery](scripts/twin_clearance.py), [RoboCasa surface contact](scripts/kitchen_surface.py) and [RoboDojo transfer](scripts/dojo_transfer.py) controllers have separate schedules. The table below retains the original published batches.
 
-## Results
+## Earlier reference runs
+
+The [Base task explorer](https://modaxiansheng.github.io/AirDive/#base-run) covers the initial 1,843/2,000 run. The [full PRO run](docs/pro.md) scored 6,082/8,000 (76.025%). Its [160 task and perturbation combinations](https://modaxiansheng.github.io/AirDive/#pro-run) are available for comparison with the newer paired subset.
 
 ### LIBERO Base · 50 initial states per task
 
