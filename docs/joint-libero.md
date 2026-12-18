@@ -6,6 +6,7 @@
 | `joint` | Both Base stages and `pro800`, `pro7200` | The same policy on both suites, with geometry-based recovery, including drawer operations. |
 | `reuse` | Both Base and PRO stages | Experimental. Reuse geometry from the drawer preview once, before any simulation step. Preserve the Joint ranking and timing rules. |
 | `ready` | Both Base and PRO stages | Experimental. If the ranker is still pending after visual checks, try the registered skills in order without spending simulation steps on neutral holds. |
+| `reuse-ready` | Both Base and PRO stages | Experimental. Combine single-use drawer geometry with the dispatch rule from `ready`. |
 
 The [earlier Base run](base.md) uses the original overlap dispatch alone. Keep each run separate. Controller development used examples from the benchmark. The stages identify input rosters and do not imply that every stage has been evaluated.
 
@@ -40,6 +41,36 @@ Run `python scripts/verify_frame_reuse.py --check-svg` to check the table inputs
 Use `--mode ready` with a fresh output directory for a separate experiment. When a unique visual match is unavailable, the controller checks the ranker once at dispatch. It records `ranked` if the reply is ready and `fixed_pending` otherwise. Each skill still checks its own preconditions. A late reply cannot reorder an ongoing action. A rejected action that has already moved the arm still stops dispatch.
 
 `control_end_ms` records the end of the control loop. The launcher waits for the one outstanding response before closing the episode. `post_control_wait_ms` includes this wait and worker cleanup. `full_s` includes both. A broken planner remains an error. A complete reply that arrived too late stays in `shadow_model`. This option does not bound the network request or guarantee lower wall time. The historical Base and PRO results predate this mode.
+
+## Combining reuse and immediate dispatch
+
+We reset the simulator again for both controllers on the same 15 development starts. A ran Joint. B ran `--mode reuse-ready`. Both used the same frozen worker. We alternated which controller ran first. First-motion P95 fell from **167.30 to 74.75 ms**. P95 time to advance 1 mm toward a task target fell from 167.31 to 74.76 ms. Both controllers succeeded on the same 14 starts. The full Base result is unchanged.
+
+![First motion for each paired reset with geometry reuse and immediate dispatch](frame-combined.svg)
+
+| Subset | Pairs | A → B first-motion P95 (ms) | A → B moved by 100 ms and succeeded | Median paired change in episode time (ms) |
+|---|---:|---:|---:|---:|
+| All | 15 | 167.30 → 74.75 | 5 → 14 | −57.61 |
+| Both warm | 14 | 167.59 → 73.27 | 4 → 13 | −55.84 |
+| A first | 8 | 164.47 → 75.66 | 3 → 7 | −183.88 |
+| B first | 7 | 169.60 → 72.00 | 2 → 7 | +14.80 |
+
+B used the preview on five Goal 3 starts and skipped two neutral holds on each of five Goal 5 starts. Both sides sent 15 live model requests. A used five rankings. B dispatched with ten unique visual matches and five fixed orders while the model was pending. All first targets matched. After removing holds, command sequences still differed on all five Goal 5 starts. Episode time changed in opposite directions across the two run orders. We cannot infer a consistent speedup for the whole episode or a benefit from model ranking here.
+
+The [combined rows](../results/frame-combined.csv) and [reuse-only rows](../results/frame-reuse.csv) come from independent runs on overlapping inputs. Each comparison uses its own A timing. Run `python scripts/verify_frame_combined.py --check-svg` to check the input and trajectory fingerprints, recompute the summary, and compare the plot. Use `--json` for the full breakdown or `--write-svg` to rebuild the figure. These summaries omit the raw simulator frames and weights.
+
+### Repeat the paired experiment
+
+Use the same local simulator and frozen model setup described below. The first command prints all 30 launches offline. The second runs them in a fresh directory using one worker.
+
+```sh
+python -m scripts.joint_libero --paired
+python -m scripts.joint_libero --paired --run \
+  --device 0 --python /path/to/model-env/bin/python \
+  --weights /path/to/Qwen3.5-4B --output runs/paired-goal
+```
+
+The launcher alternates AB and BA for Goal 0, 3 and 5 within each initial state from 8 through 12. Each arm has its own reset, a 300-step budget and one new request. The first run uses a cold worker. The remaining 29 reuse that worker. The launcher compares the instruction, settled state, camera input and starting hand position. A mismatch writes an unmatched record and stops. Keep the new timings separate from the published rows. The included tests check the execution order against the CSV.
 
 ## Reproduction
 

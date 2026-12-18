@@ -1,6 +1,8 @@
 """Compare complete matched live runs. All times include waiting and simulator feedback."""
 import json
 import math
+from hashlib import sha256
+import struct
 
 COLUMNS=['step','native_start_ms','feedback_ms','x_m','y_m','z_m','delta_mm','net_mm','path_mm','first_target_gain_mm','phase']
 
@@ -14,7 +16,7 @@ def close(a,b,tol=1e-6):
 def check_ready(r):
     """Validate the dispatch and clock boundaries of the optional ready mode."""
     require(r['ready_only'] is True and r['holds'] == 0, 'unexpected-hold')
-    require(r.get('mode', 'ready') == 'ready', 'mode-mismatch')
+    require(r.get('mode', 'ready') in ('ready', 'reuse-ready'), 'mode-mismatch')
     wait = r['post_control_wait_ms']
     require(wait >= 0 and close(r['control_end_ms'] + wait, r['policy_s'] * 1000), 'response-tail')
     require(0 <= r['request_start_ms'] <= r['model_ready_ms'] <= r['policy_s'] * 1000, 'model-clock')
@@ -43,14 +45,68 @@ def check_ready(r):
     require(attempts == order[:len(attempts)], 'attempt-order')
 
 
+def check_reuse(r):
+    """A preview can be consumed only after a matching zero-step preview was saved."""
+    cache = r.get("drawer_cache")
+    require(isinstance(cache, dict), "missing-reuse-counters")
+    allowed = {"preview_saved", "preview_consumed", "bypass", "bypass_after_change"}
+    allowed.update(prefix + key for prefix in ("computed_", "reused_")
+                   for key in ("_scene", "handles", "locate"))
+    require(all(key in allowed and type(value) is int and value >= 0
+                for key, value in cache.items()), "invalid-reuse-counters")
+    require(cache.get("preview_consumed", 0) <= min(1, cache.get("preview_saved", 0)),
+            "unmatched-preview")
+    require(r.get("ready_only") is (r["mode"] == "reuse-ready"), "dispatch-mode")
+
+
+def check_combined_record(r):
+    """Bind the one observed gate, live request and native commands to the trace."""
+    require(r.get('requests') == [sha256(r['instruction'].encode()).hexdigest()], 'single-request')
+    checks = r.get('ready_checks')
+    gated = r['decision'] in ('ranked', 'fixed_pending')
+    require(isinstance(checks, list) and len(checks) == int(gated), 'gate-count')
+    if gated:
+        event = checks[0]
+        require(event['ready'] is r['model_used_for_dispatch']
+                and 0 <= event['at_ms'] <= r['decision_ms'], 'gate-decision')
+        if event['ready']:
+            require(r['model_ready_ms'] <= event['at_ms'] + .001, 'premature-result')
+    model = r['model'] or r['shadow_model']
+    scores = model.get('scores', {})
+    require(set(scores) == set('ABCD') and all(0 <= x <= 1 for x in scores.values())
+            and abs(sum(scores.values()) - 1) < .0001, 'scores')
+    require(0 < model['model_ms'] <= model['request_ms'] + .2
+            and 0 < model['request_ms'] <= r['model_ready_ms'] - r['request_start_ms'] + .2,
+            'request-clock')
+    cmds, feedback = r['native_commands'], r['gripper_done']
+    require(len(cmds) == len(feedback) == r['steps'], 'native-count')
+    digest = sha256()
+    for i, (cmd, ack) in enumerate(zip(cmds, feedback)):
+        dtype, shape, payload = cmd
+        require(dtype in ('<f4', '<f8') and shape == [7], 'command-format')
+        data = bytes.fromhex(payload)
+        require(len(data) == (28 if dtype == '<f4' else 56), 'command-size')
+        vec = struct.unpack('<7f' if dtype == '<f4' else '<7d', data)
+        require(all(abs(v) <= 1.000001 for v in vec), 'command-range')
+        digest.update(data)
+        require(len(ack) == 3 and all(math.isfinite(v) for v in ack[:2])
+                and type(ack[2]) is bool and (not ack[2] or i + 1 == r['steps']), 'terminal-order')
+    require(digest.hexdigest() == r['native_sha'], 'command-digest')
+    require(bool(feedback and feedback[-1][2]) is r['result']['success'], 'native-outcome')
+
+
 def read_result(raw,job,*,replay=False):
     r=json.loads(raw)
     require(r.get('job')==job,'different-job')
     if 'error' in r:
         return {'status':'runtime_error'}
     require(r['model_ran'] and r['registry']=='transfer' and r['dispatch']=='overlap','wrong-policy')
-    if r.get('mode') == 'ready' or r.get('ready_only') or r.get('decision') == 'fixed_pending':
+    if r.get('mode') in ('reuse', 'reuse-ready'):
+        check_reuse(r)
+    if r.get('mode') in ('ready', 'reuse-ready') or r.get('ready_only') or r.get('decision') == 'fixed_pending':
         check_ready(r)
+    if r.get('mode') == 'reuse-ready':
+        check_combined_record(r)
     model=r['model'] if r['model_used_for_dispatch'] else r['shadow_model']
     require(model['model_ms']>0 and model['request_ms']>0 and bool(model.get('offline'))==replay and r['online'] is (not replay),'request-provenance')
     trace=r['trace']

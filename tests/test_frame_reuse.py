@@ -109,3 +109,30 @@ def test_immutable_preview_and_invalidation(change):
         assert fixtures.drawer(obs, real, text)
         assert search.call_count == (1 if change == "nothing" else 2)
     assert record["drawer_cache"].get("preview_consumed", 0) == int(change == "nothing")
+
+
+def test_combined_dispatch_restores_both_patches():
+    from airdive_joint.runner import snapshot
+    from airdive_joint.physical import check_reuse
+
+    original = snapshot._episode
+    with policy("reuse-ready", dict(events=[], checkpoint={})):
+        assert snapshot._episode.func is original
+        assert snapshot._episode.keywords == {"ready_only": True}
+    assert snapshot._episode is original
+    assert roster("reuse-ready", "base200", 2) == roster("joint", "base200", 2)
+    actual, row = preview_and_move("reuse-ready")
+    assert actual == preview_and_move("joint")[0]
+    check_reuse(dict(row, mode="reuse-ready", ready_only=True))
+    with pytest.raises(ValueError, match="dispatch-mode"):
+        check_reuse(dict(row, mode="reuse-ready", ready_only=False))
+
+
+@pytest.mark.parametrize("counters", [None, {"preview_consumed": 1},
+                                      {"preview_saved": 2, "preview_consumed": 2},
+                                      {"bypass": -1}, {"bypass": True}, {"unverified": 4}])
+def test_reuse_receipts_reject_bad_counters(counters):
+    from airdive_joint.physical import check_reuse
+
+    with pytest.raises(ValueError):
+        check_reuse(dict(mode="reuse", ready_only=False, drawer_cache=counters))

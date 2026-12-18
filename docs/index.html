@@ -133,7 +133,24 @@
 <section class="wrap section" id="frame-reuse" aria-labelledby="fr-title">
   <div class="eyebrow"><i aria-hidden="true"></i> MEASURED &nbsp; / &nbsp; 15 MATCHED STARTS</div>
   <div class="head"><h2 id="fr-title">Can the robot use what it just saw?</h2><a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/docs/joint-libero.md#when-the-preview-already-found-the-handle">Method &amp; data ↗</a></div>
-  <div class="fr-grid">
+  <div class="fr-switch" role="radiogroup" aria-label="Choose a paired experiment">
+    <input type="radio" name="fr-study" id="fr-combo" aria-controls="fr-together" checked>
+    <label for="fr-combo">Reuse + immediate dispatch</label>
+    <input type="radio" name="fr-study" id="fr-single" aria-controls="fr-alone">
+    <label for="fr-single">Reuse only</label>
+  </div>
+  <div class="fr-grid" id="fr-together">
+    <div>
+      <p class="lead">Reuse the drawer preview. If the ranker is still busy, try the skills in their fixed order. Each skill checks the scene before moving.</p>
+      <div class="fr-stat"><b>167 → 75</b><span>ms to first motion at P95<br>14/15 solved in both runs</span></div>
+      <details name="fr-pair" open><summary>5 → 14 moved by 100 ms and succeeded</summary><p>Five gains came from reusing the preview on Goal 3. Four came from skipping the wait on Goal 5. Goal 0 was already fast.</p></details>
+      <details name="fr-pair"><summary>Did the model decide?</summary><p>Each controller sent 15 live requests. The original used five rankings. The combined controller used ten visual matches and five fixed orders. No ranking arrived in time for those five decisions.</p></details>
+      <details name="fr-pair"><summary>What changed after the first move?</summary><p>The first targets matched on all 15 starts. Even after removing holds, commands differed on all five Goal 5 starts. The time to finish varied with run order.</p></details>
+      <p class="note">Three development tasks, tested twice on the same starts. Each experiment has its own control run. <a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/joint-libero.md#combining-reuse-and-immediate-dispatch">Audit the pairs ↗</a></p>
+    </div>
+    <a class="fr-chart" href="frame-combined.svg" aria-label="Open the combined first-motion chart"><img width="1200" height="936" loading="lazy" src="frame-combined.svg" alt="All 15 starts in the combined run moved within 100 ms. One failed later on Goal 5."></a>
+  </div>
+  <div class="fr-grid" id="fr-alone">
     <div>
       <p class="lead">Before the arm moves, the drawer skill can reuse its preview of the handle and bowl. The first step expires that preview.</p>
       <div class="fr-stat"><b>5 → 10</b><span>of 15 moved within 100 ms<br>and eventually succeeded</span></div>

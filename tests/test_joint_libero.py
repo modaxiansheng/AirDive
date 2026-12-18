@@ -79,6 +79,7 @@ class ReadyTraceTests(unittest.TestCase):
                    dispatch_order=["groceries", "bowls", "fixtures", "compound"],
                    attempted=["fixtures", "groceries"], probe={"withdrawn": "fixtures"})
         check_ready(row)
+        check_ready(dict(row, mode="reuse-ready"))
         for key, bad in (("holds", 1), ("mode", "joint"), ("dispatch_order", ["bowls"]),
                          ("post_control_wait_ms", 0), ("attempted", ["groceries"]),
                          ("model_used_for_dispatch", True), ("model_ready_ms", 110.)):

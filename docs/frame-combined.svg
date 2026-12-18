@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="936" viewBox="0 0 1200 936" role="img" aria-labelledby="title desc">
+<title id="title">Frame reuse + ready-only ranking on paired LIBERO Goal development starts</title>
+<desc id="desc">The dashed line marks 100 ms to first motion. Orange circles show control runs. Mint diamonds show the combined changes. 15/15 inputs matched. Commands matched in 10/15 pairs and in 10/15 after removing holds. Rankings used   5 → 0     •     Requests per setting   15     •     Median paired episode change   -57.6 ms</desc>
+<rect width="1200" height="936" rx="24" fill="#0d161f" />
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="40" y="43" font-size="18" font-weight="700" text-anchor="start" fill="#64e6c1">AIRDIVE   /   LIBERO GOAL   /   DEVELOPMENT SAMPLE</text>
+<text x="1160" y="43" font-size="19" font-weight="400" text-anchor="end" fill="#a9bed0">15 paired starts    /    3 tasks</text>
+<text x="40" y="98" font-size="40" font-weight="700" text-anchor="start" fill="#f0f5fa">Frame reuse + ready-only ranking</text>
+<circle cx="828" cy="84" r="5.5" fill="#ffad68" />
+<text x="844" y="91" font-size="20" font-weight="400" text-anchor="start" fill="#f0f5fa">A  Control</text>
+<path d="M1000 77l7 7-7 7-7-7Z" fill="#64e6c1" />
+<text x="1016" y="91" font-size="20" font-weight="400" text-anchor="start" fill="#f0f5fa">B  Combined</text>
+<rect x="37" y="125" width="1126" height="115" rx="15" fill="#13212d" />
+<line x1="419" y1="146" x2="419" y2="219" stroke="#2c4050" stroke-width="1" />
+<line x1="803" y1="146" x2="803" y2="219" stroke="#2c4050" stroke-width="1" />
+<text x="228" y="163" font-size="20" font-weight="400" text-anchor="middle" fill="#a9bed0">First motion P95 (ms)</text>
+<text x="611" y="163" font-size="20" font-weight="400" text-anchor="middle" fill="#a9bed0">Within 100 ms and successful</text>
+<text x="983" y="163" font-size="20" font-weight="400" text-anchor="middle" fill="#a9bed0">Native success</text>
+<text x="199" y="211" font-size="37" font-weight="700" text-anchor="end" fill="#ffad68">167.30</text>
+<text x="228" y="210" font-size="37" font-weight="400" text-anchor="middle" fill="#a9bed0">→</text>
+<text x="257" y="211" font-size="37" font-weight="700" text-anchor="start" fill="#64e6c1">74.75</text>
+<text x="582" y="211" font-size="37" font-weight="700" text-anchor="end" fill="#ffad68">5/15</text>
+<text x="611" y="210" font-size="37" font-weight="400" text-anchor="middle" fill="#a9bed0">→</text>
+<text x="640" y="211" font-size="37" font-weight="700" text-anchor="start" fill="#64e6c1">14/15</text>
+<text x="954" y="211" font-size="37" font-weight="700" text-anchor="end" fill="#ffad68">14/15</text>
+<text x="983" y="210" font-size="37" font-weight="400" text-anchor="middle" fill="#a9bed0">→</text>
+<text x="1012" y="211" font-size="37" font-weight="700" text-anchor="start" fill="#64e6c1">14/15</text>
+<text x="42" y="283" font-size="18" font-weight="400" text-anchor="start" fill="#a9bed0">Task</text>
+<text x="161" y="283" font-size="18" font-weight="400" text-anchor="middle" fill="#a9bed0">Start</text>
+<text x="1017" y="283" font-size="19" font-weight="400" text-anchor="middle" fill="#a9bed0">Median first motion (ms)</text>
+<text x="221.0" y="283" font-size="18" font-weight="400" text-anchor="middle" fill="#a9bed0">25</text>
+<line x1="221.0" y1="302" x2="221.0" y2="774" stroke="#2c4050" stroke-width="1" />
+<text x="326.5" y="283" font-size="18" font-weight="400" text-anchor="middle" fill="#a9bed0">50</text>
+<line x1="326.5" y1="302" x2="326.5" y2="774" stroke="#2c4050" stroke-width="1" />
+<text x="432.0" y="283" font-size="18" font-weight="400" text-anchor="middle" fill="#a9bed0">75</text>
+<line x1="432.0" y1="302" x2="432.0" y2="774" stroke="#2c4050" stroke-width="1" />
+<text x="537.5" y="283" font-size="18" font-weight="700" text-anchor="middle" fill="#f0f5fa">100 ms</text>
+<line x1="537.5" y1="302" x2="537.5" y2="774" stroke="#a9bdca" stroke-width="2" stroke-dasharray="6 6" />
+<text x="643.0" y="283" font-size="18" font-weight="400" text-anchor="middle" fill="#a9bed0">125</text>
+<line x1="643.0" y1="302" x2="643.0" y2="774" stroke="#2c4050" stroke-width="1" />
+<text x="748.5" y="283" font-size="18" font-weight="400" text-anchor="middle" fill="#a9bed0">150</text>
+<line x1="748.5" y1="302" x2="748.5" y2="774" stroke="#2c4050" stroke-width="1" />
+<text x="854.0" y="283" font-size="18" font-weight="400" text-anchor="middle" fill="#a9bed0">175</text>
+<line x1="854.0" y1="302" x2="854.0" y2="774" stroke="#2c4050" stroke-width="1" />
+<line x1="878" y1="302" x2="878" y2="774" stroke="#2c4050" stroke-width="1" />
+<line x1="40" y1="302" x2="1160" y2="302" stroke="#2c4050" stroke-width="1" />
+<text x="42" y="388" font-size="23" font-weight="700" text-anchor="start" fill="#f0f5fa">Goal 0</text>
+<text x="988" y="376" font-size="27" font-weight="700" text-anchor="end" fill="#ffad68">72.59</text>
+<text x="1017" y="375" font-size="27" font-weight="400" text-anchor="middle" fill="#a9bed0">→</text>
+<text x="1046" y="376" font-size="27" font-weight="700" text-anchor="start" fill="#64e6c1">72.89</text>
+<text x="1017" y="411" font-size="19" font-weight="400" text-anchor="middle" fill="#a9bed0">On time   5/5 → 5/5</text>
+<text x="161" y="331" font-size="18" font-weight="400" text-anchor="middle" fill="#a9bed0">8</text>
+<g data-task="0" data-start="8"><title>Goal 0, start 8. A 76.58 ms, B 76.56 ms. Both succeeded.</title>
+<line x1="438.68" y1="319" x2="438.6" y2="331" stroke="#7995a5" stroke-width="2.5" />
+<circle cx="438.68" cy="319" r="5.5" fill="#ffad68" />
+<path d="M438.6 324l7 7-7 7-7-7Z" fill="#64e6c1" />
+</g>
+<text x="161" y="359" font-size="18" font-weight="400" text-anchor="middle" fill="#a9bed0">9</text>
+<g data-task="0" data-start="9"><title>Goal 0, start 9. A 69.84 ms, B 69.92 ms. Both succeeded.</title>
+<line x1="410.23" y1="347" x2="410.56" y2="359" stroke="#7995a5" stroke-width="2.5" />
+<circle cx="410.23" cy="347" r="5.5" fill="#ffad68" />
+<path d="M410.56 352l7 7-7 7-7-7Z" fill="#64e6c1" />
+</g>
+<text x="161" y="387" font-size="18" font-weight="400" text-anchor="middle" fill="#a9bed0">10</text>
+<g data-task="0" data-start="10"><title>Goal 0, start 10. A 71.27 ms, B 71.38 ms. Both succeeded.</title>
+<line x1="416.24" y1="375" x2="416.71" y2="387" stroke="#7995a5" stroke-width="2.5" />
+<circle cx="416.24" cy="375" r="5.5" fill="#ffad68" />
+<path d="M416.71 380l7 7-7 7-7-7Z" fill="#64e6c1" />
+</g>
+<text x="161" y="415" font-size="18" font-weight="400" text-anchor="middle" fill="#a9bed0">11</text>
+<g data-task="0" data-start="11"><title>Goal 0, start 11. A 74.78 ms, B 72.89 ms. Both succeeded.</title>
+<line x1="431.07" y1="403" x2="423.09" y2="415" stroke="#7995a5" stroke-width="2.5" />
+<circle cx="431.07" cy="403" r="5.5" fill="#ffad68" />
+<path d="M423.09 408l7 7-7 7-7-7Z" fill="#64e6c1" />
+</g>
+<text x="161" y="443" font-size="18" font-weight="400" text-anchor="middle" fill="#a9bed0">12</text>
+<g data-task="0" data-start="12"><title>Goal 0, start 12. A 72.59 ms, B 73.97 ms. Both succeeded.</title>
+<line x1="421.82" y1="431" x2="427.64" y2="443" stroke="#7995a5" stroke-width="2.5" />
+<circle cx="421.82" cy="431" r="5.5" fill="#ffad68" />
+<path d="M427.64 436l7 7-7 7-7-7Z" fill="#64e6c1" />
+</g>
+<line x1="40" y1="459" x2="1160" y2="459" stroke="#2c4050" stroke-width="1" />
+<text x="42" y="545" font-size="23" font-weight="700" text-anchor="start" fill="#f0f5fa">Goal 3</text>
+<text x="988" y="533" font-size="27" font-weight="700" text-anchor="end" fill="#ffad68">165.49</text>
+<text x="1017" y="532" font-size="27" font-weight="400" text-anchor="middle" fill="#a9bed0">→</text>
+<text x="1046" y="533" font-size="27" font-weight="700" text-anchor="start" fill="#64e6c1">50.52</text>
+<text x="1017" y="568" font-size="19" font-weight="400" text-anchor="middle" fill="#f0f5fa">On time   0/5 → 5/5</text>
+<text x="161" y="488" font-size="18" font-weight="400" text-anchor="middle" fill="#a9bed0">8</text>
+<g data-task="3" data-start="8"><title>Goal 3, start 8. A 165.58 ms, B 53.81 ms. Both succeeded.</title>
+<line x1="814.25" y1="476" x2="342.57" y2="488" stroke="#7995a5" stroke-width="2.5" />
+<circle cx="814.25" cy="476" r="5.5" fill="#ffad68" />
+<path d="M342.57 481l7 7-7 7-7-7Z" fill="#64e6c1" />
+</g>
+<text x="161" y="516" font-size="18" font-weight="400" text-anchor="middle" fill="#a9bed0">9</text>
+<g data-task="3" data-start="9"><title>Goal 3, start 9. A 165.49 ms, B 50.52 ms. Both succeeded.</title>
+<line x1="813.86" y1="504" x2="328.68" y2="516" stroke="#7995a5" stroke-width="2.5" />
+<circle cx="813.86" cy="504" r="5.5" fill="#ffad68" />
+<path d="M328.68 509l7 7-7 7-7-7Z" fill="#64e6c1" />
+</g>
+<text x="161" y="544" font-size="18" font-weight="400" text-anchor="middle" fill="#a9bed0">10</text>
+<g data-task="3" data-start="10"><title>Goal 3, start 10. A 171.32 ms, B 48.83 ms. Both succeeded.</title>
+<line x1="838.46" y1="532" x2="321.54" y2="544" stroke="#7995a5" stroke-width="2.5" />
+<circle cx="838.46" cy="532" r="5.5" fill="#ffad68" />
+<path d="M321.54 537l7 7-7 7-7-7Z" fill="#64e6c1" />
+</g>
+<text x="161" y="572" font-size="18" font-weight="400" text-anchor="middle" fill="#a9bed0">11</text>
+<g data-task="3" data-start="11"><title>Goal 3, start 11. A 162.57 ms, B 50.43 ms. Both succeeded.</title>
+<line x1="801.56" y1="560" x2="328.3" y2="572" stroke="#7995a5" stroke-width="2.5" />
+<circle cx="801.56" cy="560" r="5.5" fill="#ffad68" />
+<path d="M328.3 565l7 7-7 7-7-7Z" fill="#64e6c1" />
+</g>
+<text x="161" y="600" font-size="18" font-weight="400" text-anchor="middle" fill="#a9bed0">12</text>
+<g data-task="3" data-start="12"><title>Goal 3, start 12. A 163.26 ms, B 52.41 ms. Both succeeded.</title>
+<line x1="804.45" y1="588" x2="336.65" y2="600" stroke="#7995a5" stroke-width="2.5" />
+<circle cx="804.45" cy="588" r="5.5" fill="#ffad68" />
+<path d="M336.65 593l7 7-7 7-7-7Z" fill="#64e6c1" />
+</g>
+<line x1="40" y1="616" x2="1160" y2="616" stroke="#2c4050" stroke-width="1" />
+<text x="42" y="702" font-size="23" font-weight="700" text-anchor="start" fill="#f0f5fa">Goal 5</text>
+<text x="988" y="690" font-size="27" font-weight="700" text-anchor="end" fill="#ffad68">150.00</text>
+<text x="1017" y="689" font-size="27" font-weight="400" text-anchor="middle" fill="#a9bed0">→</text>
+<text x="1046" y="690" font-size="27" font-weight="700" text-anchor="start" fill="#64e6c1">65.58</text>
+<text x="1017" y="725" font-size="19" font-weight="400" text-anchor="middle" fill="#f0f5fa">On time   0/5 → 4/5</text>
+<text x="161" y="645" font-size="18" font-weight="400" text-anchor="middle" fill="#a9bed0">8*</text>
+<g data-task="5" data-start="8"><title>Goal 5, start 8. A 150.61 ms, B 65.58 ms. Both failed.</title>
+<line x1="751.09" y1="633" x2="392.25" y2="645" stroke="#7995a5" stroke-width="2.5" />
+<circle cx="751.09" cy="633" r="5.5" fill="#ffad68" />
+<path d="M392.25 638l7 7-7 7-7-7Z" fill="#64e6c1" />
+</g>
+<text x="161" y="673" font-size="18" font-weight="400" text-anchor="middle" fill="#a9bed0">9</text>
+<g data-task="5" data-start="9"><title>Goal 5, start 9. A 149.37 ms, B 64.16 ms. Both succeeded.</title>
+<line x1="745.83" y1="661" x2="386.24" y2="673" stroke="#7995a5" stroke-width="2.5" />
+<circle cx="745.83" cy="661" r="5.5" fill="#ffad68" />
+<path d="M386.24 666l7 7-7 7-7-7Z" fill="#64e6c1" />
+</g>
+<text x="161" y="701" font-size="18" font-weight="400" text-anchor="middle" fill="#a9bed0">10</text>
+<g data-task="5" data-start="10"><title>Goal 5, start 10. A 153.61 ms, B 68.03 ms. Both succeeded.</title>
+<line x1="763.75" y1="689" x2="402.6" y2="701" stroke="#7995a5" stroke-width="2.5" />
+<circle cx="763.75" cy="689" r="5.5" fill="#ffad68" />
+<path d="M402.6 694l7 7-7 7-7-7Z" fill="#64e6c1" />
+</g>
+<text x="161" y="729" font-size="18" font-weight="400" text-anchor="middle" fill="#a9bed0">11</text>
+<g data-task="5" data-start="11"><title>Goal 5, start 11. A 148.20 ms, B 64.41 ms. Both succeeded.</title>
+<line x1="740.91" y1="717" x2="387.32" y2="729" stroke="#7995a5" stroke-width="2.5" />
+<circle cx="740.91" cy="717" r="5.5" fill="#ffad68" />
+<path d="M387.32 722l7 7-7 7-7-7Z" fill="#64e6c1" />
+</g>
+<text x="161" y="757" font-size="18" font-weight="400" text-anchor="middle" fill="#a9bed0">12</text>
+<g data-task="5" data-start="12"><title>Goal 5, start 12. A 150.00 ms, B 65.75 ms. Both succeeded.</title>
+<line x1="748.48" y1="745" x2="392.97" y2="757" stroke="#7995a5" stroke-width="2.5" />
+<circle cx="748.48" cy="745" r="5.5" fill="#ffad68" />
+<path d="M392.97 750l7 7-7 7-7-7Z" fill="#64e6c1" />
+</g>
+<line x1="40" y1="773" x2="1160" y2="773" stroke="#2c4050" stroke-width="1" />
+<text x="40" y="817" font-size="22" font-weight="700" text-anchor="start" fill="#f0f5fa">15/15 inputs matched. Commands matched in 10/15 pairs and in 10/15 after removing holds.</text>
+<text x="40" y="856" font-size="19" font-weight="400" text-anchor="start" fill="#a9bed0">Rankings used   5 → 0     •     Requests per setting   15     •     Median paired episode change   -57.6 ms</text>
+<text x="40" y="895" font-size="18" fill="#a9bed0">On time means first motion within 100 ms and eventual success.  * Both runs failed on this start.</text></g></svg>

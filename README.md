@@ -101,6 +101,8 @@ On the A800, waiting for ranking succeeded in **186/200** matched Base trials. O
 
 [Inspect 15 matched starts](https://modaxiansheng.github.io/AirDive/#frame-reuse). Reusing geometry before the first action raised the count of episodes that moved within 100 ms and eventually succeeded from **5 to 10**. All five gains came from one task. Both controllers solved 14/15 starts. [Code, timing and limitations](docs/joint-libero.md#when-the-preview-already-found-the-handle) · [30 rows](results/frame-reuse.csv)
 
+[Combine reuse and immediate dispatch](docs/joint-libero.md#combining-reuse-and-immediate-dispatch). On a fresh run of the same 15 development starts, first-motion P95 fell from **167.30 to 74.75 ms**. Both controllers solved the same 14 starts. The combined mode used zero model rankings despite sending 15 requests. The 2,000-episode Base result is unchanged. [Inspect the paired rows](results/frame-combined.csv).
+
 ### CPU pilot
 
 ![A CPU trial with the same initial state. Waiting consumed 158 of 220 steps. Early execution succeeded in 144 steps.](docs/timing.svg)

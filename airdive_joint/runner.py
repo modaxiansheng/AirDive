@@ -1,6 +1,7 @@
 """One paced episode. Run one simulator at a time per process."""
 from contextlib import ExitStack, contextmanager
 from functools import partial
+from time import perf_counter
 from hashlib import sha256
 from unittest.mock import patch
 
@@ -26,21 +27,21 @@ def policy(mode, record):
             for module in (telemetry, snapshot, reach, reach.first):
                 stack.enter_context(patch.object(module, "original", baseline))
             stack.enter_context(patch.object(snapshot, "_episode", baseline.episode))
-        elif mode in ("joint", "ready", "reuse"):
-            if mode == "ready":
+        elif mode in ("joint", "ready", "reuse", "reuse-ready"):
+            if mode in ("ready", "reuse-ready"):
                 dispatch = partial(snapshot._episode, ready_only=True)
                 stack.enter_context(patch.object(snapshot, "_episode", dispatch))
             stack.enter_context(integrated(True, record))
             stack.enter_context(revision.use(True))
             stack.enter_context(joint.apply(True, record))
-            if mode == "reuse":
+            if mode in ("reuse", "reuse-ready"):
                 stack.enter_context(cached_drawer(record))
         else:
             raise ValueError("unknown controller")
         yield
 
 
-def episode(job, planner, mode):
+def episode(job, planner, mode, *, audit_request=False):
     if not __debug__:
         raise RuntimeError("run with assertions enabled")
     if (type(planner) is not Planner or planner.proc.poll() is not None
@@ -51,7 +52,36 @@ def episode(job, planner, mode):
     reset = libero.Libero.reset
     logs, trace = [], []
 
+    starts, checks, requests = [], [], []
+    predict = planner.predict
+    choose = snapshot.original._choose_order
+
+    def once(text):
+        if requests or planner.proc.poll() is not None:
+            raise RuntimeError("expected a single live request")
+        requests.append(sha256(text.encode()).hexdigest())
+        return predict(text)
+
+    def observe_choice(future, require_reply):
+        if checks or require_reply:
+            raise RuntimeError("unexpected ordering gate")
+
+        class Watch:
+            def done(self):
+                ready = future.done()
+                checks.append(dict(ready=ready, at_ms=1000*(perf_counter()-starts[0])))
+                return ready
+
+            def result(self):
+                return future.result()
+
+        return choose(Watch(), require_reply)
+
     class Recorded(ev.Clock):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            starts.append(self.start)
+
         def step(self, action):
             cmd = np.asarray(action).copy()
             raw = super().step(action)
@@ -70,9 +100,17 @@ def episode(job, planner, mode):
         return obs
 
     with (patch.object(libero.Libero, "reset", observe), patch.object(ev, "Clock", Recorded),
-          policy(mode, record)):
+          policy(mode, record), ExitStack() as watches):
+        if mode == "reuse-ready" or audit_request:
+            watches.enter_context(patch.object(planner, "predict", once))
+        if mode == "reuse-ready":
+            watches.enter_context(patch.object(snapshot.original, "_choose_order", observe_choice))
         measure = telemetry.run_base if mode == "pose" else telemetry.measure
         row = measure(job, planner, True, registry="transfer", dispatch="overlap", variant="pose")
+    if mode == "reuse-ready" or audit_request:
+        if len(starts) != 1 or len(requests) != 1 or planner.proc.poll() is not None:
+            raise RuntimeError("incomplete live request")
+        row.update(requests=requests, ready_checks=checks)
     row.update(record, job=job, native_commands=logs, gripper_done=trace)
     if len(trace) != len(logs) or len(logs) != row["steps"] or row["steps"] > row["budget"]:
         raise RuntimeError("incomplete action trace")
