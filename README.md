@@ -38,6 +38,8 @@ These runs use different controller versions. The joint controller reached 190/2
 
 On six carton layouts, both proximity and a frozen visual model succeeded six times. After exchanging the carton positions in simulation, proximity succeeded **0/6** and the order-checked model succeeded **6/6**. The model paid for that robustness with a median selection time of 7.10 s on CPU. This [small diagnostic](docs/checkpoint.md#carton-position-test) is separate from benchmark scores.
 
+A [second study on six other layouts](docs/crop-study.md) kept the image model fixed at Qwen3.5-4B. We sent native crops before resizing and verified the reconstructed pixels. In 11 warm simulator pairs, the arm progressed toward the correct carton earlier in every case. First physical motion did not improve. [Explore the timing data](https://modaxiansheng.github.io/AirDive/#crop-timing).
+
 ## Start here
 
 The core package needs Python 3.10 or newer. Use a separate Python 3.11+ environment for the Qwen3.5 ranking worker. The following commands inspect the published trial data and preview a run without loading a simulator or model.
@@ -46,6 +48,7 @@ The core package needs Python 3.10 or newer. Use a separate Python 3.11+ environ
 git clone https://github.com/modaxiansheng/AirDive.git
 cd AirDive
 python -m scripts.checkpoint_report
+python -m scripts.crop_report
 python -m scripts.plus_panels
 python -m scripts.base_report
 python -m scripts.pro_report

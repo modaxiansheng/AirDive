@@ -76,12 +76,17 @@ Median selection time over the 12 scenes was 101.45 ms for B and 7,100.70 ms for
 
 [Decision code](../airdive_joint/carton.py) · [40 records](../results/checkpoint/carton-diagnostic.csv). The rows include branch order, timing, indices of the selected packages and record hashes. The original selector preview was rejected before evaluation because it queried the same scene twice using different hand poses. All branches were restarted after restricting the new decision to actual execution.
 
+### Follow-up with Qwen3.5-4B
+
+A [second position test](crop-study.md) uses a different set of six layouts, two orders in a single model batch and a compact crop protocol. See the [native outcomes](../results/checkpoint/crop-trials.csv) and the [separate request study](../results/checkpoint/crop-requests.csv). Both tests are development diagnostics.
+
 ## Check the release
 
 Run from the source checkout. The report checks row counts, outcomes, latency quantiles, old-versus-new joins, paused runs, coverage, diagnostic pairs, CSV hashes and the static page payload. It needs neither simulators nor model weights.
 
 ```sh
 python -m scripts.checkpoint_report
+python -m scripts.crop_report
 python -m scripts.pro_pairs
 python -m scripts.plus_panels
 python -m pytest -q tests/test_checkpoint.py

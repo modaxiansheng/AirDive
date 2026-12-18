@@ -63,3 +63,24 @@
  #pr-detail>div{grid-template-columns:1fr 1fr}
  #pr-panel .pr-modes button{font-size:12px;padding-inline:1px}
 }
+#crop-timing{border-top:1px solid var(--line)}
+.ct-layout{display:grid;grid-template-columns:minmax(275px,32%) 1fr;align-items:center;gap:5%;padding:clamp(18px,3vw,40px);border-radius:22px;background:#eaf1ed;color:var(--ink);margin-top:30px}
+.ct-controls label{display:block;color:var(--muted);margin-bottom:10px;font-size:14px}
+.ct-controls select{display:block;border-radius:9px;border:1px solid #b9cfc4;padding:12px 10px;width:100%;font:500 16px/1.3 Arial,sans-serif;background:white}
+#ct-values{display:grid;grid-template-columns:auto 1fr 1fr;margin-top:24px;gap:12px 5px;font:14px/1.5 var(--mono);font-variant-numeric:tabular-nums}
+#ct-values>*:nth-child(-n+3){color:var(--muted);font-size:12px}
+#ct-values>*:not(:nth-child(3n+1)){text-align:right}
+.ct-key,#ct-current{font:13px/1.6 var(--mono)}
+.ct-key{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.ct-key span:nth-child(-n+2):before{content:'';display:inline-block;background:#8ba5a1;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.ct-key span:nth-child(2):before,#ct-chart i:nth-child(2){background:var(--green)}
+#ct-scale{margin-left:auto}
+#ct-chart{display:grid;grid-template-columns:repeat(11,1fr);gap:2px;margin:15px 0 10px;background:repeating-linear-gradient(#afc3b960 0 1px,transparent 1px 40px)}
+#ct-chart button{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:7%;border-radius:6px;height:183px;padding:0 0 23px;font:12px var(--mono)}
+#ct-chart button:is(:hover,[aria-pressed=true]){background:#fff}
+#ct-chart button[aria-pressed=true]{box-shadow:0 0 0 1px var(--green)}
+#ct-chart i{display:block;width:30%;background:#8ba5a1;border-radius:3px 3px 0 0}
+#ct-chart span{position:absolute;bottom:3px}
+@media(prefers-reduced-motion:no-preference){#ct-chart i{transition:height .28s ease-out}}
+@media(max-width:870px){.ct-layout{grid-template-columns:1fr;gap:22px}.ct-key,#ct-current,#ct-values{font-size:12px}.ct-plot,.ct-controls{min-width:0}}
+@media(max-width:390px){#ct-scale{margin-left:0}#ct-values{font-size:11px}.ct-controls select{font-size:14px}}

@@ -15,6 +15,8 @@
 <link rel="stylesheet" href="pro-explorer.css">
 <script src="pro-run.js" defer></script>
 <script src="pro-joint.js" defer></script>
+<script src="crop-data.js" defer></script>
+<script src="crop-timing.js" defer></script>
 <script src="pro-explorer.js" defer></script>
 <link rel="stylesheet" href="plus-explorer.css">
 <script src="plus-run.js" defer></script>
@@ -115,6 +117,27 @@
   </div>
 </div>
 <p class="note">Each cell covers the same 50 initial states for both runs. Choose a cell and a state to compare its outcome, first motion and total time. The timing filters use the joint run. Its first-motion P95 was 422.46 ms over 7,805 moving trials. All 195 trials without motion remain in the denominator for success.</p>
+</section>
+<section class="wrap section" id="crop-timing" aria-labelledby="ct-head">
+<div class="eyebrow"><i></i> CARTON STUDY &nbsp; / &nbsp; 11 WARM PAIRS</div>
+<div class="head"><h2 id="ct-head">When does the arm reach for the right carton?</h2></div>
+<p class="lead">The arm clears the view before reading two labels. Sending smaller crops shortened the wait for a decision. Both runs chose correctly in all 12 layouts and followed identical actions. First motion did not improve.</p>
+<div class="ct-layout">
+  <div class="ct-controls">
+    <label for="ct-event">Timing measure</label>
+    <select id="ct-event">
+      <option>First physical motion</option><option>Visual request</option>
+      <option selected>Correct target progress</option><option>Full episode</option>
+    </select>
+    <div id="ct-values" aria-live="polite"></div>
+  </div>
+  <div class="ct-plot">
+    <div class="ct-key"><span>Resized</span><span>Compact</span><span id="ct-scale"></span></div>
+    <div id="ct-chart" role="group" aria-label="Select a matched layout"></div>
+    <p id="ct-current" aria-live="polite"></p>
+  </div>
+</div>
+<p class="note">Six development layouts and six position swaps, with the first pair excluded from warm timing. Progress measures 1 mm toward the correctly selected carton. The two simulator sessions used recorded instruction rankings and live visual inference. Network load varied. <a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/docs/crop-study.md">Protocol and controls ↗</a></p>
 </section>
 <section class="wrap section" id="plus-grid" aria-labelledby="pg-title">
 <div class="eyebrow"><i></i> 05 &nbsp; LIBERO-PLUS &nbsp; / &nbsp; CPU SAMPLE</div>
