@@ -33,6 +33,8 @@
 <link rel="stylesheet" href="paired-controls.css">
 <script src="paired-data.js" defer></script>
 <script src="paired-controls.js" defer></script>
+<script src="ranking-data.js" defer></script>
+<script src="ranking.js" defer></script>
 </head>
 <body>
 <header class="wrap">
@@ -109,6 +111,24 @@
     <footer>✓ success &nbsp; × failure &nbsp; — no event<br>Each row is one matched start. The median excludes the group with the first model request and pairs missing either event. Success counts include all six.</footer>
   </div>
   <p class="note">Progress requires at least 1 mm toward a task waypoint, excluding holds and camera clearance. Joint, fixed order and rules only each succeeded on four of six starts per suite. These selected inputs test timing and control decisions. <a href="https://github.com/modaxiansheng/AirDive/blob/main/results/paired-controls.json">Inspect all 72 runs ↗</a></p>
+</section>
+<section class="wrap section" id="ranking-study" aria-labelledby="rk-title" hidden>
+  <div class="eyebrow"><i aria-hidden="true"></i> MEASURED &nbsp; / &nbsp; SKILL RANKING</div>
+  <div class="head"><h2 id="rk-title">Does ranking change the outcome?</h2><a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/results/paired-ranking.json">Study data ↗</a></div>
+  <p class="lead">We ran a second set of 72 trials on starts where the model had previously ranked skills. Compare Joint with a controller that requests the same ranking and always tries skills in a fixed order.</p>
+  <div class="rk-grid">
+    <div class="rk-side">
+      <label>Development sample<select id="rk-panel"><option value="ranking">Previously ranked starts</option><option value="coverage">Original timing study</option></select></label>
+      <label>Suite<select id="rk-suite"><option value="combined">Base + PRO</option><option value="base">LIBERO Base</option><option value="pro">LIBERO-PRO</option></select></label>
+      <p id="rk-scope"></p>
+    </div>
+    <div class="rk-main" aria-live="polite" aria-atomic="true">
+      <div class="rk-caption">Matched starts that changed</div>
+      <div id="rk-bars"></div>
+      <div id="rk-summary"></div>
+    </div>
+  </div>
+  <p class="note">Each row counts starts independently. The samples reuse scheduled benchmark inputs and share some tasks. They add no observations to the main success rates. <a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/paired-controls.md#does-model-ranking-change-the-outcome">Sampling and limits ↗</a></p>
 </section>
 <section class="wrap section" id="checkpoint" aria-labelledby="checkpoint-title">
   <div class="eyebrow"><i aria-hidden="true"></i> RESULTS &nbsp; / &nbsp; BENCHMARKS</div>

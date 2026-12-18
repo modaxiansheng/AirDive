@@ -1,0 +1,1057 @@
+{
+  "schema": 1,
+  "study": "Paired development diagnostics",
+  "additional_benchmark_starts": 0,
+  "selection": {
+    "base": {
+      "roster": 1800,
+      "previously_ranked": 48,
+      "selected": 6
+    },
+    "pro": {
+      "roster": 7200,
+      "previously_ranked": 768,
+      "selected": 6
+    }
+  },
+  "overlap": {
+    "jobs": {
+      "coverage_unique": 12,
+      "ranking_unique": 12,
+      "shared_unique": 0,
+      "ranking_reused": 0
+    },
+    "input": {
+      "coverage_unique": 12,
+      "ranking_unique": 12,
+      "shared_unique": 0,
+      "ranking_reused": 0
+    },
+    "state": {
+      "coverage_unique": 12,
+      "ranking_unique": 12,
+      "shared_unique": 0,
+      "ranking_reused": 0
+    },
+    "vision": {
+      "coverage_unique": 12,
+      "ranking_unique": 12,
+      "shared_unique": 0,
+      "ranking_reused": 0
+    },
+    "tasks": {
+      "coverage_unique": 12,
+      "ranking_unique": 9,
+      "shared_unique": 2,
+      "ranking_reused": 4
+    },
+    "instructions": {
+      "coverage_unique": 11,
+      "ranking_unique": 8,
+      "shared_unique": 3,
+      "ranking_reused": 5
+    }
+  },
+  "design": {
+    "timing": "Median of Joint minus control within matched starts. Exclude the first start of each suite and pairs missing either event.",
+    "success": "Native success from all six starts per suite and condition.",
+    "ranking": "Previously ranked starts selected by task balance and stable hash, without success filtering.",
+    "scope": "Both panels reuse scheduled development jobs. Times and success are descriptive."
+  },
+  "panels": {
+    "coverage": {
+      "label": "Mechanism coverage",
+      "base": {
+        "starts": 6,
+        "trials": 36,
+        "arms": {
+          "live": {
+            "successes": 4,
+            "requests": 6,
+            "ranked": 1,
+            "missing_motion": 0,
+            "no_progress": 0,
+            "no_selection": 0,
+            "exhausted_skills": 0,
+            "failures_after_progress": 2
+          },
+          "barrier": {
+            "successes": 4,
+            "requests": 6,
+            "ranked": 1,
+            "missing_motion": 0,
+            "no_progress": 0,
+            "no_selection": 0,
+            "exhausted_skills": 0,
+            "failures_after_progress": 2
+          },
+          "fixed": {
+            "successes": 4,
+            "requests": 6,
+            "ranked": 0,
+            "missing_motion": 0,
+            "no_progress": 0,
+            "no_selection": 0,
+            "exhausted_skills": 0,
+            "failures_after_progress": 2
+          },
+          "rule": {
+            "successes": 4,
+            "requests": 0,
+            "ranked": 0,
+            "missing_motion": 0,
+            "no_progress": 0,
+            "no_selection": 0,
+            "exhausted_skills": 0,
+            "failures_after_progress": 2
+          },
+          "no_prefix": {
+            "successes": 4,
+            "requests": 6,
+            "ranked": 1,
+            "missing_motion": 0,
+            "no_progress": 0,
+            "no_selection": 0,
+            "exhausted_skills": 0,
+            "failures_after_progress": 2
+          },
+          "pose": {
+            "successes": 4,
+            "requests": 6,
+            "ranked": 1,
+            "missing_motion": 0,
+            "no_progress": 0,
+            "no_selection": 0,
+            "exhausted_skills": 0,
+            "failures_after_progress": 2
+          }
+        },
+        "versus": {
+          "barrier": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 0,
+            "changed_attempts": 0,
+            "changed_first": 0,
+            "changed_selection": 0,
+            "same_commands": 5,
+            "same_feedback": 5,
+            "warm": {
+              "first_motion_ms": {
+                "pairs": 5,
+                "median": -71.686811
+              },
+              "task_progress_ms": {
+                "pairs": 5,
+                "median": -71.68626
+              },
+              "full_s": {
+                "pairs": 5,
+                "median": -0.063496
+              }
+            }
+          },
+          "fixed": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 1,
+            "changed_attempts": 1,
+            "changed_first": 1,
+            "changed_selection": 0,
+            "same_commands": 6,
+            "same_feedback": 6,
+            "warm": {
+              "first_motion_ms": {
+                "pairs": 5,
+                "median": -0.228491
+              },
+              "task_progress_ms": {
+                "pairs": 5,
+                "median": -0.22769
+              },
+              "full_s": {
+                "pairs": 5,
+                "median": 0.00441
+              }
+            }
+          },
+          "rule": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 1,
+            "changed_attempts": 1,
+            "changed_first": 1,
+            "changed_selection": 0,
+            "same_commands": 5,
+            "same_feedback": 5,
+            "warm": {
+              "first_motion_ms": {
+                "pairs": 5,
+                "median": 0.140381
+              },
+              "task_progress_ms": {
+                "pairs": 5,
+                "median": 0.13972
+              },
+              "full_s": {
+                "pairs": 5,
+                "median": 0.017546
+              }
+            }
+          },
+          "no_prefix": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 0,
+            "changed_attempts": 0,
+            "changed_first": 0,
+            "changed_selection": 0,
+            "same_commands": 6,
+            "same_feedback": 6,
+            "warm": {
+              "first_motion_ms": {
+                "pairs": 5,
+                "median": -3.283183
+              },
+              "task_progress_ms": {
+                "pairs": 5,
+                "median": -3.284476
+              },
+              "full_s": {
+                "pairs": 5,
+                "median": 0.015017
+              }
+            }
+          },
+          "pose": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 0,
+            "changed_attempts": 0,
+            "changed_first": 0,
+            "changed_selection": 0,
+            "same_commands": 2,
+            "same_feedback": 2,
+            "warm": {
+              "first_motion_ms": {
+                "pairs": 5,
+                "median": 3.349631
+              },
+              "task_progress_ms": {
+                "pairs": 5,
+                "median": 3.349551
+              },
+              "full_s": {
+                "pairs": 5,
+                "median": -0.01717
+              }
+            }
+          }
+        }
+      },
+      "pro": {
+        "starts": 6,
+        "trials": 36,
+        "arms": {
+          "live": {
+            "successes": 4,
+            "requests": 6,
+            "ranked": 4,
+            "missing_motion": 1,
+            "no_progress": 1,
+            "no_selection": 1,
+            "exhausted_skills": 1,
+            "failures_after_progress": 1
+          },
+          "barrier": {
+            "successes": 4,
+            "requests": 6,
+            "ranked": 4,
+            "missing_motion": 1,
+            "no_progress": 1,
+            "no_selection": 1,
+            "exhausted_skills": 1,
+            "failures_after_progress": 1
+          },
+          "fixed": {
+            "successes": 4,
+            "requests": 6,
+            "ranked": 0,
+            "missing_motion": 1,
+            "no_progress": 1,
+            "no_selection": 1,
+            "exhausted_skills": 1,
+            "failures_after_progress": 1
+          },
+          "rule": {
+            "successes": 4,
+            "requests": 0,
+            "ranked": 0,
+            "missing_motion": 1,
+            "no_progress": 1,
+            "no_selection": 1,
+            "exhausted_skills": 1,
+            "failures_after_progress": 1
+          },
+          "no_prefix": {
+            "successes": 4,
+            "requests": 6,
+            "ranked": 4,
+            "missing_motion": 1,
+            "no_progress": 1,
+            "no_selection": 1,
+            "exhausted_skills": 1,
+            "failures_after_progress": 1
+          },
+          "pose": {
+            "successes": 1,
+            "requests": 6,
+            "ranked": 3,
+            "missing_motion": 2,
+            "no_progress": 2,
+            "no_selection": 3,
+            "exhausted_skills": 2,
+            "failures_after_progress": 3
+          }
+        },
+        "versus": {
+          "barrier": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 0,
+            "changed_attempts": 0,
+            "changed_first": 0,
+            "changed_selection": 0,
+            "same_commands": 4,
+            "same_feedback": 4,
+            "warm": {
+              "first_motion_ms": {
+                "pairs": 4,
+                "median": -33.648885
+              },
+              "task_progress_ms": {
+                "pairs": 4,
+                "median": -33.649366
+              },
+              "full_s": {
+                "pairs": 5,
+                "median": 0.012457
+              }
+            }
+          },
+          "fixed": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 4,
+            "changed_attempts": 4,
+            "changed_first": 4,
+            "changed_selection": 0,
+            "same_commands": 6,
+            "same_feedback": 6,
+            "warm": {
+              "first_motion_ms": {
+                "pairs": 4,
+                "median": -0.679143
+              },
+              "task_progress_ms": {
+                "pairs": 4,
+                "median": -0.679509
+              },
+              "full_s": {
+                "pairs": 5,
+                "median": -0.031545
+              }
+            }
+          },
+          "rule": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 4,
+            "changed_attempts": 4,
+            "changed_first": 4,
+            "changed_selection": 0,
+            "same_commands": 4,
+            "same_feedback": 4,
+            "warm": {
+              "first_motion_ms": {
+                "pairs": 4,
+                "median": 37.559562
+              },
+              "task_progress_ms": {
+                "pairs": 4,
+                "median": 37.559718
+              },
+              "full_s": {
+                "pairs": 5,
+                "median": 0.01477
+              }
+            }
+          },
+          "no_prefix": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 0,
+            "changed_attempts": 0,
+            "changed_first": 0,
+            "changed_selection": 0,
+            "same_commands": 6,
+            "same_feedback": 6,
+            "warm": {
+              "first_motion_ms": {
+                "pairs": 4,
+                "median": -1.564024
+              },
+              "task_progress_ms": {
+                "pairs": 4,
+                "median": -1.563699
+              },
+              "full_s": {
+                "pairs": 5,
+                "median": 0.002378
+              }
+            }
+          },
+          "pose": {
+            "gained": 3,
+            "lost": 0,
+            "changed_order": 1,
+            "changed_attempts": 1,
+            "changed_first": 1,
+            "changed_selection": 2,
+            "same_commands": 2,
+            "same_feedback": 2,
+            "warm": {
+              "first_motion_ms": {
+                "pairs": 2,
+                "median": 8.024508
+              },
+              "task_progress_ms": {
+                "pairs": 2,
+                "median": 8.02499
+              },
+              "full_s": {
+                "pairs": 5,
+                "median": 3.120036
+              }
+            }
+          }
+        }
+      },
+      "combined": {
+        "starts": 12,
+        "trials": 72,
+        "arms": {
+          "live": {
+            "successes": 8,
+            "requests": 12,
+            "ranked": 5,
+            "missing_motion": 1,
+            "no_progress": 1,
+            "no_selection": 1,
+            "exhausted_skills": 1,
+            "failures_after_progress": 3
+          },
+          "barrier": {
+            "successes": 8,
+            "requests": 12,
+            "ranked": 5,
+            "missing_motion": 1,
+            "no_progress": 1,
+            "no_selection": 1,
+            "exhausted_skills": 1,
+            "failures_after_progress": 3
+          },
+          "fixed": {
+            "successes": 8,
+            "requests": 12,
+            "ranked": 0,
+            "missing_motion": 1,
+            "no_progress": 1,
+            "no_selection": 1,
+            "exhausted_skills": 1,
+            "failures_after_progress": 3
+          },
+          "rule": {
+            "successes": 8,
+            "requests": 0,
+            "ranked": 0,
+            "missing_motion": 1,
+            "no_progress": 1,
+            "no_selection": 1,
+            "exhausted_skills": 1,
+            "failures_after_progress": 3
+          },
+          "no_prefix": {
+            "successes": 8,
+            "requests": 12,
+            "ranked": 5,
+            "missing_motion": 1,
+            "no_progress": 1,
+            "no_selection": 1,
+            "exhausted_skills": 1,
+            "failures_after_progress": 3
+          },
+          "pose": {
+            "successes": 5,
+            "requests": 12,
+            "ranked": 4,
+            "missing_motion": 2,
+            "no_progress": 2,
+            "no_selection": 3,
+            "exhausted_skills": 2,
+            "failures_after_progress": 5
+          }
+        },
+        "versus": {
+          "barrier": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 0,
+            "changed_attempts": 0,
+            "changed_first": 0,
+            "changed_selection": 0,
+            "same_commands": 9,
+            "same_feedback": 9
+          },
+          "fixed": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 5,
+            "changed_attempts": 5,
+            "changed_first": 5,
+            "changed_selection": 0,
+            "same_commands": 12,
+            "same_feedback": 12
+          },
+          "rule": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 5,
+            "changed_attempts": 5,
+            "changed_first": 5,
+            "changed_selection": 0,
+            "same_commands": 9,
+            "same_feedback": 9
+          },
+          "no_prefix": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 0,
+            "changed_attempts": 0,
+            "changed_first": 0,
+            "changed_selection": 0,
+            "same_commands": 12,
+            "same_feedback": 12
+          },
+          "pose": {
+            "gained": 3,
+            "lost": 0,
+            "changed_order": 1,
+            "changed_attempts": 1,
+            "changed_first": 1,
+            "changed_selection": 2,
+            "same_commands": 4,
+            "same_feedback": 4
+          }
+        }
+      }
+    },
+    "ranking": {
+      "label": "Previously ranked starts",
+      "base": {
+        "starts": 6,
+        "trials": 36,
+        "arms": {
+          "live": {
+            "successes": 1,
+            "requests": 6,
+            "ranked": 6,
+            "missing_motion": 0,
+            "no_progress": 3,
+            "no_selection": 3,
+            "exhausted_skills": 3,
+            "failures_after_progress": 2
+          },
+          "barrier": {
+            "successes": 1,
+            "requests": 6,
+            "ranked": 6,
+            "missing_motion": 0,
+            "no_progress": 3,
+            "no_selection": 3,
+            "exhausted_skills": 3,
+            "failures_after_progress": 2
+          },
+          "fixed": {
+            "successes": 1,
+            "requests": 6,
+            "ranked": 0,
+            "missing_motion": 0,
+            "no_progress": 3,
+            "no_selection": 3,
+            "exhausted_skills": 3,
+            "failures_after_progress": 2
+          },
+          "rule": {
+            "successes": 1,
+            "requests": 0,
+            "ranked": 0,
+            "missing_motion": 0,
+            "no_progress": 3,
+            "no_selection": 3,
+            "exhausted_skills": 3,
+            "failures_after_progress": 2
+          },
+          "no_prefix": {
+            "successes": 1,
+            "requests": 6,
+            "ranked": 6,
+            "missing_motion": 0,
+            "no_progress": 3,
+            "no_selection": 3,
+            "exhausted_skills": 3,
+            "failures_after_progress": 2
+          },
+          "pose": {
+            "successes": 1,
+            "requests": 6,
+            "ranked": 6,
+            "missing_motion": 0,
+            "no_progress": 3,
+            "no_selection": 3,
+            "exhausted_skills": 3,
+            "failures_after_progress": 2
+          }
+        },
+        "versus": {
+          "barrier": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 0,
+            "changed_attempts": 0,
+            "changed_first": 0,
+            "changed_selection": 0,
+            "same_commands": 3,
+            "same_feedback": 3,
+            "warm": {
+              "first_motion_ms": {
+                "pairs": 5,
+                "median": -71.640536
+              },
+              "task_progress_ms": {
+                "pairs": 2,
+                "median": -9.959581
+              },
+              "full_s": {
+                "pairs": 5,
+                "median": -0.027144
+              }
+            }
+          },
+          "fixed": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 6,
+            "changed_attempts": 6,
+            "changed_first": 3,
+            "changed_selection": 0,
+            "same_commands": 5,
+            "same_feedback": 5,
+            "warm": {
+              "first_motion_ms": {
+                "pairs": 5,
+                "median": 0.043685
+              },
+              "task_progress_ms": {
+                "pairs": 2,
+                "median": 0.057166
+              },
+              "full_s": {
+                "pairs": 5,
+                "median": -0.014619
+              }
+            }
+          },
+          "rule": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 6,
+            "changed_attempts": 6,
+            "changed_first": 3,
+            "changed_selection": 0,
+            "same_commands": 3,
+            "same_feedback": 3,
+            "warm": {
+              "first_motion_ms": {
+                "pairs": 5,
+                "median": 0.408495
+              },
+              "task_progress_ms": {
+                "pairs": 2,
+                "median": 82.074577
+              },
+              "full_s": {
+                "pairs": 5,
+                "median": 0.055473
+              }
+            }
+          },
+          "no_prefix": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 0,
+            "changed_attempts": 0,
+            "changed_first": 0,
+            "changed_selection": 0,
+            "same_commands": 5,
+            "same_feedback": 5,
+            "warm": {
+              "first_motion_ms": {
+                "pairs": 5,
+                "median": -0.132537
+              },
+              "task_progress_ms": {
+                "pairs": 2,
+                "median": -0.558789
+              },
+              "full_s": {
+                "pairs": 5,
+                "median": -0.009197
+              }
+            }
+          },
+          "pose": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 0,
+            "changed_attempts": 0,
+            "changed_first": 0,
+            "changed_selection": 0,
+            "same_commands": 3,
+            "same_feedback": 3,
+            "warm": {
+              "first_motion_ms": {
+                "pairs": 5,
+                "median": 2.7e-05
+              },
+              "task_progress_ms": {
+                "pairs": 2,
+                "median": 3.555916
+              },
+              "full_s": {
+                "pairs": 5,
+                "median": -0.017104
+              }
+            }
+          }
+        }
+      },
+      "pro": {
+        "starts": 6,
+        "trials": 36,
+        "arms": {
+          "live": {
+            "successes": 2,
+            "requests": 6,
+            "ranked": 5,
+            "missing_motion": 1,
+            "no_progress": 3,
+            "no_selection": 3,
+            "exhausted_skills": 3,
+            "failures_after_progress": 1
+          },
+          "barrier": {
+            "successes": 2,
+            "requests": 6,
+            "ranked": 5,
+            "missing_motion": 1,
+            "no_progress": 3,
+            "no_selection": 3,
+            "exhausted_skills": 3,
+            "failures_after_progress": 1
+          },
+          "fixed": {
+            "successes": 2,
+            "requests": 6,
+            "ranked": 0,
+            "missing_motion": 1,
+            "no_progress": 3,
+            "no_selection": 3,
+            "exhausted_skills": 3,
+            "failures_after_progress": 1
+          },
+          "rule": {
+            "successes": 2,
+            "requests": 0,
+            "ranked": 0,
+            "missing_motion": 1,
+            "no_progress": 3,
+            "no_selection": 3,
+            "exhausted_skills": 3,
+            "failures_after_progress": 1
+          },
+          "no_prefix": {
+            "successes": 2,
+            "requests": 6,
+            "ranked": 5,
+            "missing_motion": 1,
+            "no_progress": 3,
+            "no_selection": 3,
+            "exhausted_skills": 3,
+            "failures_after_progress": 1
+          },
+          "pose": {
+            "successes": 2,
+            "requests": 6,
+            "ranked": 5,
+            "missing_motion": 1,
+            "no_progress": 3,
+            "no_selection": 3,
+            "exhausted_skills": 3,
+            "failures_after_progress": 1
+          }
+        },
+        "versus": {
+          "barrier": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 0,
+            "changed_attempts": 0,
+            "changed_first": 0,
+            "changed_selection": 0,
+            "same_commands": 4,
+            "same_feedback": 4,
+            "warm": {
+              "first_motion_ms": {
+                "pairs": 4,
+                "median": -31.782804
+              },
+              "task_progress_ms": {
+                "pairs": 3,
+                "median": 2.39601
+              },
+              "full_s": {
+                "pairs": 5,
+                "median": -0.045569
+              }
+            }
+          },
+          "fixed": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 5,
+            "changed_attempts": 5,
+            "changed_first": 3,
+            "changed_selection": 0,
+            "same_commands": 6,
+            "same_feedback": 6,
+            "warm": {
+              "first_motion_ms": {
+                "pairs": 4,
+                "median": 2.141684
+              },
+              "task_progress_ms": {
+                "pairs": 3,
+                "median": 3.759212
+              },
+              "full_s": {
+                "pairs": 5,
+                "median": -0.021837
+              }
+            }
+          },
+          "rule": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 5,
+            "changed_attempts": 5,
+            "changed_first": 3,
+            "changed_selection": 0,
+            "same_commands": 4,
+            "same_feedback": 4,
+            "warm": {
+              "first_motion_ms": {
+                "pairs": 4,
+                "median": 38.177976
+              },
+              "task_progress_ms": {
+                "pairs": 3,
+                "median": 72.028398
+              },
+              "full_s": {
+                "pairs": 5,
+                "median": 0.030852
+              }
+            }
+          },
+          "no_prefix": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 0,
+            "changed_attempts": 0,
+            "changed_first": 0,
+            "changed_selection": 0,
+            "same_commands": 6,
+            "same_feedback": 6,
+            "warm": {
+              "first_motion_ms": {
+                "pairs": 4,
+                "median": 2.09482
+              },
+              "task_progress_ms": {
+                "pairs": 3,
+                "median": 3.771247
+              },
+              "full_s": {
+                "pairs": 5,
+                "median": -0.024846
+              }
+            }
+          },
+          "pose": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 0,
+            "changed_attempts": 0,
+            "changed_first": 0,
+            "changed_selection": 0,
+            "same_commands": 4,
+            "same_feedback": 4,
+            "warm": {
+              "first_motion_ms": {
+                "pairs": 4,
+                "median": 3.059699
+              },
+              "task_progress_ms": {
+                "pairs": 3,
+                "median": 5.821313
+              },
+              "full_s": {
+                "pairs": 5,
+                "median": -0.027304
+              }
+            }
+          }
+        }
+      },
+      "combined": {
+        "starts": 12,
+        "trials": 72,
+        "arms": {
+          "live": {
+            "successes": 3,
+            "requests": 12,
+            "ranked": 11,
+            "missing_motion": 1,
+            "no_progress": 6,
+            "no_selection": 6,
+            "exhausted_skills": 6,
+            "failures_after_progress": 3
+          },
+          "barrier": {
+            "successes": 3,
+            "requests": 12,
+            "ranked": 11,
+            "missing_motion": 1,
+            "no_progress": 6,
+            "no_selection": 6,
+            "exhausted_skills": 6,
+            "failures_after_progress": 3
+          },
+          "fixed": {
+            "successes": 3,
+            "requests": 12,
+            "ranked": 0,
+            "missing_motion": 1,
+            "no_progress": 6,
+            "no_selection": 6,
+            "exhausted_skills": 6,
+            "failures_after_progress": 3
+          },
+          "rule": {
+            "successes": 3,
+            "requests": 0,
+            "ranked": 0,
+            "missing_motion": 1,
+            "no_progress": 6,
+            "no_selection": 6,
+            "exhausted_skills": 6,
+            "failures_after_progress": 3
+          },
+          "no_prefix": {
+            "successes": 3,
+            "requests": 12,
+            "ranked": 11,
+            "missing_motion": 1,
+            "no_progress": 6,
+            "no_selection": 6,
+            "exhausted_skills": 6,
+            "failures_after_progress": 3
+          },
+          "pose": {
+            "successes": 3,
+            "requests": 12,
+            "ranked": 11,
+            "missing_motion": 1,
+            "no_progress": 6,
+            "no_selection": 6,
+            "exhausted_skills": 6,
+            "failures_after_progress": 3
+          }
+        },
+        "versus": {
+          "barrier": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 0,
+            "changed_attempts": 0,
+            "changed_first": 0,
+            "changed_selection": 0,
+            "same_commands": 7,
+            "same_feedback": 7
+          },
+          "fixed": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 11,
+            "changed_attempts": 11,
+            "changed_first": 6,
+            "changed_selection": 0,
+            "same_commands": 11,
+            "same_feedback": 11
+          },
+          "rule": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 11,
+            "changed_attempts": 11,
+            "changed_first": 6,
+            "changed_selection": 0,
+            "same_commands": 7,
+            "same_feedback": 7
+          },
+          "no_prefix": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 0,
+            "changed_attempts": 0,
+            "changed_first": 0,
+            "changed_selection": 0,
+            "same_commands": 11,
+            "same_feedback": 11
+          },
+          "pose": {
+            "gained": 0,
+            "lost": 0,
+            "changed_order": 0,
+            "changed_attempts": 0,
+            "changed_first": 0,
+            "changed_selection": 0,
+            "same_commands": 7,
+            "same_feedback": 7
+          }
+        }
+      }
+    }
+  }
+}

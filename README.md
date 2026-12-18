@@ -95,6 +95,8 @@ On the A800, waiting for ranking succeeded in **186/200** matched Base trials. O
 
 [Inspect the 72 development trials](https://modaxiansheng.github.io/AirDive/#controls-study). With Joint, task progress came **71.69 ms earlier on Base** and **33.65 ms earlier on PRO** in the median warm pair against waiting. Five Base pairs and four PRO pairs had both events. Joint and waiting each solved four of six starts per suite. Fixed ranking and rules alone matched those success counts. [Read the protocol and limitations](docs/paired-controls.md).
 
+[Does ranking change the outcome?](https://modaxiansheng.github.io/AirDive/#ranking-study) A second set of 72 development runs focused on 12 starts that previously used ranking. Compared with fixed order, Joint changed the first skill tried on six starts. The selected skill and native outcome stayed the same on all 12. [Aggregates and sampling](docs/paired-controls.md#does-model-ranking-change-the-outcome).
+
 ### CPU pilot
 
 ![A CPU trial with the same initial state. Waiting consumed 158 of 220 steps. Early execution succeeded in 144 steps.](docs/timing.svg)

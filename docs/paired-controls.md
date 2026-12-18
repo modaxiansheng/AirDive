@@ -37,3 +37,22 @@ In the live condition, scores affected skill ordering in one Base run and four P
 - The first model request occurred on Joint in Base and waiting in PRO. We exclude the entire first group from warm timing comparisons, then exclude pairs missing either event. The paired statistic is the median of within-start differences. Native success uses all six starts per condition. A missing event is stored as null.
 
 Run `python3 scripts/verify_controls.py` from the checkout to verify the public summaries, pair identities, ordering and counts. Input digests allow matching within these records. The public table omits raw simulator frames and model logs.
+
+## Does model ranking change the outcome?
+
+We repeated the six conditions on 12 more starts from existing development schedules. We chose starts where ranking had been used before, balancing tasks and breaking ties by a stable hash. Success was excluded from selection. Of 1,800 Base and 7,200 PRO starts in the sampling pools, 48 and 768 had previously used ranking. We sampled six per suite.
+
+| Joint relative to fixed order | Original timing study | Previously ranked starts |
+|---|---:|---:|
+| Model scores used by Joint | 5/12 | 11/12 |
+| Order of skill attempts changed | 5/12 | 11/12 |
+| First skill tried changed | 5/12 | 6/12 |
+| Final skill changed | 0/12 | 0/12 |
+| Native outcome changed | 0/12 | 0/12 |
+| Identical command sequences | 12/12 | 11/12 |
+
+Both controllers request a ranking. Fixed order ignores the reply. In the second sample, six starts exhausted the available skills without selecting one, three progressed but failed, and three succeeded. The only difference in command sequences between Joint and fixed order occurred on the first Base start, where the controllers held for different numbers of steps. No gain in native success from ranking was observed in either sample.
+
+The two studies have distinct starts. Four starts in the second study reuse tasks from the first, and five reuse instructions. Each six-way comparison matched on reset state, instruction and observation. Observation digests differ from the older benchmark runs on those scheduled jobs. The two samples differ in composition and support within-start comparisons only. Neither study increases the size of a benchmark.
+
+[Explore the comparison](https://modaxiansheng.github.io/AirDive/#ranking-study) or inspect [the aggregates](../results/paired-ranking.json). Run `python3 scripts/verify_ranking.py` to check the published counts and timing summaries. The second study releases aggregate data only. Its raw trajectories cannot be reconstructed from the summaries.
