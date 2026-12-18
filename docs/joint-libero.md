@@ -85,6 +85,34 @@ python -m scripts.joint_libero --paired --run \
 
 The launcher alternates AB and BA for Goal 0, 3 and 5 within each initial state from 8 through 12. Each arm has its own reset, a 300-step budget and one new request. The first run uses a cold worker. The remaining 29 reuse that worker. The launcher compares the instruction, settled state, camera input and starting hand position. A mismatch writes an unmatched record and stops. Keep the new timings separate from the published rows. The included tests check the execution order against the CSV.
 
+## Rechecking before a repeat hold
+
+This separate Goal 5 development pilot reuses the five push starts above. Both arms use Joint with drawer reuse disabled. Each arm makes one new online request. The first neutral hold stays unchanged. When all previous steps were neutral and the reply is still pending, B can wait until 25 ms after the last native step started. This leaves half the 50 ms period for command preparation. A keeps its original check. Both arms retain the same 20 Hz limit.
+
+| Both workers warm, states 9–12 | A · original | B · recheck |
+| --- | ---: | ---: |
+| Native successes | 4/4 | 4/4 |
+| Neutral steps, total | 8 | 4 |
+| Median first task command | 136.49 ms | 86.68 ms |
+| Median first motion | 152.01 ms | 102.11 ms |
+| Median task progress | 152.02 ms | 102.11 ms |
+| Native success and motion within 100 ms | 0/4 | 0/4 |
+| Native success and progress within 100 ms | 0/4 | 0/4 |
+
+The median of paired progress differences (B minus A) was −49.76 ms. All four extra checks found the pending reply. The two arms agreed on the ranking and shared a neutral prefix. Their first motor commands after that prefix differed. This small pilot cannot establish a suite-wide change in latency or success.
+
+State 8 ran first. A started cold, exhausted 300 holds and never issued a task command. It measured 1 mm of drift at 103.48 ms and received its reply after 41.50 s. B started warm and solved the task without using the extra check. Including this pair gives 4/5 versus 5/5, with startup conditions confounded. Blank event times in the [ten records](../results/hold-recheck.csv) indicate missing events. Timely success counts include all runs in the denominator.
+
+Recompute the table, inspect the order, then optionally run a new pilot with the local setup below. The audit checks the published export digest and recomputes summaries. It cannot recover native traces from hashes alone.
+
+~~~sh
+python -m scripts.verify_hold_recheck
+python -m scripts.joint_libero --hold-pairs
+python -m scripts.joint_libero --hold-pairs --run \
+  --device 0 --python /path/to/model-env/bin/python \
+  --weights /path/to/Qwen3.5-4B --output runs/push-recheck
+~~~
+
 ## Reproduction
 
 From the source checkout, use the [Base simulator and ranker setup](base.md) with the relevant local LIBERO assets. The ranker needs a separate GPU environment and a local directory named `Qwen3.5-4B`. Each episode sends one live text request to the frozen BF16 model. The worker scores four skill labels. A unique RGB-D match can dispatch while the ranking is pending. Its unused response is recorded as `shadow_model`. The full clock includes waiting for that response. Model startup is logged separately. There is no training or cached prediction path.

@@ -45,3 +45,15 @@
 .pace .trace{min-height:42px}.pace .pace-key{font-size:11px;gap:11px}
 .pace .ticks>div>span{visibility:hidden}.pace .pairinfo{font-size:14px;padding:12px}
 }
+.pace .hold-panel{background:#e4efe8;border-radius:16px;margin:18px 0;padding:clamp(14px,3vw,24px);font:13px/1.45 var(--mono);color:#102e29}
+.hold-row,.hold-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.hold-head{font-size:12px}
+.hold-row{font-size:14px;margin:8px 0}
+.hold-axis{font-size:11px;text-align:center;margin-top:12px}
+.hold-track{height:12px;display:flex;position:relative;background:#d1e1d8;margin-bottom:16px;border-radius:3px}
+.hold-track:after{content:"";position:absolute;inset:-5px auto -5px 50%;border-left:1px dashed #102e29}
+.hold-track i,.hold-track b{display:block;background:#196153}
+.hold-track b{background:#c45a27}
+.hold-key{font-size:12px}
+.hold-key span,.hold-key b{font-weight:600;color:#16564a}
+.hold-key b{color:#933900}

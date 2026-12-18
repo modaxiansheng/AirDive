@@ -33,6 +33,22 @@
     <section><h2>What counts as progress?</h2><p>First motion is 1 mm of measured hand displacement after settling. Progress requires a 1 mm approach toward the current target, excluding neutral holds and moves to clear the camera view.</p><p>On Goal 5, start 8, the reuse run moved by 1 mm during a neutral hold at 101.27 ms. Task progress came at 151.64 ms. The robot solved the task in both runs.</p></section>
     <section><h2>What stayed the same?</h2><p>All pairs matched on input. Commands and feedback matched throughout 13 pairs. Two push runs took an extra hold with reuse enabled. Neither consumed a drawer preview. Median episode time was 12.19 s for Joint and 12.25 s for reuse.</p><p>These are familiar starts from three tasks. The full 2,000-episode Joint run remains at 101.83 ms first-motion P95.</p></section>
   </div>
+  <details id="hold-recheck" open>
+    <summary>Push follow-up · Can we save a control cycle?</summary>
+    <p>Five separate pairs revisit the same Goal 5 starts with drawer reuse off. A checks once before each neutral hold. B can check the same pending reply again before a repeat hold. Both send one request per episode.</p>
+    <div class="hold-panel">
+      <div class="hold-head"><span>Both warm · 4 pairs</span><span>0 — 200 ms</span></div>
+      <div class="hold-axis" aria-hidden="true"><span>100 ms</span></div>
+      <div class="hold-row"><span>A · Original</span><b>152.02 ms</b></div>
+      <div class="hold-track" aria-hidden="true"><i style="width:68.245%"></i><b style="width:7.765%"></b></div>
+      <div class="hold-row"><span>B · Recheck</span><b>102.11 ms</b></div>
+      <div class="hold-track" aria-hidden="true"><i style="width:43.34%"></i><b style="width:7.715%"></b></div>
+      <div class="hold-key">Median time to <span>task command</span> and <b>measured progress</b></div>
+    </div>
+    <p>Median command time fell from 136.49 to 86.68 ms. The arm still needed another observation to confirm 1 mm of progress. Across the four warm pairs, both methods solved 4/4 and neither reached 100 ms for first motion or task progress. B saved one hold on each start.</p>
+    <p>The first pair had different startup conditions. A waited 300 steps and failed. Its first millimeter came from drift. B was warm, solved the task and never used the extra check. We keep this pair separate.</p>
+    <p><a href="https://github.com/modaxiansheng/AirDive/blob/main/results/hold-recheck.csv">10 episode records ↗</a> · <a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/joint-libero.md#rechecking-before-a-repeat-hold">Reproduce the pilot ↗</a></p>
+  </details>
   <details><summary>Protocol and clocks</summary><p>One A800, frozen Qwen3.5-4B, one request per episode, a 20 Hz control limit and native LIBERO scoring. Task numbers are zero-based. States 8 through 12 used seed 2026. Joint and reuse alternated the first slot of each pair. Reuse caches only same-frame drawer geometry. Both conditions keep the original ranking policy.</p><p>The model service took 48.89 s to start. The first Joint request took 42.20 s while control proceeded. The warm view excludes that entire pair. P95 uses linear interpolation at 0.95 × (n − 1). The nearest-rank first-motion P95 over 15 starts is the maximum, 162.45 ms for Joint and 152.10 ms for reuse. All 30 episodes registered motion and progress.</p></details>
   <nav class="links"><a href="https://github.com/modaxiansheng/AirDive/blob/main/results/paced-reuse.csv">30 episode records ↗</a><a href="https://github.com/modaxiansheng/AirDive/blob/main/scripts/paced_reuse.py">Recompute metrics ↗</a></nav>
 </main>

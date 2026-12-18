@@ -1,4 +1,4 @@
-"""Export or run a paced LIBERO shard or the paired drawer experiment."""
+"""Export or run a paced LIBERO shard or paired timing experiments."""
 import argparse
 from hashlib import sha256
 import json
@@ -20,16 +20,16 @@ def roster(mode, stage, shard):
     return schedule(stage in PRO_STAGES)[stage, shard]
 
 
-def paired_roster():
-    """Fifteen resets per arm. Alternate the order while keeping each pair adjacent."""
+def paired_roster(*, hold=False):
+    """Five or fifteen resets per arm. Alternate the order while keeping each pair adjacent."""
     rows = []
     for episode in range(8, 13):
-        for task in (0, 3, 5):
+        for task in ((5,) if hold else (0, 3, 5)):
             job = dict(suite="libero_goal", variant="base", task=task, episode=episode, seed=2026)
             pair = len(rows) // 2
             for arm in ("BA" if pair % 2 else "AB"):
                 rows.append(dict(pair=pair, arm=arm, job=job,
-                                 mode="joint" if arm == "A" else "reuse-ready"))
+                                 mode="joint" if hold or arm == "A" else "reuse-ready"))
     return b"".join((json.dumps(row, sort_keys=True) + "\n").encode() for row in rows)
 
 
@@ -75,7 +75,7 @@ def run(args, data):
     out.mkdir(parents=True, exist_ok=False)
     jobs = [json.loads(s) for s in data.splitlines()]
     (out / "jobs.jsonl").write_bytes(data)
-    experiment = "paired" if args.paired else args.mode
+    experiment = "hold" if args.hold_pairs else "paired" if args.paired else args.mode
     code = code_hash(experiment)
     write(out / "config.json", dict(code=code, jobs=jobs, mode=experiment,
                                      stage=args.stage, shard=args.shard, paced=True))
@@ -90,7 +90,11 @@ def run(args, data):
             if args.paired:
                 key = f"{entry['pair']:02d}-{i % 2}-{entry['arm']}-{key}"
             try:
-                row = episode(job, worker, mode, audit_request=args.paired)
+                if args.hold_pairs:
+                    from airdive_joint.hold_probe import episode as hold_episode
+                    row = hold_episode(job, worker, enabled=entry["arm"] == "B")
+                else:
+                    row = episode(job, worker, mode, audit_request=args.paired)
                 row.update(mode=mode, code=code, online=True, cold=i == 0)
                 if args.paired:
                     row.update(pair=entry["pair"], arm=entry["arm"], ordinal=i % 2)
@@ -119,6 +123,7 @@ def main():
     group = cli.add_mutually_exclusive_group(required=True)
     group.add_argument("--mode", choices=("pose", "joint", "ready", "reuse", "reuse-ready"))
     group.add_argument("--paired", action="store_true", help="Joint vs reuse-ready on 15 matched starts")
+    group.add_argument("--hold-pairs", action="store_true", help="Goal 5 with and without a second readiness check")
     cli.add_argument("--stage", choices=STAGES)
     cli.add_argument("--shard", type=int, choices=range(7))
     cli.add_argument("--run", action="store_true")
@@ -127,12 +132,13 @@ def main():
     cli.add_argument("--weights", type=Path, help="Local Qwen3.5-4B directory")
     cli.add_argument("--output", type=Path, help="Fresh directory for this shard")
     args = cli.parse_args()
+    args.paired = args.paired or args.hold_pairs
     try:
         if args.paired and (args.stage is not None or args.shard is not None):
-            cli.error("--paired uses its own fixed roster")
+            cli.error("paired experiments use their own fixed roster")
         if not args.paired and (args.stage is None or args.shard is None):
             cli.error("--mode requires --stage and --shard")
-        data = paired_roster() if args.paired else roster(args.mode, args.stage, args.shard)
+        data = paired_roster(hold=args.hold_pairs) if args.paired else roster(args.mode, args.stage, args.shard)
     except ValueError as exc:
         cli.error(str(exc))
     if not args.run:
