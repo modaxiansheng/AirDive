@@ -120,3 +120,60 @@ def test_each_stroke_has_recovery_and_respects_native_clock():
     short = SimulatedHand(obs, 9)
     execute_buttons(Servo(short, perf_counter(), []), obs, actions)
     assert short.steps == 9
+
+
+def test_number_study_uses_one_confirmation_per_entry():
+    from scripts import dojo_number
+    from scripts import dojo_buttons
+    obs = scene((3, 7))
+    sequence = dojo_number.button_sequence(obs, [])
+    assert [(x.colour, x.count) for x in sequence] == [
+        ('red', 3), ('blue', 1), ('red', 7), ('blue', 1)]
+    assert [(x.colour, x.count) for x in dojo_number.button_sequence(scene((0, 7)), [])] == [
+        ('blue', 1), ('red', 7), ('blue', 1)]
+    assert [x.colour for x in dojo_buttons.button_sequence(obs, [])] == ['red', 'red', 'blue']
+    with pytest.raises(SystemExit) as err:
+        dojo_number.main(['--help'])
+    assert err.value.code == 0
+    assert dojo_buttons.button_sequence is button_sequence
+    assert dojo_buttons.execute_buttons is execute_buttons
+
+
+def test_number_study_stops_after_hover_drift():
+    from types import SimpleNamespace
+    from scripts.dojo_number import button_sequence as plan, execute
+    obs = scene()
+    phases = []
+    env = SimpleNamespace(events=[], proprio=lambda: obs.arms)
+    servo = SimpleNamespace(done=False, env=env,
+                            move=lambda *a, **k: phases.append(a[4]))
+    execute(servo, obs, plan(obs, []))
+    assert phases == ['approach', 'prepare', 'hover', 'retract']
+    assert env.events[-1]['stop'] == 'uncertain hover'
+
+
+def test_number_study_accounting():
+    from scripts import number_report as report
+    rows = report.table('dojo-number')
+    assert report.check(rows) == (132, 150)
+    with pytest.raises(ValueError):
+        report.check([rows[1], *rows[1:]])
+    with pytest.raises(ValueError):
+        report.check([dict(rows[0], home_reached='1'), *rows[1:]])
+
+
+def test_number_study_contact_and_release():
+    from scripts.dojo_number import button_sequence as plan, execute
+    obs = scene((3, 7))
+    hand = SimulatedHand(obs, 700)
+    hand.events = []
+    actions = plan(obs, [])
+    moves = []
+    execute(Servo(hand, perf_counter(), moves), obs, actions)
+    assert sum(x['steps'] for x in moves) == hand.steps < 700
+    assert sum(x['phase'] == 'unpress' for x in moves) == 12
+    assert len(hand.events) == 12 and all('returned' in x for x in hand.events)
+    short = SimulatedHand(obs, 9)
+    short.events = []
+    execute(Servo(short, perf_counter(), []), obs, actions)
+    assert short.steps == 9

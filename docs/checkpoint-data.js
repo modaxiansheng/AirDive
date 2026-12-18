@@ -90,7 +90,7 @@ window.AIRDIVE_CHECKPOINT = {
       "p95_ms": null,
       "target": null,
       "status": "below",
-      "note": "Pooled binary outcomes. 31 technical exceptions and 2,345 pending trials excluded. This is not the five-dimension score."
+      "note": "Pooled binary outcomes. 31 technical exceptions and 2,345 pending trials excluded. A separate number-card study scored 132/150. It used a different controller and is excluded here."
     }
   ]
 };

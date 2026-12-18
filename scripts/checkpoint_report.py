@@ -146,7 +146,7 @@ def build():
     add('casa', 'RoboCasa365', 'Target50 · 5 seeds', 'Target kitchens', 0, 250, 250, None, None, 'below',
         'Internal Target50 protocol. All 250 attempts failed. Results from later drawer development runs are excluded.')
     add('dojo', 'RoboDojo', '54 configurations · partial', 'Four rounds · stopped', 210, 3924, 6300, None, None, 'below',
-        'Pooled binary outcomes. 31 technical exceptions and 2,345 pending trials excluded. This is not the five-dimension score.')
+        'Pooled binary outcomes. 31 technical exceptions and 2,345 pending trials excluded. A separate number-card study scored 132/150. It used a different controller and is excluded here.')
     return dict(as_of='2026-12-18', rows=results)
 
 

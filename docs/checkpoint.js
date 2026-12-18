@@ -101,6 +101,10 @@
 
     const info = add(row, 'div', 'cp-info');
     if (r.note.trim()) add(info, 'p', '', r.note);
+    if (r.id === 'dojo') {
+      const link = add(info, 'a', 'under', 'Number-card study ↗');
+      link.href = 'https://github.com/modaxiansheng/AirDive/blob/main/docs/dojo-number.md';
+    }
     const outcome = ratio(r.wins, r.scored);
     const fraction = ratio(r.scored, r.planned);
     const scope = [

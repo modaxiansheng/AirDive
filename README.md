@@ -40,6 +40,10 @@ On six carton layouts, both proximity and a frozen visual model succeeded six ti
 
 A [second study on six other layouts](docs/crop-study.md) kept the image model fixed at Qwen3.5-4B. We sent native crops before resizing and verified the reconstructed pixels. In 11 warm simulator pairs, the arm progressed toward the correct carton earlier in every case. First physical motion did not improve. [Explore the timing data](https://modaxiansheng.github.io/AirDive/#crop-timing).
 
+### Development result on number cards
+
+A [dedicated RoboDojo controller](docs/dojo-number.md) achieved 132/150 native successes on one task. All 132 came from the RGB-D count rule. None passed the additional local joint-space return check. The 54-configuration score above is unchanged.
+
 ## Start here
 
 The core package needs Python 3.10 or newer. Use a separate Python 3.11+ environment for the Qwen3.5 ranking worker. The following commands inspect the published trial data and preview a run without loading a simulator or model.
@@ -49,6 +53,7 @@ git clone https://github.com/modaxiansheng/AirDive.git
 cd AirDive
 python -m scripts.checkpoint_report
 python -m scripts.crop_report
+python -m scripts.number_report
 python -m scripts.plus_panels
 python -m scripts.base_report
 python -m scripts.pro_report

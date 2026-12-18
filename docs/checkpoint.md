@@ -57,7 +57,7 @@ The 20 s budget here uses full episode time, including reset and any remaining w
 - **[LIBERO-90](../results/checkpoint/libero-90.csv)** scored 1,341/4,500 over 90 tasks with 50 initial states each. In 527 trials there were zero steps and in 2,006 only hold steps. Physical drift can cross the 1 mm threshold during a hold.
 - **[RoboTwin 2.0 randomized](../results/checkpoint/robotwin-random.csv)** scored 39/225 valid episodes after 329 candidates. There were 50 expert rejections, 46 setup exceptions, five action exceptions and three index exceptions. Only 37 of 50 tasks reached five valid outcomes. The denominator is incomplete and uneven.
 - **[RoboCasa365 Target50](../results/checkpoint/robocasa-target50.csv)** scored 0/250. The internal target-kitchen groups contained 90 seen atomic, 80 seen composite and 80 unseen composite attempts. Later single-task development trials are excluded.
-- **[RoboDojo](../results/checkpoint/robodojo-by-config.csv)** stopped with 210 successes and 3,714 failures, 31 technical exceptions and 2,345 pending inputs. Success on scored trials was 5.35%. Averaging the 54 configuration rates gives 3.98%. Neither is a final benchmark score. Pickup, ordinary block stacking and language-guided block stacking account for 205 successes. We keep [card recognition checks](dojo-card-review.md) separate from the full run.
+- **[RoboDojo](../results/checkpoint/robodojo-by-config.csv)** stopped with 210 successes and 3,714 failures, 31 technical exceptions and 2,345 pending inputs. Success on scored trials was 5.35%. Averaging the 54 configuration rates gives 3.98%. Neither is a final benchmark score. Pickup, ordinary block stacking and language-guided block stacking account for 205 successes. The [number-card development study](dojo-number.md) scored 132/150 with a separate controller. We keep [card recognition checks](dojo-card-review.md) separate from the full run.
 
 We stopped the low-performing RoboDojo sweep, RoboTwin additions and the two incomplete Plus development runs. Partial scores can be biased by task order. They cannot establish a final ranking. The homepage displays the designated run for each dataset and keeps earlier full runs accessible below.
 
@@ -87,6 +87,7 @@ Run from the source checkout. The report checks row counts, outcomes, latency qu
 ```sh
 python -m scripts.checkpoint_report
 python -m scripts.crop_report
+python -m scripts.number_report
 python -m scripts.pro_pairs
 python -m scripts.plus_panels
 python -m pytest -q tests/test_checkpoint.py
