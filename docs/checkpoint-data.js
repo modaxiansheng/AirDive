@@ -38,7 +38,7 @@ window.AIRDIVE_CHECKPOINT = {
       "p95_ms": 864.3,
       "target": 75,
       "status": "met",
-      "note": "The first panel scored 227/280. The two panels share 240 source states. The separate joint version scored 151/262 before stopping."
+      "note": "The first panel scored 227/280. The two panels share 240 source states. Joint scored 164/280 on the first panel, gaining two successes and losing 65."
     },
     {
       "id": "libero90",
@@ -83,14 +83,14 @@ window.AIRDIVE_CHECKPOINT = {
       "id": "dojo",
       "name": "RoboDojo",
       "label": "54 configurations · partial",
-      "version": "Four rounds · stopped",
-      "wins": 210,
-      "scored": 3924,
+      "version": "Four rounds",
+      "wins": 213,
+      "scored": 3933,
       "planned": 6300,
       "p95_ms": null,
       "target": null,
       "status": "below",
-      "note": "Pooled binary outcomes. 31 technical exceptions and 2,345 pending trials excluded. A separate number-card study scored 132/150. It used a different controller and is excluded here."
+      "note": "Four configurations complete. Excludes 31 technical exceptions and 2,336 pending trials. Ordinary block stacking scored 57/75. Two bowl configurations scored 0/150 combined."
     }
   ]
 };

@@ -8,7 +8,7 @@ from collections import Counter
 from pathlib import Path
 from statistics import median
 
-from scripts import base_pairs, pro_pairs
+from scripts import base_pairs, pro_pairs, verify_dojo_extensions, verify_plus_completion
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'results' / 'checkpoint'
@@ -131,6 +131,10 @@ def build():
     totals = [sum(int(x[k]) for x in dojo) for k in ('planned', 'valid', 'success', 'error', 'pending')]
     require(totals == [6300, 3924, 210, 31, 2345], 'RoboDojo coverage')
     require(sum(int(x['success']) == 0 for x in dojo) == 49, 'RoboDojo zero-success count')
+    extended = verify_dojo_extensions.verify(*verify_dojo_extensions.load())['updated']
+    plus_total = verify_plus_completion.verify(ROOT)['total']
+    require([plus_total[k] for k in ('n', 'success', 'gains', 'losses')] == [280, 164, 2, 65],
+            'Plus continuation')
     times = cartons()
     require([round(t, 2) for t in times] == [101.45, 7100.70], 'Diagnostic clock')
     results = []
@@ -145,15 +149,16 @@ def build():
     add('pro', 'LIBERO-PRO', 'Four changes × 40 tasks × 50 states', 'Joint', 6483, 8000, 8000, p95(pro), 80, 'met',
         'Matched against 6,082 original successes. Joint recovered 404 and lost 3. Object changes remain hardest at 70.05%. In 413 trials, the arm made no measured progress toward a task waypoint.')
     add('plus', 'LIBERO-Plus', '40 tasks × 7 changes', 'Q4 · second panel', 223, 280, 280, p95(b), 75, 'met',
-        'The first panel scored 227/280. The two panels share 240 source states. The separate joint version scored 151/262 before stopping.')
+        'The first panel scored 227/280. The two panels share 240 source states. Joint scored 164/280 on the first panel, gaining two successes and losing 65.')
     add('libero90', 'LIBERO-90', '90 tasks × 50 episodes', 'Full roster', 1341, 4500, 4500, p95(long), None, 'below',
         '2,517 episodes had no measured first motion. P95 covers the moving subset only.')
     add('robotwin', 'RoboTwin 2.0', 'Randomized · 50 tasks', 'Stopped', 39, 225, 250, None, None, 'below',
         '329 candidates screened. 50 expert rejections and 54 technical exceptions excluded. 25 valid outcomes still missing.')
     add('casa', 'RoboCasa365', 'Target50 · 5 seeds', 'Target kitchens', 0, 250, 250, None, None, 'below',
         'Internal Target50 protocol. All 250 attempts failed. Results from later drawer development runs are excluded.')
-    add('dojo', 'RoboDojo', '54 configurations · partial', 'Four rounds · stopped', 210, 3924, 6300, None, None, 'below',
-        'Pooled binary outcomes. 31 technical exceptions and 2,345 pending trials excluded. A separate number-card study scored 132/150. It used a different controller and is excluded here.')
+    add('dojo', 'RoboDojo', '54 configurations · partial', 'Four rounds',
+        extended['success'], extended['valid'], extended['planned'], None, None, 'below',
+        'Four configurations complete. Excludes 31 technical exceptions and 2,336 pending trials. Ordinary block stacking scored 57/75. Two bowl configurations scored 0/150 combined.')
     return dict(as_of='2026-12-19', rows=results)
 
 

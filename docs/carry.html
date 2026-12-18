@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>AirDive · A sorting attempt, step by step</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#090f16;--panel:#0e1721;--well:#0b131c;--white:#eff6fc;--dim:#a4b6c8;--weak:#859bb0;--rule:#263745;--orange:#ffb36d;--mint:#69e5c0;--violet:#beb0ff;--font:Inter,"Segoe UI",system-ui,sans-serif;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+body{margin:0;background:radial-gradient(ellipse at 74% -9%,#11352f77,transparent 35%),var(--bg);color:var(--white);font:15px/1.55 var(--font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+main{max-width:1180px;margin:auto;padding:32px 34px 40px}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3{text-wrap:balance}
+h1{font-size:clamp(31px,4.25vw,52px);line-height:1.08;letter-spacing:-.052em;font-weight:620}
+h2{font-size:clamp(21px,2.2vw,28px);letter-spacing:-.035em;font-weight:600;line-height:1.2}
+h3{font-size:15px;letter-spacing:-.012em;font-weight:600}
+p,figcaption{color:var(--dim);text-wrap:pretty}
+strong{color:var(--white);font-weight:580}
+button,input,summary{font:inherit;color:inherit}
+button,summary,input[type=range]{cursor:pointer}
+button{background:transparent;border:1px solid var(--rule);padding:8px 12px;border-radius:8px;color:var(--dim);font-size:13px;font-weight:540;white-space:nowrap;min-height:36px}
+button:hover{background:#1b2d39;color:white;border-color:#486273}
+button[aria-pressed=true]{color:var(--white);background:#203542;border-color:#345261}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+a{color:inherit}
+.row,.nav,.chart-head,.label,.legend,.pill,.tools,.scrub,.note,.scale,.group,.timebar,.toc,.foot{display:flex;align-items:center;gap:10px}
+.row,.nav,.chart-head,.tools,.foot{justify-content:space-between}
+.nav{padding-bottom:20px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--dim)}
+.brand{display:flex;gap:10px;align-items:center;color:var(--white);font-weight:660;letter-spacing:-.04em;font-size:19px}
+.brand svg{color:var(--mint);width:28px;height:24px}
+.label,.meta,.eyebrow{font:11px/1.5 var(--mono);letter-spacing:.11em;text-transform:uppercase;font-weight:500;color:var(--dim)}
+.slash{color:#486170;margin:0 4px}.eyebrow{color:var(--mint);margin-bottom:14px;letter-spacing:.13em}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:36px;align-items:center;padding:40px 0 33px}
+.intro{max-width:57ch;margin-top:16px;font-size:15px}
+.numbers{display:flex;align-items:baseline;font-weight:560;line-height:1.1;gap:13px;letter-spacing:-.052em;font-size:clamp(42px,5vw,65px)}
+.numbers svg{width:.6em;height:.56em;align-self:center;color:#647e92}
+.numbers small{font:16px var(--mono);color:var(--dim);letter-spacing:0}
+.kpis .label{margin-bottom:8px}.kpis p{margin-top:12px;font-size:14px;max-width:52ch}
+.a{color:var(--orange)}.b{color:var(--mint)}.c{color:var(--violet)}
+.card{background:linear-gradient(110deg,#101c27,#0d1721 60%);border:1px solid var(--rule);border-radius:18px;padding:22px 24px}
+.legend{font-size:13px;flex-wrap:wrap;gap:18px}
+.legend>span,.key{display:inline-flex;align-items:center;gap:8px;font-weight:560}
+.mark{height:10px;width:10px;display:inline-block;flex:none}
+.a .mark{border:2px solid;border-radius:50%}.b .mark{width:8px;height:8px;transform:rotate(45deg);background:currentColor}.c .mark{border:1.8px solid}
+.tools{flex-wrap:wrap;gap:12px;border-bottom:1px solid var(--rule);padding-bottom:17px}
+.group{border:1px solid var(--rule);gap:2px;padding:3px;border-radius:10px;background:var(--well)}
+.group button{border-color:transparent;min-height:32px;padding:5px 10px;border-radius:6px}
+.group.small button{padding:3px 7px;font-size:12px;min-height:27px}
+.charts{display:grid;grid-template-columns:1.55fr 1fr;gap:27px;margin:17px 0 6px}
+figure{min-width:0}.chart-head{min-height:42px;gap:6px;flex-wrap:wrap}.chart-head h3 span{color:var(--dim);font-weight:430;font-size:13px}
+svg.chart{display:block;width:100%;overflow:visible;margin-top:2px}
+svg.chart text{font:11px var(--mono);fill:var(--dim)}
+svg.chart .focus{fill:var(--white);font-weight:600}.grid{stroke:#243442;stroke-width:1;stroke-dasharray:2 4}.axis{stroke:#3c5264}
+#timeplot{touch-action:pan-y;cursor:crosshair}
+figcaption{font-size:12px;margin:0;line-height:1.55}
+.symbol{color:#d2e4f3;font:14px var(--mono)}
+.scrub{border-top:1px solid var(--rule);padding-top:16px;margin:16px 0 12px;gap:12px}
+.scrub button{line-height:1;padding:6px 10px;font-size:18px;width:37px}
+#step{accent-color:var(--mint);flex:1;min-width:0;cursor:ew-resize;height:30px}
+#where{font:13px var(--mono);min-width:77px;text-align:right}
+.toc{gap:6px;flex-wrap:wrap}
+.toc button{font:12px var(--font);padding:5px 10px;min-height:32px}
+.toc button b{font:11px var(--mono);color:#c2d7ea;margin-right:6px}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px;margin-top:15px}
+.readout{padding:14px 16px;border-radius:11px;background:var(--well);border:1px solid var(--rule);font-size:13px}
+.readout .meta{font-size:11px;letter-spacing:.015em;text-transform:none}
+.readout .label{font-size:10px;letter-spacing:.07em}
+.values{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-end;margin-top:10px}
+.values span{display:block;font:14px/1.4 var(--mono);color:var(--white);margin-top:3px}
+.readout p{margin-top:8px}
+#context{font-size:13px;margin-top:14px;padding-left:13px;border-left:2px solid #496778}
+.note{align-items:flex-start;padding:17px 0 0;font-size:13px;gap:12px}.note .label{color:var(--orange);flex:none;margin-top:2px}
+section.under{margin:36px 0 28px}.under>p{margin-top:10px;max-width:88ch}
+.timecard{margin-top:16px;padding:22px 24px}
+.scale{justify-content:space-between;color:var(--weak);font:11px var(--mono);margin:0 0 8px 32px}
+.timebar{gap:10px;margin-bottom:10px}
+.timebar>strong{font:14px var(--mono);width:22px}
+.rail{flex:1;position:relative;height:32px;border-radius:6px;overflow:hidden;background:#0a111b}
+.rail i,.rail b{position:absolute;top:0;height:100%}
+.rail i{background:#2b4153}
+.rail b{background:currentColor;border-right:1px solid var(--well);opacity:.72}
+.rail b:nth-child(even){opacity:.5}
+.rail b.carry{opacity:1}
+.rail .home{background:repeating-linear-gradient(125deg,#324a59 0 3px,#172632 3px 6px)}
+.timekey{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--dim);margin:12px 0 0 32px}
+.timekey i{width:9px;height:9px;display:inline-block;border-radius:2px;margin-right:6px;background:#2b4153}.timekey i.col{background:linear-gradient(90deg,var(--orange) 50%,var(--mint) 50%)}.timekey i.hatched{background:repeating-linear-gradient(125deg,#4e697d 0 3px,#1f3441 3px 6px)}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:right}
+caption{text-align:left;font-weight:600;color:var(--white);font-size:15px;padding:0 0 10px}
+td,th{padding:10px 6px;vertical-align:middle;border-bottom:1px solid var(--rule)}
+td{font:13px var(--mono);color:#dde9f4}
+th{font-size:13px;color:var(--dim);font-weight:480}
+th:first-child{text-align:left;padding-left:0}td:last-child,th:last-child{padding-right:0}
+tr:last-child td,tr:last-child th{border-bottom:0}
+table+figcaption{margin-top:8px}
+.divided{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:25px}
+details{margin-top:20px;padding-top:15px;border-top:1px solid var(--rule)}
+summary{color:#d6e5f3;font-size:14px;font-weight:520}
+details p{font-size:13px;margin:12px 0;max-width:94ch}
+.foot{font-size:12px;flex-wrap:wrap;color:var(--weak);border-top:1px solid var(--rule);padding-top:18px}
+@media(max-width:940px){.hero{gap:22px}.numbers{gap:9px;font-size:clamp(37px,5vw,50px)}.charts{grid-template-columns:1.35fr 1fr;gap:20px}.readout{padding:12px}.values{gap:8px 13px}.values span{font-size:13px}.divided{gap:19px}.card{padding:17px}main{padding:24px}}
+@media(max-width:760px){main{padding:20px 16px}.nav{padding-bottom:15px}.nav .meta{font-size:10px;letter-spacing:.06em}.hero,.charts,.divided{grid-template-columns:1fr}.hero{gap:22px;padding:28px 0 23px}.intro{margin-top:10px}.eyebrow{margin-bottom:10px}.numbers{font-size:clamp(39px,10.7vw,52px)}.kpis .label{margin-bottom:3px}.kpis p{margin-top:7px}.charts{gap:16px;margin-top:13px}.chart-head{min-height:34px}.legend{gap:10px 15px}.note{flex-direction:column;gap:5px}.scrub{gap:6px}.toc button{font-size:12px}.card{border-radius:14px;padding:15px}.divided{gap:22px}.foot{gap:5px}td,th{padding:9px 4px;font-size:12px}.timekey{margin-left:0}.nav .web{display:none}}
+@media(max-width:405px){main{padding:16px 12px}.card{padding:13px}.legend{font-size:12px}.chart-head h3{font-size:14px}.chart-head h3 span{font-size:12px}.chart-head{gap:4px}.numbers{gap:7px}.group.small button{padding:3px 6px}.group button{padding:5px 8px}.readout{padding:10px}.values{gap:8px 10px}td,th{font-size:11.5px}.nav .slash{display:none}.brand{font-size:17px}.nav .meta{font-size:9.5px}.timecard{padding:11px}.scrub button{width:32px;padding:5px}.scrub #where{font-size:12px;min-width:69px}}
+</style>
+</head>
+<body>
+<main>
+<header class="nav">
+  <span class="brand"><svg viewBox="0 0 30 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20 13 3h4l11 17M8 20l7-11 7 11M12 20h6"/></g></svg>AirDive<span class="slash">/</span><span class="meta web">Motion study</span></span>
+  <span class="meta">RoboDojo &nbsp;·&nbsp; Object sorting</span>
+</header>
+<div class="hero">
+  <div><div class="eyebrow">Seen layout &nbsp;/&nbsp; Different RGB inputs</div>
+    <h1>What changed at step 39?</h1>
+    <p class="intro">With a fallback wrist pose, the gripper reached its carry waypoint. It then stalled <span id="clear"></span> from the clearance target. <strong>Both A and B failed the sorting task.</strong></p>
+  </div>
+  <div class="kpis"><span class="label">Carry endpoint error &nbsp;·&nbsp; A → B</span>
+    <div class="numbers"><span id="vA" class="a"></span><svg viewBox="0 0 36 30" aria-hidden="true"><path d="M1 15H33M21 3l12 12-12 12" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span id="vB" class="b"></span><small>mm</small></div>
+    <p id="hero-result"></p>
+  </div>
+</div>
+<section class="card" aria-label="Measured gripper traces">
+  <div class="tools"><div id="legend" class="legend"></div>
+    <div class="group" aria-label="Step range" role="group">
+      <button id="carry" aria-pressed="true">Carry phase</button>
+      <button id="full" aria-pressed="false">All active steps</button>
+    </div>
+  </div>
+  <div class="charts">
+    <figure>
+      <div class="chart-head"><h3>Waypoint error <span>· mm</span></h3>
+      <div class="group small" role="group" aria-label="Horizontal axis"><button id="steps" aria-pressed="true">Step</button><button id="clock" aria-pressed="false">Seconds</button></div></div>
+      <svg class="chart" id="timeplot" role="img" aria-label="Error at each recorded step"></svg>
+      <figcaption id="time-note"></figcaption>
+    </figure>
+    <figure>
+      <div class="chart-head"><h3>Gripper position <span>· mm</span></h3>
+        <div class="group small" role="group" aria-label="Projection"><button id="top" aria-pressed="true">Top</button><button id="side" aria-pressed="false">Side</button></div>
+      </div>
+      <svg class="chart" id="pathplot" role="img" aria-label="Measured pinch points and carry target"></svg>
+      <figcaption><span class="symbol">+</span> Carry target. Dots show measured pinch points. Rings mark the selected step. Object positions are unknown.</figcaption>
+    </figure>
+  </div>
+  <div class="scrub">
+    <button id="prev" aria-label="Previous step">←</button><input id="step" type="range" aria-label="Native step number" value="39"><button id="next" aria-label="Next step">→</button><output id="where" for="step"></output>
+  </div>
+  <nav id="jump" class="toc" aria-label="Jump to event"></nav>
+  <div id="readouts" class="readouts" aria-live="polite" aria-atomic="true"></div>
+  <p id="context"></p>
+</section>
+<aside class="note"><span class="label">Pairing limit</span><p id="limit"></p></aside>
+<p id="third-note" hidden></p>
+<section class="under">
+  <h2>Where the extra time went</h2>
+  <p id="cost"></p>
+  <div class="card timecard">
+    <div id="bars" aria-label="Policy time by stage"></div>
+    <div class="timekey"><span><i></i>Before motion commands</span><span><i class="col"></i>Active phases</span><span><i class="hatched"></i>Policy tail</span></div>
+    <div class="divided">
+      <figure><table id="timings"></table>
+      <figcaption>First motion is measured from the policy start. Request time includes the cold model process. These intervals overlap. Wall time includes reset and shutdown.</figcaption></figure>
+      <figure><table id="stages"></table>
+      <figcaption>Each endpoint is compared with its own stage target. A dash means that the stage was never reached. A separate home routine runs after the active attempt.</figcaption></figure>
+    </div>
+    <details>
+      <summary>Measurement definitions &amp; limitations</summary>
+      <p>At each native step, the controller records the gripper pinch point from wrist pose and tool offset. Error is the Euclidean distance in three dimensions from that point to the requested stage waypoint. The target cross marks a command. The dots are observations. The left chart uses 3D distance and the right chart shows a projection with equal axis scales. No positions are inferred between samples.</p>
+      <p>Opening is the normalized gripper encoder value from 0 to 1. A stable reading after lift does not establish that an object stayed in the gripper. An open gripper after a release command does not verify where the object landed.</p>
+      <p id="ik-detail"></p>
+      <p>Time bars use the policy clock. Small gaps between commands are unassigned. Each dot in the seconds view uses its own recorded completion time. Equal step numbers can occur at different times. The motion-onset timestamp falls inside the first step.</p>
+      <p id="home"></p>
+      <p>These are individual development runs on an already examined layout. The two runs do not isolate the causal effect of wrist orientation, establish a success-rate gain or provide a deployment latency estimate.</p>
+    </details>
+  </div>
+</section>
+<section class="under" id="follow-up" aria-labelledby="follow-title">
+  <div class="eyebrow">Separate follow-up · Run C</div>
+  <h2 id="follow-title">A clear retreat, one apparent transfer</h2>
+  <p>After reaching the carry waypoint, C kept the wrist orientation it had reached. The arm released, cleared the bin and returned home. <strong>The sorting task still scored zero.</strong></p>
+  <div class="card timecard">
+    <div class="divided" style="margin-top:0">
+      <figure>
+        <table aria-label="Measured outcomes for runs B and C">
+        <thead><tr><th scope="col">Measure</th><th scope="col" class="b">B</th><th scope="col" class="c">C</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">Carry (mm)</th><td>2.17</td><td>2.17</td></tr>
+        <tr><th scope="row">Retract (mm)</th><td>24.58</td><td>1.39</td></tr>
+        <tr><th scope="row">Clear (mm)</th><td>420.16</td><td>6.75</td></tr>
+        <tr><th scope="row">IK misses</th><td>71</td><td>0</td></tr>
+        <tr><th scope="row">Active steps</th><td>199</td><td>98</td></tr>
+        <tr><th scope="row">Home steps</th><td>18</td><td>11</td></tr>
+        <tr><th scope="row">Wall time (s)</th><td>125.24</td><td>112.42</td></tr>
+        <tr><th scope="row">Score / result</th><td>0 / Fail</td><td>0 / Fail</td></tr>
+        </tbody></table>
+        <figcaption>Distances measure the gripper’s final error at each waypoint. Wall time includes reset and shutdown. The interactive traces above cover A and B only.</figcaption>
+      </figure>
+      <div>
+        <h3>What the camera saw</h3>
+        <p>Before and after depth views support one transfer. Raised pixels at the source fell from 431 to zero. A connected patch of 409 pixels appeared inside the selected bin. Neither other bin showed a comparable change.</p>
+        <p style="margin-top:12px">This evidence cannot establish the item’s identity or exact pose. Gripper opening alone cannot confirm a deposit.</p>
+        <details><summary>Excluded attempt</summary>
+          <p>A resource guard stopped an earlier attempt before the first active step. It recorded zero steps and received no native score.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+  <aside class="note"><span class="label">Comparison limit</span><p>B and C matched on the first 55 completed steps and issued the same next command. Their initial RGB images differed at 81,061 pixels. These two development runs cannot isolate the effect of wrist orientation or establish a success-rate gain.</p></aside>
+</section>
+<footer class="foot"><span>AirDive &nbsp; / &nbsp; RoboDojo · Native step records</span><span id="count"></span></footer>
+<noscript>This offline figure needs JavaScript to display the recorded measurements.</noscript>
+</main>
+<script id="trace" type="application/json">{"runs":[{"success":false,"score":0.0,"steps":68,"home":18,"aperture_after_lift":0.26945191621780396,"released":false,"end_error_mm":178.24046318324125,"ik_misses":30,"first_ms":24312.38805875182,"cold_cli_s":19.280186768010026,"policy_s":33.46740278415382,"total_s":110.40421102568507,"name":"Standard IK","reset_s":76.08067850582302,"homeReached":true,"wait_s":23.96482813358307,"alt":[],"solved":0,"extra":0,"phases":[{"key":"approach","first":1,"last":10,"target":[-107.37671,-185.007912,906.746134],"begin":24216.984624043107,"end":25065.715676173568},{"key":"lower","first":11,"last":16,"target":[-107.37671,-185.007912,791.772124],"begin":25066.53273664415,"end":25558.07206593454},{"key":"grasp","first":17,"last":26,"target":[-107.37671,-185.007912,791.772124],"begin":25559.618009254336,"end":26488.745553418994},{"key":"lift","first":27,"last":32,"target":[-107.37671,-185.007912,906.746134],"begin":26489.559695124626,"end":27087.872488424182},{"key":"transport","first":33,"last":68,"target":[-1.186703,80.320566,906.746134],"begin":27089.408976957202,"end":32147.28019014001}],"samples":[[24217.145126,24313.168241,-278.651445,-204.842353,920.277707,0.99850243,172.94954],[24314.255243,24402.656635,-257.728049,-202.359356,918.946889,0.99855071,151.840233],[24403.715182,24488.194091,-237.335334,-199.897935,917.676021,0.99868226,131.264691],[24489.19962,24569.585027,-217.335772,-197.43505,916.441574,0.99884993,111.082991],[24570.595659,24652.568482,-197.569433,-194.957846,915.205433,0.99904996,91.133355],[24653.616447,24735.053411,-177.961561,-192.476379,913.926273,0.99928147,71.341107],[24737.708127,24819.884667,-158.497582,-190.023986,912.555525,0.99953866,51.693845],[24820.894247,24901.885398,-139.200452,-187.665251,911.021822,0.9998107,32.219459],[24902.911309,24982.450491,-120.286825,-185.55042,909.196958,1.0,13.151879],[24983.450413,25064.753886,-109.438958,-184.570889,907.63682,1.0,2.288488],[25066.58625,25148.107477,-108.943595,-184.251399,886.416907,1.0,94.660776],[25149.104573,25230.378874,-108.354221,-183.927078,865.53025,1.0,73.772522],[25231.411222,25311.258016,-107.783371,-183.720637,844.662564,1.0,52.907666],[25312.279966,25393.584378,-107.501073,-183.938209,823.784163,1.0,32.030148],[25394.593971,25476.104023,-107.396822,-184.463375,802.793139,1.0,11.034477],[25477.118194,25557.058839,-107.359851,-184.766253,793.31901,0.99996877,1.56574],[25559.668554,25639.844939,-107.394613,-184.856184,792.087618,0.79701513,0.350541],[25640.840022,25712.861238,-107.445085,-184.932328,791.821402,0.59589607,0.11321],[25713.849826,25784.884807,-107.453994,-184.945315,791.781883,0.40050203,0.099932],[25785.88479,25871.216973,-107.464491,-184.928731,791.812163,0.27490929,0.124814],[25872.307165,25976.744931,-107.450912,-184.911537,791.84179,0.27103937,0.14017],[25977.856014,26079.848779,-107.450416,-184.916994,791.835888,0.27003416,0.133284],[26080.927422,26182.421766,-107.453082,-184.917162,791.838213,0.26957834,0.135779],[26183.47745,26284.514647,-107.451686,-184.917512,791.839166,0.26936185,0.135235],[26285.522278,26386.267969,-107.450768,-184.918429,791.84012,0.2691763,0.134593],[26387.282239,26487.775087,-107.450841,-184.920975,791.838451,0.26895753,0.132109],[26489.611639,26587.871794,-107.314266,-184.620643,813.116177,0.26803851,93.630778],[26588.885505,26687.742157,-107.329276,-184.562026,833.998661,0.26861706,72.748855],[26688.748293,26787.430724,-107.317581,-184.508532,854.901772,0.26883495,51.846801],[26788.46168,26887.437949,-107.296924,-184.502844,875.790458,0.2690433,30.959898],[26888.434183,26988.021854,-107.285381,-184.610096,896.669488,0.26927099,10.084908],[26989.015492,27086.906929,-107.418874,-184.88592,905.242344,0.26945192,1.509319],[27089.512028,27187.728779,-99.482909,-164.962927,905.412206,0.26621911,264.249722],[27188.787254,27286.514498,-91.461311,-145.017798,905.909304,0.26891443,242.750043],[27287.532058,27384.392211,-83.457256,-125.157927,906.414349,0.27000937,221.336769],[27385.431245,27481.940351,-76.696753,-108.631197,907.072794,0.27102309,203.481309],[27482.939515,27580.024337,-71.140986,-95.314648,907.920287,0.27137583,189.057422],[27581.041478,27678.72091,-66.755051,-85.339273,909.26085,0.27147183,178.181689],[27679.737847,28820.983151,-66.727756,-85.357127,909.201307,0.27210063,178.187417],[28822.073005,28936.130214,-66.731754,-85.35719,909.166583,0.27046037,178.188471],[28937.196769,29050.476179,-66.733004,-85.359271,909.124821,0.26988253,178.190303],[29051.487166,29163.129011,-66.734582,-85.361213,909.085329,0.2696411,178.192167],[29164.298343,29281.065747,-66.735946,-85.362839,909.045122,0.26954782,178.193657],[29282.168306,29397.525698,-66.737445,-85.364766,909.004798,0.26950791,178.195484],[29398.540875,29511.776954,-66.738721,-85.366631,908.964356,0.26949367,178.197179],[29512.785662,29626.079021,-66.740079,-85.368392,908.924274,0.26948863,178.198822],[29627.070146,29740.00977,-66.741634,-85.37029,908.884075,0.26948634,178.200672],[29740.986707,29853.268558,-66.743171,-85.372185,908.843758,0.26948372,178.20252],[29854.292205,29966.075534,-66.74446,-85.374074,908.803205,0.2694841,178.204279],[29967.099894,30080.293534,-66.745957,-85.375885,908.763011,0.26948434,178.206054],[30081.273444,30194.884351,-66.747389,-85.377766,908.72282,0.26948559,178.207879],[30195.933914,30308.983816,-66.748988,-85.379621,908.68263,0.26948568,178.209751],[30309.976313,30422.82613,-66.750316,-85.381485,908.642323,0.26948687,178.211539],[30423.818031,30534.795057,-66.751761,-85.383414,908.602136,0.26948622,178.213442],[30535.801407,30648.666637,-66.752982,-85.385059,908.561952,0.26948601,178.215006],[30649.665859,30762.857495,-66.754557,-85.38704,908.52165,0.26948652,178.217021],[30763.895219,30877.239766,-66.756132,-85.388895,908.481231,0.26948732,178.218927],[30878.24115,30990.870718,-66.757576,-85.39071,908.440933,0.26948756,178.220759],[30991.878763,31103.327585,-66.759152,-85.392658,908.400757,0.26948753,178.222772],[31104.353843,31218.666425,-66.760593,-85.394571,908.360582,0.26948753,178.224713],[31219.756959,31336.210795,-66.76206,-85.396407,908.32017,0.26948684,178.226598],[31337.291343,31455.283031,-66.763539,-85.398263,908.279879,0.2694864,178.228517],[31456.366053,31572.00204,-66.764908,-85.400259,908.239352,0.26948702,178.230532],[31573.106285,31688.266836,-66.766461,-85.402087,908.199304,0.26948777,178.232472],[31689.321602,31803.237874,-66.767816,-85.403806,908.159138,0.26948878,178.234246],[31804.246286,31917.85318,-66.769402,-85.40572,908.118975,0.26949036,178.236296],[31918.859975,32031.671984,-66.770679,-85.407672,908.078574,0.26948872,178.238273],[32032.678956,32146.303458,-66.772272,-85.409713,908.038533,0.26948962,178.240463]]},{"success":false,"score":0.0,"steps":199,"home":18,"aperture_after_lift":0.26945191621780396,"released":true,"end_error_mm":2.166469205070221,"ik_misses":71,"first_ms":25110.35781726241,"cold_cli_s":20.64235341300082,"policy_s":47.726682510226965,"total_s":125.23891735449433,"name":"Wrist fallback","reset_s":76.64611744135618,"homeReached":true,"wait_s":24.758715329691768,"alt":[39,40,41,42,43,45,46,48,50,51,53,55,58,60,62,64,66,68,70,72,74,76,78,80,82,84,86,88,90,92,94,96,98,100,102,104,106,108,110,112,114,116,118,120,122,124,126],"solved":47,"extra":47,"phases":[{"key":"approach","first":1,"last":10,"target":[-107.37671,-185.007912,906.746134],"begin":25018.38773675263,"end":25862.699199467897},{"key":"lower","first":11,"last":16,"target":[-107.37671,-185.007912,791.772124],"begin":25863.498652353883,"end":26350.64212605357},{"key":"grasp","first":17,"last":26,"target":[-107.37671,-185.007912,791.772124],"begin":26352.170618250966,"end":27260.075455531478},{"key":"lift","first":27,"last":32,"target":[-107.37671,-185.007912,906.746134],"begin":27260.87828911841,"end":27848.605267703533},{"key":"transport","first":33,"last":55,"target":[-1.186703,80.320566,906.746134],"begin":27850.150782614946,"end":31463.720235973597},{"key":"place","first":56,"last":91,"target":[-1.186703,80.320566,880.746134],"begin":31465.26593528688,"end":35497.33836390078},{"key":"release","first":92,"last":127,"target":[-1.186703,80.320566,880.746134],"begin":35498.167077079415,"end":38981.58383183181},{"key":"retract","first":128,"last":163,"target":[3.455719,88.965075,906.746134],"begin":38983.153495937586,"end":42716.31659194827},{"key":"clear","first":164,"last":199,"target":[-299.572869,-207.299876,921.500031],"begin":42717.11781993508,"end":46398.33473972976}],"samples":[[25018.529426,25111.136906,-278.651445,-204.842353,920.277707,0.99850243,172.94954],[25112.175519,25199.88499,-257.728049,-202.359356,918.946889,0.99855071,151.840233],[25200.898387,25288.512567,-237.335334,-199.897935,917.676021,0.99868226,131.264691],[25289.503144,25372.548334,-217.335772,-197.43505,916.441574,0.99884993,111.082991],[25373.55612,25454.890274,-197.569433,-194.957846,915.205433,0.99904996,91.133355],[25455.881622,25537.42581,-177.961561,-192.476379,913.926273,0.99928147,71.341107],[25540.001722,25620.26719,-158.497582,-190.023986,912.555525,0.99953866,51.693845],[25621.27097,25699.892122,-139.200452,-187.665251,911.021822,0.9998107,32.219459],[25700.878147,25780.986382,-120.286825,-185.55042,909.196958,1.0,13.151879],[25782.000935,25861.7402,-109.438958,-184.570889,907.63682,1.0,2.288488],[25863.535153,25943.628579,-108.943595,-184.251399,886.416907,1.0,94.660776],[25944.61368,26025.219617,-108.354221,-183.927078,865.53025,1.0,73.772522],[26026.230326,26106.768135,-107.783371,-183.720637,844.662564,1.0,52.907666],[26107.746705,26188.307764,-107.501073,-183.938209,823.784163,1.0,32.030148],[26189.329309,26268.621987,-107.396822,-184.463375,802.793139,1.0,11.034477],[26269.66027,26349.67491,-107.359851,-184.766253,793.31901,0.99996877,1.56574],[26352.202751,26430.658922,-107.394613,-184.856184,792.087618,0.79701513,0.350541],[26431.651117,26503.135903,-107.445085,-184.932328,791.821402,0.59589607,0.11321],[26504.158815,26574.39859,-107.453994,-184.945315,791.781883,0.40050203,0.099932],[26575.360101,26658.417042,-107.464491,-184.928731,791.812163,0.27490929,0.124814],[26659.400916,26758.763183,-107.450912,-184.911537,791.84179,0.27103937,0.14017],[26759.727767,26858.924115,-107.450416,-184.916994,791.835888,0.27003416,0.133284],[26859.907441,26958.940262,-107.453082,-184.917162,791.838213,0.26957834,0.135779],[26959.921159,27058.789963,-107.451686,-184.917512,791.839166,0.26936185,0.135235],[27059.743082,27158.803012,-107.450768,-184.918429,791.84012,0.2691763,0.134593],[27159.767512,27259.112753,-107.450841,-184.920975,791.838451,0.26895753,0.132109],[27260.913847,27358.956458,-107.314266,-184.620643,813.116177,0.26803851,93.630778],[27359.973457,27455.878926,-107.329276,-184.562026,833.998661,0.26861706,72.748855],[27456.842607,27554.212673,-107.317581,-184.508532,854.901772,0.26883495,51.846801],[27555.188993,27652.697843,-107.296924,-184.502844,875.790458,0.2690433,30.959898],[27653.712122,27750.148974,-107.285381,-184.610096,896.669488,0.26927099,10.084908],[27751.160817,27847.598849,-107.418874,-184.88592,905.242344,0.26945192,1.509319],[27850.243868,27948.440822,-99.482909,-164.962927,905.412206,0.26621911,264.249722],[27949.518129,28049.124613,-91.461311,-145.017798,905.909304,0.26891443,242.750043],[28050.195066,28149.567895,-83.457256,-125.157927,906.414349,0.27000937,221.336769],[28150.687745,28256.669926,-76.696753,-108.631197,907.072794,0.27102309,203.481309],[28257.739846,28357.004086,-71.140986,-95.314648,907.920287,0.27137583,189.057422],[28358.045574,28457.166389,-66.755051,-85.339273,909.26085,0.27147183,178.181689],[28458.235906,29596.424006,-62.497187,-74.702445,908.756201,0.27150053,166.718775],[29597.50985,29721.530335,-58.204071,-63.913273,908.270382,0.27071702,155.102237],[29722.577874,29845.843464,-53.90416,-53.082716,907.757177,0.27026978,143.445419],[29846.858686,29970.119035,-49.614063,-42.269602,907.258178,0.27003929,131.80979],[29971.20937,30096.708644,-45.343194,-31.510283,906.780991,0.26983136,120.23284],[30097.783018,30197.525553,-41.14213,-23.387197,910.02454,0.26892757,111.186709],[30198.617361,30323.671877,-37.094775,-12.966384,909.303927,0.26993707,99.991934],[30324.725179,30447.957112,-33.029719,-2.554833,908.640511,0.26979387,88.80258],[30448.968941,30546.945946,-28.989897,5.636064,911.036338,0.26829529,79.807257],[30547.95217,30671.290969,-25.131094,15.821285,910.185598,0.27013311,68.88629],[30672.344597,30771.123582,-20.680755,24.476746,913.30454,0.26801217,59.511033],[30772.200715,30893.74339,-17.109226,34.395343,912.095004,0.27053055,48.900545],[30894.750882,31017.814146,-13.513421,44.367784,910.678656,0.26949164,38.210146],[31018.838409,31117.221138,-9.504319,52.88139,912.271444,0.26731974,29.199661],[31118.218062,31240.597174,-6.09064,63.775293,910.461619,0.2708692,17.652181],[31241.608886,31339.824952,-2.636675,71.242288,911.201784,0.2668432,10.216182],[31340.83005,31462.696176,-1.417958,78.856963,908.326632,0.27144653,2.166469],[31465.297295,31561.280834,-0.246471,81.365625,898.826666,0.26915473,18.1351],[31562.258713,31660.800679,1.065698,83.974353,894.475706,0.26820615,14.384875],[31661.874099,31785.829814,1.44779,84.913539,889.966018,0.27005073,10.632131],[31786.834477,31885.029998,2.337107,86.609362,887.725373,0.26683924,10.033742],[31885.998569,32008.420309,2.208738,86.517117,885.680041,0.26974595,8.617987],[32009.399341,32106.382346,2.933353,87.853481,884.587393,0.26668125,9.406112],[32107.363854,32230.21581,2.561242,87.265272,883.636405,0.26954666,8.404148],[32245.560855,32344.335414,3.21409,88.443027,883.105365,0.26675004,9.534532],[32345.337547,32470.159994,2.727834,87.620559,882.662678,0.26950648,8.502155],[32471.16716,32572.674174,3.347057,88.723101,882.398385,0.26677194,9.689556],[32573.690562,32698.953969,2.806594,87.78935,882.197785,0.26946089,8.592813],[32699.991293,32798.616806,3.409646,88.85587,882.061326,0.26679385,9.783024],[32799.628077,32923.523298,2.843561,87.868818,881.976261,0.26941562,8.644787],[32924.522774,33022.657074,3.438923,88.917993,881.900486,0.26682472,9.830803],[33023.650898,33148.949532,2.860567,87.905908,881.870435,0.26944128,8.670748],[33149.955422,33248.578787,3.451941,88.946554,881.822731,0.26681316,9.853108],[33249.602446,33376.238102,2.86788,87.922196,881.81918,0.26943198,8.681927],[33377.294304,33477.049368,3.457326,88.958756,881.785468,0.26681188,9.86233],[33478.086809,33606.503122,2.870734,87.928728,881.794317,0.26943284,8.685943],[33607.552068,33706.774829,3.459265,88.963552,881.767007,0.26680714,9.865515],[33707.783917,33831.81669,2.87137,87.930803,881.782296,0.26943213,8.686616],[33832.805814,33931.859072,3.459376,88.964362,881.757582,0.26680809,9.865307],[33932.882376,34056.71691,2.871065,87.930327,881.775664,0.26943278,8.685267],[34057.719029,34153.49941,3.458767,88.963364,881.752607,0.26681504,9.863637],[34154.509341,34277.618954,2.870124,87.929007,881.77211,0.26943102,8.683251],[34278.586149,34376.866451,3.457817,88.961762,881.749653,0.26681358,9.861485],[34377.868867,34500.702955,2.868937,87.927095,881.769737,0.26943231,8.680741],[34501.718091,34599.80285,3.456409,88.959443,881.747288,0.26680613,9.858549],[34600.808037,34722.228551,2.867713,87.924942,881.768408,0.26943114,8.678125],[34723.210156,34822.241034,3.455297,88.95723,881.745405,0.26680595,9.855895],[34823.250433,34946.876399,2.866554,87.922708,881.76713,0.26943263,8.675476],[34947.894754,35046.605039,3.453884,88.954672,881.744261,0.26680627,9.852872],[35047.611751,35171.082284,2.86519,87.920257,881.766562,0.26943222,8.672624],[35172.060151,35270.84093,3.452491,88.952183,881.743139,0.26680541,9.849921],[35271.81798,35396.700813,2.864005,87.917987,881.765521,0.2694329,8.669959],[35397.707047,35496.371819,3.451112,88.949686,881.741941,0.26680443,9.846962],[35498.205261,35603.229303,2.867127,87.92128,881.825612,0.45754096,8.68157],[35604.234235,35675.116515,3.45471,88.961492,881.925351,0.63259125,9.879214],[35676.105587,35784.22467,2.877313,87.935716,881.919468,0.78188384,8.711111],[35785.226842,35867.595857,3.453196,88.954978,881.990033,0.8699801,9.88074],[35868.577443,35976.500563,2.876747,87.938966,881.984153,0.92446077,8.722633],[35977.469383,36060.914818,3.448225,88.948502,882.031415,0.95432168,9.878046],[36061.889218,36169.526678,2.874678,87.937159,882.013025,0.97436482,8.724237],[36170.533214,36254.603796,3.445627,88.944948,882.051699,0.98384488,9.876383],[36255.59417,36362.140486,2.873576,87.935856,882.026191,0.99183202,8.724509],[36363.127902,36448.396772,3.444882,88.943983,882.060472,0.99417955,9.876355],[36449.390663,36557.05836,2.873637,87.935938,882.032377,0.99794644,8.725518],[36558.084862,36641.001059,3.444971,88.944328,882.065048,0.99779707,9.877307],[36641.991323,36749.382854,2.873968,87.93652,882.035147,0.99963188,8.726589],[36750.381798,36834.388983,3.445303,88.945678,882.06854,0.99879402,9.879108],[36835.377539,36943.016138,2.874939,87.937672,882.036715,0.9996317,8.728277],[36944.01991,37026.62674,3.445812,88.947269,882.070454,0.99879438,9.880993],[37027.613059,37135.004176,2.875768,87.939412,882.038452,0.99963176,8.730439],[37136.015911,37219.077779,3.446658,88.948982,882.07158,0.99879456,9.883036],[37220.066268,37327.827264,2.876432,87.940923,882.038947,0.99963176,8.73214],[37328.813383,37412.342392,3.447752,88.950792,882.072582,0.99879497,9.885263],[37413.336826,37520.482831,2.877422,87.942634,882.03999,0.99963188,8.734248],[37521.469679,37604.497194,3.448664,88.952507,882.074101,0.99879539,9.887393],[37605.477953,37712.212719,2.878525,87.944548,882.041805,0.99963188,8.7367],[37713.191854,37795.622794,3.449544,88.954175,882.075387,0.99879521,9.889433],[37796.603231,37904.467871,2.879414,87.946279,882.04243,0.99963188,8.738717],[37905.468538,37989.488186,3.450795,88.955989,882.076449,0.99879545,9.891746],[37990.50815,38101.327267,2.880391,87.948189,882.043706,0.99963188,8.741029],[38102.41593,38188.498894,3.451588,88.957796,882.07779,0.99879569,9.893876],[38189.526979,38299.854025,2.88124,87.949787,882.044525,0.99963188,8.742939],[38300.867518,38384.948539,3.452681,88.959491,882.078675,0.99879587,9.895987],[38385.937521,38493.902666,2.882274,87.951565,882.044911,0.9996317,8.745029],[38494.890083,38579.354087,3.453629,88.961405,882.079647,0.99879622,9.898234],[38580.371285,38691.526931,2.883098,87.953176,882.045481,0.99963176,8.746904],[38692.569759,38778.431389,3.454562,88.963206,882.080568,0.99879688,9.900367],[38779.486677,38893.725947,2.884324,87.954823,882.046259,0.99963176,8.749026],[38894.867662,38980.618315,3.455719,88.965075,882.082088,0.99879742,9.902746],[38983.190894,39082.254469,3.461294,88.976914,882.189112,0.99990696,24.557025],[39083.240258,39182.901599,3.459001,88.972782,882.148623,0.9998163,24.597512],[39183.937358,39282.496018,3.459973,88.974577,882.166756,0.99993956,24.57938],[39283.528619,39383.211093,3.459737,88.974268,882.163486,0.99994564,24.58265],[39384.223659,39483.267605,3.459989,88.97466,882.165673,0.99997348,24.580463],[39484.277815,39582.99977,3.459989,88.97466,882.165673,0.99998212,24.580463],[39583.997911,39683.683455,3.459989,88.97466,882.165673,0.9999904,24.580463],[39684.690906,39783.890601,3.459989,88.97466,882.165673,0.99999321,24.580463],[39784.879327,39883.956451,3.459989,88.97466,882.165673,0.99999321,24.580463],[39884.932222,40101.950957,3.459989,88.97466,882.165673,0.99999321,24.580463],[40102.959761,40201.821094,3.459989,88.97466,882.165673,0.99999321,24.580463],[40202.829113,40302.176721,3.459989,88.97466,882.165673,0.99999321,24.580463],[40303.177647,40402.643852,3.459989,88.97466,882.165673,0.99999321,24.580463],[40403.644655,40502.915274,3.459989,88.97466,882.165673,0.99999321,24.580463],[40503.924182,40603.384158,3.459989,88.97466,882.165673,0.99999321,24.580463],[40604.410838,40704.214819,3.459989,88.97466,882.165673,0.99999321,24.580463],[40705.255317,40804.164758,3.459989,88.97466,882.165673,0.99999321,24.580463],[40805.164838,40904.285626,3.459989,88.97466,882.165673,0.99999321,24.580463],[40905.318847,41004.419932,3.459989,88.97466,882.165673,0.99999321,24.580463],[41005.42805,41105.3744,3.459989,88.97466,882.165673,0.99999321,24.580463],[41106.419493,41205.746638,3.459989,88.97466,882.165673,0.99999321,24.580463],[41206.738478,41305.761512,3.459989,88.97466,882.165673,0.99999321,24.580463],[41306.795213,41406.136669,3.459989,88.97466,882.165673,0.99999321,24.580463],[41407.129502,41506.7415,3.459989,88.97466,882.165673,0.99999321,24.580463],[41507.766617,41606.841858,3.459989,88.97466,882.165673,0.99999321,24.580463],[41607.836727,41707.151638,3.459989,88.97466,882.165673,0.99999321,24.580463],[41708.152622,41807.516862,3.459989,88.97466,882.165673,0.99999321,24.580463],[41808.509093,41908.225283,3.459989,88.97466,882.165673,0.99999321,24.580463],[41909.235511,42008.249031,3.459989,88.97466,882.165673,0.99999321,24.580463],[42009.257723,42108.493866,3.459989,88.97466,882.165673,0.99999321,24.580463],[42109.51177,42208.801841,3.459989,88.97466,882.165673,0.99999321,24.580463],[42209.809514,42309.083894,3.459989,88.97466,882.165673,0.99999321,24.580463],[42310.100134,42410.104034,3.459989,88.97466,882.165673,0.99999321,24.580463],[42411.129756,42510.260157,3.459989,88.97466,882.165673,0.99999321,24.580463],[42511.262266,42610.686393,3.459989,88.97466,882.165673,0.99999321,24.580463],[42611.701958,42715.322156,3.459989,88.97466,882.165673,0.99999321,24.580463],[42717.152022,42800.340613,-1.029838,85.786838,882.759825,0.99930906,420.153027],[42801.364774,42900.640812,-1.002701,85.795913,882.973743,0.99991125,420.158972],[42901.653906,43000.255058,-1.010408,85.790639,882.891974,0.99959445,420.157322],[43001.245523,43100.636622,-1.007812,85.792768,882.921923,0.99987561,420.1579],[43101.632327,43200.294431,-1.008461,85.792072,882.909483,0.99988669,420.158096],[43201.30831,43300.210787,-1.008068,85.792303,882.914932,0.9999463,420.158037],[43301.203238,43400.506273,-1.008405,85.791942,882.912444,0.9999631,420.157774],[43401.500879,43500.315053,-1.008405,85.791942,882.912444,0.99997991,420.157774],[43501.340304,43599.411495,-1.008405,85.791942,882.912444,0.99998969,420.157774],[43600.396851,43698.290443,-1.008405,85.791942,882.912444,0.99999321,420.157774],[43699.286791,43798.001219,-1.008405,85.791942,882.912444,0.99999321,420.157774],[43798.998892,43898.446955,-1.008405,85.791942,882.912444,0.99999321,420.157774],[43899.474278,43999.691634,-1.008405,85.791942,882.912444,0.99999321,420.157774],[44000.734363,44104.267962,-1.008405,85.791942,882.912444,0.99999321,420.157774],[44105.330901,44206.217114,-1.008405,85.791942,882.912444,0.99999321,420.157774],[44207.254399,44306.171015,-1.008405,85.791942,882.912444,0.99999321,420.157774],[44307.168199,44405.834511,-1.008405,85.791942,882.912444,0.99999321,420.157774],[44406.829625,44505.692571,-1.008405,85.791942,882.912444,0.99999321,420.157774],[44506.689698,44605.891138,-1.008405,85.791942,882.912444,0.99999321,420.157774],[44606.887419,44704.986982,-1.008405,85.791942,882.912444,0.99999321,420.157774],[44705.988765,44803.503955,-1.008405,85.791942,882.912444,0.99999321,420.157774],[44804.516502,44901.924517,-1.008405,85.791942,882.912444,0.99999321,420.157774],[44902.915558,45001.556845,-1.008405,85.791942,882.912444,0.99999321,420.157774],[45002.594614,45101.986872,-1.008405,85.791942,882.912444,0.99999321,420.157774],[45102.965156,45202.045655,-1.008405,85.791942,882.912444,0.99999321,420.157774],[45203.06343,45399.231644,-1.008405,85.791942,882.912444,0.99999321,420.157774],[45400.266765,45500.311058,-1.008405,85.791942,882.912444,0.99999321,420.157774],[45501.320833,45599.992795,-1.008405,85.791942,882.912444,0.99999321,420.157774],[45600.993859,45699.881654,-1.008405,85.791942,882.912444,0.99999321,420.157774],[45700.89221,45799.829286,-1.008405,85.791942,882.912444,0.99999321,420.157774],[45800.83791,45901.501469,-1.008405,85.791942,882.912444,0.99999321,420.157774],[45902.540989,46001.468506,-1.008405,85.791942,882.912444,0.99999321,420.157774],[46002.477841,46101.223405,-1.008405,85.791942,882.912444,0.99999321,420.157774],[46102.222547,46200.330118,-1.008405,85.791942,882.912444,0.99999321,420.157774],[46201.306267,46299.690573,-1.008405,85.791942,882.912444,0.99999321,420.157774],[46300.702106,46397.377798,-1.008405,85.791942,882.912444,0.99999321,420.157774]]}],"match":{"matched_menu_and_choice":true,"nonrgb":true,"rgb_changed":79710,"max_channel_delta":245,"same_input":false,"exact_completed_steps":38,"next_command_same":true},"third":null}</script>
+<script>
+'use strict';
+const by=id=>document.getElementById(id), data=JSON.parse(by('trace').textContent), runs=data.runs, [a,b]=runs;
+const colors=['#ffb36d','#69e5c0','#beb0ff'], key=i=>'ABC'[i], cls=i=>key(i).toLowerCase();
+const names={approach:'Approach',lower:'Lower',grasp:'Grasp',lift:'Lift',transport:'Carry',place:'Place',release:'Release',retract:'Retract',clear:'Move clear'};
+const fmt=(x,n=2)=>x.toFixed(n), signed=x=>(x>0?'+':'')+fmt(x), sec=x=>fmt(x)+' s', sample=(r,s)=>r.samples[s-1];
+const carry=r=>r.phases.find(p=>p.key==='transport'), phase=(r,s)=>r.phases.find(p=>s>=p.first&&s<=p.last);
+const first=b.alt[0], goal=carry(b).target;
+const label=i=>'<span class="key '+cls(i)+'"><i class="mark"></i>'+key(i)+' · '+runs[i].name+'</span>';
+let selected=first, mode='carry', clock=false, side=false;
+let spots=[];
+function choose(min,max,n){return Math.max(min,Math.min(max,n))}
+function bounds(r){return mode==='carry'?[carry(r).first,carry(r).last]:[1,r.steps]}
+function domain(){return [Math.min(...runs.map(r=>bounds(r)[0])),Math.max(...runs.map(r=>bounds(r)[1]))]}
+function points(r){
+ const [lo,hi]=bounds(r);
+ return r.samples.slice(lo-1,hi).map((s,i)=>({step:lo+i,s}));
+}
+function svg(id,w,h,content){
+ const node=by(id);node.setAttribute('viewBox','0 0 '+w+' '+h);node.setAttribute('height',h);
+ node.innerHTML=content;
+}
+const line=(x,y,u,v,style='class="grid"')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" '+style+'/>';
+const text=(x,y,t,a='start',style='')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'" '+style+'>'+t+'</text>';
+function marker(i,x,y,r,ring=false){
+ const color=colors[i];
+ let m=ring?'<circle cx="'+x+'" cy="'+y+'" r="'+(r+4+i*1.1)+'" stroke="'+color+'" stroke-width="1.45" fill="none"/>':'';
+ if(i===0)return m+'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#111c26" stroke="'+color+'" stroke-width="1.7"/>';
+ if(i===1)return m+'<path d="M'+x+' '+(y-r)+'l'+r+' '+r+' -'+r+' '+r+' -'+r+' -'+r+'Z" fill="'+color+'"/>';
+ return m+'<rect x="'+(x-r)+'" y="'+(y-r)+'" width="'+2*r+'" height="'+2*r+'" fill="none" stroke="'+color+'" stroke-width="1.5"/>';
+}
+function ticks(lo,hi,step){
+ let a=[];for(let k=Math.ceil(lo/step);k<=hi/step;k++)a.push(k*step);return a
+}
+function nice(v){
+ const m=10**Math.floor(Math.log10(v));
+ return m*[1,2,2.5,5,10].find(q=>q*m>=v-1e-9);
+}
+function area(id){
+ const w=Math.round(by(id).getBoundingClientRect().width)||390;
+ const h=w<370?234:265;
+ const left=39,right=w-15,top=30,bottom=h-32;
+ return {w,h,left,right,top,bottom,width:right-left,height:bottom-top}
+}
+function axes(f,x,y,xt,yt){
+ let g='';
+ for(const v of yt){
+  g+=line(f.left,y(v),f.right,y(v))+text(f.left-8,y(v)+4,v,'end');
+ }
+ for(const v of xt){
+  g+=line(x(v),f.top,x(v),f.bottom)+text(x(v),f.bottom+19,v,'middle');
+ }
+ return g+line(f.left,f.bottom,f.right,f.bottom,'class="axis"');
+}
+function timePlot(){
+ const f=area('timeplot'),{w,h,left,right,top,bottom,width,height}=f;
+ const series=runs.map(points);
+ const value=p=>clock?p.s[1]/1000:p.step;
+ const xs=series.flat().map(value),ys=series.flat().map(p=>p.s[6]);
+ const lo=Math.min(...xs),hi=Math.max(...xs),pad=(hi-lo)*.045;
+ const x=v=>left+width*(v-lo+pad)/(hi-lo+2*pad);
+ const topValue=Math.ceil((Math.max(...ys)+12)/50)*50;
+ const y=v=>bottom-height*v/topValue;
+ const xt=clock?ticks(lo,hi,nice((hi-lo)/(width<310?4:7))):ticks(lo,hi,mode==='carry'?(width<310?10:5):(width<310?50:25));
+ const yt=ticks(0,topValue,topValue<=300?50:100);
+ let out=axes(f,x,y,xt,yt);
+ const intervention=x(value({s:sample(b,first),step:first}));
+ out+=line(intervention,top-7,intervention,bottom,'stroke="#6a8d87" stroke-dasharray="4 4"');
+ out+=text(choose(left+2,right-123,intervention-18),15,'39 · WRIST FALLBACK','start','class="focus"');
+ const picked=[];spots=[];
+ series.forEach((points,i)=>{
+  for(const p of points){
+   const X=x(value(p)),Y=y(p.s[6]);
+   spots.push({x:X,y:Y,n:p.step});
+   const r=mode==='carry'?(i===0?3.75:3.1):(i===0?2.55:2.25);
+   out+=marker(i,X,Y,r);
+   if(p.step===selected)picked.push({i,x:X,y:Y});
+  }
+ });
+ const unique=new Set();
+ for(const p of picked){
+  if(!unique.has(p.x)){out+=line(p.x,top,p.x,bottom,'stroke="#d2deea" stroke-width="1" opacity=".4"');unique.add(p.x)}
+  out+=marker(p.i,p.x,p.y,4.3,true);
+ }
+ svg('timeplot',w,h,out);
+ by('time-note').textContent=(clock?'Seconds since policy start. Each dot uses its completion time.':'Native step number. The same step can occur at different times.')+
+  (mode==='carry'?' Only carry samples are shown.':' Targets change at phase boundaries.');
+}
+function pathPlot(){
+ const f=area('pathplot'),{w,h,left,right,top,bottom,width,height}=f;
+ const series=runs.map(points);
+ const project=p=>[p.s[3],p.s[side?4:2]];
+ const pts=series.flat().map(project);
+ const G=[goal[1],goal[side?2:0]];
+ pts.push(G);
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+ const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
+ const scale=.87*Math.min(width/(Math.max(...xs)-Math.min(...xs)||1),height/(Math.max(...ys)-Math.min(...ys)||1));
+ const x=v=>left+width/2+(v-cx)*scale,y=v=>top+height/2-(v-cy)*scale;
+ const dx=width/scale/2,dy=height/scale/2;
+ const xt=ticks(cx-dx,cx+dx,nice(2*dx/Math.min(7,Math.floor(width/51))));
+ const yt=ticks(cy-dy,cy+dy,nice(2*dy/4.8));
+ let out=axes(f,x,y,xt,yt)+text(left,15,side?'HEIGHT Z ↑':'WORLD X ↑')+text(right,15,'WORLD Y →','end');
+ const picked=[];
+ series.forEach((points,i)=>{
+  for(const p of points){
+   const [a,b]=project(p),X=x(a),Y=y(b);
+   out+=marker(i,X,Y,i===0?3.3:2.8);
+   if(p.step===selected)picked.push({i,x:X,y:Y});
+  }
+ });
+ const xx=x(G[0]),yy=y(G[1]);
+ out+=line(xx-8,yy,xx+8,yy,'stroke="#e3eef7" stroke-width="1.4"')+line(xx,yy-8,xx,yy+8,'stroke="#e3eef7" stroke-width="1.4"');
+ for(const p of picked)out+=marker(p.i,p.x,p.y,4.1,true);
+ svg('pathplot',w,h,out);
+}
+function readouts(){
+ let html='';
+ runs.forEach((r,i)=>{
+  const d=sample(r,selected),m=phase(r,selected),[lo,hi]=bounds(r),active=selected>=lo&&selected<=hi;
+  html+='<article class="readout"><div class="row">'+label(i)+'<span class="meta">'+(active?names[m.key]:'No sample')+'</span></div>';
+  if(!active){
+   html+='<p>'+(mode==='carry'?'Carry':'Active motion')+' ended at step '+hi+'. No later position is displayed in this view.</p>';
+  }else{
+   html+='<div class="values">'+[['Error',fmt(d[6])+' mm'],['Opening',fmt(d[5],4)],['Policy time',fmt(d[1]/1000,3)+' s']].map(q=>'<div><div class="label">'+q[0]+'</div><span>'+q[1]+'</span></div>').join('')+'</div>'+
+    '<p class="meta">XYZ · '+d.slice(2,5).map(v=>fmt(v,1)).join(' / ')+' mm</p>';
+  }
+  html+='</article>';
+ });
+ by('readouts').innerHTML=html;
+ const last=phase(b,selected);
+ by('context').textContent=selected===first?
+ 'A and B issued the same high-level request. In B, the first inverse kinematics (IK) query failed. An alternative wrist pose yielded a solution. Gripper opening alone cannot confirm a grasp.' :
+ selected<first?'A and B returned identical gripper positions and openings through step 38. Their policy clocks differed.' :
+ selected===carry(b).last?'B ended its carry here. The gripper was '+fmt(b.end_error_mm)+' mm from the carry target. Placement had not yet begun.' :
+ selected===carry(a).last?'A stopped here before any release. B had already left the carry phase.' :
+ !last?'Run B had already stopped. Only recorded samples are displayed.' :
+ last.key==='clear'?'B stalled while moving clear. Its final error to the clearance waypoint was '+fmt(b.samples.at(-1)[6])+' mm. The separate home routine later finished.' :
+ last.key==='retract'?'B attempted to retract with an open gripper. Its wrist fallback was disabled in this stage.' :
+ last.key==='release'?'B issued an open command. The encoder confirms the opening, but the object position is unknown.' :
+ 'The chart tracks the gripper pinch point. Opening is a normalized encoder signal. It cannot confirm a grasp or the location of an object.';
+}
+function paint(){
+ const [lo,hi]=domain();selected=choose(lo,hi,selected);
+ Object.entries({carry:mode==='carry',full:mode==='full',clock,steps:!clock,side,top:!side}).forEach(([id,x])=>by(id).setAttribute('aria-pressed',String(x)));
+ const input=by('step');input.min=lo;input.max=hi;input.value=selected;
+ by('where').textContent='Step '+selected;
+ by('prev').disabled=selected<=lo;by('next').disabled=selected>=hi;
+ by('jump').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.n===selected)));
+ timePlot();pathPlot();readouts();
+}
+function jump(n,expand=false){
+ if(expand&&(n>domain()[1]||n<domain()[0]))mode='full';
+ selected=n;paint();
+}
+const events=[[first,'First fallback'],[carry(b).last,'B carry ends'],[carry(a).last,'A stops'],[b.phases[6].last,'B release ends'],[b.steps,'B stalls']];
+if(runs[2])events.push([runs[2].steps,'C ends']);
+by('jump').innerHTML=events.map(([n,t])=>'<button data-n="'+n+'"><b>'+n+'</b>'+t+'</button>').join('');
+by('jump').querySelectorAll('button').forEach(x=>x.onclick=()=>jump(+x.dataset.n,true));
+by('step').oninput=e=>jump(Number(e.target.value));
+by('prev').onclick=()=>jump(selected-1);by('next').onclick=()=>jump(selected+1);
+by('carry').onclick=()=>{mode='carry';if(selected<domain()[0]||selected>domain()[1])selected=first;paint()};
+by('full').onclick=()=>{mode='full';paint()};
+by('steps').onclick=()=>{clock=false;paint()};by('clock').onclick=()=>{clock=true;paint()};
+by('top').onclick=()=>{side=false;paint()};by('side').onclick=()=>{side=true;paint()};
+function inspect(e){
+ const r=by('timeplot').getBoundingClientRect();
+ let best=Infinity,n=selected;
+ for(const p of spots){
+  const d=Math.hypot(e.clientX-r.left-p.x,e.clientY-r.top-p.y);
+  if(d<best){best=d;n=p.n}
+ }
+ if(n!==selected)jump(n);
+}
+by('timeplot').addEventListener('click',inspect);
+by('timeplot').addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&e.buttons===1)inspect(e)});
+window.addEventListener('resize',()=>{timePlot();pathPlot()});
+function table(name,title,rows){
+ const head=runs.map((r,i)=>'<th scope="col" class="'+cls(i)+'">'+key(i)+'</th>').join('');
+ by(name).innerHTML='<caption>'+title+'</caption><thead><tr><th scope="col">'+(name==='stages'?'Endpoint error · mm':'Measure')+'</th>'+head+'</tr></thead><tbody>'+
+ rows.map(([label,value])=>(label==='Active steps'?'<tr><th scope="rowgroup" colspan="'+(runs.length+1)+'">Native step counts and home status</th></tr>':'')+'<tr><th scope="row">'+label+'</th>'+runs.map(r=>'<td>'+value(r)+'</td>').join('')+'</tr>').join('')+'</tbody>';
+}
+function bars(){
+ const max=Math.ceil(Math.max(...runs.map(r=>r.policy_s))/10)*10;
+ let html='<div class="scale">'+ticks(0,max,10).map(v=>'<span>'+v+' s</span>').join('')+'</div>';
+ const block=(tag,start,end,title,css)=>'<'+tag+' class="'+css+'" title="'+title+' · '+sec((end-start)/1000)+'" style="left:'+start/(10*max)+'%;width:'+(end-start)/(10*max)+'%"></'+tag+'>';
+ runs.forEach((r,i)=>{
+  const parts=r.phases.map(p=>block('b',p.begin,p.end,names[p.key],p.key==='transport'?'carry':'')).join('');
+  html+='<div class="timebar '+cls(i)+'"><strong>'+key(i)+'</strong><div class="rail">'+block('i',0,r.phases[0].begin,'Before motion commands','')+parts+block('i',r.phases.at(-1).end,r.policy_s*1000,'Policy tail','home')+'</div></div>';
+ });
+ by('bars').innerHTML=html;
+}
+by('clear').textContent=fmt(b.samples.at(-1)[6])+' mm';
+by('vA').textContent=fmt(a.end_error_mm);by('vB').textContent=fmt(b.end_error_mm);
+by('hero-result').innerHTML='Native score <strong>0 in A and B</strong> &nbsp;·&nbsp; Wall time <strong>'+signed(b.total_s-a.total_s)+' s</strong> in B';
+by('legend').innerHTML=runs.map((_,i)=>label(i)).join('');
+by('limit').innerHTML='<strong>Different initial images.</strong> '+data.match.rgb_changed.toLocaleString('en-US')+' RGB pixels differed. The non-RGB inputs, candidate menu, choice and first 38 control steps matched. These runs do not form a strict same-input pair.';
+if(data.third){
+ by('third-note').hidden=false;
+ by('third-note').textContent='C is a separate development run. Compared with B, '+data.third.rgb_changed.toLocaleString('en-US')+' initial RGB pixels differed and '+data.third.exact_completed_steps+' completed steps matched. The A-to-B comparison above excludes C.';
+}
+const carryTime=r=>(carry(r).end-carry(r).begin)/1000;
+by('cost').innerHTML='The carry phase took <strong>'+sec(carryTime(a))+' in A and '+sec(carryTime(b))+' in B</strong>. B then ran '+(b.steps-carry(b).last)+' more steps across placement, release and withdrawal. Policy time increased by '+sec(b.policy_s-a.policy_s)+'.';
+by('home').textContent='A and B each completed a separate '+a.home+'-step home routine. These movements have no per-step positions in the active trace. An arm can return home after a failed sorting attempt.';
+by('ik-detail').textContent='B tried '+b.extra+' extra IK queries during carry, placement and release. A fallback solution was found on '+b.solved+' steps. The native IK miss counter covers the entire attempt. Neither count measures task success.';
+by('count').textContent=runs.reduce((s,r)=>s+r.steps,0)+' measured steps · No interpolation';
+table('timings','Timing · seconds',[
+ ['Reset',r=>fmt(r.reset_s)],['Request',r=>fmt(r.wait_s)],['Cold model process',r=>fmt(r.cold_cli_s)],['First motion',r=>fmt(r.first_ms/1000)],
+ ['Carry',r=>fmt(carryTime(r))],['Policy',r=>fmt(r.policy_s)],['Wall through close',r=>fmt(r.total_s)],['Native verdict',r=>r.success?'Pass':'Fail'],['Native score',r=>r.score]
+]);
+table('stages','Motion by stage',[
+ ...Object.entries(names).map(([k,title])=>[title,r=>{const m=r.phases.find(p=>p.key===k);return m?fmt(sample(r,m.last)[6]):'—'}]),
+ ['Active steps',r=>r.steps],['IK misses',r=>r.ik_misses],['Homing steps',r=>r.home],['Home reached',r=>r.homeReached?'Yes':'No']
+]);
+bars();paint();
+</script>
+</body>
+</html>

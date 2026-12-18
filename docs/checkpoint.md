@@ -18,7 +18,7 @@ The experiment goals are 92% success and at most 100 ms first-motion P95 on Base
 | [PRO, joint](../results/checkpoint/pro-joint.csv) | 6,483/8,000 | 422.46 ms | 195 | Full roster, success goal met |
 | [Plus, Q4 first panel](../results/checkpoint/plus-panels.csv) | 227/280 | 795.72 ms | 14 | Development panel |
 | [Plus, Q4 second panel](../results/checkpoint/plus-panels.csv) | 223/280 | 864.30 ms | 22 | New IDs, 240 shared source states |
-| [Plus, joint](../results/checkpoint/plus-joint.csv) | 151/262 | 444.88 ms | 36 | Stopped, one technical error and 17 unrun |
+| [Plus, Joint](../results/plus-completion.md) | 164/280 | 444.88 / 592.20 ms | 39 | Initial 151/262 and continuation 13/18 on separate GPUs |
 | [Plus, recovery](../results/checkpoint/plus-recovery.csv) | 66/93 | 418.13 ms | 7 | Stopped, partial development prefix |
 
 A single frozen controller has yet to meet all goals. The [pose and joint runners](joint-libero.md) use Qwen3.5-4B text ranking. [Plus Q4](plus-panels.md) uses a local Qwen3-VL-4B quantization for a language fallback when initial dispatch has made no progress. The fallback fired on 25 first-panel and 31 second-panel inputs. The joint Plus run used Qwen3.5-4B with a separate ranking service. These are different timing paths. See [model sources and file checks](models.md).
@@ -60,9 +60,9 @@ The 20 s budget here uses full episode time, including reset and any remaining w
 - **[LIBERO-90](../results/checkpoint/libero-90.csv)** scored 1,341/4,500 over 90 tasks with 50 initial states each. In 527 trials there were zero steps and in 2,006 only hold steps. Physical drift can cross the 1 mm threshold during a hold.
 - **[RoboTwin 2.0 randomized](../results/checkpoint/robotwin-random.csv)** scored 39/225 valid episodes after 329 candidates. There were 50 expert rejections, 46 setup exceptions, five action exceptions and three index exceptions. Only 37 of 50 tasks reached five valid outcomes. The denominator is incomplete and uneven.
 - **[RoboCasa365 Target50](../results/checkpoint/robocasa-target50.csv)** scored 0/250. The internal target-kitchen groups contained 90 seen atomic, 80 seen composite and 80 unseen composite attempts. Later single-task development trials are excluded.
-- **[RoboDojo](../results/checkpoint/robodojo-by-config.csv)** stopped with 210 successes and 3,714 failures, 31 technical exceptions and 2,345 pending inputs. Success on scored trials was 5.35%. Averaging the 54 configuration rates gives 3.98%. Neither is a final benchmark score. Pickup, ordinary block stacking and language-guided block stacking account for 205 successes. The [number-card development study](dojo-number.md) scored 132/150 with a separate controller. We keep [card recognition checks](dojo-card-review.md) separate from the full run.
+- **[RoboDojo](../results/dojo-extensions.md)** has 213 successes, 3,720 failures, 31 technical exceptions and 2,336 pending inputs. The pooled rate is 5.42% over scored inputs. Four of 54 configurations are complete. Ordinary block stacking reached 57/75, while two bowl configurations scored 0/150 combined. All three additional successes used only RGB-D planning. The [number-card development study](dojo-number.md) scored 132/150 with a separate controller. We keep [card recognition checks](dojo-card-review.md) and the [sorting experiments](https://modaxiansheng.github.io/AirDive/carry.html) separate.
 
-We stopped the low-performing RoboDojo sweep, RoboTwin additions and the two incomplete Plus development runs. Partial scores can be biased by task order. They cannot establish a final ranking. The homepage displays the designated run for each dataset and keeps earlier full runs accessible below.
+The main RoboDojo sweep, randomized RoboTwin series and Plus recovery prefix remain paused. Partial scores can be biased by task order. The [original Plus log](../results/checkpoint/plus-joint.csv) preserves the interruption on trial 263. Each input contributes one native outcome to the completed Joint panel. Across the same 280 inputs as the first Q4 panel, Joint gained two successes and lost 65. These inputs were used during development.
 
 ## Carton position test
 
@@ -89,6 +89,8 @@ Run from the source checkout. The report checks row counts, outcomes, latency qu
 
 ```sh
 python -m scripts.checkpoint_report
+python -m scripts.verify_plus_completion
+python -m scripts.verify_dojo_extensions
 python -m scripts.crop_report
 python -m scripts.number_report
 python -m scripts.pro_pairs
@@ -96,4 +98,4 @@ python -m scripts.plus_panels
 python -m pytest -q tests/test_checkpoint.py
 ```
 
-The tables contain the fields needed for the published counts. Trial IDs join the existing reference tables where available. Small timing values are rounded to five decimal places. The release excludes private simulator archives, raw camera dumps and model weights. RoboDojo is supplied at configuration level. The packaged runners provide additional telemetry, so reproductions should record timing again on the target hardware.
+The tables contain the fields needed for the published counts. Trial IDs join the existing reference tables where available. Small timing values are rounded to five decimal places. The release excludes private simulator archives, raw camera dumps and model weights. The original RoboDojo table gives configuration totals. The extension adds nine individual rows. The packaged runners provide additional telemetry, so reproductions should record timing again on the target hardware.

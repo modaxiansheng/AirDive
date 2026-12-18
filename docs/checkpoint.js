@@ -101,6 +101,12 @@
 
     const info = add(row, 'div', 'cp-info');
     if (r.note.trim()) add(info, 'p', '', r.note);
+    if (r.id === 'plus' || r.id === 'dojo') {
+      const plus = r.id === 'plus';
+      const link = add(info, 'a', 'under', plus ? 'Compare all 280 Joint trials ↗' : 'Review the nine additional trials ↗');
+      link.href = 'https://github.com/modaxiansheng/AirDive/blob/main/results/' +
+        (plus ? 'plus-completion.md' : 'dojo-extensions.md');
+    }
     if (r.id === 'dojo') {
       const link = add(info, 'a', 'under', 'Number-card study ↗');
       link.href = 'https://github.com/modaxiansheng/AirDive/blob/main/docs/dojo-number.md';

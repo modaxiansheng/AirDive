@@ -28,11 +28,11 @@
 | [LIBERO-90](results/checkpoint/libero-90.csv) | Full roster | 29.80% · 1,341/4,500 | 2,517 trials without measured motion |
 | [RoboTwin 2.0](results/checkpoint/robotwin-random.csv) | Randomized | 17.33% · 39/225 | Stopped after screening 329 candidates. Target was 250 valid outcomes |
 | [RoboCasa365](results/checkpoint/robocasa-target50.csv) | Target50 | 0.00% · 0/250 | Internal target kitchens, five seeds per task |
-| [RoboDojo](results/checkpoint/robodojo-by-config.csv) | Four rounds | 5.35% · 210/3,924 | Stopped. Pooled partial result across 54 configurations |
+| [RoboDojo](results/dojo-extensions.md) | Four rounds | 5.42% · 213/3,933 | Partial results. Four of 54 configurations complete, 31 technical errors, 2,336 pending |
 
 [Inspect all 8,000 PRO pairs](https://modaxiansheng.github.io/AirDive/#pro-run). The joint controller recovered 404 failures and lost three original successes. Seven of 40 tasks improved on balance. Object changes still account for 599 failures. Of the 6,483 successes, 5,592 moved within 100 ms and 3,372 progressed toward a task waypoint within that time.
 
-The earlier Pose version reached 1,844/2,000 with a faster 73.36 ms first-motion P95. The Joint version succeeded in 151/262 scored Plus trials. **No single version has cleared all three goals.** The last four benchmarks have no preset success threshold.
+The earlier Pose version reached 1,844/2,000 with a faster 73.36 ms first-motion P95. On [the same 280 Plus inputs](results/plus-completion.md) as the first Q4 panel, Joint scored **164/280 (58.57%)**. It gained two successes and lost 65. **No single version has cleared all three goals.** The last four benchmarks have no preset success threshold.
 
 [Interactive results](https://modaxiansheng.github.io/AirDive/#checkpoint) · [Protocols, paired tests and limitations](docs/checkpoint.md) · [Download the tables](results/checkpoint) · [Model files and hashes](docs/models.md)
 
@@ -46,7 +46,9 @@ A [second study on six other layouts](docs/crop-study.md) kept the image model f
 
 The optional [action receipt controller](docs/dojo-receipts.md) records stalled approaches and suspected empty grasps. It has passed unit tests. Its effect on success is unmeasured.
 
-A [dedicated RoboDojo controller](docs/dojo-number.md) achieved 132/150 native successes on one task. All 132 came from the RGB-D count rule. None passed the additional local joint-space return check. The 54-configuration score above is unchanged.
+A [dedicated RoboDojo controller](docs/dojo-number.md) achieved 132/150 native successes on one task. All 132 came from the RGB-D count rule. None passed the additional local joint-space return check. The aggregate above excludes these development trials.
+
+[Replay two RoboDojo sorting attempts](https://modaxiansheng.github.io/AirDive/carry.html) across 267 recorded control steps. A change in wrist orientation brought the gripper closer to its transport waypoint. Both attempts failed the native task. In a [third attempt](https://modaxiansheng.github.io/AirDive/carry.html#follow-up), the arm cleared the bin and returned home. Depth observations supported one transfer. The task still scored zero.
 
 ## Start here
 
