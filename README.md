@@ -103,6 +103,8 @@ On the A800, waiting for ranking succeeded in **186/200** matched Base trials. O
 
 [Combine reuse and immediate dispatch](docs/joint-libero.md#combining-reuse-and-immediate-dispatch). On a fresh run of the same 15 development starts, first-motion P95 fell from **167.30 to 74.75 ms**. Both controllers solved the same 14 starts. The combined mode used zero model rankings despite sending 15 requests. The 2,000-episode Base result is unchanged. [Inspect the paired rows](results/frame-combined.csv).
 
+[Check two more sets of 15 pairs](https://modaxiansheng.github.io/AirDive/#frame-extension). On different initial states, first-motion P95 went from **167.36 to 75.00 ms**. On different tasks it went from **72.18 to 71.70 ms**, with identical commands in every pair. Both policies solved all 15 starts in each set. These development inputs overlap Base. [Recompute the results](results/frame-extensions.md).
+
 ### CPU pilot
 
 ![A CPU trial with the same initial state. Waiting consumed 158 of 220 steps. Early execution succeeded in 144 steps.](docs/timing.svg)

@@ -9,6 +9,9 @@
 <meta name="theme-color" content="#f8f9f5">
 <link rel="icon" type="image/svg+xml" href="mark.svg">
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="frame-explorer.css">
+<script src="frame-data.js" defer></script>
+<script src="frame-explorer.js" defer></script>
 <link rel="stylesheet" href="base-explorer.css">
 <script src="base-run.js" defer></script>
 <script src="base-explorer.js" defer></script>
@@ -160,6 +163,33 @@
       <p class="note">Both versions solved 14/15. The median change across all pairs was −0.63 ms. These three development tasks overlap the Base evaluation.</p>
     </div>
     <a class="fr-chart" href="frame-reuse.svg" aria-label="Open the full 15-pair first-motion chart"><img width="1200" height="900" loading="lazy" src="frame-reuse.svg" alt="First motion by task and start. Only Goal 3 moved from above to below the 100 millisecond threshold."></a>
+  </div>
+  <div id="frame-extension">
+    <div class="head">
+      <h3>Does the speedup carry over?</h3>
+      <a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/results/frame-extensions.md">Explore all 30 pairs ↗</a>
+    </div>
+    <div class="fx-shell" hidden>
+      <div class="fx-data">
+        <select aria-label="Choose a replication">
+          <option value="starts">Change the initial states</option>
+          <option value="tasks">Change the tasks</option>
+        </select>
+        <p class="fx-question"></p>
+        <small>FIRST MOTION &nbsp; / &nbsp; P95 IN MS</small>
+        <strong class="fx-p95"></strong>
+        <p class="fx-rates"></p>
+      </div>
+      <div class="fx-field">
+        <div class="fx-controls">
+          <div class="fx-keys"><span>Wait</span><span>Combined</span></div>
+          <span class="mono">0 &nbsp; / &nbsp; 100 &nbsp; / &nbsp; 200 ms</span>
+        </div>
+        <div class="fx-grid" role="group" aria-label="Select an initial state to inspect"></div>
+        <output aria-live="polite"></output>
+      </div>
+    </div>
+    <p class="note">Select a start to see the first measured motion and final outcome. The center line marks 100 ms. Both runs use familiar LIBERO Goal inputs. Changing tasks tests timing on different skills within the same suite.</p>
   </div>
 </section>
 <section class="wrap section" id="checkpoint" aria-labelledby="checkpoint-title">
