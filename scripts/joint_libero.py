@@ -13,7 +13,7 @@ STAGES = ("base200", "base1800", "pro800", "pro7200")
 
 
 def roster(mode, stage, shard):
-    if mode not in ("pose", "joint", "ready") or stage not in STAGES or shard not in range(7):
+    if mode not in ("pose", "joint", "ready", "reuse") or stage not in STAGES or shard not in range(7):
         raise ValueError("invalid controller or shard")
     if mode == "pose" and stage in PRO_STAGES:
         raise ValueError("pose is a Base-only experiment")
@@ -74,7 +74,7 @@ def run(args, data):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--mode", choices=("pose", "joint", "ready"), required=True)
+    cli.add_argument("--mode", choices=("pose", "joint", "ready", "reuse"), required=True)
     cli.add_argument("--stage", choices=STAGES, required=True)
     cli.add_argument("--shard", type=int, choices=range(7), required=True)
     cli.add_argument("--run", action="store_true")

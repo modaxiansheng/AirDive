@@ -14,6 +14,7 @@ from scripts import libero_overlap as baseline
 from . import joint, revision, libero_candidate_measure as telemetry
 from . import libero_snapshot as snapshot, libero_pose_reach as reach
 from .combined import integrated
+from .frame_reuse import cached_drawer
 
 
 @contextmanager
@@ -25,13 +26,15 @@ def policy(mode, record):
             for module in (telemetry, snapshot, reach, reach.first):
                 stack.enter_context(patch.object(module, "original", baseline))
             stack.enter_context(patch.object(snapshot, "_episode", baseline.episode))
-        elif mode in ("joint", "ready"):
+        elif mode in ("joint", "ready", "reuse"):
             if mode == "ready":
                 dispatch = partial(snapshot._episode, ready_only=True)
                 stack.enter_context(patch.object(snapshot, "_episode", dispatch))
             stack.enter_context(integrated(True, record))
             stack.enter_context(revision.use(True))
             stack.enter_context(joint.apply(True, record))
+            if mode == "reuse":
+                stack.enter_context(cached_drawer(record))
         else:
             raise ValueError("unknown controller")
         yield

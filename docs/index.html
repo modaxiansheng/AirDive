@@ -130,6 +130,21 @@
   </div>
   <p class="note">Each row counts starts independently. The samples reuse scheduled benchmark inputs and share some tasks. They add no observations to the main success rates. <a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/paired-controls.md#does-model-ranking-change-the-outcome">Sampling and limits ↗</a></p>
 </section>
+<section class="wrap section" id="frame-reuse" aria-labelledby="fr-title">
+  <div class="eyebrow"><i aria-hidden="true"></i> MEASURED &nbsp; / &nbsp; 15 MATCHED STARTS</div>
+  <div class="head"><h2 id="fr-title">Can the robot use what it just saw?</h2><a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/docs/joint-libero.md#when-the-preview-already-found-the-handle">Method &amp; data ↗</a></div>
+  <div class="fr-grid">
+    <div>
+      <p class="lead">Before the arm moves, the drawer skill can reuse its preview of the handle and bowl. The first step expires that preview.</p>
+      <div class="fr-stat"><b>5 → 10</b><span>of 15 moved within 100 ms<br>and eventually succeeded</span></div>
+      <details name="fr-goal" open><summary>Goal 3 · Reused all five previews</summary><p>First motion came 110.25 ms earlier in the median pair. All five starts crossed the 100 ms line.</p></details>
+      <details name="fr-goal"><summary>Goal 0 · Already under 100 ms</summary><p>All five starts met the threshold in both conditions. The median pair took 1.31 ms longer with reuse enabled.</p></details>
+      <details name="fr-goal"><summary>Goal 5 · Still waiting for ranking</summary><p>Both controllers held still for two steps. Neither reached the threshold. Both failed on start 8.</p></details>
+      <p class="note">Both versions solved 14/15. The median change across all pairs was −0.63 ms. These three development tasks overlap the Base evaluation.</p>
+    </div>
+    <a class="fr-chart" href="frame-reuse.svg" aria-label="Open the full 15-pair first-motion chart"><img width="1200" height="900" loading="lazy" src="frame-reuse.svg" alt="First motion by task and start. Only Goal 3 moved from above to below the 100 millisecond threshold."></a>
+  </div>
+</section>
 <section class="wrap section" id="checkpoint" aria-labelledby="checkpoint-title">
   <div class="eyebrow"><i aria-hidden="true"></i> RESULTS &nbsp; / &nbsp; BENCHMARKS</div>
   <div class="head">

@@ -134,3 +134,17 @@ article p{max-width:none}article svg{max-height:166px;margin:0 0 15px}
 }
 @media(max-width:375px){.eyebrow{font-size:10px;letter-spacing:0}.button,.under{font-size:14px}.actions{gap:12px}.button{padding:13px 15px}.metrics strong{font-size:30px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* First-motion study */
+.fr-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(22px,4vw,52px);align-items:center}
+.fr-grid .lead{margin-top:0}
+.fr-stat{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin:20px 0 28px}
+.fr-stat b{font:500 clamp(2rem,3.6vw,3.4rem)/1 Arial,sans-serif;letter-spacing:-.055em;color:var(--green)}
+.fr-stat span{color:var(--muted);font-size:15px;line-height:1.35}
+.fr-grid details{border-top:1px solid var(--line);padding:12px 0}
+.fr-grid summary{font-weight:550;cursor:pointer}
+.fr-grid summary::marker{color:var(--green)}
+.fr-grid details p{margin:8px 0 0;color:var(--muted);font-size:15px}
+.fr-chart img{display:block;width:100%;height:auto;border-radius:18px}
+.fr-grid summary:focus-visible,.fr-chart:focus-visible{outline:3px solid var(--green);outline-offset:4px}
+@media(max-width:880px){.fr-grid{grid-template-columns:1fr}.fr-chart{grid-row:1}}
