@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f9f5">
+<title>Six attempts at a three-block stack · AirDive</title>
+<link rel="icon" type="image/svg+xml" href="mark.svg">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="stack.css">
+<script defer src="stack-data.js"></script>
+<script defer src="stack.js"></script>
+</head>
+<body>
+<main id="stack" class="wrap">
+  <header><a href="./#checkpoint">← AirDive</a><span>ROBODOJO &nbsp; / &nbsp; DEVELOPMENT</span></header>
+  <h1>Six attempts at a three-block stack</h1>
+  <p class="intro">The controller solved two of six layouts. Neither successful run passed the extra return-home check. Inspect all 1,044 measured steps, including the four failures.</p>
+  <section class="scope" aria-label="Recorded gripper positions">
+    <div class="chart">
+      <div class="row"><strong>Gripper paths</strong><div class="views"><button id="angle" aria-pressed="true">Angled</button><button id="top" aria-pressed="false">Top</button></div></div>
+      <canvas id="trajectory" role="img" aria-label="Measured paths of both grippers in millimeters. Choose a layout and step below."></canvas>
+      <div class="legend"><span>Left</span><span>Right</span><small>100 mm grid</small></div>
+      <div class="transport">
+        <button id="play">Play</button><input type="range" id="frame" min="0" step="1" aria-label="Recorded step"><output for="frame" id="readout"></output>
+      </div>
+    </div>
+    <div class="inspector">
+      <label for="layout">Recorded layout</label>
+      <select id="layout"></select>
+      <div class="status" id="status"></div>
+      <dl><dt>First motion</dt><dd id="first"></dd><dt>Return confirmed</dt><dd id="home"></dd><dt>Qwen calls</dt><dd id="calls"></dd><dt>Episode with reset</dt><dd id="elapsed"></dd></dl>
+      <h2>Jump to a decision</h2><div id="turns"></div>
+      <p id="decision"></p>
+    </div>
+  </section>
+  <div class="caption"><span>Playback advances 24 recorded steps per second. Real elapsed times appear beside the scrubber. Faint lines show the rest of the recorded path.</span><button id="download">Download six traces ↓</button></div>
+  <section class="details">
+    <div><h2>When the view changed</h2><p>In layout 5, the gripper blocked the view of a remaining block. The controller requested a model proposal after step 50. That first model turn took 45.02 seconds. Two more attempts followed, and the task ended with 15 points. The camera and the blocks are omitted from this gripper plot.</p></div>
+    <div><h2>What the six runs tell us</h2><p>The two native successes used geometry alone. The three runs that called the model all failed. Fallback occurs on harder observations, so this comparison cannot isolate the effect of the model. All six layouts appeared in earlier work and were held out from this controller revision. They do not change the benchmark total.</p></div>
+  </section>
+  <footer><a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/stack-recovery.md">Method and limitations ↗</a><a href="carry.html">Sorting traces →</a></footer>
+</main>
+</body>
+</html>

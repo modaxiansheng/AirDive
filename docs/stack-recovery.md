@@ -72,3 +72,22 @@ run_stack_study handoff local
 ```
 
 Use fresh output directories. The public wrapper isolates the stacking changes from unrelated experimental controllers. Replaying the archived observations checks proposal selection. A fresh simulator run can have different rendering, scheduling and cold-start costs.
+
+## Six further layouts
+
+[Play the measured gripper traces](https://modaxiansheng.github.io/AirDive/stack.html) or inspect the [data bundle](stack-data.js). We froze the controller with local handoff enabled before selecting these six trials. Within the existing list, we excluded layouts used during this controller revision. For seeds 0, 1, 2, 2, 1 and 0 in sequence, we chose the lowest SHA-256 of the string `transfer124/` followed by the original trial identifier, removing each chosen layout. Scores played no role. These layouts had appeared in earlier evaluations. They test transfer within this task and cannot establish zero-shot generalization on their own.
+
+| Layout | Seed | Score | Native success | Extra home check | Qwen requests | Steps |
+|---:|---:|---:|---|---|---:|---:|
+| 5 | 0 | 15 | No | Yes | 3 | 76 |
+| 4 | 1 | 15 | No | Yes | 0 | 211 |
+| 16 | 2 | 0 | No | Yes | 3 | 105 |
+| 15 | 2 | 100 | Yes | No | 0 | 219 |
+| 7 | 1 | 15 | No | Yes | 2 | 210 |
+| 0 | 0 | 100 | Yes | No | 0 | 223 |
+
+The native result was 2/6. None of these six trials selected the local handoff recovery. The two successes therefore cannot be credited to that change. The three trials with at least one model call failed, but fallback is conditional on the observation. There was no randomized comparison of the model on these six layouts.
+
+All six moved. First motion had a median of 236.22 ms and a linearly interpolated P95 of 246.55 ms. The first actual model request occurred after step 50 on layout 5. The first token took 43.12 seconds. The entire proposal took 45.02 seconds. Neither delay appears in that episode's first-motion latency. Seven later proposals that called the model took a median of 1.75 seconds.
+
+The viewer shows end-effector feedback in millimeters, with height relative to the measured table. Frame zero records the initial observation at time zero. Each subsequent frame uses simulator return time, in milliseconds from control start. Per-turn durations include sensing and proposal generation. The display plays 24 steps per second to make pauses easy to inspect. Use the trace timestamps for elapsed time. The download includes the initial states, 964 task steps, 80 return steps, per-proposal routes and durations, and hashes of the original event and result files. It contains no rendered images or model weights.
