@@ -24,6 +24,10 @@ export AIRDIVE_KIT_LOG="$RUN_DIR/kit.log"
 
 Set `AIRDIVE_KIT_EXPERIENCE` if the launcher requires an explicit headless rendering experience. For offline rendering, set `AIRDIVE_OFFLINE_ASSETS` to an existing local mirror of the Omniverse content hierarchy, including the required materials and textures under `Materials/2023_1/Base`. Inspect the Kit log for missing dependencies. No model weights, simulator assets, layouts or demonstrations are distributed here.
 
+## Unordered block stacking
+
+[Review the six development layouts](stack-recovery.md) and run the optional contact checks for the remaining block after a handoff. The feedback entry point keeps its original behavior.
+
 ## Parallel evaluation
 
 ```bash
