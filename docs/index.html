@@ -167,13 +167,15 @@
   <div id="frame-extension">
     <div class="head">
       <h3>Does the speedup carry over?</h3>
-      <a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/results/frame-extensions.md">Explore all 30 pairs ↗</a>
+      <a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/results/frame-coverage.md">Check task coverage ↗</a>
     </div>
     <div class="fx-shell" hidden>
       <div class="fx-data">
         <select aria-label="Choose a replication">
-          <option value="starts">Change the initial states</option>
-          <option value="tasks">Change the tasks</option>
+          <option value="starts">New starts · Goals 0, 3, 5</option>
+          <option value="tasks">New tasks · Goals 1, 2, 4</option>
+          <option value="remaining">New tasks · Goals 6–9</option>
+          <option value="reference">Original · Goals 0, 3, 5</option>
         </select>
         <p class="fx-question"></p>
         <small>FIRST MOTION &nbsp; / &nbsp; P95 IN MS</small>
@@ -189,7 +191,7 @@
         <output aria-live="polite"></output>
       </div>
     </div>
-    <p class="note">Select a start to see the first measured motion and final outcome. The center line marks 100 ms. Both runs use familiar LIBERO Goal inputs. Changing tasks tests timing on different skills within the same suite.</p>
+    <p class="note">Select a start to see the first measured motion and final outcome. The center line marks 100 ms. An orange outline marks a pair with a failure. Together, the original and two new task sets cover all ten LIBERO Goal tasks at starts 8–12. The extra starts 13–17 are a separate check. All inputs overlap the Base evaluation.</p>
   </div>
 </section>
 <section class="wrap section" id="checkpoint" aria-labelledby="checkpoint-title">

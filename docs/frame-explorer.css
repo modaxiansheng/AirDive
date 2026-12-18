@@ -14,7 +14,7 @@
 .fx-keys{display:flex;flex-wrap:wrap;align-items:center;gap:16px;font-size:14px}
 .fx-keys span:before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;background:#ffa578;border-radius:50%}
 .fx-keys span+span:before{background:#8ef1c8}
-.fx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 12px;margin:22px 0}
+.fx-grid{display:grid;grid-template-columns:repeat(var(--goal-columns,3),minmax(0,1fr));gap:6px 12px;margin:22px 0}
 .fx-grid>span{text-align:center;font:12px var(--mono);color:#ccded5}
 .fx-grid button{display:flex;gap:7px;align-items:center;padding:6px;border:1px solid transparent;border-radius:6px;min-height:36px;font:12px var(--mono);color:#fff}
 .fx-grid button:hover,.fx-grid button[aria-pressed=true]{background:#25483f;border-color:#74aa96}
@@ -29,3 +29,6 @@
 }
 @media(max-width:880px){.fx-shell{grid-template-columns:1fr}.fx-data p{max-width:none}}
 @media(max-width:520px){.fx-grid{column-gap:5px}.fx-grid button{padding:4px;gap:4px}.fx-field{padding:18px 14px}}
+
+.fx-grid button.fx-miss{position:relative;box-shadow:inset 0 0 0 1px #efae7b}
+@media(max-width:440px){.fx-grid button{flex-direction:column;justify-content:center;gap:5px}.fx-trace{width:100%;flex:none}.fx-data select{padding-inline:6px;font-size:15px}}

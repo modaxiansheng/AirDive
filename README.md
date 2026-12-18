@@ -105,6 +105,8 @@ On the A800, waiting for ranking succeeded in **186/200** matched Base trials. O
 
 [Check two more sets of 15 pairs](https://modaxiansheng.github.io/AirDive/#frame-extension). On different initial states, first-motion P95 went from **167.36 to 75.00 ms**. On different tasks it went from **72.18 to 71.70 ms**, with identical commands in every pair. Both policies solved all 15 starts in each set. These development inputs overlap Base. [Recompute the results](results/frame-extensions.md).
 
+[Inspect the remaining four Goal tasks](results/frame-coverage.md). Each version solved **18/20**. Both failed on the same two Goal 8 starts. All 20 command sequences matched across versions. Together with the earlier panels, the timing comparison now covers five starts for each of the ten Goal tasks. These are 50 paired development inputs. The full Base evaluation uses a different protocol.
+
 ### CPU pilot
 
 ![A CPU trial with the same initial state. Waiting consumed 158 of 220 steps. Early execution succeeded in 144 steps.](docs/timing.svg)
