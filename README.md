@@ -22,11 +22,13 @@
 |---|---|---:|---|
 | [LIBERO Base](docs/joint-libero.md) | Pose | **92.20%** · 1,844/2,000 | Both goals met, including P95 ≤100 ms |
 | [LIBERO-Plus](docs/plus-panels.md) | Q4 development / second panel | **81.07%** · 227/280 and **79.64%** · 223/280 | Both stratified panels clear 75%. They share 240 source states |
-| [LIBERO-PRO](results/checkpoint/pro-joint.csv) | Joint | **81.14%** · 4,544/5,600 | Provisional. 70% of the 8,000-trial roster |
+| [LIBERO-PRO](results/checkpoint/pro-joint.csv) | Joint | **81.04%** · 6,483/8,000 | Full roster above 80%. First-motion P95 fell from 686.61 to 422.46 ms |
 | [LIBERO-90](results/checkpoint/libero-90.csv) | Full roster | 29.80% · 1,341/4,500 | 2,517 trials without measured motion |
 | [RoboTwin 2.0](results/checkpoint/robotwin-random.csv) | Randomized | 17.33% · 39/225 | Stopped after screening 329 candidates. Target was 250 valid outcomes |
 | [RoboCasa365](results/checkpoint/robocasa-target50.csv) | Target50 | 0.00% · 0/250 | Internal target kitchens, five seeds per task |
 | [RoboDojo](results/checkpoint/robodojo-by-config.csv) | Four rounds | 5.35% · 210/3,924 | Stopped. Pooled partial result across 54 configurations |
+
+[Inspect all 8,000 PRO pairs](https://modaxiansheng.github.io/AirDive/#pro-run). The joint controller recovered 404 failures and lost three original successes. Seven of 40 tasks improved on balance. Object changes still account for 599 failures. Of the 6,483 successes, 5,592 moved within 100 ms and 3,372 progressed toward a task waypoint within that time.
 
 These runs use different controller versions. The joint controller reached 190/200 on the Base pilot with a 101.70 ms first-motion P95. On Plus, it succeeded in 151/262 scored trials. **No single version has cleared all three goals.** The last four benchmarks have no preset success threshold.
 
@@ -104,7 +106,7 @@ The experimental [RoboTwin wrist recovery](scripts/twin_clearance.py), [RoboCasa
 
 ## Earlier reference runs
 
-The [Base task explorer](https://modaxiansheng.github.io/AirDive/#base-run) covers the initial 1,843/2,000 run. The [full PRO run](docs/pro.md) scored 6,082/8,000 (76.025%). Its [160 task and perturbation combinations](https://modaxiansheng.github.io/AirDive/#pro-run) are available for comparison with the newer paired subset.
+The [Base task explorer](https://modaxiansheng.github.io/AirDive/#base-run) covers the initial 1,843/2,000 run. The [full PRO run](docs/pro.md) scored 6,082/8,000 (76.025%). Its [160 task and perturbation combinations](https://modaxiansheng.github.io/AirDive/#pro-run) are available for comparison with the complete joint run.
 
 ### LIBERO Base · 50 initial states per task
 

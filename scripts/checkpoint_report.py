@@ -8,6 +8,8 @@ from collections import Counter
 from pathlib import Path
 from statistics import median
 
+from scripts import pro_pairs
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'results' / 'checkpoint'
 SITE = ROOT / 'docs' / 'checkpoint-data.js'
@@ -78,16 +80,18 @@ def build():
                 for x in base) == 1803, 'Timed successes differ')
     verify(table('base-joint-pilot'), 200, 190, 0, 101.70)
     pro = table('pro-joint')
-    verify(pro, 5600, 4544, 139, 423.76)
-    axes = {'lan': 1340, 'object': 988, 'swap': 1079, 'task': 1137}
+    verify(pro, 8000, 6483, 195, 422.46)
+    axes = {'lan': 1910, 'object': 1401, 'swap': 1546, 'task': 1626}
     for axis, wins in axes.items():
         s = [x for x in pro if x['axis'] == axis]
-        require(len(s) == 1400 and sum(int(x['success']) for x in s) == wins, axis)
-        require(len({(x['family'], x['task'], x['episode']) for x in s}) == 1400 and
-                all(0 <= int(x['episode']) < 35 for x in s), 'Initial-state coverage')
+        require(len(s) == 2000 and sum(int(x['success']) for x in s) == wins, axis)
     original = [r for axis in axes for r in table('pro-' + axis, DATA.parent)]
-    require(matched(pro, original) == (287, 2), 'PRO differences')
-    require(sum(not x['progress_ms'] for x in pro) == 289, 'PRO task progress')
+    require(matched(pro, original) == (404, 3), 'PRO differences')
+    require(sum(not x['progress_ms'] for x in pro) == 413, 'PRO task progress')
+    for k, deadline, wins in [('motion_ms', 100, 5592), ('progress_ms', 100, 3372), ('full_s', 20, 6423)]:
+        require(sum(x['success'] == '1' and bool(x[k]) and float(x[k]) <= deadline for x in pro)
+                == wins, 'Timed success count for ' + k)
+    require(sum(x['ranked'] == '1' for x in pro) == 857, 'Model selection')
     panels = table('plus-panels')
     a, b = ([x for x in panels if x['group'] == g] for g in ('dev', 'new'))
     verify(a, 280, 227, 14, 795.72)
@@ -131,8 +135,8 @@ def build():
 
     add('base', 'LIBERO Base', '40 tasks × 50 episodes', 'Pose', 1844, 2000, 2000, p95(base), 92, 'met',
         'The 100 ms P95 goal also passed. One trial had no motion. The run includes 200 development cases.')
-    add('pro', 'LIBERO-PRO', 'Four axes · states 0–34', 'Joint', 4544, 5600, 8000, p95(pro), 80, 'provisional',
-        'Intermediate paired subset. The earlier full run scored 6,082/8,000. Object changes remain the hardest axis.')
+    add('pro', 'LIBERO-PRO', 'Four changes × 40 tasks × 50 states', 'Joint', 6483, 8000, 8000, p95(pro), 80, 'met',
+        'Matched against 6,082 original successes. Joint recovered 404 and lost 3. Object changes remain hardest at 70.05%. In 413 trials, the arm made no measured progress toward a task waypoint.')
     add('plus', 'LIBERO-Plus', '40 tasks × 7 changes', 'Q4 · second panel', 223, 280, 280, p95(b), 75, 'met',
         'The first panel scored 227/280. The two panels share 240 source states. The separate joint version scored 151/262 before stopping.')
     add('libero90', 'LIBERO-90', '90 tasks × 50 episodes', 'Full roster', 1341, 4500, 4500, p95(long), None, 'below',
@@ -154,7 +158,8 @@ def main():
     body = 'window.AIRDIVE_CHECKPOINT = ' + json.dumps(obj, ensure_ascii=False, indent=2) + ';\n'
     seal = ''.join(f'{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n'
                    for p in sorted(DATA.glob('*.csv')))
-    for path, content in [(SITE, body), (DATA / 'SHA256SUMS', seal)]:
+    pairs = pro_pairs.javascript(table('pro-joint'))
+    for path, content in [(SITE, body), (pro_pairs.SITE, pairs), (DATA / 'SHA256SUMS', seal)]:
         if args.write:
             path.write_bytes(content.encode())
         else:

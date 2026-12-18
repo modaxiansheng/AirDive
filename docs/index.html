@@ -14,6 +14,7 @@
 <script src="base-explorer.js" defer></script>
 <link rel="stylesheet" href="pro-explorer.css">
 <script src="pro-run.js" defer></script>
+<script src="pro-joint.js" defer></script>
 <script src="pro-explorer.js" defer></script>
 <link rel="stylesheet" href="plus-explorer.css">
 <script src="plus-run.js" defer></script>
@@ -96,9 +97,9 @@
 <p class="note">The model answered all 2,000 requests. It selected skills in 70 trials. The controller used RGB-D and language rules for the other 1,930. In 200 matched trials, waiting succeeded 186 times and overlapping succeeded 183 times. First-motion P95 rose from 269.64 to 414.96 ms with overlap. <a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/docs/base.md">Inspect the comparison ↗</a></p>
 </div>
 <section class="wrap section" id="pro-run" aria-labelledby="pr-title">
-<div class="eyebrow"><i></i> 04 &nbsp; LIBERO-PRO &nbsp; / &nbsp; 8,000 TRIALS</div>
-<div class="head"><h2 id="pr-title">Where the policy breaks</h2><a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/docs/pro.md">Protocol &amp; data ↗</a></div>
-<p class="lead">AirDive solved 6,082 of 8,000 trials (76.025%). Changing the object was hardest at 60.30%. Across all four changes, 27 task combinations accounted for 1,350 of the 1,918 failures.</p>
+<div class="eyebrow"><i></i> 04 &nbsp; LIBERO-PRO &nbsp; / &nbsp; 8,000 MATCHED PAIRS</div>
+<div class="head"><h2 id="pr-title">Which trials changed?</h2><a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/docs/checkpoint.md#base-and-pro-under-matched-inputs">Protocol &amp; data ↗</a></div>
+<p class="lead">The joint controller solved 6,483 of 8,000 trials (81.04%). It recovered 404 failures and lost three previous successes. Object changes account for 195 recoveries and remain the hardest condition.</p>
 <div id="pr-panel">
   <div class="pr-top"><div class="pr-modes" role="group" aria-label="Count per 50 trials"></div><span id="pr-total"></span></div>
   <div class="pr-key"><span id="pr-hint"></span><span class="pr-ramp">0 <i></i> 50</span></div>
@@ -113,7 +114,7 @@
     <div id="pr-detail" aria-live="polite"></div>
   </div>
 </div>
-<p class="note">Each cell counts 50 initial states. Select a cell, then a state to inspect the measured run. First motion means 1 mm of displacement, including drift or clearing the camera. The 501 trials without motion stay in the success denominator. First-motion P95 was 686.61 ms across 7,499 moving trials.</p>
+<p class="note">Each cell covers the same 50 initial states for both runs. Choose a cell and a state to compare its outcome, first motion and total time. The timing filters use the joint run. Its first-motion P95 was 422.46 ms over 7,805 moving trials. All 195 trials without motion remain in the denominator for success.</p>
 </section>
 <section class="wrap section" id="plus-grid" aria-labelledby="pg-title">
 <div class="eyebrow"><i></i> 05 &nbsp; LIBERO-PLUS &nbsp; / &nbsp; CPU SAMPLE</div>

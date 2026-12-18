@@ -41,3 +41,20 @@ def test_order_consistency(flip, arm):
                               None, [a, b], 'carton', flip, record) == expected
         assert len(record['checks']) == 2
         assert record['checks'][0]['flip'] is flip
+
+
+def test_pro_pairs():
+    from scripts import pro_pairs
+    rows = report.table('pro-joint')
+    matrix = pro_pairs.javascript(rows)
+    assert matrix == pro_pairs.SITE.read_text(encoding='utf-8')
+    assert pro_pairs.javascript(reversed(rows)) == matrix
+    for field, replacement in [('task', '99'), ('seed', '0'), ('budget', '9999'),
+                               ('old_success', '0'), ('stage', 'other'), ('motion_ms', 'inf')]:
+        assert rows[0][field] != replacement
+        with pytest.raises(ValueError):
+            pro_pairs.pairs([dict(rows[0], **{field: replacement}), *rows[1:]])
+    with pytest.raises(ValueError):
+        pro_pairs.index([rows[0], rows[0]])
+    with pytest.raises(ValueError):
+        pro_pairs.pairs(rows[:-1])

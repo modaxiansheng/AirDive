@@ -17,15 +17,15 @@ window.AIRDIVE_CHECKPOINT = {
     {
       "id": "pro",
       "name": "LIBERO-PRO",
-      "label": "Four axes · states 0–34",
+      "label": "Four changes × 40 tasks × 50 states",
       "version": "Joint",
-      "wins": 4544,
-      "scored": 5600,
+      "wins": 6483,
+      "scored": 8000,
       "planned": 8000,
-      "p95_ms": 423.76,
+      "p95_ms": 422.46,
       "target": 80,
-      "status": "provisional",
-      "note": "Intermediate paired subset. The earlier full run scored 6,082/8,000. Object changes remain the hardest axis."
+      "status": "met",
+      "note": "Matched against 6,082 original successes. Joint recovered 404 and lost 3. Object changes remain hardest at 70.05%. In 413 trials, the arm made no measured progress toward a task waypoint."
     },
     {
       "id": "plus",

@@ -3,19 +3,24 @@
   'use strict';
   const get = s => document.querySelector('#pro-run ' + s);
   const data = window.AIRDIVE_PRO;
+  const rows = window.AIRDIVE_PRO_JOINT;
   const panel = get('#pr-panel');
   if (!panel) return;
-  if (!data || data.rows.length !== 8000) {
+  if (!data || data.rows.length !== 8000 || rows?.length !== 8000 ||
+      rows.some(([flags], i) => (flags >> 5) !== (data.rows[i][0] & 1))) {
     panel.textContent = 'Trial data unavailable. Open Protocol & data to check the four tables.';
     return;
   }
-  const {axes, keys, families, rows} = data;
+  const {axes, families} = data;
   const modes = [
-    ['Success', 'Completed the task within its step budget', ([bits]) => bits & 1],
-    ['Motion ≤100 ms + win', 'Moved 1 mm within 100 ms and eventually succeeded', ([bits]) => (bits & 9) === 9],
-    ['20 s success', 'Completed the episode within 20 s including reset', ([bits]) => (bits & 17) === 17],
-    ['No motion', 'Never reached 1 mm of displacement', ([, time]) => time === null],
-    ['No task segment', 'No motion segment beyond camera clearance', ([bits]) => Boolean(bits & 4)]
+    ['Joint', 'Joint controller successes', ([bits]) => bits & 1],
+    ['Original', 'Original controller successes', ([bits]) => (bits >> 5) & 1],
+    ['Recovered', 'Original failed, joint succeeded', ([bits]) => (bits & 33) === 1],
+    ['Lost', 'Original succeeded, joint failed', ([bits]) => (bits & 33) === 32],
+    ['Motion ≤100 ms + win', 'Joint moved 1 mm within 100 ms and succeeded', ([bits]) => (bits & 9) === 9],
+    ['20 s success', 'Joint succeeded within 20 s including reset', ([bits]) => (bits & 17) === 17],
+    ['No motion', 'Joint never reached 1 mm of displacement', ([, time]) => time === null],
+    ['No progress', 'Joint never moved 1 mm closer to a task waypoint', ([bits]) => Boolean(bits & 4)]
   ];
   const make = (tag, parent, text) => {
     const el = document.createElement(tag);
@@ -52,7 +57,7 @@
       for (let t = 0; t < 10; t++) {
         const first = ((a * 4 + f) * 10 + t) * 50;
         cells.push({el:make('button', grid), title:family + ' ' + padded(t) + '  /  ' + axis,
-                    axis:a, trials:rows.slice(first, first + 50)});
+                    first, trials:rows.slice(first, first + 50)});
       }
     });
   });
@@ -62,15 +67,24 @@
   states.forEach((_, i) => controls(states, i, 10, v => {state = v;}, inspect));
 
   function inspect() {
-    const {trials, title} = cells[selected];
-    const [bits, ms, seconds] = trials[state];
-    const first = ms === null ? 'No motion' : 'First motion ' + ms.toFixed(2) + ' ms';
-    const route = bits & 4 ? 'Ranking · no task segment' : (bits & 2 ? 'Model selection' : 'Rule selection');
+    const {trials, title, first:offset} = cells[selected];
+    const [bits, ms, seconds, progress] = trials[state];
+    const [ref, oldMs, oldSeconds] = data.rows[offset + state];
+    const motion = t => t === null ? 'no motion' : t.toFixed(2) + ' ms';
+    const outcome = flags => flags & 1 ? 'success' : 'failure';
+    const route = bits & 2 ? 'Used model ranking' : 'Dispatched without ranking';
     const line = get('#pr-detail');
     line.replaceChildren();
-    const result = bits & 1 ? 'Success' : 'Failure';
-    [title + '  ·  State ' + padded(state), result, first, seconds.toFixed(2) + ' s total', route]
-      .forEach(label => make('span', line, label));
+    make('strong', line, title + '  ·  State ' + padded(state));
+    for (const [name, result, t, total] of [['Original', ref, oldMs, oldSeconds], ['Joint', bits, ms, seconds]]) {
+      const entry = make('div', line);
+      make('b', entry, name);
+      make('span', entry, outcome(result));
+      make('span', entry, motion(t));
+      make('span', entry, total.toFixed(2) + ' s total');
+    }
+    make('small', line, 'Joint  ·  ' + route + '  ·  ' + (progress === null ?
+      'No task progress' : 'Task progress ' + progress.toFixed(2) + ' ms'));
     states.forEach((b, i) => {
       b.tabIndex = i === state ? 0 : -1;
       b.setAttribute('aria-pressed', i === state);
@@ -78,14 +92,15 @@
   }
 
   function detail() {
-    const {trials, title, axis} = cells[selected];
+    const {trials, title} = cells[selected];
     const times = trials.map(r => r[1]).filter(t => t !== null).sort((a,b) => a-b);
     const at = .95 * (times.length - 1), left = Math.floor(at), right = Math.ceil(at);
     const p95 = times.length ? (times[left] + (at-left)*(times[right]-times[left])).toFixed(2) + ' ms' : '—';
     get('#pr-name').textContent = title;
-    get('#pr-summary').textContent = count(trials, modes[0][2]) + ' solved  ·  ' +
-      (50 - times.length) + ' without motion  ·  P95 ' + p95;
-    get('#pr-csv').href = 'https://github.com/modaxiansheng/AirDive/blob/main/results/pro-' + keys[axis] + '.csv';
+    get('#pr-summary').textContent = count(trials, modes[1][2]) + ' → ' + count(trials, modes[0][2]) +
+      ' solved  ·  Joint P95 ' + p95;
+    get('#pr-csv').href = 'https://github.com/modaxiansheng/AirDive/blob/main/results/checkpoint/pro-joint.csv';
+    get('#pr-csv').textContent = 'Paired CSV ↗';
     buttons.forEach((b, i) => {
       b.tabIndex = i === selected ? 0 : -1;
       b.setAttribute('aria-pressed', i === selected);
@@ -100,7 +115,7 @@
 
   function render() {
     const [name, description, test] = modes[mode];
-    panel.classList.toggle('pr-failure', mode >= 3);
+    panel.classList.toggle('pr-failure', mode === 3 || mode >= 6);
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', i === mode));
     get('#pr-hint').textContent = description + '  ·  count per 50';
     get('#pr-total').textContent = count(rows, test).toLocaleString('en-US') + ' / 8,000';

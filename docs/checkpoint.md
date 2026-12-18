@@ -14,7 +14,7 @@ The experiment goals are 92% success and at most 100 ms first-motion P95 on Base
 | [Base, pose](../results/checkpoint/base-pose.csv) | 1,844/2,000 | 73.36 ms | 1 | Both goals met |
 | [Base, joint pilot](../results/checkpoint/base-joint-pilot.csv) | 190/200 | 101.70 ms | 0 | Pilot, above latency goal |
 | [PRO, original](pro.md) | 6,082/8,000 | 686.61 ms | 501 | Full roster below 80% |
-| [PRO, joint](../results/checkpoint/pro-joint.csv) | 4,544/5,600 | 423.76 ms | 139 | Intermediate, 2,400 states outside the snapshot |
+| [PRO, joint](../results/checkpoint/pro-joint.csv) | 6,483/8,000 | 422.46 ms | 195 | Full roster, success goal met |
 | [Plus, Q4 first panel](../results/checkpoint/plus-panels.csv) | 227/280 | 795.72 ms | 14 | Development panel |
 | [Plus, Q4 second panel](../results/checkpoint/plus-panels.csv) | 223/280 | 864.30 ms | 22 | New IDs, 240 shared source states |
 | [Plus, joint](../results/checkpoint/plus-joint.csv) | 151/262 | 444.88 ms | 36 | Stopped, one technical error and 17 unrun |
@@ -26,14 +26,31 @@ A single frozen controller has yet to meet all goals. The [pose and joint runner
 
 The pose run combines 200 development trials and 1,800 extension trials. Against the original records it recovered four cases and lost three. The fraction moving within 100 ms and ultimately succeeding rose from 1,624 to 1,803 of 2,000. On the pose controller 1,168 trials progressed toward a task waypoint within 100 ms and succeeded. Counting missing motion as infinitely late also yields 73.36 ms at rank 1,900.
 
-For PRO we used states 0–34 for each of 40 tasks under each change. The 800 pilot trials are already inside the 5,600. We matched IDs, seed, instruction, settled state and step budget. The original controller scored 4,259/5,600 on that subset. The joint controller gained 287 and lost two. Seven tasks improved on net, 32 were unchanged and one declined. A total of 289 trials lacked measured task progress. The 100 ms success counts were 3,913 for movement and 2,356 for progress. A task-progress P95 over all trials is therefore unavailable.
+For PRO we paired all 8,000 inputs by ID, seed, instruction, settled state and step budget. We observed no missing outcomes, technical exceptions or input mismatches. The original run did not retain all raw images, so these checks do not establish pixel equality. The 800 pilot trials and the earlier 5,600-trial interim analysis are already included. All 50 initial states per task and change are represented.
 
-| PRO change | Success | Rate |
-|---|---:|---:|
-| Language | 1,340/1,400 | 95.71% |
-| Object | 988/1,400 | 70.57% |
-| Swap | 1,079/1,400 | 77.07% |
-| Task | 1,137/1,400 | 81.21% |
+[Explore these trials](https://modaxiansheng.github.io/AirDive/#pro-run) · [Original protocol](pro.md) · [Paired records](../results/checkpoint/pro-joint.csv)
+
+| Change | Original | Joint | Joint rate | Recovered | Lost | Joint motion P95 |
+|---|---:|---:|---:|---:|---:|---:|
+| Language | 1,833 | 1,910 | 95.50% | 78 | 1 | 107.79 ms |
+| Object | 1,206 | 1,401 | 70.05% | 195 | 0 | 460.52 ms |
+| Swap | 1,513 | 1,546 | 77.30% | 35 | 2 | 765.32 ms |
+| Task | 1,530 | 1,626 | 81.30% | 96 | 0 | 332.22 ms |
+| **All** | **6,082** | **6,483** | **81.04%** | **404** | **3** | **422.46 ms** |
+
+Each change covers 2,000 trials. The net gain was 401 trials, or 5.0125 percentage points. Only seven of the 40 tasks improved on balance. The other 33 had the same number of successes. Long 03, Goal 05 and Goal 03 together accounted for 264 of the 401 net gains. Object 07 recovered two language trials and lost two swap trials. This concentration limits what the aggregate gain tells us about transfer.
+
+### How quickly did useful action begin?
+
+The joint run moved within 100 ms and eventually succeeded on 5,592/8,000 inputs, up from 5,069. Only 3,372/8,000 reached the stricter task-progress threshold within 100 ms and succeeded. View clearance can start early and still delay the task. The first task command had a P95 of 1,463.09 ms. Task progress had a P95 of 1,528.77 ms among 7,587 trials with a measured event. Of the 413 without progress, 195 had no motion and 218 moved without measured progress. Another 1,104 failures occurred despite measured progress. Treating missing events as infinitely late puts first motion at 453.83 ms at rank 7,600 and leaves task-progress P95 unbounded.
+
+| Joint trial group | Success | First motion P95 | Progress P95 | Request P95 | Episode median / P95 | Successful by 20 s |
+|---|---:|---:|---:|---:|---:|---:|
+| First in each shard and stage | 13/14 | 730.62 ms | 1,456.45 ms | 41,048.44 ms | 37.90 / 56.52 s | 6/14 |
+| Subsequent trials | 6,470/7,986 | 422.37 ms | 1,528.70 ms | 60.66 ms | 9.46 / 18.22 s | 6,417/7,986 |
+| All | 6,483/8,000 | 422.46 ms | 1,528.77 ms | 61.21 ms | 9.46 / 18.25 s | 6,423/8,000 |
+
+The 20 s budget here uses full episode time, including reset and any remaining wait for model output. Service startup is separate, with a median of 12.00 s and a P95 of 12.48 s over 14 launches. All trials queried the frozen model. Ranking informed dispatch in 857 trials. This subset contains harder cases, so comparing its success rate with all other trials would confound routing with task difficulty.
 
 ## Where the controller struggles
 
@@ -65,6 +82,7 @@ Run from the source checkout. The report checks row counts, outcomes, latency qu
 
 ```sh
 python -m scripts.checkpoint_report
+python -m scripts.pro_pairs
 python -m scripts.plus_panels
 python -m pytest -q tests/test_checkpoint.py
 ```

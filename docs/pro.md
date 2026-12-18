@@ -1,4 +1,6 @@
-# LIBERO-PRO · 8,000 trials
+# LIBERO-PRO · original run · 8,000 trials
+
+See the [paired joint evaluation](checkpoint.md#base-and-pro-under-matched-inputs) for the follow-up on the same inputs. Select Original in the explorer to view this run.
 
 [Explore the 160 combinations](https://modaxiansheng.github.io/AirDive/#pro-run) · [Verify the records](../scripts/pro_report.py) · [Rebuild the schedule](../scripts/base_schedule.py)
 
