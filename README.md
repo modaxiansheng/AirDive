@@ -111,6 +111,8 @@ On the A800, waiting for ranking succeeded in **186/200** matched Base trials. O
 
 [Inspect the remaining four Goal tasks](results/frame-coverage.md). Each version solved **18/20**. Both failed on the same two Goal 8 starts. All 20 command sequences matched across versions. Together with the earlier panels, the timing comparison now covers five starts for each of the ten Goal tasks. These are 50 paired development inputs. The full Base evaluation uses a different protocol.
 
+[Compare first motion with task progress](https://modaxiansheng.github.io/AirDive/paced-reuse.html) in a separate 15-pair A800 study. Both versions solved the same 14 starts. Reusing geometry increased timely successes from 4 to 9. Two push trials differed in how long they held position. [Per-episode records](results/paced-reuse.csv) · [Protocol](docs/joint-libero.md#two-drawers-and-a-push-control)
+
 ### CPU pilot
 
 ![A CPU trial with the same initial state. Waiting consumed 158 of 220 steps. Early execution succeeded in 144 steps.](docs/timing.svg)

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f9f5">
+<title>From motion to progress · AirDive</title>
+<link rel="icon" type="image/svg+xml" href="mark.svg">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="paced-reuse.css">
+<script src="paced-records.js" defer></script>
+<script src="paced-reuse.js" defer></script>
+</head>
+<body>
+<main class="pace">
+  <div class="mast"><a href="./#frame-extension">← AirDive</a><span>LIBERO / DEVELOPMENT</span></div>
+  <h1>From motion to progress</h1>
+  <p class="sub">Reusing the drawer geometry let five more runs move within 100 ms and finish the task. Both controllers solved the same 14 of 15 starts. The slowest starts with reuse still waited for the model.</p>
+  <div class="panel">
+    <div class="setting">
+      <label>Starts<select id="subset"><option value="all">All 15 pairs</option><option value="warm">Both warm</option><option value="lower_drawer">Long 3 · lower drawer</option><option value="upper_drawer">Goal 3 · upper drawer</option><option value="ranking_control">Goal 5 · push</option></select></label>
+      <label>Measure<select id="metric"><option value="first_motion_ms">First motion</option><option value="progress_ms">Task progress</option></select></label>
+    </div>
+    <div class="readout" id="numbers" aria-live="polite"></div>
+    <div class="pace-key"><span>○ Joint</span><span>● Reuse</span><span>× Both failed</span></div>
+    <div class="ticks"><span>Task · ID</span><div><span>0</span><b>100 ms</b><span>200</span></div><span>Joint → Reuse</span></div>
+    <div id="traces"></div>
+    <noscript>Download the per-episode records below to inspect all 30 trials.</noscript>
+    <p class="tip">Select a row to inspect the two runs. Times are in milliseconds.</p>
+    <div class="pairinfo" id="detail" aria-live="polite"></div>
+  </div>
+  <div class="context">
+    <section><h2>What counts as progress?</h2><p>First motion is 1 mm of measured hand displacement after settling. Progress requires a 1 mm approach toward the current target, excluding neutral holds and moves to clear the camera view.</p><p>On Goal 5, start 8, the reuse run moved by 1 mm during a neutral hold at 101.27 ms. Task progress came at 151.64 ms. The robot solved the task in both runs.</p></section>
+    <section><h2>What stayed the same?</h2><p>All pairs matched on input. Commands and feedback matched throughout 13 pairs. Two push runs took an extra hold with reuse enabled. Neither consumed a drawer preview. Median episode time was 12.19 s for Joint and 12.25 s for reuse.</p><p>These are familiar starts from three tasks. The full 2,000-episode Joint run remains at 101.83 ms first-motion P95.</p></section>
+  </div>
+  <details><summary>Protocol and clocks</summary><p>One A800, frozen Qwen3.5-4B, one request per episode, a 20 Hz control limit and native LIBERO scoring. Task numbers are zero-based. States 8 through 12 used seed 2026. Joint and reuse alternated the first slot of each pair. Reuse caches only same-frame drawer geometry. Both conditions keep the original ranking policy.</p><p>The model service took 48.89 s to start. The first Joint request took 42.20 s while control proceeded. The warm view excludes that entire pair. P95 uses linear interpolation at 0.95 × (n − 1). The nearest-rank first-motion P95 over 15 starts is the maximum, 162.45 ms for Joint and 152.10 ms for reuse. All 30 episodes registered motion and progress.</p></details>
+  <nav class="links"><a href="https://github.com/modaxiansheng/AirDive/blob/main/results/paced-reuse.csv">30 episode records ↗</a><a href="https://github.com/modaxiansheng/AirDive/blob/main/scripts/paced_reuse.py">Recompute metrics ↗</a></nav>
+</main>
+</body>
+</html>

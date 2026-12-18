@@ -36,6 +36,19 @@ First motion uses 1 mm of measured end-effector displacement. P95 uses linear in
 
 Run `python scripts/verify_frame_reuse.py --check-svg` to check the table inputs and figure. Use `--write-svg` to rebuild the plot. For a separate run, use the launcher below with `--mode reuse` and a fresh directory. That launcher schedules a benchmark shard, which is larger than this diagnostic.
 
+### Two drawers and a push control
+
+The [paced reuse panel](https://modaxiansheng.github.io/AirDive/paced-reuse.html) uses Long 3, Goal 3 and Goal 5, episodes 8–12. These 15 development starts overlap other evaluations. Keep this panel separate from the earlier Goal 0, 3 and 5 comparison. The two runs used native scoring, a single A800-SXM4-80GB, the same frozen Qwen3.5-4B model, a 20 Hz command limit and one request per episode. Only the reuse condition could consume the geometry preview. All trials recorded first motion and task progress.
+
+| Sample | Solved | Moved within 100 ms and solved | Progressed within 100 ms and solved | First motion P95, ms |
+|---|---:|---:|---:|---:|
+| All 15 pairs | 14 → 14 | 4 → 9 | 4 → 9 | 162.01 → 151.96 |
+| 14 warm pairs | 13 → 13 | 4 → 8 | 4 → 8 | 162.04 → 151.97 |
+
+The table uses linear interpolation, consistent with the full Base table. Nearest-rank P95 for this small panel equals the maximum, 162.45 → 152.10 ms. Same-frame reuse occurred in the ten drawer runs. Thirteen pairs matched on commands and feedback. In two of the five push pairs, the reuse arm held for an additional step despite consuming no geometry. The two versions finished the same 14 starts. Across the 15 starts, median whole-episode time was 12.19 → 12.25 seconds.
+
+The [export](../results/paced-reuse.csv) preserves execution order, hold counts, activation, model, control and elapsed time, plus a SHA-256 digest of each source record. Parse the leading slot number as the pair ID. A is Joint and B enables reuse. Only the first service request was cold. Run `python scripts/paced_reuse.py` to check the export and recompute the displayed statistics.
+
 ## When the model is late
 
 Use `--mode ready` with a fresh output directory for a separate experiment. When a unique visual match is unavailable, the controller checks the ranker once at dispatch. It records `ranked` if the reply is ready and `fixed_pending` otherwise. Each skill still checks its own preconditions. A late reply cannot reorder an ongoing action. A rejected action that has already moved the arm still stops dispatch.
