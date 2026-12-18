@@ -1,0 +1,7 @@
+grasp,phase,step,rays,supported,occluded,behind,anchors,shared_lift_transport,slip_mm
+1,lift,32,517,24,477,16,517,0,
+1,transport,55,374,0,372,2,517,0,
+1,place,57,337,0,337,0,517,0,
+2,lift,140,653,376,274,3,653,226,
+2,transport,159,490,260,204,26,653,226,
+2,place,161,464,230,212,22,653,226,

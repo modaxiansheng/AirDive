@@ -102,6 +102,15 @@ details p{font-size:13px;margin:12px 0;max-width:94ch}
 @media(max-width:940px){.hero{gap:22px}.numbers{gap:9px;font-size:clamp(37px,5vw,50px)}.charts{grid-template-columns:1.35fr 1fr;gap:20px}.readout{padding:12px}.values{gap:8px 13px}.values span{font-size:13px}.divided{gap:19px}.card{padding:17px}main{padding:24px}}
 @media(max-width:760px){main{padding:20px 16px}.nav{padding-bottom:15px}.nav .meta{font-size:10px;letter-spacing:.06em}.hero,.charts,.divided{grid-template-columns:1fr}.hero{gap:22px;padding:28px 0 23px}.intro{margin-top:10px}.eyebrow{margin-bottom:10px}.numbers{font-size:clamp(39px,10.7vw,52px)}.kpis .label{margin-bottom:3px}.kpis p{margin-top:7px}.charts{gap:16px;margin-top:13px}.chart-head{min-height:34px}.legend{gap:10px 15px}.note{flex-direction:column;gap:5px}.scrub{gap:6px}.toc button{font-size:12px}.card{border-radius:14px;padding:15px}.divided{gap:22px}.foot{gap:5px}td,th{padding:9px 4px;font-size:12px}.timekey{margin-left:0}.nav .web{display:none}}
 @media(max-width:405px){main{padding:16px 12px}.card{padding:13px}.legend{font-size:12px}.chart-head h3{font-size:14px}.chart-head h3 span{font-size:12px}.chart-head{gap:4px}.numbers{gap:7px}.group.small button{padding:3px 6px}.group button{padding:5px 8px}.readout{padding:10px}.values{gap:8px 10px}td,th{font-size:11.5px}.nav .slash{display:none}.brand{font-size:17px}.nav .meta{font-size:9.5px}.timecard{padding:11px}.scrub button{width:32px;padding:5px}.scrub #where{font-size:12px;min-width:69px}}
+#depth-pick{max-width:100%;flex-wrap:wrap}
+#depth-pick button{flex:1 0 auto;white-space:nowrap}
+#depth-view{margin-bottom:8px}
+.depth-count{display:flex;gap:4px 14px;flex-wrap:wrap;align-items:baseline;color:var(--dim);font:12px var(--mono);margin:10px 0}
+.depth-count strong{color:var(--white);font:550 34px/1.18 var(--font);letter-spacing:-.04em}
+.depth-track{display:flex;overflow:hidden;position:relative;background:var(--violet);height:24px;border-radius:5px;margin-bottom:9px}
+.depth-track i{background:var(--mint)}
+.depth-track b{background:repeating-linear-gradient(120deg,#171f2b44 0px 2px,transparent 2px 6px),var(--orange)}
+@media(prefers-reduced-motion:no-preference){.depth-track{animation:reveal-depth .28s ease-out}@keyframes reveal-depth{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}}
 </style>
 </head>
 <body>
@@ -288,10 +297,53 @@ details p{font-size:13px;margin:12px 0;max-width:94ch}
     <div class="toc" style="margin-top:17px;gap:16px">
       <a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/dojo-carry.md">Controller guide ↗</a>
       <a href="https://github.com/modaxiansheng/AirDive/blob/main/results/carry-motion.csv">55 carry steps ↗</a>
+      <a href="#visibility">Inspect camera coverage ↓</a>
       <a href="https://github.com/modaxiansheng/AirDive/blob/main/results/carry-runs.csv">Timing &amp; scores ↗</a>
     </div>
   </div>
 </section>
+<section id="visibility" class="under" aria-labelledby="visibility-title">
+  <span class="label">Head camera &nbsp; / &nbsp; Six RGB-D frames</span>
+  <h2 id="visibility-title">Did the object shift inside the gripper?</h2>
+  <p>After the first carry, none of the 374 projected rays matched the expected surface. On the second grasp, only 226 of 653 source points had matching depths after both lift and transport. Neither grasp gave a reliable slip measurement.</p>
+  <div class="card timecard">
+    <div class="tools">
+      <div class="group small" id="depth-pick" role="group" aria-label="Select an observation">
+        <button type="button" aria-pressed="false">After lift</button>
+        <button type="button" aria-pressed="true">After carry</button>
+        <button type="button" aria-pressed="false">Before release</button>
+      </div>
+      <span class="meta">Depth at the projected surface</span>
+    </div>
+    <div class="divided" id="depth-view" aria-live="polite" aria-atomic="true"></div>
+    <aside class="note"><span class="label">Overlap</span><p>The first grasp had no shared depth support between lift and carry. The second had 34.6%. Both fell short of the 40% minimum for estimating slip.</p></aside>
+    <details><summary>How to read the bars</summary>
+      <p>Each bar covers the rays projected from a pre-grasp surface, assuming it stayed fixed relative to the gripper. The nearest point survives when several project to the same pixel. This changes the total count between frames. Depth matches within 4 mm or the projected width of two pixels, whichever is larger. A nearer surface can be part of the gripper. A match alone cannot establish object identity.</p>
+      <p>This separate diagnostic run repeated E on the same previously examined layout. All 188 active commands and their feedback matched E. The run included 12 home steps and scored 15. The task failed. The 123.948 s wall time includes 1.549 s for image capture.</p>
+    </details>
+    <div class="toc" style="margin-top:17px"><a href="https://github.com/modaxiansheng/AirDive/blob/main/results/carry-visibility.csv">Six depth measurements ↗</a></div>
+  </div>
+</section>
+<script id="depth-data" type="application/json">[{"grasp":1,"phase":"lift","step":32,"rays":517,"supported":24,"occluded":477,"behind":16,"anchors":517,"shared_lift_transport":0,"slip_mm":null},{"grasp":1,"phase":"transport","step":55,"rays":374,"supported":0,"occluded":372,"behind":2,"anchors":517,"shared_lift_transport":0,"slip_mm":null},{"grasp":1,"phase":"place","step":57,"rays":337,"supported":0,"occluded":337,"behind":0,"anchors":517,"shared_lift_transport":0,"slip_mm":null},{"grasp":2,"phase":"lift","step":140,"rays":653,"supported":376,"occluded":274,"behind":3,"anchors":653,"shared_lift_transport":226,"slip_mm":null},{"grasp":2,"phase":"transport","step":159,"rays":490,"supported":260,"occluded":204,"behind":26,"anchors":653,"shared_lift_transport":226,"slip_mm":null},{"grasp":2,"phase":"place","step":161,"rays":464,"supported":230,"occluded":212,"behind":22,"anchors":653,"shared_lift_transport":226,"slip_mm":null}]</script>
+<script>
+(() => {
+  const data = JSON.parse(document.getElementById('depth-data').textContent);
+  const buttons = [...document.querySelectorAll('#depth-pick button')];
+  const view = document.getElementById('depth-view');
+  function show(index) {
+    buttons.forEach((b, i) => b.setAttribute('aria-pressed',String(i===index)));
+    view.innerHTML = data.filter(r => r.phase===['lift','transport','place'][index]).map(r => {
+      const match = 100*r.supported/r.rays, near = 100*r.occluded/r.rays;
+      return `<figure><div class="chart-head"><h3>Grasp ${r.grasp}</h3><span class="meta">Step ${r.step}</span></div>
+        <div class="depth-count"><strong>${match.toFixed(1)}%</strong> <span>${r.supported} / ${r.rays} rays match</span></div>
+        <div class="depth-track" aria-hidden="true"><i style="width:${match}%"></i><b style="width:${near}%"></b></div>
+        <figcaption><span class="b">Match ${r.supported}</span> · <span class="a">Nearer ${r.occluded}</span> · <span class="c">Farther ${r.behind}</span></figcaption></figure>`;
+    }).join('');
+  }
+  buttons.forEach((b,i) => b.addEventListener('click',() => show(i)));
+  show(1);
+})();
+</script>
 <script id="near-data" type="application/json">[[6.455623,6.112323,8.715979,7.482702,9.218447,8.014528,9.443944,8.212777,9.535001,8.285141,9.571228,8.311646,9.585492,8.321252,9.591085,8.324695,9.592945,8.325685,9.592925],[6.455623,0.982948]]</script>
 <script>
 (() => {

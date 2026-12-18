@@ -39,3 +39,22 @@ def test_measured_carry_endpoints_and_plot():
     assert traces[0][0] == traces[1][0]
     assert traces[1][1] < 1 < 6 < min(traces[0])
     assert len(traces[1]) == 2
+
+
+def test_grasp_visibility_and_missing_slip():
+    html = (ROOT / "docs/carry.html").read_text(encoding="utf-8")
+    data = json.loads(re.search(
+        r'<script id="depth-data" type="application/json">([^<]+)</script>', html
+    ).group(1))
+    rows = _read("carry-visibility.csv")
+    assert len(rows) == len(data) == 6
+    assert [f["step"] for f in data] == [32, 55, 57, 140, 159, 161]
+    for raw, frame in zip(rows, data):
+        assert raw == {k: "" if v is None else str(v) for k, v in frame.items()}
+        assert frame["slip_mm"] is None
+        assert sum(frame[k] for k in ("supported", "occluded", "behind")) == frame["rays"]
+    for grasp, anchors, shared in ((1, 517, 0), (2, 653, 226)):
+        group = [r for r in data if r["grasp"] == grasp]
+        assert [r["phase"] for r in group] == ["lift", "transport", "place"]
+        assert all((r["anchors"], r["shared_lift_transport"]) == (anchors, shared) for r in group)
+        assert shared / anchors < 0.40
