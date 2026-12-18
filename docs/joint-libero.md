@@ -55,6 +55,22 @@ Use `--mode ready` with a fresh output directory for a separate experiment. When
 
 `control_end_ms` records the end of the control loop. The launcher waits for the one outstanding response before closing the episode. `post_control_wait_ms` includes this wait and worker cleanup. `full_s` includes both. A broken planner remains an error. A complete reply that arrived too late stays in `shadow_model`. This option does not bound the network request or guarantee lower wall time. The historical Base and PRO results predate this mode.
 
+### The cost of waiting
+
+[Change the deadline](https://modaxiansheng.github.io/AirDive/dispatch.html) or [inspect the 24 runs](../results/first-action-abba.csv). We selected six previously observed LIBERO Goal 5 starts that had incurred waits. On one A800 PCIe each start ran in order A, B, B, A. Neither mode reused preview geometry. Each trial sent one request to frozen Qwen3.5-4B. A waited and used all 12 rankings. B checked once and acted in a fixed order on all 12 pending replies. Both modes collected the full response.
+
+| Measured outcome | Wait | Check once |
+|---|---:|---:|
+| Native success | 10/12 | 10/12 |
+| First motion by 100 ms and eventual success | 0/12 | 10/12 |
+| Task progress by 100 ms and eventual success | 0/12 | 10/12 |
+| Hold steps across all trials | 37 | 0 |
+| Warm first motion, median across starts | 156.13 ms | 77.53 ms |
+
+Motion requires 1 mm of measured displacement. Progress requires getting 1 mm closer to an active waypoint. The first trial took 801.61 ms to move. For warm timing we removed its entire four-run block and averaged the two observations for each mode within each remaining start. All five moved earlier with B. The median within-start changes were −77.51 ms for motion and +0.64 ms for model computation. The median wall-time change was −0.099 s.
+
+Within each block the inputs, first targets and outcomes agreed, while the candidate orders and first task commands differed. Start 8 failed in all four runs. These repeated trials probe waiting on one task. They give no independent estimate of suite-wide success or P95. Running `python scripts/verify_action_abba.py` checks the exported records and recomputes the summaries. Running `python -m scripts.build_dispatch` rebuilds the chart data.
+
 ## Combining reuse and immediate dispatch
 
 We reset the simulator again for both controllers on the same 15 development starts. A ran Joint. B ran `--mode reuse-ready`. Both used the same frozen worker. We alternated which controller ran first. First-motion P95 fell from **167.30 to 74.75 ms**. P95 time to advance 1 mm toward a task target fell from 167.31 to 74.76 ms. Both controllers succeeded on the same 14 starts. The full Base result is unchanged.

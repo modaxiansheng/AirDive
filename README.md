@@ -109,6 +109,8 @@ On the A800, waiting for ranking succeeded in **186/200** matched Base trials. O
 
 [Repeat on a second A800](docs/joint-libero.md#does-the-timing-result-repeat). With the same 15 development jobs on an A800 PCIe, first-motion P95 fell from **189.31 to 85.56 ms**. Both versions solved 14/15. The count that moved within 100 ms and eventually succeeded rose from 5 to 14. [30 rows](results/frame-repeat.csv) · [Paired chart](docs/frame-repeat.svg)
 
+[Isolate the cost of waiting](https://modaxiansheng.github.io/AirDive/dispatch.html). We ran each of six previously observed Goal 5 starts four times. Both modes solved **10/12**. The count that moved within 100 ms and ultimately succeeded rose from **0/12 to 10/12** when the arm checked the ranker once and acted while the reply was pending. The chart shows every run, including the cold start.
+
 [Check two more sets of 15 pairs](https://modaxiansheng.github.io/AirDive/#frame-extension). On different initial states, first-motion P95 went from **167.36 to 75.00 ms**. On different tasks it went from **72.18 to 71.70 ms**, with identical commands in every pair. Both policies solved all 15 starts in each set. These development inputs overlap Base. [Recompute the results](results/frame-extensions.md).
 
 [Inspect the remaining four Goal tasks](results/frame-coverage.md). Each version solved **18/20**. Both failed on the same two Goal 8 starts. All 20 command sequences matched across versions. Together with the earlier panels, the timing comparison now covers five starts for each of the ten Goal tasks. These are 50 paired development inputs. The full Base evaluation uses a different protocol.

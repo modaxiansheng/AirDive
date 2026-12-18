@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f9f5">
+<title>How long should the arm wait? · AirDive</title>
+<link rel="icon" type="image/svg+xml" href="mark.svg">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="paced-reuse.css">
+<link rel="stylesheet" href="dispatch.css">
+<script defer src="dispatch-data.js"></script>
+<script defer src="dispatch.js"></script>
+</head>
+<body>
+<main class="pace" id="dispatch">
+  <div class="mast"><a href="./#frame-reuse">← AirDive</a><span>LIBERO GOAL 5 &nbsp; / &nbsp; DEVELOPMENT</span></div>
+  <h1>How long should the arm wait?</h1>
+  <p class="sub">Both controllers solved 10 of 12 runs. Checking once for the model reply let the arm move within 100 ms on all 12 runs. Waiting for the reply missed that budget every time. Explore all 24 runs below.</p>
+  <section class="panel" aria-label="Timing explorer">
+    <div class="setting">
+      <label>Measure<select id="measure"><option value="motion">First motion</option><option value="progress">Task progress</option><option value="command">First task command</option></select></label>
+      <label>Starts<select id="dispatchScope"><option value="all">All 6 starts</option><option value="warm">5 warm starts</option></select></label>
+      <label class="budget">Budget <output id="ms" for="budget">100 ms</output>
+        <input type="range" min="50" max="185" step="1" value="100" id="budget"></label>
+    </div>
+    <h2 class="timely">On time and solved</h2>
+    <div class="readout" aria-live="polite" id="counts"></div>
+    <div class="pace-key"><span>○ Wait for reply</span><span>● Check once</span><span>× Failed task</span></div>
+    <div class="ticks"><span>Start</span><div><span>0</span><b id="limit">100</b><span>200 ms</span></div><span>Mean A · B</span></div>
+    <div id="blocks"></div>
+    <noscript>The chart requires JavaScript. The CSV below contains all 24 runs.</noscript>
+    <p class="tip">Select a row for the four measurements in acquisition order. The arrow marks a cold measurement beyond 200 ms. Open start 0 for the full value.</p>
+    <div id="inspect" aria-live="polite"></div>
+  </section>
+  <div class="context">
+    <div><h2>What changed?</h2><p>A waited for the skill ranking and issued 37 hold steps in total. B checked once. All 12 replies were still pending, so it tried a fixed order after a scene check. Each run made one model request.</p></div>
+    <div><h2>What counts?</h2><p>Motion starts at 1 mm of displacement. Progress requires moving 1 mm closer to a task waypoint. A timely success requires both meeting the selected budget and eventually solving the task.</p></div>
+    <div><h2>How far does it go?</h2><p>We picked six starts with earlier waits and ran A, B, B, A on one A800 PCIe. Only the first run was cold. Warm mode excludes its entire block. All four trials failed on start 8. Six starts on one task cannot establish a suite-wide speedup.</p></div>
+  </div>
+  <div class="links"><a href="https://github.com/modaxiansheng/AirDive/blob/main/results/first-action-abba.csv">24 records ↗</a><a href="https://github.com/modaxiansheng/AirDive/blob/main/scripts/verify_action_abba.py">Recompute ↗</a><a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/joint-libero.md#the-cost-of-waiting">Protocol ↗</a></div>
+</main>
+</body>
+</html>
