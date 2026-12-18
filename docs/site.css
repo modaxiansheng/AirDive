@@ -142,7 +142,10 @@ article p{max-width:none}article svg{max-height:166px;margin:0 0 15px}
 .fr-switch label:hover{background:#e5f1e9}
 .fr-switch input:checked+label{background:var(--green);color:white}
 .fr-switch input:focus-visible+label{outline:3px solid var(--orange);outline-offset:3px}
-.fr-switch:has(#fr-single:checked)~#fr-together,.fr-switch:has(#fr-combo:checked)~#fr-alone{display:none}
+.fr-switch:has(#fr-single:checked)~.fr-grid:not(#fr-alone),
+.fr-switch:has(#fr-combo:checked)~.fr-grid:not(#fr-together),
+.fr-switch:has(#fr-repeat:checked)~.fr-grid:not(#fr-pcie){display:none}
+@media(max-width:520px){.fr-switch{display:grid;grid-template-columns:1fr 1fr}.fr-switch label{justify-content:center}.fr-switch label[for=fr-combo]{grid-column:1/-1}}
 .fr-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(22px,4vw,52px);align-items:center}
 .fr-grid .lead{margin-top:0}
 .fr-stat{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin:20px 0 28px}

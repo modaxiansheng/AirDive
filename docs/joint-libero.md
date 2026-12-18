@@ -72,6 +72,21 @@ B used the preview on five Goal 3 starts and skipped two neutral holds on each o
 
 The [combined rows](../results/frame-combined.csv) and [reuse-only rows](../results/frame-reuse.csv) come from independent runs on overlapping inputs. Each comparison uses its own A timing. Run `python scripts/verify_frame_combined.py --check-svg` to check the input and trajectory fingerprints, recompute the summary, and compare the plot. Use `--json` for the full breakdown or `--write-svg` to rebuild the figure. These summaries omit the raw simulator frames and weights.
 
+### Does the timing result repeat?
+
+We repeated the [same jobs and acquisition order](../results/frame-repeat.csv) on an A800 PCIe with the same frozen Qwen3.5-4B. The two controllers saw matching inputs within each of the 15 pairs. All 15 visual fingerprints differed between hosts. We compare the two modes within each run and count the roster once.
+
+![A800 PCIe repeat with paired first-motion measurements](frame-repeat.svg)
+
+| Subset | Paired starts | Success A → B | First-motion P95 in ms A → B | Moved by 100 ms and succeeded A → B |
+|---|---:|---:|---:|---:|
+| All | 15 | 14 → 14 | 189.31 → 85.56 | 5 → 14 |
+| Both warm | 14 | 13 → 13 | 189.57 → 85.61 | 4 → 13 |
+
+Each mode sent 15 requests. A used five rankings. B used ten unambiguous visual matches and five fixed orders while the model was still busy. The first targets agreed in every pair. Command sequences agreed in ten pairs. The median paired change in full episode time was −74.66 ms.
+
+These measurements cover Goal tasks 0, 3 and 5. The sample is small and combines two changes. It cannot establish a full-suite speedup or isolate the contribution of either change. Run `python scripts/verify_frame_repeat.py --check-svg` to verify the rows and regenerate the statistics. The public data contain summary clocks and fingerprints. The simulator traces stay out of the release.
+
 ### Repeat the paired experiment
 
 Use the same local simulator and frozen model setup described below. The first command prints all 30 launches offline. The second runs them in a fresh directory using one worker.

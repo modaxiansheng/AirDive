@@ -41,7 +41,7 @@ COLUMNS = (base.HEAD + base.CLOCKS + base.HASHES + ('model_ran', 'gate_pending',
 require = base.require
 
 
-def pair_rows(rows, reference):
+def pair_rows(rows, reference, *, same_render=True):
     """Keep the new clocks and both outcomes separate from the earlier trial."""
     require(len(rows) == len(reference)*2 == 30, 'Incomplete sample')
     pairs = []
@@ -50,7 +50,8 @@ def pair_rows(rows, reference):
         require([r['order'] for r in group] == [1, 2], 'Bad acquisition order')
         a, b = sorted(group, key=lambda r: r['arm'])
         for r, prior in zip((a, b), previous):
-            for key in ('task', 'episode', 'arm', 'order', 'cold', 'input_sha256'):
+            keys = ('task', 'episode', 'arm', 'order', 'cold')
+            for key in keys + (('input_sha256',) if same_render else ()):
                 require(r[key] == prior[key], f'Unmatched {key}')
             require(all(re.fullmatch('[0-9a-f]{64}', r[k]) for k in FINGERPRINTS),
                     'Malformed evidence digest')
@@ -77,9 +78,9 @@ def pair_rows(rows, reference):
     return pairs
 
 
-def load(path=CSV):
+def read_rows(path, expected_sha):
     raw = Path(path).read_bytes().replace(b'\r\n', b'\n')
-    require(hashlib.sha256(raw).hexdigest() == SHA256, 'Unexpected combined sample')
+    require(hashlib.sha256(raw).hexdigest() == expected_sha, 'Unexpected combined sample')
     reader = csv.DictReader(io.StringIO(raw.decode('ascii')))
     require(tuple(reader.fieldnames) == COLUMNS, 'Unexpected columns')
     rows = []
@@ -94,7 +95,11 @@ def load(path=CSV):
                 require(value.isdigit(), f'Expected integer in {key}')
                 row[key] = int(value)
         rows.append(row)
-    return pair_rows(rows, base.load())
+    return rows
+
+
+def load(path=CSV):
+    return pair_rows(read_rows(path, SHA256), base.load())
 
 
 def summarize(group):
@@ -132,12 +137,12 @@ def overlap(pairs):
     }
 
 
-def render_svg(pairs):
+def render_svg(pairs, *, upper_ms=175):
     """Use the shared paired plot and replace only the experiment annotations."""
     stats = summarize(pairs)
     ns = 'http://www.w3.org/2000/svg'
     ET.register_namespace('', ns)
-    graph = ET.fromstring(base.render_svg(pairs))
+    graph = ET.fromstring(base.render_svg(pairs, upper_ms=upper_ms))
     n = stats['n']
     same = stats['matched']
     delta = 1000*stats['paired_median_B_minus_A']['full_s']

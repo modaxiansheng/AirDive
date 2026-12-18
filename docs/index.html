@@ -8,7 +8,7 @@
 <meta property="og:image" content="https://modaxiansheng.github.io/AirDive/cover.webp">
 <meta name="theme-color" content="#f8f9f5">
 <link rel="icon" type="image/svg+xml" href="mark.svg">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=repeat1">
 <link rel="stylesheet" href="frame-explorer.css">
 <script src="frame-data.js" defer></script>
 <script src="frame-explorer.js" defer></script>
@@ -139,6 +139,8 @@
   <div class="fr-switch" role="radiogroup" aria-label="Choose a paired experiment">
     <input type="radio" name="fr-study" id="fr-combo" aria-controls="fr-together" checked>
     <label for="fr-combo">Reuse + immediate dispatch</label>
+    <input type="radio" name="fr-study" id="fr-repeat" aria-controls="fr-pcie">
+    <label for="fr-repeat">PCIe repeat</label>
     <input type="radio" name="fr-study" id="fr-single" aria-controls="fr-alone">
     <label for="fr-single">Reuse only</label>
   </div>
@@ -152,6 +154,17 @@
       <p class="note">Three development tasks, tested twice on the same starts. Each experiment has its own control run. <a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/joint-libero.md#combining-reuse-and-immediate-dispatch">Audit the pairs ↗</a></p>
     </div>
     <a class="fr-chart" href="frame-combined.svg" aria-label="Open the combined first-motion chart"><img width="1200" height="936" loading="lazy" src="frame-combined.svg" alt="All 15 starts in the combined run moved within 100 ms. One failed later on Goal 5."></a>
+  </div>
+  <div class="fr-grid" id="fr-pcie">
+    <div>
+      <p class="lead">Does the timing gain survive a second machine? We repeated the same 15 starts on an A800 PCIe.</p>
+      <div class="fr-stat"><b>189 → 86</b><span>ms to first motion at P95<br>14/15 solved in both modes</span></div>
+      <details name="fr-replica" open><summary>9 more timely successes</summary><p>The control moved within 100 ms and eventually succeeded on 5 starts. The combined mode did so on 14. Both failed on the same start.</p></details>
+      <details name="fr-replica"><summary>Which replies influenced the arm?</summary><p>Each mode sent 15 requests. The control used five rankings. The combined mode used ten visual matches and five fixed orders, with no ranking used.</p></details>
+      <details name="fr-replica"><summary>Why keep the machines separate?</summary><p>Both modes received the same observation within every pair. Rendering differed across machines for all 15 starts. These are repeated measurements of the same jobs.</p></details>
+      <p class="note">Three Goal tasks, five starts each. <a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/joint-libero.md#does-the-timing-result-repeat">Inspect the repeat ↗</a></p>
+    </div>
+    <a class="fr-chart" href="frame-repeat.svg" aria-label="Open the PCIe repeat chart"><img width="1200" height="936" loading="lazy" src="frame-repeat.svg" alt="First-motion P95 fell from 189.31 to 85.56 milliseconds in 15 matched pairs."></a>
   </div>
   <div class="fr-grid" id="fr-alone">
     <div>

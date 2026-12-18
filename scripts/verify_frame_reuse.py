@@ -153,7 +153,7 @@ def analyze(pairs):
     return {label: summarize(group) for label, group in groups.items()}
 
 
-def render_svg(pairs):
+def render_svg(pairs, *, upper_ms=175):
     stats = analyze(pairs)
     total = stats['all']
     n = total['n']
@@ -200,8 +200,8 @@ def render_svg(pairs):
         text(cx+29, y, b, size, mint, 700)
 
     def xpos(t):
-        require(25 <= t <= 175, 'Value outside chart range')
-        return round(221 + (t-25)*4.22, 2)
+        require(25 <= t <= upper_ms, 'Value outside chart range')
+        return round(221 + (t-25)*(633.0/(upper_ms-25)), 2)
 
     text(40, 43, 'AIRDIVE    /    LIBERO GOAL', 18, mint, 700)
     text(1160, 43, f'{n} paired starts    /    {len(TASKS)} tasks', 19, anchor='end')
@@ -223,7 +223,7 @@ def render_svg(pairs):
     text(42, 283, 'Task', 18)
     text(161, 283, 'Start', 18, anchor='middle')
     text(1017, 283, 'Median first motion (ms)', 19, anchor='middle')
-    for ms in range(25, 176, 25):
+    for ms in range(25, upper_ms+1, 25):
         x = xpos(ms)
         focus = ms == 100
         text(x, 283, f'{ms} ms' if focus else ms, 18,
