@@ -30,11 +30,14 @@
 <link rel="stylesheet" href="checkpoint.css">
 <script src="checkpoint-data.js" defer></script>
 <script src="checkpoint.js" defer></script>
+<link rel="stylesheet" href="paired-controls.css">
+<script src="paired-data.js" defer></script>
+<script src="paired-controls.js" defer></script>
 </head>
 <body>
 <header class="wrap">
 <a href="#top" class="brand" aria-label="AirDive home"><svg viewBox="0 0 52 40" aria-hidden="true" width="44" height="34" fill="currentColor"><path d="M1 37 21 3h10L11 37zm15 0L33 8l5 9-12 20z"/><circle cx="40" cy="31" r="7" fill="#f15d35"/></svg>AirDive</a>
-<nav aria-label="Sections"><a href="#method">Method</a><a href="#timing">Timeline</a><a href="#checkpoint">Results</a><a href="#models">Models</a></nav>
+<nav aria-label="Sections"><a href="#method">Method</a><a href="#timing">Timeline</a><a href="#controls-study">Controls</a><a href="#checkpoint">Results</a><a href="#models">Models</a></nav>
 <a href="https://github.com/modaxiansheng/AirDive" class="git"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .6a11.6 11.6 0 0 0-3.67 22.61c.58.1.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.73.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.78 2.71 1.27 3.37.97.1-.75.4-1.26.73-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.3 1.2-3.12-.12-.29-.52-1.47.11-3.08 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.81 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.61.24 2.79.12 3.08.74.82 1.18 1.85 1.18 3.12 0 4.45-2.71 5.43-5.3 5.72.42.36.79 1.07.79 2.16v3.17c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .6Z"/></svg>GitHub ↗</a>
 </header>
 <main id="top">
@@ -85,6 +88,27 @@
 <p id="explanation"></p>
 </div>
 <p class="note">This CPU pilot covers 8 Base and 16 PRO pairs. Waiting succeeded in <b>11/24</b> trials and early execution in <b>18/24</b>. The 18 early successes used geometric decisions. Median decision time fell from 8.19 s to 0.94 s. First-motion P95 rose from 45.22 ms to 76.13 ms. Some motions only cleared the camera. The main GPU batch above is separate. <a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/evaluation.md#paired-libero-execution">Protocol ↗</a></p>
+</section>
+<section class="wrap section" id="controls-study" aria-labelledby="pc-heading" hidden>
+  <div class="eyebrow"><i aria-hidden="true"></i> MEASURED &nbsp; / &nbsp; 72 DEVELOPMENT TRIALS</div>
+  <div class="head"><h2 id="pc-heading">When does the robot make progress?</h2><a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/docs/paired-controls.md">Study design ↗</a></div>
+  <p class="lead">Six controllers face the same six starts in each suite. Compare Joint with one alternative. A shorter wait for motion can still leave a long wait for the first step toward the task.</p>
+  <div class="pc-board">
+    <div class="pc-selectors">
+      <label>Suite<select id="pc-suite"><option value="base">LIBERO Base</option><option value="pro">LIBERO-PRO</option></select></label>
+      <label>Compare Joint with<select id="pc-arm"></select></label>
+      <label>Measure<select id="pc-metric"><option value="task_progress_ms">Task progress</option><option value="first_motion_ms">First motion</option><option value="full_s">Total time</option></select></label>
+    </div>
+    <p class="pc-detail" id="pc-description"></p>
+    <div class="pc-stat" aria-live="polite" aria-atomic="true">
+      <div><strong id="pc-delta"></strong> <span id="pc-direction"></span><span id="pc-counts"></span></div>
+      <span id="pc-score"></span>
+    </div>
+    <div class="pc-row pc-head"><span>Suite / task</span><span id="pc-scale"></span><span>● Joint</span><span>◆ <span id="pc-title"></span></span></div>
+    <div id="pc-body"></div>
+    <footer>✓ success &nbsp; × failure &nbsp; — no event<br>Each row is one matched start. The median excludes the group with the first model request and pairs missing either event. Success counts include all six.</footer>
+  </div>
+  <p class="note">Progress requires at least 1 mm toward a task waypoint, excluding holds and camera clearance. Joint, fixed order and rules only each succeeded on four of six starts per suite. These selected inputs test timing and control decisions. <a href="https://github.com/modaxiansheng/AirDive/blob/main/results/paired-controls.json">Inspect all 72 runs ↗</a></p>
 </section>
 <section class="wrap section" id="checkpoint" aria-labelledby="checkpoint-title">
   <div class="eyebrow"><i aria-hidden="true"></i> RESULTS &nbsp; / &nbsp; BENCHMARKS</div>

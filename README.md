@@ -91,6 +91,10 @@ See the [evaluation guide](docs/evaluation.md) for the other batches. The [RoboT
 
 On the A800, waiting for ranking succeeded in **186/200** matched Base trials. Overlapping ranking and control succeeded in **183/200**. First-motion P95 increased from **269.64 to 414.96 ms**. The number starting within 100 ms and eventually succeeding increased from 160 to 165. [Inspect the paired records](docs/base.md#matched-control).
 
+### Six control conditions on GPU
+
+[Inspect the 72 development trials](https://modaxiansheng.github.io/AirDive/#controls-study). With Joint, task progress came **71.69 ms earlier on Base** and **33.65 ms earlier on PRO** in the median warm pair against waiting. Five Base pairs and four PRO pairs had both events. Joint and waiting each solved four of six starts per suite. Fixed ranking and rules alone matched those success counts. [Read the protocol and limitations](docs/paired-controls.md).
+
 ### CPU pilot
 
 ![A CPU trial with the same initial state. Waiting consumed 158 of 220 steps. Early execution succeeded in 144 steps.](docs/timing.svg)
