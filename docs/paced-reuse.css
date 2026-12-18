@@ -52,7 +52,7 @@
 .hold-axis{font-size:11px;text-align:center;margin-top:12px}
 .hold-track{height:12px;display:flex;position:relative;background:#d1e1d8;margin-bottom:16px;border-radius:3px}
 .hold-track:after{content:"";position:absolute;inset:-5px auto -5px 50%;border-left:1px dashed #102e29}
-.hold-track i,.hold-track b{display:block;background:#196153}
+.hold-track i,.hold-track b{display:block;height:100%;border-radius:0;background:#196153}
 .hold-track b{background:#c45a27}
 .hold-key{font-size:12px}
 .hold-key span,.hold-key b{font-weight:600;color:#16564a}
