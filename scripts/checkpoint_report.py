@@ -8,7 +8,7 @@ from collections import Counter
 from pathlib import Path
 from statistics import median
 
-from scripts import pro_pairs
+from scripts import base_pairs, pro_pairs
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'results' / 'checkpoint'
@@ -79,6 +79,13 @@ def build():
     require(sum(x['success'] == '1' and bool(x['motion_ms']) and float(x['motion_ms']) <= 100
                 for x in base) == 1803, 'Timed successes differ')
     verify(table('base-joint-pilot'), 200, 190, 0, 101.70)
+    paired = base_pairs.check_table(table('base-paired', DATA.parent))
+    joint_base = base_pairs.stats(paired, 'joint')
+    compare = base_pairs.changes(paired, 'original', 'joint')
+    require((joint_base['successes'], joint_base['no_motion'], round(joint_base['motion_p95_ms'], 2),
+             joint_base['motion_100ms_success'], joint_base['progress_100ms_success'], joint_base['no_progress'],
+             joint_base['full_20s_success'], joint_base['charged_20s_success'], compare['gains'], compare['losses'])
+            == (1905, 0, 101.83, 1805, 1165, 3, 1904, 1893, 65, 3), 'Joint Base metrics differ')
     pro = table('pro-joint')
     verify(pro, 8000, 6483, 195, 422.46)
     axes = {'lan': 1910, 'object': 1401, 'swap': 1546, 'task': 1626}
@@ -133,8 +140,8 @@ def build():
                             scored=scored, planned=planned, p95_ms=tail, target=target,
                             status=status, note=note))
 
-    add('base', 'LIBERO Base', '40 tasks × 50 episodes', 'Pose', 1844, 2000, 2000, p95(base), 92, 'met',
-        'The 100 ms P95 goal also passed. One trial had no motion. The run includes 200 development cases.')
+    add('base', 'LIBERO Base', '40 tasks × 50 episodes', 'Joint', joint_base['successes'], 2000, 2000, round(joint_base['motion_p95_ms'], 2), 92, 'latency',
+        'Success passed 92%. P95 exceeded 100 ms by 1.83 ms. Joint recovered 65 original failures and lost 3 successes. All 2,000 trials moved. The earlier Pose version scored 1,844 with P95 of 73.36 ms.')
     add('pro', 'LIBERO-PRO', 'Four changes × 40 tasks × 50 states', 'Joint', 6483, 8000, 8000, p95(pro), 80, 'met',
         'Matched against 6,082 original successes. Joint recovered 404 and lost 3. Object changes remain hardest at 70.05%. In 413 trials, the arm made no measured progress toward a task waypoint.')
     add('plus', 'LIBERO-Plus', '40 tasks × 7 changes', 'Q4 · second panel', 223, 280, 280, p95(b), 75, 'met',
@@ -147,7 +154,7 @@ def build():
         'Internal Target50 protocol. All 250 attempts failed. Results from later drawer development runs are excluded.')
     add('dojo', 'RoboDojo', '54 configurations · partial', 'Four rounds · stopped', 210, 3924, 6300, None, None, 'below',
         'Pooled binary outcomes. 31 technical exceptions and 2,345 pending trials excluded. A separate number-card study scored 132/150. It used a different controller and is excluded here.')
-    return dict(as_of='2026-12-18', rows=results)
+    return dict(as_of='2026-12-19', rows=results)
 
 
 def main():

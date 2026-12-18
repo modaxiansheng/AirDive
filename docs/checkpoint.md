@@ -1,6 +1,6 @@
 # AirDive benchmark checkpoint
 
-18 December 2026 · [Compare seven runs](https://modaxiansheng.github.io/AirDive/#checkpoint) · [Download CSVs](../results/checkpoint)
+19 December 2026 · [Compare seven runs](https://modaxiansheng.github.io/AirDive/#checkpoint) · [Download CSVs](../results/checkpoint)
 
 Success means the simulator returned a positive native outcome. Each row below refers to one fixed protocol. We report technical exceptions and expert rejections separately. Empty time fields mean the event was not observed or could not be timed. P95 uses linear interpolation over trials with a measured event. First motion is a 1 mm displacement from the settled starting position. It may clear a camera view. For task progress, we require a 1 mm reduction in distance to an active task waypoint after excluding holds and view clearance.
 
@@ -12,7 +12,8 @@ The experiment goals are 92% success and at most 100 ms first-motion P95 on Base
 |---|---:|---:|---:|---|
 | [Base, original](base.md) | 1,843/2,000 | 408.07 ms | 17 | Success goal only |
 | [Base, pose](../results/checkpoint/base-pose.csv) | 1,844/2,000 | 73.36 ms | 1 | Both goals met |
-| [Base, joint pilot](../results/checkpoint/base-joint-pilot.csv) | 190/200 | 101.70 ms | 0 | Pilot, above latency goal |
+| [Base, joint](base-comparison.md) | 1,905/2,000 | 101.83 ms | 0 | Success goal met, latency above goal |
+| [Base, joint pilot](../results/checkpoint/base-joint-pilot.csv) | 190/200 | 101.70 ms | 0 | Included in the 2,000 Joint trials |
 | [PRO, original](pro.md) | 6,082/8,000 | 686.61 ms | 501 | Full roster below 80% |
 | [PRO, joint](../results/checkpoint/pro-joint.csv) | 6,483/8,000 | 422.46 ms | 195 | Full roster, success goal met |
 | [Plus, Q4 first panel](../results/checkpoint/plus-panels.csv) | 227/280 | 795.72 ms | 14 | Development panel |
@@ -23,6 +24,8 @@ The experiment goals are 92% success and at most 100 ms first-motion P95 on Base
 A single frozen controller has yet to meet all goals. The [pose and joint runners](joint-libero.md) use Qwen3.5-4B text ranking. [Plus Q4](plus-panels.md) uses a local Qwen3-VL-4B quantization for a language fallback when initial dispatch has made no progress. The fallback fired on 25 first-panel and 31 second-panel inputs. The joint Plus run used Qwen3.5-4B with a separate ranking service. These are different timing paths. See [model sources and file checks](models.md).
 
 ### Base and PRO under matched inputs
+
+[Joint on the full Base roster](base-comparison.md) recovered 65 original failures and lost 3 original successes. The net increase of 62 came from three tasks. On Joint, 1,805 episodes moved within 100 ms and succeeded. Requiring task progress within 100 ms gives 1,165. The 20 s success counts are 1,905 by final simulator feedback, 1,904 by the whole episode including reset, and 1,893 when charging model startup to each worker’s first episode.
 
 The pose run combines 200 development trials and 1,800 extension trials. Against the original records it recovered four cases and lost three. The fraction moving within 100 ms and ultimately succeeding rose from 1,624 to 1,803 of 2,000. On the pose controller 1,168 trials progressed toward a task waypoint within 100 ms and succeeded. Counting missing motion as infinitely late also yields 73.36 ms at rank 1,900.
 

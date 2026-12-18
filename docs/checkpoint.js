@@ -14,7 +14,7 @@
 
   const snapshot = window.AIRDIVE_CHECKPOINT;
   const ids = new Set(['base', 'pro', 'plus', 'libero90', 'robotwin', 'casa', 'dojo']);
-  const status = new Map([['met', 'Target met'], ['provisional', 'Provisional'], ['below', 'Below target']]);
+  const status = new Map([['met', 'Target met'], ['latency', 'P95 above goal'], ['provisional', 'Provisional'], ['below', 'Below target']]);
   const text = x => typeof x === 'string' && x.trim().length > 0;
   const count = x => Number.isSafeInteger(x) && x >= 0;
   const measurement = x => x === null || (Number.isFinite(x) && x >= 0);

@@ -65,6 +65,7 @@
 .cp-below {--cp-badge:#9d3b1b}
 .cp-below b::before {border-radius:2px}
 .cp-provisional {--cp-badge:#426471}
+.cp-latency {--cp-badge:#984018}
 .cp-provisional b::before {border:1.5px solid currentColor;background:none}
 .cp-toggle {width:27px;height:27px;display:grid;place-items:center;border-radius:50%;color:var(--green);border:1px solid #b9cec3}
 .cp-toggle::before,.cp-toggle::after {content:"";display:block;grid-area:1/1;width:11px;height:1.5px;background:currentColor}

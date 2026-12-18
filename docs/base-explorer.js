@@ -53,7 +53,7 @@
 
   root.setAttribute('aria-labelledby', 'be-title');
   root.innerHTML = `
-    <div class="eyebrow"><i></i> 03 &nbsp; LIBERO BASE &nbsp; / &nbsp; FULL RUN</div>
+    <div class="eyebrow"><i></i> 03 &nbsp; LIBERO BASE &nbsp; / &nbsp; ORIGINAL RUN</div>
     <div class="head">
       <h2 id="be-title">40 tasks, 2,000 trials</h2>
       <a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/results/base-2000.csv">Trial data · CSV ↗</a>

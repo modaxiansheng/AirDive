@@ -12,6 +12,9 @@
 <link rel="stylesheet" href="base-explorer.css">
 <script src="base-run.js" defer></script>
 <script src="base-explorer.js" defer></script>
+<link rel="stylesheet" href="base-compare.css">
+<script src="base-paired.js" defer></script>
+<script src="base-compare.js" defer></script>
 <link rel="stylesheet" href="pro-explorer.css">
 <script src="pro-run.js" defer></script>
 <script src="pro-joint.js" defer></script>
@@ -54,9 +57,9 @@
 </section>
 <div class="band">
 <div class="wrap metrics">
-<div><div class="mono">LIBERO BASE &nbsp; / &nbsp; POSE</div><strong>92.20<span>%</span></strong><p>1,844 successes in 2,000 trials</p></div>
-<div><div class="mono">FIRST MOTION &nbsp; / &nbsp; P95</div><strong>73.36<span> ms</span></strong><p>1,999 trials reached 1 mm</p></div>
-<div><div class="mono">START ≤100 MS &amp; SUCCEED</div><strong>90.15<span>%</span></strong><p>1,803 of 2,000 trials</p></div>
+<div><div class="mono">LIBERO BASE &nbsp; / &nbsp; JOINT</div><strong>95.25<span>%</span></strong><p>1,905 successes in 2,000 trials</p></div>
+<div><div class="mono">FIRST MOTION &nbsp; / &nbsp; P95</div><strong>101.83<span> ms</span></strong><p>All 2,000 moved · goal ≤100 ms</p></div>
+<div><div class="mono">START ≤100 MS &amp; SUCCEED</div><strong>90.25<span>%</span></strong><p>1,805 of 2,000 trials</p></div>
 </div>
 </div>
 <section class="wrap section" id="method">
@@ -89,15 +92,69 @@
     <h2 id="checkpoint-title">Seven benchmarks at a glance</h2>
     <span class="mono" id="cp-date"></span>
   </div>
-  <p class="lead">Each run uses its own controller version and trial set. Select a row to inspect the protocol. The detailed explorers below include earlier runs. <a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/checkpoint.md">Protocols and trial data ↗</a></p>
+  <p class="lead">Base and PRO share the Joint controller. <a href="#base-compare">Compare three Base runs ↓</a> Select a row to inspect the protocol. The detailed explorers below include earlier runs. <a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/checkpoint.md">Protocols and trial data ↗</a></p>
   <div id="cp-panel">
     <noscript>Enable JavaScript to compare runs.</noscript>
   </div>
 </section>
 <section class="wrap section" id="base-run"></section>
 <div class="wrap">
-<p class="note">The model answered all 2,000 requests. It selected skills in 70 trials. The controller used RGB-D and language rules for the other 1,930. In 200 matched trials, waiting succeeded 186 times and overlapping succeeded 183 times. First-motion P95 rose from 269.64 to 414.96 ms with overlap. <a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/docs/base.md">Inspect the comparison ↗</a></p>
+<p class="note">In the original run, the model answered all 2,000 requests. It selected skills in 70 trials. The controller used RGB-D and language rules for the other 1,930. In 200 matched trials, waiting succeeded 186 times and overlapping succeeded 183 times. First-motion P95 rose from 269.64 to 414.96 ms with overlap. <a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/docs/base.md">Inspect the comparison ↗</a></p>
 </div>
+<section class="wrap section" id="base-compare" aria-labelledby="bc-title">
+  <div class="eyebrow"><i></i> LIBERO BASE &nbsp; / &nbsp; 2,000 MATCHED INPUTS</div>
+  <div class="head">
+    <h2 id="bc-title">How soon do successful runs move?</h2>
+    <a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/docs/base-comparison.md">Protocol &amp; data ↗</a>
+  </div>
+  <p class="lead">Pose had the lowest first-motion P95 (73.36 ms). Joint moved later at P95 (101.83 ms) and solved the most trials (1,905 of 2,000). Moving to clear the camera can come well before moving toward a task waypoint.</p>
+  <div id="bc-panel">
+    <noscript>Enable JavaScript to compare all three runs offline.</noscript>
+    <div class="bc-top">
+      <div class="bc-tabs" role="group" aria-label="Timing measure">
+        <button type="button" aria-pressed="true">First motion</button>
+        <button type="button" aria-pressed="false">Task progress</button>
+        <button type="button" aria-pressed="false">Full episode</button>
+        <button type="button" aria-pressed="false">With startup</button>
+      </div>
+      <select id="bc-suite" aria-label="Filter timing by suite">
+        <option value="-1">All suites</option><option value="0">Spatial</option>
+        <option value="1">Object</option><option value="2">Goal</option><option value="3">Long</option>
+      </select>
+    </div>
+    <div class="bc-body">
+      <div class="bc-plot">
+        <div class="bc-caption"><label for="bc-cut">Deadline</label><output id="bc-time" for="bc-cut"></output></div>
+        <div class="bc-field">
+          <div class="bc-y" aria-hidden="true"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div>
+          <div id="bc-graph">
+            <svg viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="bc-pointer"></div>
+          </div>
+          <div id="bc-ticks" aria-hidden="true"></div>
+          <input id="bc-cut" type="range" aria-describedby="bc-help">
+        </div>
+      </div>
+      <div class="bc-stats">
+        <h3 id="bc-summary">Met deadline and succeeded</h3>
+        <table aria-labelledby="bc-summary">
+          <thead><tr><th>Run</th><th>Event P95</th><th>On time + win</th></tr></thead>
+          <tbody id="bc-rows" aria-live="polite" aria-atomic="true"></tbody>
+        </table>
+      </div>
+    </div>
+    <p id="bc-help"></p>
+    <div class="bc-shift">
+      <div class="bc-subhead"><h3>What changed across all 40 tasks?</h3><span>Original → Joint · 65 gains, 3 losses</span></div>
+      <div class="bc-lists">
+        <div><p>Three tasks with a net gain</p><div id="bc-gains"></div></div>
+        <div><p>All three lost successes</p><div id="bc-losses"></div></div>
+      </div>
+      <div id="bc-focus" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="note">Move the slider or select a point on the chart. Every deadline rate uses all selected inputs, including failures and missing events. P95 uses all recorded events, including those in failed trials. The original run did not record task progress. The runs include development examples and used separate processes. <a href="https://github.com/modaxiansheng/AirDive/blob/main/results/base-paired.csv">Paired CSV ↗</a></p>
+</section>
 <section class="wrap section" id="pro-run" aria-labelledby="pr-title">
 <div class="eyebrow"><i></i> 04 &nbsp; LIBERO-PRO &nbsp; / &nbsp; 8,000 MATCHED PAIRS</div>
 <div class="head"><h2 id="pr-title">Which trials changed?</h2><a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/docs/checkpoint.md#base-and-pro-under-matched-inputs">Protocol &amp; data ↗</a></div>

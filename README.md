@@ -14,13 +14,15 @@
 
 **How much can a robot do before its model replies?** AirDive uses calibrated RGB-D to estimate a reachable point while a frozen model processes the instruction. The gripper can approach with open fingers, then check the plan before contact. When the scene is ambiguous, the controller can wait.
 
-## Seven benchmarks · 18 December 2026
+## Seven benchmarks · 19 December 2026
 
-**The Base pose controller completed 1,844/2,000 trials.** First-motion P95 fell from 408.07 to 73.36 ms. It moved within 100 ms and ultimately succeeded in 1,803 trials. A move to clear the view can count toward that figure. Only 1,168 trials progressed toward a task waypoint within 100 ms and finished successfully.
+**The same controller succeeded on 1,905/2,000 Base trials and 6,483/8,000 PRO trials.** Its Base first-motion P95 was 101.83 ms, 1.83 ms above the goal. In 1,805 trials it moved within 100 ms and eventually succeeded. Requiring progress toward the task waypoint instead gives 1,165 successes. Moving to clear a camera can explain part of the difference.
+
+[Explore all three Base controllers](https://modaxiansheng.github.io/AirDive/#base-compare) · [2,000 paired inputs](results/base-paired.csv) · [Timing definitions](docs/base-comparison.md)
 
 | Benchmark | Run | Success | Scope and decision |
 |---|---|---:|---|
-| [LIBERO Base](docs/joint-libero.md) | Pose | **92.20%** · 1,844/2,000 | Both goals met, including P95 ≤100 ms |
+| [LIBERO Base](docs/joint-libero.md) | Joint | **95.25%** · 1,905/2,000 | 65 gains, 3 regressions against the original. First-motion P95 of 101.83 ms |
 | [LIBERO-Plus](docs/plus-panels.md) | Q4 development / second panel | **81.07%** · 227/280 and **79.64%** · 223/280 | Both stratified panels clear 75%. They share 240 source states |
 | [LIBERO-PRO](results/checkpoint/pro-joint.csv) | Joint | **81.04%** · 6,483/8,000 | Full roster above 80%. First-motion P95 fell from 686.61 to 422.46 ms |
 | [LIBERO-90](results/checkpoint/libero-90.csv) | Full roster | 29.80% · 1,341/4,500 | 2,517 trials without measured motion |
@@ -30,7 +32,7 @@
 
 [Inspect all 8,000 PRO pairs](https://modaxiansheng.github.io/AirDive/#pro-run). The joint controller recovered 404 failures and lost three original successes. Seven of 40 tasks improved on balance. Object changes still account for 599 failures. Of the 6,483 successes, 5,592 moved within 100 ms and 3,372 progressed toward a task waypoint within that time.
 
-These runs use different controller versions. The joint controller reached 190/200 on the Base pilot with a 101.70 ms first-motion P95. On Plus, it succeeded in 151/262 scored trials. **No single version has cleared all three goals.** The last four benchmarks have no preset success threshold.
+The earlier Pose version reached 1,844/2,000 with a faster 73.36 ms first-motion P95. The Joint version succeeded in 151/262 scored Plus trials. **No single version has cleared all three goals.** The last four benchmarks have no preset success threshold.
 
 [Interactive results](https://modaxiansheng.github.io/AirDive/#checkpoint) · [Protocols, paired tests and limitations](docs/checkpoint.md) · [Download the tables](results/checkpoint) · [Model files and hashes](docs/models.md)
 
@@ -41,6 +43,8 @@ On six carton layouts, both proximity and a frozen visual model succeeded six ti
 A [second study on six other layouts](docs/crop-study.md) kept the image model fixed at Qwen3.5-4B. We sent native crops before resizing and verified the reconstructed pixels. In 11 warm simulator pairs, the arm progressed toward the correct carton earlier in every case. First physical motion did not improve. [Explore the timing data](https://modaxiansheng.github.io/AirDive/#crop-timing).
 
 ### Development result on number cards
+
+The optional [action receipt controller](docs/dojo-receipts.md) records stalled approaches and suspected empty grasps. It has passed unit tests. Its effect on success is unmeasured.
 
 A [dedicated RoboDojo controller](docs/dojo-number.md) achieved 132/150 native successes on one task. All 132 came from the RGB-D count rule. None passed the additional local joint-space return check. The 54-configuration score above is unchanged.
 

@@ -1,18 +1,18 @@
 window.AIRDIVE_CHECKPOINT = {
-  "as_of": "2026-12-18",
+  "as_of": "2026-12-19",
   "rows": [
     {
       "id": "base",
       "name": "LIBERO Base",
       "label": "40 tasks × 50 episodes",
-      "version": "Pose",
-      "wins": 1844,
+      "version": "Joint",
+      "wins": 1905,
       "scored": 2000,
       "planned": 2000,
-      "p95_ms": 73.36,
+      "p95_ms": 101.83,
       "target": 92,
-      "status": "met",
-      "note": "The 100 ms P95 goal also passed. One trial had no motion. The run includes 200 development cases."
+      "status": "latency",
+      "note": "Success passed 92%. P95 exceeded 100 ms by 1.83 ms. Joint recovered 65 original failures and lost 3 successes. All 2,000 trials moved. The earlier Pose version scored 1,844 with P95 of 73.36 ms."
     },
     {
       "id": "pro",
