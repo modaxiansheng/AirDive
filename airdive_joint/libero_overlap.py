@@ -141,7 +141,15 @@ def declined(obs, servo, text):
     return None
 
 
-def episode(job, planner, pace, *, registry, dispatch):
+def _choose_order(future, require_reply):
+    """Snapshot readiness once. Later completions cannot reorder a partially executed plan."""
+    if not require_reply and not future.done():
+        return list(evaluate.SKILLS), False
+    reply, _, _ = future.result()
+    return list(evaluate.ranked(reply)), True
+
+
+def episode(job, planner, pace, *, registry, dispatch, ready_only=False):
     if not pace or planner is None or dispatch not in ("overlap", "wait"):
         raise ValueError("requires paced simulation, a live ranker and a dispatch mode")
     launch = perf_counter()
@@ -156,6 +164,7 @@ def episode(job, planner, pace, *, registry, dispatch):
         selected = failure = speculative = direct = evidence = None
         checked_ms = chosen_ms = None
         holds, model_used = 0, False
+        order = None
         with ThreadPoolExecutor(max_workers=1) as pool:
             clock = evaluate.Clock(env, pace)
             env._env.step = clock.step
@@ -193,14 +202,16 @@ def episode(job, planner, pace, *, registry, dispatch):
                 if direct is None:
                     if speculative is None and not servo.done:
                         speculative = evaluate.preposition(obs, servo, instruction)
-                    while not future.done() and not servo.done:
+                    while not ready_only and not future.done() and not servo.done:
                         _hold(servo)
                         holds += 1
-                    reply, _, _ = future.result()
+                    if servo.done and not ready_only:
+                        # Preserve the original end-of-control boundary on exhaustion.
+                        future.result()
                     if not servo.done:
-                        model_used = True
+                        order, model_used = _choose_order(future, require_reply=not ready_only)
                         chosen_ms = (perf_counter()-clock.start)*1000
-                        for name in evaluate.ranked(reply):
+                        for name in order:
                             if servo.done:
                                 break
                             attempted.append(name)
@@ -213,7 +224,7 @@ def episode(job, planner, pace, *, registry, dispatch):
                             if env.steps > before:
                                 failure = "incomplete skill"
                                 break
-                if (selected is None and not failure and model_used and not servo.done
+                if (selected is None and not failure and order is not None and not servo.done
                         and len(set(attempted)) == len(evaluate.SKILLS)
                         and all(m["phase"] == "uncover" for m in moves)):
                     selected = declined(obs, servo, instruction)
@@ -227,9 +238,12 @@ def episode(job, planner, pace, *, registry, dispatch):
         t = perf_counter()
         if sum(m["steps"] for m in moves) + holds != env.steps or env.steps > env.max_steps:
             raise RuntimeError("unaccounted native steps")
-        decision = "unique_rgbd_rule" if direct else "ranked" if model_used else "no_dispatch"
+        decision = ("unique_rgbd_rule" if direct else "ranked" if model_used else
+                    "fixed_pending" if order is not None else "no_dispatch")
         return dict(registry=registry, dispatch=dispatch, decision=decision,
                     model_ran=True, model_used_for_dispatch=model_used,
+                    ready_only=ready_only, dispatch_order=order,
+                    post_control_wait_ms=(t-control_end)*1000,
                     model=answer if model_used else None, shadow_model=None if model_used else answer,
                     request_start_ms=sent_ms, model_ready_ms=ready_ms, decision_ms=chosen_ms,
                     probe_ms=checked_ms, probe=evidence, control_end_ms=(control_end-clock.start)*1000,

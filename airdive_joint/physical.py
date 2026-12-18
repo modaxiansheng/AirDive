@@ -11,12 +11,46 @@ def require(ok,label):
 def close(a,b,tol=1e-6):
     return a is b or (a is not None and b is not None and abs(a-b)<tol)
 
+def check_ready(r):
+    """Validate the dispatch and clock boundaries of the optional ready mode."""
+    require(r['ready_only'] is True and r['holds'] == 0, 'unexpected-hold')
+    require(r.get('mode', 'ready') == 'ready', 'mode-mismatch')
+    wait = r['post_control_wait_ms']
+    require(wait >= 0 and close(r['control_end_ms'] + wait, r['policy_s'] * 1000), 'response-tail')
+    require(0 <= r['request_start_ms'] <= r['model_ready_ms'] <= r['policy_s'] * 1000, 'model-clock')
+    decision = r['decision']
+    used = decision == 'ranked'
+    require(r['model_used_for_dispatch'] is used and (r['model'] is not None) == used
+            and (r['shadow_model'] is None) == used, 'rank-assignment')
+    order = r['dispatch_order']
+    if decision in ('unique_rgbd_rule', 'no_dispatch'):
+        require(order is None, 'unexpected-order')
+        return
+    require(decision in ('ranked', 'fixed_pending'), 'decision')
+    require(0 <= r['decision_ms'] <= r['control_end_ms'], 'dispatch-clock')
+    names = dict(zip("ABCD", ("groceries", "bowls", "fixtures", "compound")))
+    expected = list(names.values())
+    if used:
+        scores = r['model']['scores']
+        require(set(scores) == set(names) and r['decision_ms'] >= r['model_ready_ms'], 'early-ranking')
+        expected = [names[k] for k in sorted(scores, key=scores.get, reverse=True)]
+    require(order == expected, 'skill-order')
+    attempts = r['attempted']
+    withdrawn = (r.get('probe') or {}).get('withdrawn')
+    if withdrawn is not None:
+        require(attempts[:1] == [withdrawn], 'withdrawn-skill')
+        attempts = attempts[1:]
+    require(attempts == order[:len(attempts)], 'attempt-order')
+
+
 def read_result(raw,job,*,replay=False):
     r=json.loads(raw)
     require(r.get('job')==job,'different-job')
     if 'error' in r:
         return {'status':'runtime_error'}
     require(r['model_ran'] and r['registry']=='transfer' and r['dispatch']=='overlap','wrong-policy')
+    if r.get('mode') == 'ready' or r.get('ready_only') or r.get('decision') == 'fixed_pending':
+        check_ready(r)
     model=r['model'] if r['model_used_for_dispatch'] else r['shadow_model']
     require(model['model_ms']>0 and model['request_ms']>0 and bool(model.get('offline'))==replay and r['online'] is (not replay),'request-provenance')
     trace=r['trace']

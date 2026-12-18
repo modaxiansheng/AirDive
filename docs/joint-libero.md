@@ -4,8 +4,15 @@
 |---|---|---|
 | `pose` | `base200`, `base1800` | Original overlap dispatch plus a bounded open-gripper approach and fresh RGB-D verification. This is the 1,844/2,000 Base controller. |
 | `joint` | Both Base stages and `pro800`, `pro7200` | The same policy on both suites, with geometry-based recovery, including drawer operations. |
+| `ready` | Both Base and PRO stages | Experimental. If the ranker is still pending after visual checks, try the registered skills in order without spending simulation steps on neutral holds. |
 
-The [earlier Base run](base.md) uses the original overlap dispatch alone. Keep the three runs separate. Controller development used examples from the benchmark. The stages identify input rosters and do not imply that every stage has been evaluated.
+The [earlier Base run](base.md) uses the original overlap dispatch alone. Keep each run separate. Controller development used examples from the benchmark. The stages identify input rosters and do not imply that every stage has been evaluated.
+
+## When the model is late
+
+Use `--mode ready` with a fresh output directory for a separate experiment. When a unique visual match is unavailable, the controller checks the ranker once at dispatch. It records `ranked` if the reply is ready and `fixed_pending` otherwise. Each skill still checks its own preconditions. A late reply cannot reorder an ongoing action. A rejected action that has already moved the arm still stops dispatch.
+
+`control_end_ms` records the end of the control loop. The launcher waits for the one outstanding response before closing the episode. `post_control_wait_ms` includes this wait and worker cleanup. `full_s` includes both. A broken planner remains an error. A complete reply that arrived too late stays in `shadow_model`. This option does not bound the network request or guarantee lower wall time. The historical Base and PRO results predate this mode.
 
 ## Reproduction
 
@@ -23,4 +30,4 @@ Without `--run` the command prints the selected jobs and imports no simulator. U
 
 First motion measures 1 mm of end-effector displacement. It can include clearing the camera view. For a separate measure of progress toward a task waypoint, call `airdive_joint.physical.read_result(path.read_bytes(), job)` with the corresponding job from `jobs.jsonl`. This excludes holds and view clearing from task progress. Preserve missing observations in coverage counts.
 
-The public launcher packages both policies with common instrumentation and a new code digest. Additional logging, process startup and hardware load can affect timings. Historical measurements refer to the original runs.
+The public launcher packages these policies with common instrumentation and a new code digest. Additional logging, process startup and hardware load can affect timings. Historical measurements refer to the original runs.

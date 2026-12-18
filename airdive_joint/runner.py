@@ -1,5 +1,6 @@
 """One paced episode. Run one simulator at a time per process."""
 from contextlib import ExitStack, contextmanager
+from functools import partial
 from hashlib import sha256
 from unittest.mock import patch
 
@@ -24,7 +25,10 @@ def policy(mode, record):
             for module in (telemetry, snapshot, reach, reach.first):
                 stack.enter_context(patch.object(module, "original", baseline))
             stack.enter_context(patch.object(snapshot, "_episode", baseline.episode))
-        elif mode == "joint":
+        elif mode in ("joint", "ready"):
+            if mode == "ready":
+                dispatch = partial(snapshot._episode, ready_only=True)
+                stack.enter_context(patch.object(snapshot, "_episode", dispatch))
             stack.enter_context(integrated(True, record))
             stack.enter_context(revision.use(True))
             stack.enter_context(joint.apply(True, record))

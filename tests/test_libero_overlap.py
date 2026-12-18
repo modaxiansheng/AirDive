@@ -210,3 +210,64 @@ def test_cli_rejects_missing_pacing_or_visible_cuda(monkeypatch):
     monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "0")
     with pytest.raises(SystemExit):
         overlap.main(opts + ["--paced"])
+
+
+def test_ready_controller_preserves_budget_and_records_late_result(monkeypatch):
+    from airdive_joint import libero_overlap as joint
+    from airdive_joint.runner import policy, snapshot
+
+    env = Synthetic(budget=1)
+    monkeypatch.setattr(joint.libero, "make", lambda: env)
+    monkeypatch.setattr(evaluate, "preposition", lambda *args: None)
+    original = snapshot._episode
+
+    def predict(text):
+        assert text == TEXT.lower()
+        env.started.set()
+        assert env.response.wait(2)
+        return dict(route="compound", scores={"D": .8, "C": .2})
+
+    with policy("ready", dict(checkpoint={}, events=[])):
+        with monkeypatch.context() as m:
+            m.setattr(evaluate, "SKILLS", {"fixtures": skill(), "compound": skill()})
+            row = snapshot._episode({}, SimpleNamespace(predict=predict), True,
+                                    registry="transfer", dispatch="overlap")
+    assert snapshot._episode is original
+    assert row["steps"] == row["budget"] == 1
+    assert row["holds"] == env.neutral == 0 and env.closed
+    assert row["decision"] == "fixed_pending" and row["ready_only"]
+    assert row["dispatch_order"] == ["fixtures", "compound"]
+    assert row["selected"] == "fixtures" and row["attempted"] == ["fixtures"]
+    assert not row["model_used_for_dispatch"] and row["model"] is None
+    assert row["shadow_model"]["route"] == "compound"
+    assert row["decision_ms"] < row["model_ready_ms"]
+    assert row["control_end_ms"] + row["post_control_wait_ms"] == pytest.approx(1000*row["policy_s"])
+    assert row["full_s"] >= row["policy_s"]
+
+
+def test_ready_controller_keeps_completed_rankings_and_surfaces_errors():
+    from concurrent.futures import Future
+    from airdive_joint.libero_overlap import _choose_order
+
+    done = Future()
+    done.set_result((dict(scores={"C": .2, "D": .8}), 0., 2.))
+    assert _choose_order(done, False) == (["compound", "fixtures"], True)
+    assert _choose_order(done, True) == (["compound", "fixtures"], True)
+    failed = Future()
+    failed.set_exception(RuntimeError("ranker offline"))
+    with pytest.raises(RuntimeError, match="ranker offline"):
+        _choose_order(failed, False)
+
+
+def test_ready_late_reply_cannot_reorder_skills(monkeypatch):
+    from airdive_joint import libero_overlap as joint
+    from concurrent.futures import Future
+
+    decline = SimpleNamespace(handle=lambda *_: False)
+    registry = {"fixtures": decline, "compound": decline}
+    monkeypatch.setattr(evaluate, "SKILLS", registry)
+    pending = Future()
+    order, used = joint._choose_order(pending, False)
+    assert not used and not pending.done()
+    pending.set_result((dict(scores={"D": .9, "C": .1}), 0., 100.))
+    assert order == list(registry)

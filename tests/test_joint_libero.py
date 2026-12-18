@@ -17,6 +17,7 @@ class JointLiberoTests(unittest.TestCase):
             jobs = set()
             for shard in range(7):
                 data = roster("joint", stage, shard)
+                self.assertEqual(roster("ready", stage, shard), data)
                 if stage.startswith("base"):
                     self.assertEqual(roster("pose", stage, shard), data)
                 for line in data.splitlines():
@@ -26,6 +27,7 @@ class JointLiberoTests(unittest.TestCase):
                     jobs.add(tuple(sorted(job.items())))
             self.assertEqual(len(jobs), size)
         self.assertNotEqual(code_hash("joint"), code_hash("pose"))
+        self.assertNotEqual(code_hash("joint"), code_hash("ready"))
 
     def test_refuse_invalid_experiments(self):
         with self.assertRaises(ValueError):
@@ -64,6 +66,31 @@ class JointLiberoTests(unittest.TestCase):
         self.assertTrue(revision.eligible(phrase, ["fixtures"], 0))
         self.assertFalse(revision.eligible("do not " + phrase, ["fixtures"], 0))
         self.assertFalse(revision.eligible(phrase, ["fixtures", "bowls"], 0))
+
+
+class ReadyTraceTests(unittest.TestCase):
+    def test_late_reply_and_withdrawn_visual_match(self):
+        from airdive_joint.physical import check_ready
+
+        row = dict(ready_only=True, holds=0, mode="ready", post_control_wait_ms=10.,
+                   control_end_ms=90., policy_s=.1, request_start_ms=1.,
+                   model_ready_ms=98., decision_ms=20., decision="fixed_pending",
+                   model_used_for_dispatch=False, model=None, shadow_model={"route": "bowls"},
+                   dispatch_order=["groceries", "bowls", "fixtures", "compound"],
+                   attempted=["fixtures", "groceries"], probe={"withdrawn": "fixtures"})
+        check_ready(row)
+        for key, bad in (("holds", 1), ("mode", "joint"), ("dispatch_order", ["bowls"]),
+                         ("post_control_wait_ms", 0), ("attempted", ["groceries"]),
+                         ("model_used_for_dispatch", True), ("model_ready_ms", 110.)):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                check_ready(dict(row, **{key: bad}))
+        ranked = dict(row, decision="ranked", model_ready_ms=19., shadow_model=None,
+                      model_used_for_dispatch=True, model={"scores": dict(A=.1, B=.4, C=.3, D=.2)},
+                      dispatch_order=["bowls", "fixtures", "compound", "groceries"],
+                      attempted=["fixtures", "bowls"])
+        check_ready(ranked)
+        with self.assertRaisesRegex(ValueError, "early-ranking"):
+            check_ready(dict(ranked, model_ready_ms=21.))
 
 
 if __name__ == "__main__":
