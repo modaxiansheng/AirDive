@@ -1,4 +1,4 @@
-"""Coverage and integrity checks for the two RoboDojo additions."""
+"""Coverage and integrity checks for three RoboDojo batches."""
 import copy
 import os
 from pathlib import Path
@@ -25,11 +25,11 @@ class ExtensionTest(unittest.TestCase):
         result = verify.verify(self.base, self.rows)
         self.assertEqual(snapshot, self.base)
         self.assertEqual(result['checkpoint']['valid'], 3924)
-        self.assertEqual(result['updated'], dict(planned=6300, valid=3933, success=213, failure=3720,
-                                                error=31, pending=2336, complete=4, configurations=54))
+        self.assertEqual(result['updated'], dict(planned=6300, valid=3940, success=214, failure=3726,
+                                                error=31, pending=2329, complete=7, configurations=54))
         for task, row in result['configurations'].items():
             self.assertEqual(row['valid'], 75)
-            self.assertEqual(row['success'], 57 if task == 'stack_blocks' else 0)
+            self.assertEqual(row['success'], {'stack_blocks': 57, 'stack_blocks_random': 4}.get(task, 0))
             self.assertEqual([row['seed'+str(i)] for i in range(3)], [25]*3)
 
     def test_model_use_and_first_actions(self):
@@ -40,8 +40,32 @@ class ExtensionTest(unittest.TestCase):
             self.assertEqual(tuple(report[name][k] for k in keys), expected)
         self.assertAlmostEqual(report['bowls']['later_p95_ms'], 1333.9531157165766)
         self.assertAlmostEqual(report['blocks']['later_p95_ms'], 90.05603846162558)
-        self.assertTrue(all(not r['model_calls'] for r in self.rows if r['success']))
-        self.assertEqual(sum(r['exposure'] == 'same_input' for r in self.rows), 2)
+        self.assertTrue(all(not r['model_calls'] for r in self.rows if r['success'] and r['panel'] != 'mixed'))
+        self.assertEqual(sum(r['exposure'] == 'same_input' for r in self.rows), 3)
+
+    def test_mixed_panel_counts_motion_only_where_observed(self):
+        summary = verify.verify(self.base, self.rows)['panels']['mixed']
+        self.assertEqual((summary['episodes'], summary['success'], summary['no_motion']), (7, 1, 3))
+        self.assertEqual((summary['plans'], summary['model_calls'], summary['model_rejected'],
+                          summary['model_rejected_with_steps']), (28, 26, 25, 10))
+        self.assertEqual((summary['later_n'], summary['success_within_100ms']), (3, 0))
+        self.assertAlmostEqual(summary['later_p95_ms'], 1018.8561525195837)
+        self.assertEqual(sum(r['exposure'] == 'registered' for r in self.rows), 3)
+        no_motion = [r for r in self.rows if r['first_motion_ms'] is None]
+        self.assertEqual(len(no_motion), 3)
+        self.assertIsNone(verify.panel_summary(no_motion)['later_p95_ms'])
+
+    def test_missing_events_require_complete_evidence(self):
+        blank = next(i for i, r in enumerate(self.rows) if r['first_motion_ms'] is None)
+        for k, v in [('steps', 1), ('first_motion_step', 1), ('first_motion_ms', 0.0),
+                     ('displacement_m', 0.002), ('budget', 550)]:
+            with self.subTest(field=k):
+                changed = copy.deepcopy(self.rows)
+                changed[blank][k] = v
+                self.rejected(changed)
+        for k in verify.MOTION:
+            self.rows[0][k] = None
+        self.rejected(self.rows)
 
     def test_incomplete_reordered_or_duplicate(self):
         self.rejected(self.rows[:-1])

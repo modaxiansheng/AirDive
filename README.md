@@ -28,7 +28,7 @@
 | [LIBERO-90](results/checkpoint/libero-90.csv) | Full roster | 29.80% · 1,341/4,500 | 2,517 trials without measured motion |
 | [RoboTwin 2.0](results/checkpoint/robotwin-random.csv) | Randomized | 17.33% · 39/225 | Stopped after screening 329 candidates. Target was 250 valid outcomes |
 | [RoboCasa365](results/checkpoint/robocasa-target50.csv) | Target50 | 0.00% · 0/250 | Internal target kitchens, five seeds per task |
-| [RoboDojo](results/dojo-extensions.md) | Four rounds | 5.42% · 213/3,933 | Partial results. Four of 54 configurations complete, 31 technical errors, 2,336 pending |
+| [RoboDojo](results/dojo-extensions.md) | Four rounds | 5.43% · 214/3,940 | Partial results. Seven of 54 configurations complete, 31 technical errors, 2,329 pending |
 
 [Inspect all 8,000 PRO pairs](https://modaxiansheng.github.io/AirDive/#pro-run). The joint controller recovered 404 failures and lost three original successes. Seven of 40 tasks improved on balance. Object changes still account for 599 failures. Of the 6,483 successes, 5,592 moved within 100 ms and 3,372 progressed toward a task waypoint within that time.
 

@@ -84,13 +84,13 @@ window.AIRDIVE_CHECKPOINT = {
       "name": "RoboDojo",
       "label": "54 configurations · partial",
       "version": "Four rounds",
-      "wins": 213,
-      "scored": 3933,
+      "wins": 214,
+      "scored": 3940,
       "planned": 6300,
       "p95_ms": null,
       "target": null,
       "status": "below",
-      "note": "Four configurations complete. Excludes 31 technical exceptions and 2,336 pending trials. Ordinary block stacking scored 57/75. Two bowl configurations scored 0/150 combined."
+      "note": "Seven configurations complete. Excludes 31 technical exceptions and 2,329 pending trials. Block stacking scored 57/75 on standard layouts and 4/75 on random layouts. Both number arrangement variants scored 0/75."
     }
   ]
 };

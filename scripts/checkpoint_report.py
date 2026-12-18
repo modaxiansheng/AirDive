@@ -158,7 +158,7 @@ def build():
         'Internal Target50 protocol. All 250 attempts failed. Results from later drawer development runs are excluded.')
     add('dojo', 'RoboDojo', '54 configurations · partial', 'Four rounds',
         extended['success'], extended['valid'], extended['planned'], None, None, 'below',
-        'Four configurations complete. Excludes 31 technical exceptions and 2,336 pending trials. Ordinary block stacking scored 57/75. Two bowl configurations scored 0/150 combined.')
+        'Seven configurations complete. Excludes 31 technical exceptions and 2,329 pending trials. Block stacking scored 57/75 on standard layouts and 4/75 on random layouts. Both number arrangement variants scored 0/75.')
     return dict(as_of='2026-12-19', rows=results)
 
 

@@ -1,6 +1,6 @@
 # Number cards in RoboDojo
 
-**132 of 150 native successes (88%) on one development task.** This result uses a separate button controller. The [54-configuration evaluation](checkpoint.md#where-the-controller-struggles) includes [nine additional inputs](../results/dojo-extensions.md) for 213/3,933 scored episodes. No single-task repairs are added to that score.
+**132 of 150 native successes (88%) on one development task.** This result uses a separate button controller. The [54-configuration evaluation](checkpoint.md#where-the-controller-struggles) includes [16 additional inputs](../results/dojo-extensions.md) for 214/3,940 scored episodes. No single-task repairs are added to that score.
 
 [150 records](../results/checkpoint/dojo-number.csv) · [Sequence and contact logic](../scripts/dojo_number.py) · [Record checks](../scripts/number_report.py)
 
