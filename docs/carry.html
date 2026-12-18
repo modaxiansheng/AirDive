@@ -207,6 +207,117 @@ details p{font-size:13px;margin:12px 0;max-width:94ch}
   </div>
   <aside class="note"><span class="label">Comparison limit</span><p>B and C matched on the first 55 completed steps and issued the same next command. Their initial RGB images differed at 81,061 pixels. These two development runs cannot isolate the effect of wrist orientation or establish a success-rate gain.</p></aside>
 </section>
+<section class="under" id="wrist" aria-labelledby="wrist-title">
+  <div class="eyebrow">Second carry · Runs D &amp; E</div>
+  <h2 id="wrist-title">A different wrist pose at step 159</h2>
+  <p>The first 158 commands and their measured responses matched across runs. At 6.46 mm from the second carry target, D tried a downward wrist pose first. E tried translating with its current wrist orientation. <strong>E reached the waypoint in 19 steps. D hit the 36-step limit.</strong></p>
+  <div class="card timecard">
+    <div class="divided" style="margin-top:0">
+      <figure>
+        <h3>Distance to the carry target · mm</h3>
+        <div class="legend" style="flex-wrap:wrap;margin:12px 0">
+          <span class="a"><i class="mark"></i>D · Nominal first</span>
+          <span class="b"><i class="mark"></i>E · Hold near</span>
+        </div>
+        <svg id="near-plot" role="img" viewBox="0 0 394 210" style="display:block;width:100%;touch-action:pan-y;cursor:crosshair" aria-label="Carry error from step 158. D oscillates above the 6 mm check. E stops at 0.98 mm on step 159.">
+          <g font-family="monospace" font-size="12" fill="#a4b6c8">
+            <path d="M31 16H376 M31 66H376 M31 116H376 M31 166H376" stroke="#263745" fill="none"/>
+            <path d="M31 91H376" stroke="#859bb0" stroke-dasharray="4 5"/>
+            <text x="20" y="20" text-anchor="end">12</text><text x="20" y="70" text-anchor="end">8</text>
+            <text x="20" y="120" text-anchor="end">4</text><text x="20" y="170" text-anchor="end">0</text>
+            <text x="375" y="107" text-anchor="end">6 mm check</text>
+            <text x="31" y="187" text-anchor="middle">158</text><text x="146" y="187" text-anchor="middle">164</text>
+            <text x="261" y="187" text-anchor="middle">170</text><text x="376" y="187" text-anchor="middle">176</text>
+            <text x="203" y="205" text-anchor="middle">Active step</text>
+          </g>
+          <polyline points="31.0,85.305 50.167,89.596 69.333,57.05 88.5,72.466 107.667,50.769 126.833,65.818 146.0,47.951 165.167,63.34 184.333,46.812 203.5,62.436 222.667,46.36 241.833,62.104 261.0,46.181 280.167,61.984 299.333,46.111 318.5,61.941 337.667,46.088 356.833,61.929 376.0,46.088" fill="none" stroke="#ffb36d" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="31.0" cy="85.305" r="2.7" stroke="#ffb36d" stroke-width="1.6" fill="#0e1721"/>
+          <circle cx="50.167" cy="89.596" r="2.7" stroke="#ffb36d" stroke-width="1.6" fill="#0e1721"/>
+          <circle cx="69.333" cy="57.05" r="2.7" stroke="#ffb36d" stroke-width="1.6" fill="#0e1721"/>
+          <circle cx="88.5" cy="72.466" r="2.7" stroke="#ffb36d" stroke-width="1.6" fill="#0e1721"/>
+          <circle cx="107.667" cy="50.769" r="2.7" stroke="#ffb36d" stroke-width="1.6" fill="#0e1721"/>
+          <circle cx="126.833" cy="65.818" r="2.7" stroke="#ffb36d" stroke-width="1.6" fill="#0e1721"/>
+          <circle cx="146.0" cy="47.951" r="2.7" stroke="#ffb36d" stroke-width="1.6" fill="#0e1721"/>
+          <circle cx="165.167" cy="63.34" r="2.7" stroke="#ffb36d" stroke-width="1.6" fill="#0e1721"/>
+          <circle cx="184.333" cy="46.812" r="2.7" stroke="#ffb36d" stroke-width="1.6" fill="#0e1721"/>
+          <circle cx="203.5" cy="62.436" r="2.7" stroke="#ffb36d" stroke-width="1.6" fill="#0e1721"/>
+          <circle cx="222.667" cy="46.36" r="2.7" stroke="#ffb36d" stroke-width="1.6" fill="#0e1721"/>
+          <circle cx="241.833" cy="62.104" r="2.7" stroke="#ffb36d" stroke-width="1.6" fill="#0e1721"/>
+          <circle cx="261.0" cy="46.181" r="2.7" stroke="#ffb36d" stroke-width="1.6" fill="#0e1721"/>
+          <circle cx="280.167" cy="61.984" r="2.7" stroke="#ffb36d" stroke-width="1.6" fill="#0e1721"/>
+          <circle cx="299.333" cy="46.111" r="2.7" stroke="#ffb36d" stroke-width="1.6" fill="#0e1721"/>
+          <circle cx="318.5" cy="61.941" r="2.7" stroke="#ffb36d" stroke-width="1.6" fill="#0e1721"/>
+          <circle cx="337.667" cy="46.088" r="2.7" stroke="#ffb36d" stroke-width="1.6" fill="#0e1721"/>
+          <circle cx="356.833" cy="61.929" r="2.7" stroke="#ffb36d" stroke-width="1.6" fill="#0e1721"/>
+          <circle cx="376.0" cy="46.088" r="2.7" stroke="#ffb36d" stroke-width="1.6" fill="#0e1721"/>
+          <polyline points="31.0,85.305 50.167,153.713" fill="none" stroke="#69e5c0" stroke-width="2.2" stroke-linejoin="round"/>
+          <rect x="-3.4" y="-3.4" width="6.8" height="6.8" transform="translate(31.0 85.305) rotate(45)" fill="#69e5c0"/>
+          <rect x="-3.4" y="-3.4" width="6.8" height="6.8" transform="translate(50.167 153.713) rotate(45)" fill="#69e5c0"/>
+          <g id="near-marker" pointer-events="none">
+            <path d="M0 16V166" stroke="#e7f4ff" opacity=".58"/>
+            <circle r="4.5" fill="#0e1721" stroke="#ffb36d" stroke-width="2"/>
+          </g>
+        </svg>
+        <label for="near-step" class="label" style="margin-top:13px">Inspect a measured step</label>
+        <input id="near-step" type="range" min="158" max="176" value="159" style="width:100%;margin:6px 0;accent-color:var(--mint);height:25px">
+        <output id="near-value" for="near-step" style="display:block;font:13px/1.7 var(--mono);min-height:3.4em"></output>
+        <figcaption>E ends at step 159. Later steps show only D. Each mark is a recorded position. The dashed line denotes one condition for continuing to another pick.</figcaption>
+      </figure>
+      <figure>
+        <table aria-label="Measured outcomes for the two-item attempts">
+          <thead><tr><th scope="col">Measure</th><th scope="col" class="a">D</th><th scope="col" class="b">E</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">Carry error (mm)</th><td>9.59</td><td>0.98</td></tr>
+          <tr><th scope="row">Carry steps</th><td>36</td><td>19</td></tr>
+          <tr><th scope="row">Active steps</th><td>204</td><td>188</td></tr>
+          <tr><th scope="row">Home steps</th><td>12</td><td>12</td></tr>
+          <tr><th scope="row">First motion (s)</th><td>25.09</td><td>25.61</td></tr>
+          <tr><th scope="row">Policy time (s)</th><td>48.50</td><td>47.09</td></tr>
+          <tr><th scope="row">Wall time (s)</th><td>126.37</td><td>124.80</td></tr>
+          <tr><th scope="row">Native score</th><td>15</td><td>15</td></tr>
+          <tr><th scope="row">Entire task</th><td>Fail</td><td>Fail</td></tr>
+          </tbody>
+        </table>
+        <figcaption>Both runs released twice and returned home without an IK miss. E used 17 fewer carry steps and one extra step to clear the bin. Its first motion came later.</figcaption>
+      </figure>
+    </div>
+    <details><summary>What was held fixed?</summary>
+      <p>Each run allowed two proposals on the same previously seen six-item scene. A cold, frozen Qwen3-VL-4B Q4 process chose the first item. The second proposal used a fresh RGB-D observation to match a visible peer and select free floor space in the bin. Both choices matched across runs. The initial RGB images differed at 84,680 pixels.</p>
+      <p>The two controllers first requested different IK poses on step 159, with the same waypoint and measured wrist pose. Within 9 mm, E tries the current orientation first. The 6 mm check is applied after the carry. Neither threshold changes the simulator’s score. These two development runs are excluded from the benchmark totals. They cannot establish a change in success rate or latency distribution.</p>
+    </details>
+    <div class="toc" style="margin-top:17px;gap:16px">
+      <a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/dojo-carry.md">Controller guide ↗</a>
+      <a href="https://github.com/modaxiansheng/AirDive/blob/main/results/carry-motion.csv">55 carry steps ↗</a>
+      <a href="https://github.com/modaxiansheng/AirDive/blob/main/results/carry-runs.csv">Timing &amp; scores ↗</a>
+    </div>
+  </div>
+</section>
+<script id="near-data" type="application/json">[[6.455623,6.112323,8.715979,7.482702,9.218447,8.014528,9.443944,8.212777,9.535001,8.285141,9.571228,8.311646,9.585492,8.321252,9.591085,8.324695,9.592945,8.325685,9.592925],[6.455623,0.982948]]</script>
+<script>
+(() => {
+  const get = id => document.getElementById(id);
+  const slider = get('near-step'), marker = get('near-marker'), plot = get('near-plot');
+  const [d,e] = JSON.parse(get('near-data').textContent);
+  function inspect() {
+    const i = Number(slider.value) - 158;
+    marker.setAttribute('transform', 'translate(' + (31 + i * 345 / 18) + ' 0)');
+    marker.querySelector('circle').setAttribute('cy', 166 - 12.5 * d[i]);
+    get('near-value').textContent = 'Step ' + slider.value + '  ·  D ' + d[i].toFixed(2) +
+      ' mm  ·  E ' + (i < e.length ? e[i].toFixed(2) + ' mm' : 'carry ended');
+  }
+  function point(event) {
+    const m = plot.getScreenCTM();
+    if (!m) return;
+    const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(m.inverse());
+    slider.value = 158 + Math.round((p.x - 31) * 18 / 345);
+    inspect();
+  }
+  plot.addEventListener('pointerdown', point);
+  plot.addEventListener('pointermove', event => { if (event.buttons === 1) point(event); });
+  slider.addEventListener('input', inspect);
+  inspect();
+})();
+</script>
 <footer class="foot"><span>AirDive &nbsp; / &nbsp; RoboDojo · Native step records</span><span id="count"></span></footer>
 <noscript>This offline figure needs JavaScript to display the recorded measurements.</noscript>
 </main>

@@ -1,0 +1,3 @@
+run,mode,active,home,misses,carry_steps,end_mm,gate_pass,first_ms,policy_s,wall_s,score,native_success
+D,nominal-first,204,12,0,36,9.592925,0,25085.374,48.4975,126.3714,15.0,0
+E,hold-near,188,12,0,19,0.982948,1,25614.236,47.0879,124.8004,15.0,0

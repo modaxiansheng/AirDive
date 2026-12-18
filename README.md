@@ -50,6 +50,8 @@ A [dedicated RoboDojo controller](docs/dojo-number.md) achieved 132/150 native s
 
 [Replay two RoboDojo sorting attempts](https://modaxiansheng.github.io/AirDive/carry.html) across 267 recorded control steps. A change in wrist orientation brought the gripper closer to its transport waypoint. Both attempts failed the native task. In a [third attempt](https://modaxiansheng.github.io/AirDive/carry.html#follow-up), the arm cleared the bin and returned home. Depth observations supported one transfer. The task still scored zero.
 
+[Inspect two more attempts at step 159](https://modaxiansheng.github.io/AirDive/carry.html#wrist). In one previously seen scene, keeping the wrist orientation near the target shortened the second carry from 36 to 19 steps. Endpoint error fell from 9.59 to 0.98 mm. **Both runs scored 15 and failed the task.** First motion took 25.09 s and 25.61 s. The [controller guide](docs/dojo-carry.md) explains the two modes. The [step records](results/carry-motion.csv) and [timings](results/carry-runs.csv) are separate from the benchmark totals.
+
 ## Start here
 
 The core package needs Python 3.10 or newer. Use a separate Python 3.11+ environment for the Qwen3.5 ranking worker. The following commands inspect the published trial data and preview a run without loading a simulator or model.
