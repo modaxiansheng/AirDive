@@ -133,3 +133,47 @@ def test_cli_wires_phase_through_measured_feedback():
     assert "turn_rad" not in a["carry_ik"][0]["candidates"][0]
     assert b["carry_ik"][0]["candidates"][0]["turn_rad"] == 0.
     assert b["motion"] is None
+
+
+def test_single_help_has_mode_and_generic_arguments(capsys):
+    with pytest.raises(SystemExit) as stop:
+        carry.main(["--help"])
+    assert stop.value.code == 0
+    text = capsys.readouterr().out
+    assert text.count("usage:") == 1
+    assert "--output" in text and "--carry-mode" in text and "nominal-first" in text
+
+
+def test_carry_resume_guard_checks_existing_trials_before_skip(tmp_path):
+    import json
+    runner = motion_eval.run
+    write = runner.write
+    job = {"suite": "robodojo", "task": "example", "seed": 2, "episode": 3}
+    roster = tmp_path / "jobs.jsonl"
+    roster.write_text(json.dumps(job) + "\n")
+    output = tmp_path / "run"
+    args = ["--jobs", str(roster), "--output", str(output)]
+    trial = output / (runner.digest(job) + ".json")
+    with patch.object(runner, "Planner") as planner, patch.object(
+            runner, "one", side_effect=RuntimeError("test failure")) as one:
+        planner.return_value.info = {}
+        carry.main(args)
+        marker = output / "carry.manifest"
+        original = marker.read_bytes()
+        identity = json.loads(original)
+        record = json.loads(trial.read_text())
+        assert record["carry_mode"] == identity["carry_mode"] == "nominal-first"
+        assert record["controller_sha"] == identity["controller_sha"]
+        assert "test failure" in record["error"]
+        carry.main(args)
+        with pytest.raises(ValueError, match="Incompatible carry record"):
+            carry.main([*args, "--carry-mode", "hold-near"])
+        trial.write_text(json.dumps({**record, "controller_sha": "wrong"}))
+        with pytest.raises(ValueError, match="Incompatible carry record"):
+            carry.main(args)
+        trial.unlink()
+        with pytest.raises(ValueError, match="Different carry mode"):
+            carry.main([*args, "--carry-mode", "hold-near"])
+        assert one.call_count == planner.call_count == 1
+        assert marker.read_bytes() == original
+    assert runner.write is write

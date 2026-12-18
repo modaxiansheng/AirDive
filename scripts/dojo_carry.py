@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 from contextlib import contextmanager
 from functools import partial
 from hashlib import sha256
@@ -153,25 +154,57 @@ class CarryServo(dojo_transfer.TransferServo):
             return super().move(arm, xyz, opening, yaw, phase, **kwargs)
 
 
+def _identity(mode):
+    # TransferServo supplies its own fingerprint when the evaluator is active.
+    fingerprint = sha256(bytes.fromhex(dojo_feedback.controller_hash())
+                         + Path(__file__).read_bytes() + mode.encode()).hexdigest()
+    return {"carry_mode": mode, "controller_sha": fingerprint}
+
+
+def _bind_output(folder, jobs, identity):
+    """Check completed and interrupted trials before the generic UID skip."""
+    marker = folder / "carry.manifest"
+    for job in jobs:
+        path = folder / (dojo_feedback.motion_eval.run.digest(job) + ".json")
+        if path.exists():
+            row = json.loads(path.read_bytes())
+            if row.get("job") != job or any(row.get(k) != v for k, v in identity.items()):
+                raise ValueError("Incompatible carry record. Use a separate output directory.")
+    try:
+        with marker.open("x", encoding="utf-8") as stream:
+            json.dump(identity, stream, sort_keys=True)
+            stream.write("\n")
+    except FileExistsError:
+        if json.loads(marker.read_bytes()) != identity:
+            raise ValueError("Different carry mode or controller. Use a separate output directory.")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
     parser.add_argument("--carry-mode", choices=MODES, default=MODES[0],
-                        help="Wrist proposal order during transport")
+                        help="Wrist proposal order during transport (default %(default)s)")
     options, rest = parser.parse_known_args(sys.argv[1:] if argv is None else argv)
-    if "-h" in rest or "--help" in rest:
-        parser.print_help()
-    measured = dojo_feedback.measured
+    evaluator = dojo_feedback.dojo_eval
+    run = dojo_feedback.motion_eval.run
+    measured, write = dojo_feedback.measured, run.write
+    mode = options.carry_mode
+
+    def checked_write(path, obj):
+        if path.name == "schedule.json":
+            _bind_output(path.parent, obj["jobs"], _identity(mode))
+        elif "job" in obj and "error" in obj:
+            obj = {**obj, **_identity(mode)}
+        return write(path, obj)
 
     def rollout(env, *args, **kwargs):
         data = measured(env, *args, **kwargs)
-        data["carry_mode"] = env.carry_mode
-        data["carry_ik"] = env.carry_ik
-        data["controller_sha"] = sha256(bytes.fromhex(data["controller_sha"])
-                                        + Path(__file__).read_bytes() + env.carry_mode.encode()).hexdigest()
+        data.update(_identity(env.carry_mode), carry_ik=env.carry_ik)
         return data
 
     factory = partial(CarryReach, carry_mode=options.carry_mode)
-    with (patch.object(robodojo, "make", factory),
+    with (patch.object(evaluator, "Parser", partial(evaluator.Parser, parents=[parser])),
+          patch.object(run, "write", checked_write),
+          patch.object(robodojo, "make", factory),
           patch.object(dojo_transfer, "TransferServo", CarryServo),
           patch.object(dojo_feedback, "measured", rollout)):
         return dojo_transfer.main(rest)
