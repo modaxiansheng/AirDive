@@ -49,6 +49,35 @@ The table uses linear interpolation, consistent with the full Base table. Neares
 
 The [export](../results/paced-reuse.csv) preserves execution order, hold counts, activation, model, control and elapsed time, plus a SHA-256 digest of each source record. Parse the leading slot number as the pair ID. A is Joint and B enables reuse. Only the first service request was cold. Run `python scripts/paced_reuse.py` to check the export and recompute the displayed statistics.
 
+## One overhead frame for two bowl handlers
+
+In some LIBERO-PRO starts, the first bowl handler declines a large rim. A second handler can then request the same view before the arm moves. The [opt-in controller](../airdive_joint/bowl_reuse.py) keeps the verified view for one additional read. It also reuses a copy of the detected geometry. A change in the sensor, observation, camera, arm state, thread or simulation step invalidates reuse. A new observation is required after motion.
+
+We chose six previously observed starts by historical render count and alternated the order of the two controllers. Both sides start with a fresh native reset, run direct visual control at 20 Hz and use no model or training. A consumes the existing preview once. B enables the additional view and geometry reuse together. A rejected direct route stays in the results.
+
+| Prior renders | Starts | Renders A → B | Median first motion A → B | Median paired saving | Native successes A → B |
+|---|---:|---:|---:|---:|---:|
+| Two | 4 | 2 → 1 | 409.52 → 253.15 ms | 155.94 ms | 4 → 4 |
+| One | 2 | 1 → 1 | 230.47 → 195.88 ms | 34.58 ms | 2 → 2 |
+
+First motion is the first returned end-effector position at least 1 mm from the settled start. Timings include the first invocation. The median paired saving uses the within-start difference. Each pair matched on initial state, RGB-D, language, all overhead pixels and calibration, command bytes, end-effector and gripper feedback, and native termination. See [all 12 records and hashes](../results/bowl-pairs.csv). This small CPU study measures a combined intervention on selected development inputs. It cannot establish an overall PRO score, a tail latency improvement, or an effect of language ranking. The published full runs retain their original controllers.
+
+### Reproduction with the packaged runner
+
+A [second run of the same 12 episodes](../results/bowl-reproduction.csv) matched all 19 non-timing fields per row. All 1,328 steps matched on commands, end-effector and gripper feedback, and termination. Median first motion was **419.52 → 270.58 ms** for the four repeated-render starts and **227.29 → 199.14 ms** for the controls. The rerun checks reproducibility on the same inputs and adds no new starts. In both tables, `elapsed_s` covers environment construction through the control loop. `extra_views` counts additional reads served from the snapshot.
+
+### Run the six pairs
+
+Use the local [PRO simulator and assets](pro.md), with the PRO configuration directory in `LIBERO_CONFIG_PATH`. The recorded software renderer was Mesa llvmpipe with EGL and two renderer threads, Python 3.12.3, CPU PyTorch 2.5.1, robosuite 1.4.1, MuJoCo 3.3.0, NumPy 1.26.4, SciPy 1.11.4 and OpenCV 4.6.0. Use a fresh output directory. The first command prints the twelve scheduled inputs without launching the simulator.
+
+```bash
+python -m scripts.bowl_pairs
+python -m scripts.bowl_pairs --run runs/bowl-check
+python -m pytest -q tests/test_bowl_pairs.py tests/test_bowl_reuse.py
+```
+
+The run writes each step to a per-episode JSON file and summaries to `pairs.csv`. Compare the command and feedback hashes within each pair before interpreting timing. Hardware, system load and library versions affect latency.
+
 ## When the model is late
 
 Use `--mode ready` with a fresh output directory for a separate experiment. When a unique visual match is unavailable, the controller checks the ranker once at dispatch. It records `ranked` if the reply is ready and `fixed_pending` otherwise. Each skill still checks its own preconditions. A late reply cannot reorder an ongoing action. A rejected action that has already moved the arm still stops dispatch.

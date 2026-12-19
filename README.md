@@ -125,6 +125,8 @@ On the A800, waiting for ranking succeeded in **186/200** matched Base trials. O
 
 [Compare first motion with task progress](https://modaxiansheng.github.io/AirDive/paced-reuse.html) in a separate 15-pair A800 study. Both versions solved the same 14 starts. Reusing geometry increased timely successes from 4 to 9. Two push trials differed in how long they held position. [Per-episode records](results/paced-reuse.csv) · [Protocol](docs/joint-libero.md#two-drawers-and-a-push-control)
 
+[**One overhead frame for two bowl handlers**](docs/joint-libero.md#one-overhead-frame-for-two-bowl-handlers) · On four selected PRO starts with a repeated render, median first motion fell from **409.52 to 253.15 ms**. All six development pairs, including two controls, matched on actions and feedback. This CPU experiment runs without a model. [12 records](results/bowl-pairs.csv) · [Reproduce](scripts/bowl_pairs.py)
+
 ### CPU pilot
 
 ![A CPU trial with the same initial state. Waiting consumed 158 of 220 steps. Early execution succeeded in 144 steps.](docs/timing.svg)
