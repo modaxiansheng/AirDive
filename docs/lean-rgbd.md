@@ -79,3 +79,21 @@ We reserved three additional seed/layout pairs before testing the controller. Th
 | 2 / 26 | Green, blue, red | 100 | 100 | 401 |
 
 Both models scored **3/3** on the same three additional starts. We observed different colour layouts with similar object positions and the same requested reveal order. Within each pair the command arguments and aperture traces matched, while the rendered RGB inputs differed. Mean time after reset was 123.93 s for Astra and 138.62 s for the CPU Qwen process. There were only three independent layouts. The development runs, geometry controls and pilot are separate from all benchmark aggregates.
+
+## T-shaped block exchange
+
+The [exchange controller](../airdive_lean/swap.py) uses RGB-D observations, the instruction and measured gripper feedback. It finds a free spot to hold one block while the arms exchange the two objects in three transfers. It uses the same Lean motion interface without calling an image model.
+
+```python
+from airdive.adapters import robodojo
+from airdive_lean.episode import run_swap
+
+adapter = robodojo.make(suite="robodojo", task="swap_T", seed=0, episode=0)
+try:
+    initial = adapter.reset()
+    report = run_swap(adapter, initial, "runs/swap")
+finally:
+    adapter.close()
+```
+
+The [native records](../results/lean-swap.csv) distinguish the development start from additional layouts. The development run scored 100 in 247 of 400 available steps. The controller issued its first joint command 0.397 s after reset. The simulator ended the episode successfully during the final transfer, after two intermediate placement checks. This small test cannot establish suite performance or a latency percentile.

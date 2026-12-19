@@ -17,9 +17,21 @@ def run_cover(adapter, initial, planner, output, *, approach="auto", max_calls=1
 
     Only a fresh RGB image, instruction and colour vocabulary go to the model.
     Set planner=None for a geometry-only control. Otherwise use a bounded planner.
-    The session
-    deadline is checked between commands, and cannot interrupt a blocked callback.
+    The session deadline is checked between commands, and cannot interrupt a blocked callback.
     """
+    def factory(observe, record):
+        return OcclusionPolicy(observe, planner, record, approach=approach)
+    return _run(adapter, initial, output, factory, max_calls, timeout_s)
+
+
+def run_swap(adapter, initial, output, *, max_calls=112, timeout_s=520.):
+    """Swap two T-shaped blocks via a measured free patch. No image model is called."""
+    from .swap import SwapPolicy
+
+    return _run(adapter, initial, output, SwapPolicy, max_calls, timeout_s)
+
+
+def _run(adapter, initial, output, factory, max_calls, timeout_s):
     out = Path(output)
     out.mkdir(parents=True, exist_ok=False)
     start = monotonic()
@@ -36,7 +48,7 @@ def run_cover(adapter, initial, planner, output, *, approach="auto", max_calls=1
         with (out / "events.jsonl").open("a", encoding="utf-8") as stream:
             print(json.dumps(event, allow_nan=False, default=lambda a: a.tolist()), file=stream)
 
-    policy = OcclusionPolicy(observe, planner, record, approach=approach)
+    policy = factory(observe, record)
     try:
         summary = session.run(policy)
     except BaseException:
