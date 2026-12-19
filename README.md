@@ -14,11 +14,13 @@
 
 **How much can a robot do before its model replies?** AirDive uses calibrated RGB-D to estimate a reachable point while a frozen model processes the instruction. The gripper can approach with open fingers, then check the plan before contact. When the scene is ambiguous, the controller can wait.
 
+[**Inspect all 2,000 Base starts**](https://modaxiansheng.github.io/AirDive/replay.html) · On the same inputs in separate sessions, the updated controller succeeded on **1,906/2,000**. First-motion P95 fell from **101.83 to 74.72 ms**. Task progress P95 rose from **1.52 to 1.54 s**. [Reproduce the schedule and metrics](docs/replay.md).
+
 [**Explore first motion and task progress**](https://modaxiansheng.github.io/AirDive/motion.html) · On 200 paired development starts across all 40 Base tasks, both policies solved the same 189. First-motion P95 fell from 101.86 to 75.85 ms. Task-progress P95 stayed near 1.54 s. [Protocol and CSV](docs/motion.md)
 
 ## Seven benchmarks · 19 December 2026
 
-**The same controller succeeded on 1,905/2,000 Base trials and 6,483/8,000 PRO trials.** Its Base first-motion P95 was 101.83 ms, 1.83 ms above the goal. In 1,805 trials it moved within 100 ms and eventually succeeded. Requiring progress toward the task waypoint instead gives 1,165 successes. Moving to clear a camera can explain part of the difference.
+**The earlier Joint controller succeeded on 1,905/2,000 Base trials and 6,483/8,000 PRO trials.** Its Base first-motion P95 was 101.83 ms, 1.83 ms above the goal. In 1,805 trials it moved within 100 ms and eventually succeeded. Requiring progress toward the task waypoint instead gives 1,165 successes. Moving to clear a camera can explain part of the difference.
 
 [Explore all three Base controllers](https://modaxiansheng.github.io/AirDive/#base-compare) · [2,000 paired inputs](results/base-paired.csv) · [Timing definitions](docs/base-comparison.md)
 

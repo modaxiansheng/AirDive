@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f9f5">
+<title>2,000 starts, two clocks · AirDive</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="replay.css">
+<script defer src="replay-data.js"></script>
+<script defer src="replay.js"></script>
+</head>
+<body>
+<main class="wrap" id="replay">
+<header><a href="./#frame-reuse">← AirDive</a><span>LIBERO BASE &nbsp; / &nbsp; FULL REPLAY</span></header>
+<h1>2,000 starts, two clocks</h1>
+<p class="lead">The arm moved sooner. Progress toward the task still took about 1.54 seconds at the 95th percentile. Explore every start, including the three where the controller never issued a task command.</p>
+<div class="rp-tools">
+<div class="rp-tabs" role="group" aria-label="Measured event">
+<button id="motion" aria-pressed="true">First motion</button>
+<button id="progress" aria-pressed="false">Task progress</button></div>
+<label>Suite <select id="suite"><option value="-1">All suites</option><option value="0">Spatial</option><option value="1">Object</option><option value="2">Goal</option><option value="3">Long</option></select></label>
+<label><input type="checkbox" id="warm"> Both requests warm</label>
+</div>
+<section class="rp-plot" aria-label="Explore 2,000 paired starts">
+<div class="rp-left">
+<div class="rp-row"><h2 id="viewTitle">Motion by 100 ms</h2><span id="n"></span></div>
+<p id="rule"></p>
+<div id="matrix" aria-label="Task by starting state"></div>
+<div class="rp-key"><span class="c1">Both</span><span class="c2">Replay only</span><span class="c3">Joint only</span><span class="c4">Neither in time</span><span class="c5">Both failed</span></div>
+</div>
+<aside>
+<label for="deadline">Event deadline</label>
+<div class="rp-row"><output for="deadline" id="value"></output><button id="reset">Reset to 100 ms</button></div>
+<input type="range" min="10" max="2000" step="5" value="100" id="deadline">
+<div class="rp-row rp-scale"><span>10 ms</span><span>2,000 ms</span></div>
+<table aria-label="Aggregate comparison"><thead><tr><th>Metric</th><th>Joint</th><th>Replay</th></tr></thead><tbody id="summary"></tbody></table>
+<p id="delta" aria-live="polite"></p>
+<p class="rp-tiny">Both runs must be warm to pass the warm filter. All other filters retain failures and missing events.</p>
+</aside>
+</section>
+<section class="rp-pick">
+<div class="rp-row"><h2>Trace a start</h2><div class="rp-quick"><button id="gain">One recovery</button><button id="late">Late progress</button><button id="absent">No progress</button></div></div>
+<p>Select a cell to inspect both recordings. Rows show task numbers and columns show starting states 0–49. Use arrow keys to move the selection.</p>
+<div id="pair" aria-live="polite"></div>
+</section>
+<div class="rp-notes">
+<section><h2>What counts as motion?</h2><p>The arm must move at least 1 mm. Clearing the camera view qualifies. Task progress also requires measured movement toward a task waypoint. Three trials per condition lacked that event. We put those times last when computing P95 over all starts.</p></section>
+<section><h2>What changed?</h2><p>Replay reuses a drawer preview from the same observation. If the ranking is pending at dispatch, it uses the registered skill order. Both versions requested the frozen Qwen3.5-4B model on every start. Replay used its ranking four times and Joint used it 53 times.</p></section>
+<section><h2>Why two runs?</h2><p>Each controller ran in separate sessions on the same 2,000 previously evaluated starts. The one extra success cannot establish a generalization gain. The <a href="motion.html">interleaved comparison</a> covers 200 of these starts. It is a separate measurement.</p></section>
+</div>
+<footer><a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/replay.md">Protocol ↗</a><a href="https://github.com/modaxiansheng/AirDive/blob/main/results/base-replay.csv">4,000 rows ↗</a><a href="https://github.com/modaxiansheng/AirDive/blob/main/scripts/check_base_replay.py">Recompute ↗</a></footer>
+</main></body></html>

@@ -53,6 +53,7 @@
 <h2>Start moving while<br>the model thinks.</h2>
 <p>AirDive uses depth and language to guide the first reach. A frozen model runs in parallel. The controller checks the plan before contact.</p>
 <div class="actions"><a href="#checkpoint" class="button">Explore the trials <span>↓</span></a><a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/docs/setup.md">Run locally ↗</a></div>
+<a class="replay-news" href="replay.html"><strong>74.72 ms</strong> First motion P95 · 2,000 starts ↗</a>
 </div>
 <div class="stage">
 <div class="cap"><span class="mono"><b>01</b> / PICK &amp; PLACE</span><span class="mono">ILLUSTRATION</span></div>
@@ -65,9 +66,9 @@
 </section>
 <div class="band">
 <div class="wrap metrics">
-<div><div class="mono">LIBERO BASE &nbsp; / &nbsp; JOINT</div><strong>95.25<span>%</span></strong><p>1,905 successes in 2,000 trials</p></div>
-<div><div class="mono">FIRST MOTION &nbsp; / &nbsp; P95</div><strong>101.83<span> ms</span></strong><p>All 2,000 moved · goal ≤100 ms</p></div>
-<div><div class="mono">START ≤100 MS &amp; SUCCEED</div><strong>90.25<span>%</span></strong><p>1,805 of 2,000 trials</p></div>
+<div><div class="mono">LIBERO BASE &nbsp; / &nbsp; REPLAY</div><strong>95.30<span>%</span></strong><p>1,906 successes in 2,000 trials</p></div>
+<div><div class="mono">FIRST MOTION &nbsp; / &nbsp; P95</div><strong>74.72<span> ms</span></strong><p>Progress P95 was 1.54 s</p></div>
+<div><div class="mono">START ≤100 MS &amp; SUCCEED</div><strong>94.60<span>%</span></strong><p>1,892 of 2,000 trials</p></div>
 </div>
 </div>
 <section class="wrap section" id="method">
@@ -134,8 +135,9 @@
   <p class="note">Each row counts starts independently. The samples reuse scheduled benchmark inputs and share some tasks. They add no observations to the main success rates. <a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/paired-controls.md#does-model-ranking-change-the-outcome">Sampling and limits ↗</a></p>
 </section>
 <section class="wrap section" id="frame-reuse" aria-labelledby="fr-title">
-  <div class="eyebrow"><i aria-hidden="true"></i> MEASURED &nbsp; / &nbsp; 15 MATCHED STARTS</div>
+  <div class="eyebrow"><i aria-hidden="true"></i> MEASURED &nbsp; / &nbsp; VIEW REUSE</div>
   <div class="head"><h2 id="fr-title">Can the robot use what it just saw?</h2><a class="under" href="https://github.com/modaxiansheng/AirDive/blob/main/docs/joint-libero.md#when-the-preview-already-found-the-handle">Method &amp; data ↗</a></div>
+  <p class="note"><a class="under" href="replay.html">Explore 2,000 matched Base starts ↗</a> &nbsp; In separate sessions, first-motion P95 fell from 101.83 to 74.72 ms and task progress P95 rose from 1.52 to 1.54 s. Replay finished 1,906 trials successfully, one more than Joint.</p>
   <p class="note"><a class="under" href="motion.html">Compare first motion with task progress on 200 matched starts ↗</a> &nbsp; Across all 40 Base tasks, both policies succeeded on 189 of 200 development starts. First-motion P95 fell by 26 ms while progress P95 held near 1.54 s.</p>
   <div class="fr-switch" role="radiogroup" aria-label="Choose a paired experiment">
     <input type="radio" name="fr-study" id="fr-combo" aria-controls="fr-together" checked>
