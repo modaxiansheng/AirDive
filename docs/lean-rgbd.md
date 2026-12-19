@@ -66,8 +66,16 @@ evaluate(planner, seed=0, episode=0, output="runs/cover-qwen")
 evaluate(None, seed=0, episode=0, output="runs/cover-geometry")
 ```
 
-With the model omitted, the controller uses measured colour order and the requested reveal order directly. This tests how much action selection is already determined by the constraints. On the development start, [this control](../results/lean-geometry.csv) reached the same 100 points in 400 actions. It dispatched the first joint command in 0.661 s. Commands and measured aperture traces matched both model runs. The result supports the role of the controller on this start. It supplies no evidence of a model-specific gain. The optional `approach="joint"` setting changes only the initial empty-hand move of each transfer and requires a separate comparison.
+With the model omitted, the controller uses measured colour order and the requested reveal order directly. This tests how much action selection is already determined by the constraints. On the development start, [this control](../results/lean-geometry.csv) reached the same 100 points in 400 actions. It dispatched the first joint command in 0.661 s. Commands and measured aperture traces matched both model runs. The result supports the role of the controller on this start. It supplies no evidence of a model-specific gain. A separate run with `approach="joint"` changed only the empty-hand approach of each transfer. On that same development layout, it scored 100 and used 371 actions, compared with 400 for the geometry-only default. First dispatch took 0.561 s. Elapsed time after reset fell from 113.37 to 105.16 s. These two sequential runs provide a single-layout diagnostic. They do not quantify a tail latency or establish that the shorter path works across layouts.
 
 ## New layouts
 
-We reserved three additional seed/layout pairs before running the new controller. These are 0/24, 1/25 and 2/26. The [pilot CSV](../results/lean-pilot.csv) includes only completed pairs. The first pair changed the visible colour sequence from red–blue–green to blue–green–red. Both planners returned the new sequence and reached 100 points in 403 steps. Object positions remained similar. None of the pilot or control trials enter the original benchmark aggregate.
+We reserved three additional seed/layout pairs before testing the controller. The [pilot records](../results/lean-pilot.csv) show the outcome of each invocation. A higher score on this small task-specific pilot does not establish improvement across the suite.
+
+| Seed / layout | Observed block order | Astra score | Qwen score | Actions per model |
+|---|---|---:|---:|---:|
+| 0 / 24 | Blue, green, red | 100 | 100 | 403 |
+| 1 / 25 | Blue, red, green | 100 | 100 | 404 |
+| 2 / 26 | Green, blue, red | 100 | 100 | 401 |
+
+Both models scored **3/3** on the same three additional starts. We observed different colour layouts with similar object positions and the same requested reveal order. Within each pair the command arguments and aperture traces matched, while the rendered RGB inputs differed. Mean time after reset was 123.93 s for Astra and 138.62 s for the CPU Qwen process. There were only three independent layouts. The development runs, geometry controls and pilot are separate from all benchmark aggregates.

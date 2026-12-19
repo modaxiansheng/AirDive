@@ -1,2 +1,3 @@
 task,seed,layout,approach,model_calls,native_success,score,actions,limit,episode_s,first_joint_dispatch_ms,observed_lifts,tool_calls,post_placement_checks,commands_equal_to_astra,aperture_equal_to_astra,head_sha256,aperture_trace_sha256
 cover_blocks,0,0,auto,0,1,100.0,400,800,113.3681,661.45,6,54,5,1,1,9e1b61051826fc913a0cb7cad878b2190789cd29f194a0d814018e2803ce4736,c1e0a5e3527db3c4f52d71dc709b17eb1fd0a3b74c0c8ee8ca7b1d1e6ef6c4af
+cover_blocks,0,0,joint,0,1,100.0,371,800,105.1553,561.25,6,54,5,0,0,d19b1619f74c00f3c1ffc6375f332c9eca858500063204913e4f174c780951a2,72e2aa980fef1e9328e889cccc790135e53dd21b9e39f028b84bfcc986ec3074
