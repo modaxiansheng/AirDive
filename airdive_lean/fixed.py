@@ -102,21 +102,22 @@ class _Bounded(NativeBackend):
 
 
 def run_fixed(adapter, initial, output, *, programs, segmenter=None, max_calls=4096,
-              timeout_s=520.):
+              timeout_s=520., feedback="client_ee_joint_state"):
     """One fresh reset, no restart on error. The caller owns adapter.close().
 
     programs points to a separate, unmodified PyRUA_RSI/programs checkout.
     The caller must also bound external segmentation and simulator waits.
+    Pass feedback="encoder" only to reproduce the earlier measured-aperture variant.
     """
     start = monotonic()
     name, source = load_fixed(programs, initial.instruction, segmenter)
     path = Path(output)
     path.mkdir(parents=True, exist_ok=False)
-    bridge = NativeBridge(adapter)
+    bridge = NativeBridge(adapter, feedback=feedback)
     if bridge.native_obs["instruction"] != initial.instruction:
         raise ValueError("Stale instruction")
     session = bridge.start(path / "native", max_calls=max_calls, timeout_s=timeout_s)
-    info = dict(program=name, sha256=_INDEX["files"][name]["sha256"], revision=UPSTREAM,
+    info = dict(feedback=bridge.feedback, program=name, sha256=_INDEX["files"][name]["sha256"], revision=UPSTREAM,
                 segmenter=type(segmenter).__name__ if segmenter is not None else None,
                 source=_INDEX["source"], mode="PyRUA-RSI fixed program")
     try:

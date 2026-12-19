@@ -84,7 +84,10 @@ def public_obs(raw):
 class NativeBridge:
     """Bind to a freshly reset adapter. No retry after a possibly consumed action."""
 
-    def __init__(self, adapter):
+    def __init__(self, adapter, *, feedback="encoder"):
+        if feedback not in ("encoder", "client_ee_joint_state"):
+            raise ValueError("Unknown gripper feedback source")
+        self.feedback = feedback
         self._adapter = adapter
         self._native = adapter._env
         if (self._native is None or adapter.steps != 0 or adapter._result is not None
@@ -116,7 +119,8 @@ class NativeBridge:
             proprio = self._adapter.proprio()
         self._check()
         # Raw ee_joint_state is derived from prev_control in RoboDojo d419d61.
-        # Preserve that value for audit. Only live normalized encoders drive feedback.
+        # The upstream RGB controller expects that scale for _keep and width_m.
+        # Our RGB-D controllers use the finger encoders. Always log both signals.
         state = raw["state"].copy()
         record = {"step": self._adapter.steps}
         for arm in _ARMS:
@@ -125,7 +129,12 @@ class NativeBridge:
             opening = float(proprio[arm].opening)
             if not 0 <= opening <= 1:
                 raise ValueError(f"Invalid measured opening {arm}")
-            state[key] = [opening]
+            if self.feedback == "client_ee_joint_state":
+                if target is None or not 0 <= target <= 1:
+                    raise ValueError(f"Missing or invalid client gripper state {arm}")
+                state[key] = [target]
+            else:
+                state[key] = [opening]
             record[arm] = dict(native_target=target, measured=opening,
                                measured_minus_target=None if target is None else opening-target)
         obs = public_obs({**raw, "state": state})
@@ -134,6 +143,7 @@ class NativeBridge:
 
     def opening_report(self):
         return dict(
+            feedback=self.feedback,
             native_target="get_obs().state.<arm>_ee_joint_state (prev_control in d419d61)",
             measured="dev-v3.proprio()[arm].opening (encoder[0] / gripper_scale[1], clipped 0..1)",
             unit="normalized opening, positive delta means measured is larger than native",

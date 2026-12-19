@@ -119,6 +119,36 @@ class TestBridge(unittest.TestCase):
         self.assertEqual(fresh["vision"]["cam_head"]["color"][0, 0, 0], 1)
         self.assertEqual((self.sim.captures, self.a.steps, self.sim.take_action_cnt[0]), (2, 1, 1))
 
+    def test_client_aperture_and_encoder_remain_distinct(self):
+        self.sim.grip_floor = .429
+        b = NativeBridge(self.a, feedback="client_ee_joint_state")
+        cmd = action()
+        cmd["right_ee_joint_state"] = [.30]
+        view = b.step_joint(cmd)
+        self.assertEqual(view["state"]["right_ee_joint_state"], [.30])
+        report = b.opening_report()
+        self.assertEqual(report["feedback"], "client_ee_joint_state")
+        self.assertEqual(report["records"][-1]["right"]["native_target"], .30)
+        self.assertAlmostEqual(report["records"][-1]["right"]["measured"], .429)
+        self.assertEqual((self.a.steps, self.sim.grade_calls), (1, 0))
+
+    def test_client_mode_rejects_missing_or_out_of_range_opening(self):
+        original = self.sim.get_obs
+        for val in (None, -.01, 1.01):
+            with self.subTest(val=val):
+                def invalid_observation(value=val):
+                    obs = original()
+                    if value is None:
+                        obs["state"].pop("left_ee_joint_state")
+                    else:
+                        obs["state"]["left_ee_joint_state"] = [value]
+                    return obs
+
+                self.sim.get_obs = invalid_observation
+                with self.assertRaisesRegex(ValueError, "client gripper state"):
+                    NativeBridge(self.a, feedback="client_ee_joint_state")
+                self.assertEqual(self.a.steps, 0)
+
     def test_measured_gripper_replaces_target_and_logs_bias(self):
         self.sim.grip_floor = .35
         b = NativeBridge(self.a)

@@ -79,6 +79,7 @@ def test_offline_fixed_program():
         assert report["steps"] == fixture.a.steps > 0
         assert fixture.sim.grade_calls == 1 and report["success"] is False
         assert report["fixed"]["primitive_calls"] > 0
+        assert report["fixed"]["feedback"] == "client_ee_joint_state"
         assert not report["fixed"]["cell"].get("exception")
     finally:
         fixture.doCleanups()
