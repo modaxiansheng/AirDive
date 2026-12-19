@@ -10,7 +10,7 @@ import numpy as np
 
 from airdive_lean.press import press_once
 from airdive_lean.regions import require, view
-from airdive_lean.swap import SwapPolicy
+from airdive_lean.swap import SwapPolicy, GraspRejected
 
 
 @dataclass(frozen=True)
@@ -76,7 +76,36 @@ def inspect(obs):
     return mats, dict(pieces), buttons[0]
 
 
+def grasp_axis(block, across, retry):
+    """Select one of the two square axes, preferring transverse jaws on long moves.
+
+    A retry uses the other axis of the freshly observed square. The first descent
+    on a long traverse leaves extra clearance above the support. Heights are
+    fractions of observed top height above the table, independent of layout.
+    """
+    transverse = bool(across) != bool(retry)
+    yaw = block.yaw
+    if transverse:
+        yaw += 90. if yaw < 0. else -90.
+    fraction = .67 if across or retry else .55
+    return replace(block, yaw=yaw), fraction
+
+
 class ExchangePolicy(SwapPolicy):
+    def __call__(self, view):
+        self.remaining = (view.get("remaining_calls", 112), view.get("remaining_steps", 700))
+        return super().__call__(view)
+
+    def _observe_slots(self, mats, button, expected, stable):
+        """Read a new scene, including the source after any rejected close."""
+        supports, objects, cap = inspect(self.observe())
+        require(all(math.dist(p, q) < .009 for p, q in zip(mats, supports))
+                and math.dist(button, cap) < .008, "support or button moved")
+        require(set(objects) == set(expected), "unexpected mat occupancy")
+        for i, block in stable.items():
+            require(math.dist(objects[i].center, block.center) < .009, "parked block moved")
+        return objects, cap
+
     def _steps(self):
         initial = self.observe()
         require(re.fullmatch(r"(?:swap|exchange) the two blocks using the empty mat,? "
@@ -87,27 +116,43 @@ class ExchangePolicy(SwapPolicy):
         a, b = sorted(current)
         free, = set(range(3))-set(current)
         for src, dst in ((a, free), (b, a), (free, b)):
-            obj = current[src]
-            # Keep the observed yaw during transport. The cubes can look identical.
             parked = next(i for i in current if i != src)
-            target = mats[dst]
-            across = math.dist(obj.center, target) > .17
-            arm = "left" if (obj.center[0] if across else obj.center[0]+target[0]) < 0 else "right"
-            if across:
-                # Stay within the opposite arm's reach while keeping the base on the mat.
-                target = tuple(float(v) for v in (.96*np.array(target)+.04*np.array(obj.center)))
-            yield from self._transfer(obj, replace(obj, center=target), initial.table_z,
-                                      clearance=.033 if across else .055, arm=arm)
-            supports, moved, cap = inspect(self.observe())
-            require(all(math.dist(p, q) < .009 for p, q in zip(mats, supports))
-                    and math.dist(button, cap) < .008, "support or button moved")
-            require(set(moved) == {dst, parked} and math.dist(moved[dst].center, mats[dst]) < .019
-                    and math.dist(moved[parked].center, current[parked].center) < .009,
-                    "failed exchange placement check")
+            stable = {parked: current[parked]}
+            across = math.dist(mats[src], mats[dst]) > .17
+            for attempt in range(2):
+                observed = current[src]
+                obj, fraction = grasp_axis(observed, across, attempt)
+                target = mats[dst]
+                arm = "left" if (obj.center[0] if across else obj.center[0]+target[0]) < 0 else "right"
+                if across:
+                    # An inset along the travel axis keeps the target reachable.
+                    target = tuple(float(v) for v in (.96*np.array(target)+.04*np.array(obj.center)))
+                self.record("grasp_plan", arm=arm, source=src, destination=dst, attempt=attempt,
+                            center=obj.center, yaw=obj.yaw, fraction=fraction)
+                try:
+                    yield from self._transfer(obj, replace(obj, center=target), initial.table_z,
+                                              clearance=.033 if across else .055, arm=arm,
+                                              grasp_fraction=fraction)
+                    break
+                except GraspRejected:
+                    # Retrying a lift, release or uncertain button event could
+                    # corrupt the sequence. Only retry an already-retracted miss.
+                    require(attempt == 0, "repeated grasp rejection")
+                    calls, steps = self.remaining
+                    require(calls >= 1 + 23*(3-self.count) and steps >= 100*(3-self.count),
+                            "insufficient retry budget")
+                    current, _ = self._observe_slots(mats, button, current, stable)
+                    newer = current[src]
+                    require(math.dist(newer.center, observed.center) < .018
+                            and abs(newer.stem-observed.stem) < .005, "unreliable regrasp")
+                    self.record("regrasp", source=src, before=observed.center, after=newer.center)
+            # Never infer a placement from a commanded trajectory or a static image.
+            moved, cap = self._observe_slots(mats, button, (dst, parked), stable)
+            require(math.dist(moved[dst].center, mats[dst]) < .019, "placement off centre")
             self.record("placed", source=src, destination=dst)
             self.count += 1
             self.contact_motion = True
             yield from press_once(self.observe, self.record, initial.table_z, cap, yaw=90.)
             self.contact_motion = False
             self.record("stroke_complete", transfers=self.count)
-            current = moved
+            current, _ = self._observe_slots(mats, button, moved, moved)

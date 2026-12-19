@@ -25,3 +25,4 @@ testpaths = ["tests"]
 
 [tool.setuptools.package-data]
 scripts = ["models.json"]
+airdive_lean = ["fixed_manifest.json"]

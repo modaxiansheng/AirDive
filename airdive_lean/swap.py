@@ -163,6 +163,31 @@ def pose(arm, xy, z, yaw, grip, path="line"):
                 yaw=wrap(yaw), gripper=grip, path=path)
 
 
+class GraspRejected(Decline):
+    """Contact could not be confirmed at the source. The hand has retracted."""
+
+
+def _source_patch(obs, center, width, top, rise):
+    """Look for a flat top still at its original height or rising with the hand.
+
+    The wrist can obscure the source. Missing pixels never confirm a lift.
+    Ignore the generic near-gripper exclusion since the grasp itself is in view.
+    """
+    u, v, z, _, _ = view(obs)
+    inside = (u-center[0])**2 + (v-center[1])**2 <= (.49*width)**2
+    def count(height):
+        return int(np.count_nonzero(inside & (np.abs(z-height) < .0027)))
+    old = count(top)
+    moved = count(top+rise)
+    visible = int(inside.sum())
+    label = "occluded"
+    if old >= max(16, .21*visible):
+        label = "still_on_support"
+    elif moved >= max(16, .21*visible):
+        label = "raised_surface"
+    return dict(label=label, original_px=old, raised_px=moved, pixels=visible)
+
+
 class SwapPolicy:
     """One-shot coroutine for airdive_lean.session.Session.run(decide)."""
     def __init__(self, observe, record=lambda *a, **k: None):
@@ -178,13 +203,43 @@ class SwapPolicy:
     def verified(self):
         return self.count
 
-    def _transfer(self, piece, dst, table, *, clearance=.055, arm=None):
+    def _probe(self, piece, arm, xy, yaw, low):
+        """Test a wide contact above the source before committing to transport."""
+        start = self.observe().arms[arm]
+        anchor = float(start.xyz[2])
+        first = previous = float(start.opening)
+        require(.01 < first < .9 and abs(anchor-low) < .009, "unreliable probe start")
+        for dz in (.010, .020):
+            yield pose(arm, xy, low+dz, yaw, 1)
+            obs = self.observe()
+            hand = obs.arms[arm]
+            rise = float(hand.xyz[2])-anchor
+            gap = float(hand.opening)
+            drift = math.dist(hand.xyz[:2], xy)
+            require(math.isfinite(gap) and math.isfinite(rise) and math.isfinite(drift),
+                    "invalid lift feedback")
+            stable = (.70*first <= gap <= 1.22*first and .77*previous <= gap <= 1.18*previous
+                      and drift <= .008 and abs(rise-dz) <= .007)
+            patch = _source_patch(obs, xy, piece.stem, piece.z, rise) if dz == .020 else {}
+            self.record("lift_probe", arm=arm, rise=rise, opening=gap, initial=first,
+                        drift=drift, stable=stable, **patch)
+            if not stable or patch.get("label") == "still_on_support":
+                # Keep the hand over the original supported footprint. Never
+                # translate after a conflicting image or a collapsing opening.
+                if gap >= .7*first and drift <= .008:
+                    yield pose(arm, xy, low+.003, yaw, 1)
+                return False
+            previous = gap
+        return True
+
+    def _transfer(self, piece, dst, table, *, clearance=.055, arm=None, grasp_fraction=.55):
         src_xy, dst_xy = piece.grasp(piece), piece.grasp(dst)
         arm = arm or ("left" if src_xy[0]+dst_xy[0] < 0 else "right")
         # At pitch 90 the jaws close along yaw. Do not treat yaw+180 as equivalent
         # after contact, even if the empty fingers arrived flipped by the IK solver.
         high = table+piece.z+clearance
-        low = table+max(.0155, .55*piece.z)
+        require(.45 <= grasp_fraction <= .75, "unsafe grasp height")
+        low = table+max(.0155, grasp_fraction*piece.z)
         yield pose(arm, src_xy, high, piece.yaw, -1, "auto")
         down = yield pose(arm, src_xy, low, piece.yaw, -1)
         yaw = down["yaw"]
@@ -192,11 +247,17 @@ class SwapPolicy:
         close = yield dict(op="grip", arm=arm, gripper=1)
         width = close.get("width_m")
         self.record("contact", arm=arm, expected=piece.stem, measured=width)
-        if not (close.get("holding") and width and .65*piece.stem <= width <= 1.4*piece.stem):
-            yield dict(op="grip", arm=arm, gripper=-1)
+        plausible = bool(close.get("holding") and width and .65*piece.stem <= width <= 1.4*piece.stem)
+        # A broad contact can be an oblique grasp or a collision. Test it
+        # in place with two measured lifts. A width alone never clears it.
+        if close.get("holding") and width and 1.4*piece.stem < width <= 1.8*piece.stem:
+            plausible = yield from self._probe(piece, arm, src_xy, yaw, low)
+        if not plausible:
+            empty = yield dict(op="grip", arm=arm, gripper=-1)
+            require(empty.get("opening", 0.) > .88, "release blocked")
             yield pose(arm, src_xy, high, yaw, -1)
             yield dict(op="home", arm=arm)
-            raise Decline("unconfirmed grasp")
+            raise GraspRejected("unconfirmed grasp")
         baseline = self.observe().arms[arm].opening
         require(baseline > .01, "closed on air")
         for xy, z, angle in [(src_xy, high, yaw), (dst_xy, high, final_yaw),

@@ -38,10 +38,11 @@ def test_missing_or_ambiguous_roles(monkeypatch, occupied, cap):
 
 
 def test_no_stroke_on_unmoved_block(monkeypatch):
+    monkeypatch.setattr(exchange, "press_once", lambda *a, **k: pytest.fail("unexpected press"))
     monkeypatch.setattr(exchange, "view", lambda _: surface((0, 2)))
     obs = SimpleNamespace(table_z=.73, instruction=(
         "Swap the two blocks using the empty mat, pressing the button after each move."))
     policy = exchange.ExchangePolicy(lambda: obs)
     monkeypatch.setattr(policy, "_transfer", lambda *a, **k: iter(()))
     assert policy({"last": None}) == {"op": "stop"}
-    assert policy.count == 0 and "placement" in policy.reason
+    assert policy.count == 0 and policy.reason == "unexpected mat occupancy"

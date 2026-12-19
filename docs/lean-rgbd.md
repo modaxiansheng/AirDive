@@ -118,6 +118,34 @@ finally:
 
 The router recognises a limited set of commands for covering blocks, exchanging T shapes and exchanging blocks with a button. Its selection uses only the instruction. Other instructions require an external callback supplied as `fallback(instruction, view)` that returns a single tool command. If the callback is absent, the router records the unsupported request and raises an error. A benchmark runner must retain these cases in its roster. A controller that has begun a trial cannot restart it with another policy.
 
+The earlier exchange controller stopped on its second grasp in a development trial. The experimental update checks an unusually wide contact with two short vertical lifts. It watches the opening, lateral drift and depth over the original support before allowing a horizontal transfer. Its native success rate remains unverified. The earlier T-shaped pilot used the [pre-probe version](https://github.com/modaxiansheng/AirDive/blob/11501dc/airdive_lean/swap.py).
+
+## Number-card pilot
+
+The [number controller](../airdive_lean/number_cards.py) reads both cards and checks each press using robot feedback. It is a dedicated RGB-D controller with zero model calls. The [six pilot trials](../results/lean-number-pilot.csv) all earned 100 from the simulator. Each of three seeds was paired with two layouts. The second reading left every decision unchanged, so this pilot does not establish a gain from rereading. The historical 150-episode run used a different implementation.
+
+The adapter also checks whether both arms returned to their reset joint angles within 0.025 radians with gripper openings above 0.93. That additional check was false in all six trials. We preserve both values. The simulator verdict is the benchmark outcome. First dispatch took 37.8–58.3 ms and the first measured end-effector displacement of at least 1 mm took 94.6–122.3 ms. Timing begins inside the controller after reset. This sample is too small to estimate tail latency reliably.
+
+The pilot enabled physics updates to the USD stage before reset so the cameras followed the simulator. The following example runs one seed and layout in the simulator. Choose an unused output directory.
+
+```python
+from airdive.adapters import robodojo
+from airdive_lean.number_cards import run_number
+
+adapter = robodojo.make(suite="robodojo", task="press_by_number", seed=0, episode=24)
+try:
+    with robodojo._working_dir(adapter.root):
+        robodojo._app(adapter.root)
+    import carb.settings
+    carb.settings.get_settings().set_bool("/physics/updateToUsd", True)
+    initial = adapter.reset()
+    report = run_number(adapter, initial, "runs/number-0-24")
+finally:
+    adapter.close()
+```
+
+Use `python scripts/audit_number_cards.py runs/number-0-24` to check action accounting, native verdict consistency and motion timing. A separate [fixed-program diagnostic](lean-fixed.md) runs third-party RGB programs with an optional AirDive mask provider. Keep these experiments separate from the frozen model runs.
+
 ## Interpreting a comparison
 
 The [upstream RGB-D study](https://github.com/DAGroup-PKU/PyRUA-Lean/blob/ef8fe6c570445f99156707b451555f14b755f1d0/integrations/xpolicylab/evaluation/robodojo_summary_rgbd.md) reports 52.91% mean success across five equally weighted dimensions. A comparable run requires 54 configurations, 42 merged tasks and 6,300 native episodes for each frozen system. The cover and T-shaped exchange tasks are both at the upstream ceiling. Gains on other tasks require independent tests with the same observation protocol. The historical [number-card study](dojo-number.md) used a separate controller. Its results cannot fill gaps in a new system's evaluation.
