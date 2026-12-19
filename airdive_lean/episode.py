@@ -12,11 +12,12 @@ from .bridge import NativeBridge
 from .occlusion import OcclusionPolicy
 
 
-def run_cover(adapter, initial, planner, output, *, max_calls=112, timeout_s=520.):
+def run_cover(adapter, initial, planner, output, *, approach="auto", max_calls=112, timeout_s=520.):
     """The caller owns reset and close. planner(rgb, prompt, schema) returns a dictionary.
 
     Only a fresh RGB image, instruction and colour vocabulary go to the model.
-    The caller must supply a planner with a bounded inference time. The session
+    Set planner=None for a geometry-only control. Otherwise use a bounded planner.
+    The session
     deadline is checked between commands, and cannot interrupt a blocked callback.
     """
     out = Path(output)
@@ -35,7 +36,7 @@ def run_cover(adapter, initial, planner, output, *, max_calls=112, timeout_s=520
         with (out / "events.jsonl").open("a", encoding="utf-8") as stream:
             print(json.dumps(event, allow_nan=False, default=lambda a: a.tolist()), file=stream)
 
-    policy = OcclusionPolicy(observe, planner, record)
+    policy = OcclusionPolicy(observe, planner, record, approach=approach)
     try:
         summary = session.run(policy)
     except BaseException:

@@ -45,7 +45,7 @@ def pose(arm, xy, z, grip, path="line"):
     return dict(op="move_pose", arm=arm, xyz=xyz, pitch=90, yaw=0, gripper=grip, path=path)
 
 
-def transport(src, dst, table, opening, record):
+def transport(src, dst, table, opening, record, approach="auto"):
     """Yield bounded Lean commands and process each returned measurement before continuing."""
     arm = "left" if src.xy[0]+dst[0] < 0 else "right"
     require(src.body_width is not None and .025 < src.body_width < .085 and
@@ -55,7 +55,7 @@ def transport(src, dst, table, opening, record):
     clearance = float(table + src.z + .040)
     require(clearance > z + .045, "insufficient lift")
     # The first transit and the return are clear of the work surface.
-    yield pose(arm, src.xy, clearance, -1, "auto")
+    yield pose(arm, src.xy, clearance, -1, approach)
     yield pose(arm, src.xy, z, -1)
     contact = yield dict(op="grip", arm=arm, gripper=1)
     width = contact.get("width_m")
@@ -83,8 +83,10 @@ def transport(src, dst, table, opening, record):
 class OcclusionPolicy:
     """A single-episode coroutine for Session.run. The model cannot issue joint commands."""
 
-    def __init__(self, observe, planner, record):
+    def __init__(self, observe, planner, record, *, approach="auto"):
         self.observe, self.planner, self.record = observe, planner, record
+        require(approach in ("auto", "joint"), "invalid pregrasp path")
+        self.approach = approach
         self.verified = 0
         self.reason = None
         self._program = self._steps()
@@ -95,7 +97,11 @@ class OcclusionPolicy:
         memory = cover_roles(initial)
         self.record("memory", **asdict(memory))
         prompt, schema = request(initial.instruction, memory.uncover)
-        plan = self.planner(initial.camera.rgb, prompt, schema)
+        if self.planner is None:
+            plan = dict(cover=[p.block.color for p in memory.pairs], uncover=list(memory.uncover))
+            self.record("geometry_only", approach=self.approach)
+        else:
+            plan = self.planner(initial.camera.rgb, prompt, schema)
         self.record("plan", **plan)
         stages = schedule(memory, plan)
         index = {p.block.color: p for p in memory.pairs}
@@ -113,7 +119,7 @@ class OcclusionPolicy:
                             attempt=attempt)
                 moved = yield from transport(src, xy, current.table_z,
                                              lambda a: self.observe().arms[a].opening,
-                                             self.record)
+                                             self.record, self.approach)
                 if moved:
                     break
             require(moved, "no confirmed contact after fresh observation")

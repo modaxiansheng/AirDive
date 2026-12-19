@@ -52,3 +52,22 @@ The motion primitives and cover-then-reveal decomposition build on the [upstream
 | Qwen3-VL 4B Instruct Q4 K M | 100 | 400 / 800 | 24.28 s | 137.03 s |
 
 The first images differed at the pixel level. The prompt, output schema, 54 state-changing tool calls and aperture traces matched. The task terminated during the final return to home, after the sixth release. PyRUA-Lean recorded that last tool as cancelled by episode termination. The controller could only run five visual post-placement checks. The simulator returned success in both runs. The two timing samples include remote coordination. Astra ran through a hosted client, while the quantized Qwen model used a cold, two-thread CPU process. These are deployment-specific observations. They do not measure a model speedup or P95.
+
+## Frozen CPU callback and geometry control
+
+To reproduce the local model path, use an existing llama.cpp build with the multimodal CLI and the matching Qwen3-VL GGUF and projector. The process runs offline with two CPU threads. Each invocation starts a new process. A machine-local callback omits the transfer and polling overhead of the two-host pilot.
+
+```python
+from airdive_lean.local import qwen_cpu
+
+planner = qwen_cpu("bin/llama-mtmd-cli", "model/Qwen3VL-4B-Instruct-Q4_K_M.gguf",
+                   "model/mmproj-Qwen3VL-4B-Instruct-F16.gguf")
+evaluate(planner, seed=0, episode=0, output="runs/cover-qwen")
+evaluate(None, seed=0, episode=0, output="runs/cover-geometry")
+```
+
+With the model omitted, the controller uses measured colour order and the requested reveal order directly. This tests how much action selection is already determined by the constraints. On the development start, [this control](../results/lean-geometry.csv) reached the same 100 points in 400 actions. It dispatched the first joint command in 0.661 s. Commands and measured aperture traces matched both model runs. The result supports the role of the controller on this start. It supplies no evidence of a model-specific gain. The optional `approach="joint"` setting changes only the initial empty-hand move of each transfer and requires a separate comparison.
+
+## New layouts
+
+We reserved three additional seed/layout pairs before running the new controller. These are 0/24, 1/25 and 2/26. The [pilot CSV](../results/lean-pilot.csv) includes only completed pairs. The first pair changed the visible colour sequence from red–blue–green to blue–green–red. Both planners returned the new sequence and reached 100 points in 403 steps. Object positions remained similar. None of the pilot or control trials enter the original benchmark aggregate.
