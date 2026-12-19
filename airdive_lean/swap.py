@@ -171,18 +171,19 @@ class SwapPolicy:
         self.count = 0
         self.reason = None
         self.previous = None
+        self.contact_motion = False
         self.program = self._steps()
 
     @property
     def verified(self):
         return self.count
 
-    def _transfer(self, piece, dst, table):
+    def _transfer(self, piece, dst, table, *, clearance=.055, arm=None):
         src_xy, dst_xy = piece.grasp(piece), piece.grasp(dst)
-        arm = "left" if src_xy[0]+dst_xy[0] < 0 else "right"
+        arm = arm or ("left" if src_xy[0]+dst_xy[0] < 0 else "right")
         # At pitch 90 the jaws close along yaw. Do not treat yaw+180 as equivalent
         # after contact, even if the empty fingers arrived flipped by the IK solver.
-        high = table+piece.z+.055
+        high = table+piece.z+clearance
         low = table+max(.0155, .55*piece.z)
         yield pose(arm, src_xy, high, piece.yaw, -1, "auto")
         down = yield pose(arm, src_xy, low, piece.yaw, -1)
@@ -235,7 +236,7 @@ class SwapPolicy:
             if self.previous:
                 self.record("response", command=self.previous, response=response)
                 require(response and "error" not in response, "tool refused")
-                if self.previous["op"] in ("move_pose", "home"):
+                if self.previous["op"] in ("move_pose", "home") and not self.contact_motion:
                     require(response.get("reached") and not response.get("blocked"), "path incomplete")
                     require("closest one" not in (response.get("note") or ""), "approximate IK")
             self.previous = self.program.send(response)

@@ -31,6 +31,13 @@ def run_swap(adapter, initial, output, *, max_calls=112, timeout_s=520.):
     return _run(adapter, initial, output, SwapPolicy, max_calls, timeout_s)
 
 
+def run_exchange(adapter, initial, output, *, max_calls=112, timeout_s=520.):
+    """Swap two blocks via an empty mat, confirming each placement with a stroke."""
+    from .exchange import ExchangePolicy
+
+    return _run(adapter, initial, output, ExchangePolicy, max_calls, timeout_s)
+
+
 def _run(adapter, initial, output, factory, max_calls, timeout_s):
     out = Path(output)
     out.mkdir(parents=True, exist_ok=False)

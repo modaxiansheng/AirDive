@@ -97,3 +97,27 @@ finally:
 ```
 
 The [native records](../results/lean-swap.csv) distinguish the development start from additional layouts. The development run scored 100 in 247 of 400 available steps. The controller issued its first joint command 0.397 s after reset. The simulator ended the episode successfully during the final transfer, after two intermediate placement checks. This small test cannot establish suite performance or a latency percentile.
+
+Three more starts with seed / layout pairs 0 / 24, 1 / 25 and 2 / 26 scored 100 each in 210, 236 and 216 steps, respectively. The same model-free controller handled all three. These results cover only the T-shaped exchange task.
+
+## Button-confirmed exchange
+
+The [button-confirmed exchange policy](../airdive_lean/exchange.py) measures three thin support rims, two square upper faces and a round button in the registered point cloud. It tracks which support is empty, even when the blocks have the same colour. The arm lifts less when crossing to the far side. Before pressing, the controller checks the new occupancy and the position of the stationary object. The [stroke routine](../airdive_lean/press.py) checks contact and retraction using proprioception. The simulator alone decides whether each press registered.
+
+After a fresh reset, use the [instruction router](../airdive_lean/route.py) to choose a single controller before sending the first action.
+
+```python
+from airdive_lean.route import run
+
+initial = adapter.reset()
+try:
+    result = run(adapter, initial, "runs/exchange")
+finally:
+    adapter.close()
+```
+
+The router recognises a limited set of commands for covering blocks, exchanging T shapes and exchanging blocks with a button. Its selection uses only the instruction. Other instructions require an external callback supplied as `fallback(instruction, view)` that returns a single tool command. If the callback is absent, the router records the unsupported request and raises an error. A benchmark runner must retain these cases in its roster. A controller that has begun a trial cannot restart it with another policy.
+
+## Interpreting a comparison
+
+The [upstream RGB-D study](https://github.com/DAGroup-PKU/PyRUA-Lean/blob/ef8fe6c570445f99156707b451555f14b755f1d0/integrations/xpolicylab/evaluation/robodojo_summary_rgbd.md) reports 52.91% mean success across five equally weighted dimensions. A comparable run requires 54 configurations, 42 merged tasks and 6,300 native episodes for each frozen system. The cover and T-shaped exchange tasks are both at the upstream ceiling. Gains on other tasks require independent tests with the same observation protocol. The historical [number-card study](dojo-number.md) used a separate controller. Its results cannot fill gaps in a new system's evaluation.

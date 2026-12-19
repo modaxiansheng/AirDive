@@ -1,3 +1,5 @@
 task,split,seed,episode,layout_id,controller,native_success,native_score,steps,max_steps,first_joint_dispatch_ms,elapsed_after_reset_s,reset_s
 swap_T,development,0,0,0,geometry_swap,True,100.0,247,400,397.437,64.185,71.985
 swap_T,pilot,0,24,24,geometry_swap,True,100.0,210,400,702.125,54.998,71.059
+swap_T,pilot,1,25,25,geometry_swap,True,100.0,236,400,368.781,60.518,23.609
+swap_T,pilot,2,26,26,geometry_swap,True,100.0,216,400,551.083,56.075,23.957
