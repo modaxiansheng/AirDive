@@ -40,6 +40,8 @@ The earlier Pose version reached 1,844/2,000 with a faster 73.36 ms first-motion
 
 [Interactive results](https://modaxiansheng.github.io/AirDive/#checkpoint) · [Protocols, paired tests and limitations](docs/checkpoint.md) · [Download the tables](results/checkpoint) · [Model files and hashes](docs/models.md)
 
+An [experimental PyRUA-Lean integration](docs/lean-rgbd.md) tracks objects through occlusion in RoboDojo and checks measured gripper feedback after each lift. It is separate from the benchmark tables.
+
 ### What happens when the target changes position?
 
 On six carton layouts, both proximity and a frozen visual model succeeded six times. After exchanging the carton positions in simulation, proximity succeeded **0/6** and the order-checked model succeeded **6/6**. The model paid for that robustness with a median selection time of 7.10 s on CPU. This [small diagnostic](docs/checkpoint.md#carton-position-test) is separate from benchmark scores.

@@ -1,0 +1,50 @@
+"""Start one simulation-only AirDive controller on a fresh RoboDojo reset."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from time import monotonic
+
+from airdive.adapters import robodojo
+from airdive.api import Observation
+
+from .bridge import NativeBridge
+from .occlusion import OcclusionPolicy
+
+
+def run_cover(adapter, initial, planner, output, *, max_calls=112, timeout_s=520.):
+    """The caller owns reset and close. planner(rgb, prompt, schema) returns a dictionary.
+
+    Only a fresh RGB image, instruction and colour vocabulary go to the model.
+    The caller must supply a planner with a bounded inference time. The session
+    deadline is checked between commands, and cannot interrupt a blocked callback.
+    """
+    out = Path(output)
+    out.mkdir(parents=True, exist_ok=False)
+    start = monotonic()
+    bridge = NativeBridge(adapter)
+    session = bridge.start(out / "native", max_calls=max_calls, timeout_s=timeout_s)
+
+    def observe():
+        obs = bridge.native_obs
+        camera = robodojo._camera(obs["vision"]["cam_head"])
+        return Observation(obs["instruction"], camera, adapter.proprio(), initial.table_z)
+
+    def record(kind, **fields):
+        event = dict(event=kind, steps=adapter.steps, elapsed=monotonic()-start, **fields)
+        with (out / "events.jsonl").open("a", encoding="utf-8") as stream:
+            print(json.dumps(event, allow_nan=False, default=lambda a: a.tolist()), file=stream)
+
+    policy = OcclusionPolicy(observe, planner, record)
+    try:
+        summary = session.run(policy)
+    except BaseException:
+        session.toolkit.close()
+        raise
+    if summary["steps"] != adapter.steps or summary["success"] != adapter.result()["success"]:
+        raise RuntimeError("Native action count or verdict mismatch")
+    summary.update(native=adapter.result(), verified=policy.verified, stop=policy.reason,
+                   elapsed_s=monotonic()-start)
+    with (out / "result.json").open("x", encoding="utf-8") as stream:
+        json.dump(summary, stream, allow_nan=False, default=lambda a: a.tolist())
+    return summary

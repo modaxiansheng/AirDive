@@ -1,0 +1,54 @@
+# AirDive with the PyRUA-Lean RoboDojo host
+
+This experimental controller addresses a specific failure mode in the cover-and-reveal task. The target becomes invisible after placement. A fresh detector cannot tell which cup now hides which colour. AirDive remembers the association and checks each transition against registered RGB-D and gripper feedback.
+
+## What runs
+
+* [PyRUA-Lean](https://github.com/DAGroup-PKU/PyRUA-Lean/tree/ef8fe6c570445f99156707b451555f14b755f1d0) supplies the XPolicyLab RoboDojo host, native toolkit, kinematics, motion commands, and action ledger. The underlying X5 simulator owns the episode and its verdict.
+* [The bridge](../airdive_lean/bridge.py) retains camera calibration, live instructions and proprioception. The simulator can report the previous gripper target in the state packet. AirDive stores both values and passes the measured aperture to the host.
+* [The region extractor](../airdive_lean/regions.py) projects axial depth onto the support plane, separates cups from blocks, estimates top centres, and matches regions by a minimum-distance assignment with an ambiguity check. An observation with missing roles or an inconsistent assignment stops the sequence.
+* [The policy](../airdive_lean/occlusion.py) asks a frozen image model for two colour permutations once. It checks these against the observed order and requested sequence. Each placement is followed by retraction and a new observation. It checks the entire configuration before continuing. A missing grasp permits one new observation and retry. A slipping grasp stops the sequence. The callback never supplies executable code.
+
+This is a task-specific experiment. No weights are updated. The model does not have the online programming interface used in the upstream benchmark. The RGB-D geometry and the grasp checks are part of the controller. A run with this controller measures their joint performance and cannot isolate the effect of the image model.
+
+## Running locally
+
+Use an installed RoboDojo simulation environment with the assets already present. Follow the [simulation setup](setup.md) and set `ROBODOJO_ROOT`. Keep PyRUA-Lean in a separate checkout pinned to the revision above. The Python dependency is optional for the rest of AirDive.
+
+```bash
+export PYTHONPATH="$PYRUA_LEAN_ROOT/src:${PYTHONPATH:-}"
+python -m pytest -q tests/test_lean_bridge.py tests/test_lean_session.py tests/test_lean_policy.py
+```
+
+The tests use synthetic feedback. To run a native episode, supply a bounded model callback with signature `planner(rgb, prompt, schema) -> dict`. It receives an RGB array, the task text in a prompt, and a JSON schema. It returns the model's parsed `cover` and `uncover` lists. Keep authentication and inference outside the simulator.
+
+```python
+from airdive.adapters import robodojo
+from airdive_lean.episode import run_cover
+
+def evaluate(planner, seed, episode, output):
+    adapter = robodojo.make(suite="robodojo", task="cover_blocks",
+                            seed=seed, episode=episode)
+    try:
+        initial = adapter.reset()
+        return run_cover(adapter, initial, planner, output)
+    finally:
+        adapter.close()
+```
+
+Use a fresh output directory per episode. The native step limit still applies. Inspect `events.jsonl`, `native/openings.json` and `result.json` together. The first joint dispatch includes planning and bookkeeping and may precede measured movement. A verified placement, an action count and a model response are all diagnostics. Only the simulator's final verdict determines success.
+
+## Scope and credit
+
+The motion primitives and cover-then-reveal decomposition build on the [upstream robot API](https://github.com/DAGroup-PKU/PyRUA-Lean/blob/ef8fe6c570445f99156707b451555f14b755f1d0/src/pyrualean/robodojo_xpl.py) and its [published example](https://github.com/DAGroup-PKU/PyRUA-Lean/blob/ef8fe6c570445f99156707b451555f14b755f1d0/integrations/xpolicylab/PyRUA_RSI/programs/cover_blocks.py). The dependency is installed separately under its upstream Apache-2.0 license. This pilot uses the locally available RoboDojo environment. It does not reproduce the upstream [three-seed RGB-D protocol](https://github.com/DAGroup-PKU/PyRUA-Lean/blob/ef8fe6c570445f99156707b451555f14b755f1d0/integrations/xpolicylab/evaluation/robodojo_summary_rgbd.md).
+
+## One development layout
+
+[Two episode records](../results/lean-pilot.csv) use seed 0 and layout 0. Each model was called once. Both returned the same cover and reveal ordering. There was one unique start, so these records do not establish a success rate on new layouts.
+
+| Planner | Native score | Actions | First joint dispatch | Episode after reset |
+|---|---:|---:|---:|---:|
+| GPT-6 Astra | 100 | 400 / 800 | 8.94 s | 120.83 s |
+| Qwen3-VL 4B Instruct Q4 K M | 100 | 400 / 800 | 24.28 s | 137.03 s |
+
+The first images differed at the pixel level. The prompt, output schema, 54 state-changing tool calls and aperture traces matched. The task terminated during the final return to home, after the sixth release. PyRUA-Lean recorded that last tool as cancelled by episode termination. The controller could only run five visual post-placement checks. The simulator returned success in both runs. The two timing samples include remote coordination. Astra ran through a hosted client, while the quantized Qwen model used a cold, two-thread CPU process. These are deployment-specific observations. They do not measure a model speedup or P95.
