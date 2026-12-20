@@ -54,6 +54,46 @@ Across eight other layouts, reversing the spatial instruction changed the first 
 
 The three studies cover 192 executions on 36 generated layouts. The first cabinet batch had a setup error. We excluded all 60 affected executions and registered 16 replacement layouts with verified support conditions. No development execution changes a benchmark result. The [evidence archive](docs/paper/AirDive-evidence.zip) contains the derived tables and offline checks in report/review, report/relation and report/coverage.
 
+### Earlier progress and an earlier finish
+
+The hand moved 1 mm toward its waypoint earlier in **15/15 moving pairs**, with a paired median lead of **29.56 ms**. Neither controller issued a command on the remaining layout. Only 9/16 episodes ended sooner. Skipping all same-frame rereads reproduces the selective schedule. An offline rule using only the stage and evidence category reproduces all 31 proceed or stop decisions with 33 calls. We have no success rate for that unexecuted rule.
+
+[![Paired first progress, full episode time and the eight replay costs preserving all decisions](docs/figures/cost.png)](https://modaxiansheng.github.io/AirDive/#queryResults)
+
+### Two cameras agree. Why keep going empty?
+
+[![The same missed grasp leads to two different failures](docs/figures/alignment.png)](https://modaxiansheng.github.io/AirDive/#anchorCheck)
+
+All six policies solve the same 8/8 nominal and 7/8 outward-shifted grasps at both 220 and 300 steps on eight screened layouts. At the miss, two views agree within **0.624 mm**, yet their midpoint lies **18.872 mm** from the original source in the horizontal plane. Both centers must lie outside the 15 mm limit. The gripper alarm fires but the visual check does not confirm the miss. A direct retry without another image stops at 0.610 opening, below 0.80. In a separate four-layout test, a 25 mm shallower grasp still lifts the bowl every time and never calls for another attempt.
+
+**What happens after a deliberate miss?** In a separate test we raised the first grasp by 45 mm. All eight control starts succeed without the shift. Under the shift, no-retry policies solve 0/8. Using the original center for a retry solves **4/8**. A policy that checks two views and updates the center solves **3/8**, despite attempting five retries. Only one paired outcome differs. These are the same layouts at 220 and 300 steps.
+
+| Start | Clearance from original estimate | Clearance after review | Outcome |
+|---|---:|---:|---|
+| 3 | 100.043 mm | 99.884 mm | Direct retry succeeds. The updated center blocks the retry. |
+| 7 | 99.980 mm | 100.087 mm | Review allows a retry. The descent misses its waypoint. |
+| 8 | 99.662 mm | 100.074 mm | Review allows a retry. The descent misses its waypoint. |
+
+Changing the clearance threshold by 0.5 mm in either direction removes all three disagreements on this test in offline replay. The policies also differ in whether they require visual confirmation. This comparison cannot separate the two changes or establish superiority. The matching random arm reviewed all eight shifted starts. All observations here are development diagnostics.
+
+[Try changing the position tolerance](https://modaxiansheng.github.io/AirDive/#anchorCheck). The display evaluates one inequality on a recorded example. It predicts no new outcome.
+
+### Stopping an empty transfer
+
+We compared five schedules on eight layouts, each with a normal trial and a forced opening during lift or transport. All eight failed the original region or drift screen. These are diagnostics. A supplementary contact and drift screen retained seven.
+
+| Policy | Additional frames | Continued without target | Later issued release | Solved |
+|---|---:|---:|---:|---:|
+| Both checkpoints | 40 | 0 | 0 | 8/24 |
+| Lift only | 24 | 8 | 8 | 8/24 |
+| No new view | 0 | 16 | 16 | 8/24 |
+| State alarm | 16 | 0 | 0 | 8/24 |
+| Random at the same quota | 16 | 9 | 5 | 8/24 |
+
+All successes occurred without a fault. A gripper opening above 0.18 alone reproduces all 40 check decisions. In 735 unmodified lifts by the Original controller, that threshold and an absolute opening change above 0.09 disagree 40 times. Of those 40 trials, 29 ultimately succeeded. The [interactive comparison](https://modaxiansheng.github.io/AirDive/#faultComparison) also reports the seven-layout subset.
+
+**Can the robot retry?** On three separate forced misses, review alone solved none. A single retry recovered one placement by step 220. Under a 300-step diagnostic limit a second placement completed at step 225. The third start missed a 100 mm clearance check by 0.61 mm. The same three starts appear at both limits.
+
 [![Measured hand path, RGB-D evidence and outcome of LIBERO-Plus pair 12](docs/figures/overview.png)](docs/figures/overview.png)
 
 **Two names for one can.** At step 15 the detector already had a position for “alphabet soup”. The instruction requested tomato sauce. AirDive checked the exposed lid and side in the same frame and added a tomato sauce entry just **0.521 mm** from the earlier horizontal estimate. The hand approached at step 16 and the simulator returned success at step 159. The line shows measured hand positions.

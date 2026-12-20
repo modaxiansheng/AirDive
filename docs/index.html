@@ -7,9 +7,9 @@
 <meta name="description" content="AirDive Joint reaches 95.25% native success on LIBERO Base and 81.04% on LIBERO-PRO. Explore results across 40 tasks, paired robot trajectories and failure cases.">
 <title>AirDive: When Does a Robot-Use Agent Need Another Look?</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="project.css?v=review19">
+<link rel="stylesheet" href="project.css?v=checks20">
 <link rel="stylesheet" href="study.css">
-<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=review19"></script><script defer src="study.js"></script>
+<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=checks20"></script><script defer src="study.js"></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to study</a>
@@ -139,6 +139,43 @@
 <div class="qRow"><b>Selective</b><div class="qTrack"><span style="width:58.06%"></span></div><span>36 queries</span><b>11/16 solved</b></div>
 <p id="qText">Selective review skipped 14 target checks and 12 lift checks. Both policies requested the same five extra overhead views.</p></div>
 <p class="note">All 26 omitted queries were rereads. Commands matched on every layout, including one empty pair. On one negated instruction an overhead view found a missing target. On three changed-object trials the bowl rose with the hand, but the visual check still stopped the transfer. These counts do not establish a wall-clock speedup or equivalent success on new layouts.</p>
+<figure class="paperPanel"><a href="figures/cost.png" target="_blank" rel="noopener"><img src="figures/cost.png" loading="lazy" width="2556" height="1123" alt="One decision changes with review. Fifteen paired starts reach the first millimeter earlier. Total time varies in both directions."></a><figcaption>First progress came <strong>29.56 ms earlier</strong> at the paired median. Neither controller moved on one start. Only 9/16 episodes ended sooner. The 33-call minimum replays decisions offline.</figcaption></figure>
+<div id="anchorCheck">
+<div class="tag">One shared lift &nbsp; / &nbsp; Two recovery attempts</div>
+<h3>Two cameras agree. Why keep going empty?</h3>
+<figure class="paperPanel"><a href="figures/alignment.png" target="_blank" rel="noopener"><img src="figures/alignment.png" loading="lazy" width="2492" height="794" alt="The hand rose 126.89 mm and the target fell 1.03 mm. Two views agree but miss the old position tolerance. A direct retry reaches only 0.610 opening."></a></figure>
+<p>Six policies solve the same 8/8 normal and 7/8 shifted grasps at both time limits. At the one miss, check how far the two new center estimates can be from the original center.</p>
+<div class="anchorTest" hidden id="anchorSlider"><label for="anchorLimit">Allowed shift from the old center</label><output for="anchorLimit" id="anchorMM">15 mm</output>
+<input type="range" min="10" max="25" step="0.1" value="15" id="anchorLimit">
+<p id="anchorAnswer" role="status"></p><button type="button" id="anchorReset">Reset to 15 mm</button></div>
+<p class="note">The views differ by 0.624 mm. Their midpoint has shifted 18.872 mm. The slider checks one geometric condition. It cannot predict the result of a new grasp.</p>
+</div>
+<div class="clearancePanel">
+<div class="tag">45 mm upward offset &nbsp; / &nbsp; Eight separate starts</div>
+<h3>One lost recovery at a 100 mm cutoff</h3>
+<div class="retryChart" aria-label="Success out of eight after an induced miss">
+<div><b>No retry</b><span aria-hidden="true"></span><b>0/8</b></div>
+<div><b>Original center</b><span aria-hidden="true"></span><b>4/8</b></div>
+<div><b>Review + new center</b><span aria-hidden="true"></span><b>3/8</b></div>
+</div>
+<p>Both policies have 155 steps left on the one start where success changes. The same hand clears the original estimate by <strong>100.043 mm</strong> and the revised estimate by <strong>99.884 mm</strong>. The update prevents a retry that succeeded with the original center.</p>
+<p class="note">Direct invoked four retries. The two-view policy invoked five. The comparison changes both visual confirmation and the target estimate. All unshifted controls succeeded. Repeating these eight starts with 300 steps produced the same verdicts.</p>
+</div>
+<div id="faultComparison">
+<div class="tag">Controlled gripper faults &nbsp; / &nbsp; Development only</div>
+<h3>Can the robot stop an empty transfer?</h3>
+<div class="pickView" id="faultControls" hidden><label for="faultScope">Compare</label><select id="faultScope"><option value="all">All 8 diagnostic layouts</option><option value="stable">7 stable layouts with table contact</option></select></div>
+<div class="faultRead" aria-live="polite" aria-atomic="true">
+<div><span>Policy</span><span>Extra frames</span><span>Continued empty</span><span>Then released</span></div>
+<div class="faultLine"><strong>Both checks</strong><span>40</span><span>0</span><span>0</span></div>
+<div class="faultLine"><strong>Lift only</strong><span>24</span><span>8</span><span>8</span></div>
+<div class="faultLine"><strong>No checks</strong><span>0</span><span>16</span><span>16</span></div>
+<div class="faultLine"><strong>State alarm</strong><span>16</span><span>0</span><span>0</span></div>
+<div class="faultLine"><strong>Random</strong><span>16</span><span>9</span><span>5</span></div>
+<p id="faultNote">Every schedule solved 8/24. Only the unmodified cases succeeded.</p></div>
+<p class="note">All eight layouts missed the original region or stability screen. We retain them as diagnostics. Opening alone reproduced every alarm. The controller never retried here.</p>
+<details class="studyFold"><summary>What changed when the robot could try again?</summary><p>On three different forced misses, review alone solved none. A retry recovered one placement at step 191. With the limit increased from 220 to 300 steps, a second placement succeeded at step 225. The remaining start missed the 100 mm clearance requirement by 0.61 mm.</p></details>
+</div>
 <details class="studyFold"><summary>Reversing instructions and checking a missed grasp</summary><p>On eight separate layouts, reversing the instruction changed the first movement on 48/48 pairs. A constructed reverse goal kept the two directions separate. The ranking and geometry tests found no competing skills or conflicting geometric choices.</p><p>In a 12-layout cabinet test, the hand rose 113.78 mm while the bowl moved down 0.55 mm. The check detected the miss with 112 steps left. A retry required 120. All four conditions solved 11/12 and none retried.</p><p>These three studies include 192 executions on 36 independent development layouts. We excluded all 60 attempts affected by a cabinet setup error and used separately registered replacement layouts. <a href="paper/AirDive-evidence.zip">Download the checks and tables ↗</a></p></details>
 </section></details>
 <details class="labFold"><summary><strong>A can with two names</strong><span>RGB-D and motion</span></summary>

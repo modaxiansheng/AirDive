@@ -973,11 +973,11 @@ def test_figure_sources_and_web_copies():
     with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr, \
             ZipFile(PAPER / 'AirDive-sources.zip') as paper, \
             ZipFile(PAPER / 'AirDive-evidence.zip') as evidence:
-        for sub in ('frontier', 'diagnose', 'traces', 'scenes', 'panels', 'probes', 's0', 'lift', 'outcomes', 'screen', 'ambiguity', 'pickup', 'review', 'relation', 'coverage'):
+        for sub in ('frontier', 'diagnose', 'traces', 'scenes', 'panels', 'probes', 's0', 'lift', 'outcomes', 'screen', 'ambiguity', 'pickup', 'review', 'relation', 'coverage', 'duplicate', 'robust', 'cost', 'refresh', 'retry', 'shift', 'natural', 'opening', 'positive'):
             for key in [n for n in tr.namelist() if n.startswith(sub + '/')]:
                 assert tr.read(key) == paper.read('evidence/' + key) == evidence.read('AirDive-Evidence/report/' + key)
             assert tr.read(sub + '/README.md') and tr.read(sub + '/check.py')
-        for key in ['method.png', 'frontier.png', 'spatial.png', 'block.png', 'readout.png', 'support.png']:
+        for key in ['method.png', 'frontier.png', 'spatial.png', 'block.png', 'readout.png', 'support.png', 'cost.png', 'alignment.png']:
             assert (DOCS / 'figures' / key).read_bytes() == tr.read(key) == paper.read(key)
             assert 'figures/' + key in Page('index.html').targets
         assert evidence.read('AirDive-Evidence/report/readout.png') == tr.read('readout.png')
@@ -1225,3 +1225,50 @@ def test_benchmark_inventory_and_review_controls():
         assert all(key[0] in doc and result in doc for doc in (home,readme))
     assert len(reward) == 3 and round(sum(float(r['mean_reward']) for r in reward)/3,2) == 0.28
     assert all('0.28 reward' in doc and '6,300 planned' in doc for doc in (home,readme))
+
+
+def test_review_costs_and_gripper_interventions():
+    from statistics import median
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr:
+        timing = _rows(tr, 'cost/cost.csv')
+        faults = _rows(tr, 'refresh/trials.csv')
+        retry = _rows(tr, 'retry/trials.csv')
+    assert (len(timing), len(faults), len(retry)) == (48,120,12)
+    records = {(r['layout'], r['mode']):r for r in timing}
+    def savings(field):
+        return [float(r[field])-float(records[k,'selective'][field])
+                for (k,m),r in records.items() if m=='always' and r[field]]
+    first = savings('first_mm_ms')
+    assert len(first)==15 and min(first)>0 and round(median(first),2)==29.56
+    assert sum(d>0 for d in savings('control_ms'))==9
+    for stable, totals in [(False,[40,24,0,16,16]),(True,[35,21,0,14,14])]:
+        rows=[r for r in faults if not stable or (int(r['contact']) and float(r['drift_mm'])<=5)]
+        assert len(rows)==(105 if stable else 120)
+        for arm,total in zip(['both','lift','none','trigger','random'],totals):
+            runs=[r for r in rows if r['policy']==arm]
+            assert sum(int(r['extra']) for r in runs)==total
+            assert all(int(r['success'])==(r['case']=='clean') for r in runs)
+    assert sorted(int(r['steps']) for r in retry if r['success']=='1') == [191,191,225]
+    for token in ('29.56','735','225'):
+        for path in (DOCS/'index.html', DOCS.parent/'README.md'):
+            assert token in path.read_text(encoding='utf8')
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr:
+        shift = _rows(tr,'natural/trials.csv')
+        shallow = _rows(tr,'opening/trials.csv')
+        high = _rows(tr,'positive/trials.csv')
+    assert len(shift)==len(high)==192 and len(shallow)==96
+    assert all(r['success']=='1' and r['trigger']=='0' for r in shallow)
+    pair=[r for r in shift if r['case']=='offset' and r['cap']=='220' and r['policy']=='feedback']
+    failure,=[r for r in pair if r['success']=='0']
+    center=float(failure['review_shift_mm'])
+    gap=float(failure['view_gap_mm'])
+    assert round(center-gap/2,2)==18.56 and gap<10
+    js = (DOCS/'project.js').read_text(encoding='utf8')
+    assert str(center) in js and str(gap) in js
+    for cap in ['220','300']:
+        for case in ['clean','offset']:
+            for arm,n in [('base',0),('stop',0),('direct',4),('review',0),('feedback',3),('random',3)]:
+                group=[r for r in high if r['policy']==arm and r['cap']==cap and r['case']==case]
+                assert len(group)==8 and sum(int(r['success']) for r in group)==(8 if case=='clean' else n)
+    for key in ('100.043','99.884','18.872'):
+        assert all(key in path.read_text(encoding='utf8') for path in (DOCS/'index.html', DOCS.parent/'README.md'))

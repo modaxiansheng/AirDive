@@ -472,3 +472,48 @@
   showCoverage();
   showQueries();
 })();
+
+// Inspect a bound on two center estimates. The image and episode stay fixed.
+(() => {
+  'use strict';
+  const el = name => document.getElementById(name);
+  const input = el('anchorLimit');
+  const midpoint = 18.872125520604552;
+  const radius = 0.6243023183447102 / 2;
+  function update() {
+    const limit = Number(input.value);
+    el('anchorMM').textContent = limit.toFixed(1) + ' mm';
+    el('anchorAnswer').textContent = limit < midpoint - radius
+      ? 'Both estimates must fall outside the tolerance.'
+      : limit < midpoint ? 'At least one estimate must fall outside the tolerance.'
+      : limit < midpoint + radius ? 'The bound alone cannot decide whether both estimates pass.'
+      : 'Both estimates satisfy the position check. Other conditions still apply.';
+  }
+  input.addEventListener('input', update);
+  el('anchorReset').addEventListener('click', () => { input.value = '15'; update(); });
+  el('anchorSlider').hidden = false;
+  update();
+})();
+
+// The sensitivity set reuses seven of the eight diagnostic layouts.
+(() => {
+  'use strict';
+  const scope = document.getElementById('faultScope');
+  const lines = document.querySelectorAll('#faultComparison .faultLine');
+  const counts = {
+    all: [[40,0,0],[24,8,8],[0,16,16],[16,0,0],[16,9,5]],
+    stable: [[35,0,0],[21,7,7],[0,14,14],[14,0,0],[14,7,4]]
+  };
+  function draw() {
+    const stable = scope.value === 'stable';
+    const n = stable ? 7 : 8;
+    counts[scope.value].forEach((record,i) => {
+      record.forEach((value,j) => { lines[i].children[j+1].textContent = String(value); });
+    });
+    document.getElementById('faultNote').textContent =
+      'Every schedule solved ' + n + '/' + 3*n + '. Only the unmodified cases succeeded.';
+  }
+  scope.addEventListener('change', draw);
+  document.getElementById('faultControls').hidden = false;
+  draw();
+})();
