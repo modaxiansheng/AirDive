@@ -38,6 +38,23 @@ On **LIBERO-PRO**, six conditions cover 30 tasks under position and task changes
 - **Four PRO perturbations.** Across all 8,000 shared task and start indices, Joint solves 6,483 and [K9D-v2](https://github.com/Aarav-111/Humanoid-Operating-System/tree/main/Benchmarks/LIBERO-PRO/K9D-v2) solves 7,511. Only Joint succeeds on 170 indices and only K9D-v2 on 1,198. The same index does not guarantee identical observations.
 - **[EmboDive 27B](https://github.com/yanglei18/EmboDive)** [reports](https://github.com/yanglei18/EmboDive/blob/f96f2e5fd1b59612189674348385152980548333/embodive/benchmarks/catalog.json) 58/80 on Base (scaled80) and 108/160 on PRO (full160). AirDive solves 73/80 and 127/160 on tasks matched by instruction and initial-state index. Base uses states 0 and 1 per task. PRO uses state 0 per task and perturbation. Settled-state hashes agree on 58/80 and 116/160 inputs respectively. These runs lack a common timing protocol.
 
+### Who does best on the hardest Spatial tasks?
+
+For **Spatial Task**, sort each system’s ten success rates separately. A rank can refer to different tasks. This avoids assuming that RoboFoundry’s parent labels identify the same changed instructions. AirDive and K9D-v2 each cover 50 starts per task. RoboFoundry rates are printed percentages.
+
+| Mean of the lowest rates | AirDive Joint | RoboFoundry | K9D-v2 |
+| --- | ---: | ---: | ---: |
+| Lowest one | **92.0%** | 88.0% | 76.0% |
+| Lowest four | **93.0%** | 88.0% | 92.5% |
+| Lowest five | 93.2% | 88.0% | **94.0%** |
+| All ten | 96.6% | 91.5% | **97.0%** |
+
+AirDive exceeds RoboFoundry at all ten ranks. It leads K9D-v2 for the lowest one through four rates. At four, a single success over 200 starts separates them. K9D-v2 leads from five through ten. We chose these summaries after inspecting the results. [See all ten means and the 30 Position comparisons](docs/figures/frontier.png).
+
+- **S0 · Which bowl?** AirDive solves 46/50 against K9D-v2’s 38/50. The ranker orders skills. When the instruction excludes the bowl between the dishes, the bowl skill can select the rim farthest from their midpoint.
+- **S3, S4 and S7 · Cabinet top.** AirDive solves 140/150 against 150/150. All ten failures begin waypoint progress within 81 ms but reach the 220-step limit. Nine stop during release and one during retraction.
+- **Six remaining tasks.** Both solve 297/300. Overall AirDive solves 483/500 against 485/500. AirDive Original and Joint agree on all 500 outcomes. [Inspect the matched indices and cabinet timing](docs/figures/spatial.png).
+
 ### Which wins appeared in the new controller?
 
 Of **404 new successes** for Joint over Original on LIBERO-PRO, K9D-v2 also solved 371. Of the other **33**, **23** involved putting an object into an upper drawer. Original already solved 137 of the 170 indices where Joint succeeded and K9D-v2 failed. All three Position leads over both references below were already present in Original, with identical verdicts on 146 successes and four failures.
@@ -159,6 +176,8 @@ The paper and technical report come with [paper sources](https://modaxiansheng.g
 
 ## When can the controller decide before the ranker replies?
 
+[![How AirDive checks a visible target, verifies a waypoint and observes the scene again after opening a drawer](docs/figures/method.png)](docs/figures/method.png)
+
 In a [separate LIBERO Goal timing study](results/first-action-abba.csv), we selected six starts with prior waits and ran each in A–B–B–A order. A waited for the ranking. B checked once and used a fixed skill order while the reply was pending. The first target matched within all six groups, although skill order and the first task command differed between versions. B decided before the reply in all 12 trials and issued its first task command before the reply in only three.
 
 | Across the six starts | Wait (A) | Check once (B) |
@@ -251,6 +270,14 @@ In a separate RoboDojo study, AirDive measures command dispatch, target change a
 The [paired analysis](reproduction/PAIRS.md) separates a change in the set of timely inputs from a change in outcomes on the inputs that remain timely. At five seconds, the first revision gains two joint successes through entries alone. The next revision gains three on the same 52 timely inputs. B leads P by two at two seconds, while P leads by three at five seconds.
 
 In a separate [2,000-pair LIBERO comparison](docs/replay.md), first-motion P95 fell by 27.11 ms while waypoint-progress P95 rose by 16.72 ms. The two benchmarks use different endpoints and clocks. The [archived TeX](reproduction/AirDive_ICML2027.tex) stays unchanged so its original checks remain reproducible.
+
+### A separate 20-run development study
+
+On five RoboDojo tasks, each controller ran twice per nominal layout. A is the local reference and B uses one edit specific to each task. These letters apply only to this study. First feedback before five seconds rose from **6/10 to 10/10**. Timely successes rose from **0/10 to 4/10**, while eventual success stayed at **4/10** in both versions. Median time to first feedback fell from 2.907 to 1.950 seconds. The 95th percentile fell from 53.962 to 2.141 seconds. With ten runs per version, each percentile estimate depends on the two slowest runs.
+
+[![Execution order, feedback time and verdict for all 20 development runs](docs/figures/block.png)](docs/figures/block.png)
+
+Only the tile game and conveyor task succeeded, twice per version. All twelve toolbox, pickup and packing attempts responded in time and failed. Within each of the five blocks, all four reset RGB images differed, as did the four RGB images at controller entry. No block supports a strictly paired comparison. The 20 runs contribute **zero benchmark starts**.
 
 ## Run on CPU
 

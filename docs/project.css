@@ -428,3 +428,70 @@ h1{font-size:clamp(78px,8.3vw,122px);font-weight:760;line-height:1.05;letter-spa
   #canOverview figcaption{font-size:15px}
   #external #drawerCounts{font-size:clamp(11px,3.4vw,14px)}
 }
+
+/* Distribution of task rates and separate development blocks */
+#spatialProfile,#developmentBlock{padding:clamp(26px,4vw,48px) 0 0;margin-top:36px;border-top:1px solid var(--rule)}
+#spatialProfile{margin-bottom:34px}
+#spatialProfile h3,#developmentBlock h3{font-size:clamp(21px,2.4vw,27px);line-height:1.22;letter-spacing:-.025em;margin:9px 0 12px}
+#spatialProfile>p,#developmentBlock>p{max-width:90ch}
+#spatialProfile .note,#developmentBlock .note,.paperPanel figcaption{font-size:14px;line-height:1.55;color:var(--muted);margin-top:12px}
+#spatialProfile .note a,#developmentBlock .note a{color:var(--blue);text-underline-offset:3px;text-decoration:underline}
+.rankBox{margin:20px 0 14px;border-top:2px solid var(--ink);font-variant-numeric:tabular-nums}
+.rankControl{display:grid;grid-template-columns:auto auto minmax(48px,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule)}
+.rankControl[hidden]{display:none}
+.rankControl label{font-weight:620;font-size:15px;margin-right:8px}
+.rankControl input{height:28px}
+.rankControl span{font:13px var(--mono);color:var(--muted)}
+#spatialRates{width:100%;border-collapse:collapse;font-size:15px;line-height:1.35}
+#spatialRates caption{text-align:left;color:var(--muted);font-size:14px;padding:11px 0 7px}
+#spatialRates caption span{float:right;font-weight:600;color:var(--ink)}
+#spatialRates :is(th,td){text-align:center;padding:9px 4px;border-bottom:1px solid var(--rule)}
+#spatialRates thead th{font-size:13px;color:var(--muted);font-weight:500}
+#spatialRates tr th:first-child{text-align:left;padding-left:0;width:18%}
+#spatialRates tbody th,#spatialRates td:last-child{color:var(--method);font-weight:650}
+#spatialRates tr>:last-child{width:11%;text-align:right;padding-right:0}
+#spatialRates td:last-child{font-size:18px}
+#spatialRates td:not(:last-child){width:7.1%}
+#spatialRates .rank-joint{--method:#00715e;--tint:#def3ee}
+#spatialRates .rank-foundry{--method:#1555ac;--tint:#e8f1ff}
+#spatialRates .rank-k9d{--method:#aa3c19;--tint:#fcece6}
+#spatialRates td.inMean{background:var(--tint);color:var(--method);font-weight:600}
+#spatialNote{font-size:15px;font-weight:620;padding:11px 0;border-bottom:1px solid var(--ink)}
+.spatialCases{display:grid;grid-template-columns:1fr 1fr;gap:4%;font-size:15px;margin:22px 0 6px}
+.spatialCases strong{display:block;margin-bottom:4px;font-size:16px}
+.studyFold summary{color:var(--blue);cursor:pointer;font-weight:560;padding:10px 0;font-size:15px}
+.studyFold summary:focus-visible{outline:3px solid #69acff;outline-offset:3px}
+.paperPanel{margin:16px 0 0}
+.paperPanel>a,.paperPanel img{display:block;width:100%;height:auto}
+.paperPanel figcaption{max-width:100ch}
+#actionChecks{margin:24px 0 30px}
+#developmentBlock{padding-bottom:0}
+.blockStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:20px 0 24px;padding:14px 0;border-block:1px solid var(--rule)}
+.blockStats dt{font-size:14px;color:var(--muted)}
+.blockStats dd{margin:0;font-size:clamp(18px,2.1vw,25px);font-weight:610;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.blockStats dd span{color:#637891}
+.blockStats div:nth-child(2) dd{color:#00715e}
+@media(max-width:780px){
+  .spatialCases{grid-template-columns:1fr;gap:12px}
+  .rankControl{grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px}
+  .rankControl label{grid-column:1/-1}
+  #spatialRates{font-size:13px}
+  #spatialRates td:last-child{font-size:15px}
+}
+@media(max-width:640px){
+  #spatialRates,#spatialRates caption,#spatialRates tbody,#spatialRates thead{display:block}
+  #spatialRates tr{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:0;font-size:clamp(11px,3.4vw,15px)}
+  #spatialRates :is(th,td){padding:7px 0;border-bottom:0}
+  #spatialRates tbody th{grid-column:1/7;grid-row:1;font-size:14px}
+  #spatialRates tbody td:last-child{grid-column:7/-1;grid-row:1}
+  #spatialRates tbody td:not(:last-child){grid-row:2}
+  #spatialRates tr th:first-child,#spatialRates tr>:last-child,#spatialRates td:not(:last-child){width:auto}
+  #spatialRates thead th:first-child,#spatialRates thead th:last-child{position:absolute;width:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  #spatialRates tr{border-bottom:1px solid var(--rule)}
+  #spatialRates caption{font-size:12px}
+  .blockStats{grid-template-columns:1fr;gap:9px}
+  .blockStats div{display:flex;align-items:center;gap:10px;justify-content:space-between}
+  .blockStats dd{white-space:nowrap;font-size:17px}
+  .blockStats dt{font-size:13px}
+}
+@media(max-width:345px){#spatialRates caption span{float:none;display:block}}

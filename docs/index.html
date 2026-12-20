@@ -7,9 +7,9 @@
 <meta name="description" content="AirDive Joint reaches 95.25% native success on LIBERO Base and 81.04% on LIBERO-PRO. Explore results across 40 tasks, paired robot trajectories and failure cases.">
 <title>AirDive: Visual Evidence for Training-Free Robot Manipulation</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="project.css?v=trace10">
+<link rel="stylesheet" href="project.css?v=spatial11">
 <link rel="stylesheet" href="study.css">
-<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=joint7"></script><script defer src="study.js"></script>
+<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=spatial8"></script><script defer src="study.js"></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to study</a>
@@ -65,7 +65,7 @@
 <div class="comparisonText">
 <p><strong>Spatial tasks account for the lead over EVA with Opus 5.5.</strong> AirDive solves 907 of 1,000 Spatial starts against EVA’s reported 790. It trails EVA by 24 successes on Object and six on Goal. The totals are 2,583 and 2,496 successes over 3,000 starts (<strong>+2.90 pp</strong>).</p>
 <p>With Qwen3.5-4B, AirDive leads EVA in all six conditions (<strong>+31.57 pp</strong> overall). AirDive ranks skills using text and executes them with simulator depth. EVA plans poses with depth estimated by FoundationStereo.</p>
-<p class="note">We recomputed means from published results without rerunning the other systems. RoboFoundry updates its programs from the first scored rollout. K9D-v2 plans offline before executing its skills.</p>
+<p class="note">We recomputed means from published results without rerunning the other systems. RoboFoundry updates its programs from the first scored rollout. K9D-v2 plans offline before executing its skills. <a href="#spatialProfile">Compare the ten Spatial tasks ↓</a></p>
 </div>
 </div>
 <div id="drawerStudy">
@@ -236,6 +236,37 @@
 </div>
 </details>
 </section>
+<section id="spatialProfile" aria-labelledby="spatialTitle">
+<div class="tag">LIBERO-PRO &nbsp; / &nbsp; Spatial task changes</div>
+<h3 id="spatialTitle">Who does best on the hardest tasks?</h3>
+<p>AirDive solves <strong>483/500</strong> starts and K9D-v2 solves <strong>485/500</strong>. Their lowest task scores tell a different story. Each row sorts its own ten rates from low to high. The same rank can refer to different tasks.</p>
+<div class="rankBox">
+<div class="rankControl" id="spatialControl" hidden>
+<label for="spatialK">Number of lowest rates to average</label>
+<span>1</span><input id="spatialK" type="range" min="1" max="10" step="1" value="4" aria-describedby="spatialNote"><span>10</span>
+</div>
+<table id="spatialRates">
+<caption>Success by rank (%) <span>Mean of the lowest <output id="spatialCount" for="spatialK">4</output></span></caption>
+<thead><tr><th scope="col">System</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th><th scope="col">9</th><th scope="col">10</th><th scope="col">Mean</th></tr></thead>
+<tbody>
+<tr class="rank-joint"><th scope="row">AirDive Joint</th><td class="inMean">92</td><td class="inMean">92</td><td class="inMean">94</td><td class="inMean">94</td><td>94</td><td>100</td><td>100</td><td>100</td><td>100</td><td>100</td><td><output for="spatialK">93.0%</output></td></tr>
+<tr class="rank-foundry"><th scope="row">RoboFoundry</th><td class="inMean">88</td><td class="inMean">88</td><td class="inMean">88</td><td class="inMean">88</td><td>88</td><td>88</td><td>96</td><td>96</td><td>96</td><td>99</td><td><output for="spatialK">88.0%</output></td></tr>
+<tr class="rank-k9d"><th scope="row">K9D-v2</th><td class="inMean">76</td><td class="inMean">96</td><td class="inMean">98</td><td class="inMean">100</td><td>100</td><td>100</td><td>100</td><td>100</td><td>100</td><td>100</td><td><output for="spatialK">92.5%</output></td></tr>
+</tbody>
+</table>
+<p id="spatialNote" role="status" aria-atomic="true">Across the lowest 4 rates, AirDive leads K9D-v2 by 0.5 percentage points.</p>
+</div>
+<p class="note">AirDive leads for the lowest one through four rates. K9D-v2 leads from five through ten. AirDive exceeds RoboFoundry at each rank. Gaps use unrounded means. We chose these summaries after seeing the results. AirDive and K9D-v2 each have 50 starts per task. RoboFoundry provides published percentages. <a href="figures/frontier.png" target="_blank" rel="noopener">All ten means and 30 Position comparisons ↗</a></p>
+<div class="spatialCases">
+<p><strong>S0 · Which bowl?</strong> AirDive solves <b>46/50</b> against K9D-v2’s <b>38/50</b>. The instruction excludes the bowl between two dishes. The ranker orders skills. When several rims and both dishes are visible, the bowl skill selects the rim farthest from the midpoint of the dishes.</p>
+<p><strong>S3, S4 and S7 · From the cabinet top</strong> AirDive solves <b>140/150</b> against <b>150/150</b>. All ten failures show waypoint progress within 81 ms and reach the 220-step limit. Nine end during release and one during retraction. The final phase alone cannot identify the cause.</p>
+</div>
+<details class="studyFold">
+<summary>Inspect all 500 outcomes and the 150 cabinet transfers</summary>
+<figure class="paperPanel"><a href="figures/spatial.png" target="_blank" rel="noopener"><img src="figures/spatial.png" width="2376" height="856" loading="lazy" alt="Across the ten Spatial tasks, AirDive alone succeeds on 11 starts and K9D-v2 alone on 13. Ten of the latter are cabinet transfers."></a>
+<figcaption>On the other six tasks, each system solves 297 of 300 starts. Matching instructions and start indices cannot establish equal camera views. AirDive Original and Joint agree on all 500 verdicts.</figcaption></figure>
+</details>
+</section>
 <details id="paper-guide">
 <summary><strong>Inside the full paper</strong><span>Main text, references and appendices A–S</span></summary>
 <div class="paperContents">
@@ -336,6 +367,10 @@
 <section class="part" id="matching" aria-labelledby="matchTitle">
 <div class="tag">Decision timing &nbsp; / &nbsp; Independent checks</div>
 <h2 class="sectionhead" id="matchTitle">Can the robot choose before the ranker replies?</h2>
+<figure class="paperPanel" id="actionChecks">
+<a href="figures/method.png" target="_blank" rel="noopener"><img src="figures/method.png" width="2800" height="1016" loading="lazy" alt="The controller checks a candidate in RGB-D, measures progress toward an approach point and checks the scene again after pulling a drawer."></a>
+<figcaption>Three separate examples show how the next command depends on a visible target, the measured hand position and a fresh view after the drawer moves. The controller can start a unique approach while a ranking request is pending.</figcaption>
+</figure>
 <div class="matchStudy">
 <div>
 <table>
@@ -480,6 +515,21 @@
 </div>
 <div class="net"><strong id="winner"></strong><span id="why" role="status"></span></div>
 <p class="area"><b id="area"></b> <span id="meaning"></span></p>
+<section id="developmentBlock" aria-labelledby="blockTitle">
+<div class="tag">RoboDojo &nbsp; / &nbsp; Separate 20-run development study</div>
+<h3 id="blockTitle">Earlier feedback on four successes. The same tasks solved.</h3>
+<p>Five tasks, one layout each, two runs per version. Here A is the local reference and B uses a task-specific edit. These labels are independent of the 54-input comparison above. Median time to first feedback fell from 2.907 to 1.950 seconds. The 95th percentile fell from 53.962 to 2.141 seconds. With ten runs per version, each percentile estimate depends on the two slowest runs.</p>
+<dl class="blockStats">
+<div><dt>Feedback before 5 s</dt><dd>6/10 <span>→</span> 10/10</dd></div>
+<div><dt>Early feedback and success</dt><dd>0/10 <span>→</span> 4/10</dd></div>
+<div><dt>Eventual success</dt><dd>4/10 <span>→</span> 4/10</dd></div>
+</dl>
+<figure class="paperPanel">
+<a href="figures/block.png" target="_blank" rel="noopener"><img src="figures/block.png" width="2376" height="950" loading="lazy" alt="In the tile game and conveyor task, both versions always succeed but only B responds before five seconds. All twelve other attempts respond in time and fail."></a>
+<figcaption>The tile game and conveyor account for all four successes in each version. Every toolbox, pickup and packing attempt responds before five seconds and fails. Median first feedback falls from 2.907 s to 1.950 s.</figcaption>
+</figure>
+<p class="note">All five blocks have four distinct reset RGB images and four distinct RGB images at controller entry. No block is strictly paired. These 20 runs contribute <strong>zero benchmark starts</strong>. <a href="paper/AirDive-TR.pdf">Read the development analysis ↗</a></p>
+</section>
 </section>
 <section class="part" id="replay">
 <div class="tag">02 &nbsp; / &nbsp; Recorded replay</div>

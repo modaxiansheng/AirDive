@@ -17,6 +17,42 @@
   }
   window.addEventListener('scroll', highlight, {passive:true}); highlight();
 
+  // Each row is independently sorted. The static table doubles as the data source.
+  function spatialProfile() {
+    const slider = byId('spatialK');
+    const rows = [...byId('spatialRates').tBodies[0].rows].map(row => ({
+      cells: [...row.cells].slice(1, -1),
+      output: row.querySelector('output')
+    }));
+    function update() {
+      const k = Number(slider.value);
+      const totals = rows.map(({cells, output}) => {
+        let sum = 0;
+        cells.forEach((cell, i) => {
+          cell.classList.toggle('inMean', i < k);
+          if (i < k) sum += Number(cell.textContent);
+        });
+        // Round exact half-tenths to even, matching the paper's printed curve.
+        const tenths = 10 * sum;
+        const lower = Math.floor(tenths / k);
+        const tie = 2 * (tenths % k) === k;
+        const rounded = tie ? lower + lower % 2 : Math.round(tenths / k);
+        output.value = (rounded / 10).toFixed(1) + '%';
+        return sum;
+      });
+      byId('spatialCount').value = String(k);
+      slider.setAttribute('aria-valuetext', k === 1 ? 'Lowest rate' : 'Lowest ' + k + ' rates');
+      const gap = (totals[0] - totals[2]) / k;
+      const leader = gap > 0 ? 'AirDive leads K9D-v2' : 'K9D-v2 leads AirDive';
+      const group = k === 1 ? 'At the lowest rate' : 'Across the lowest ' + k + ' rates';
+      byId('spatialNote').textContent = group + ', ' + leader + ' by ' + Math.abs(gap).toFixed(1) + ' percentage points.';
+    }
+    slider.addEventListener('input', update);
+    update();
+    byId('spatialControl').hidden = false;
+  }
+  spatialProfile();
+
   // The printed table shows rates. Counts come from the same pairs.
   const units = byId('benchUnits');
   const outcomes = document.querySelectorAll('#proTable [data-n]');

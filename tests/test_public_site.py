@@ -924,3 +924,59 @@ def test_drawer_gain_breakdown():
         assert failed == int(drawer[axis]['new_k9d_miss'])
         assert f'{failed} of the {len(won)}' in study
         assert all(r['joint_drawer'] == '1' and r['joint_ranked'] == '0' for r in won)
+
+
+def test_profile_embeds_measured_ranks():
+    html = (DOCS / 'index.html').read_text(encoding='utf8')
+    assert {'actionChecks', 'spatialProfile', 'spatialK', 'developmentBlock'} <= Page('index.html').anchors
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr:
+        data = [r for r in _rows(tr, 'frontier/rates.csv')
+                if r['axis'] == 'Task' and r['suite'] == 'Spatial']
+    assert len(data) == 10
+    rates = [sorted(int(r[key]) * unit for r in data)
+             for key, unit in [('joint', 2), ('foundry_pct', 1), ('k9d', 2)]]
+    rows = html.split('id="spatialRates"', 1)[1].split('</table>', 1)[0]
+    assert 'id="spatialK" type="range" min="1" max="10" step="1" value="4"' in html
+    for key, sample in zip(('joint', 'foundry', 'k9d'), rates):
+        row = rows.split(f'class="rank-{key}"', 1)[1].split('</tr>', 1)[0]
+        assert [int(v) for v in re.findall(r'<td[^>]*>(\d+)</td>', row)] == sample
+        assert row.count('class="inMean"') == 4
+        assert f'>{sum(sample[:4])/4:.1f}%</output>' in row
+    for k in range(1, 11):
+        a, f, ref = (sum(s[:k]) for s in rates)
+        assert a > f and (a > ref) == (k <= 4)
+
+
+def test_spatial_and_development_endpoints():
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr:
+        spatial = _rows(tr, 'panels/spatial.csv')
+        block = _rows(tr, 'panels/block.csv')
+        thresholds = _rows(tr, 'panels/sensitivity.csv')
+    assert len(spatial) == 500 and len(block) == 20 and len(thresholds) == 108
+    assert all(r['original'] == r['joint'] for r in spatial)
+    assert [sum(int(r[k]) for r in spatial) for k in ['joint', 'k9d']] == [483, 485]
+    cabinet = [r for r in spatial if r['task'] in {'3', '4', '7'}]
+    missed = [r for r in cabinet if int(r['joint']) == 0]
+    assert len(cabinet) == 150 and len(missed) == 10
+    assert all(int(r['steps']) == 220 and float(r['progress_ms']) < 81 for r in missed)
+    assert sum(r['final_phase'] == 'release' for r in missed) == 9
+    assert all(float(r['earlier_max']) < 0.5 and float(r['first_ratio']) > 5 for r in thresholds)
+    for arm, early, both in [('A', 6, 0), ('B', 10, 4)]:
+        data = [r for r in block if r['version'] == arm]
+        timely = [r for r in data if float(r['feedback_ms']) < 5000]
+        assert len(data) == 10 and len(timely) == early
+        assert sum(int(r['success']) for r in data) == 4
+        assert sum(int(r['success']) for r in timely) == both
+
+
+def test_figure_sources_and_web_copies():
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr, \
+            ZipFile(PAPER / 'AirDive-sources.zip') as paper, \
+            ZipFile(PAPER / 'AirDive-evidence.zip') as evidence:
+        for sub in ('frontier', 'diagnose', 'traces', 'scenes', 'panels'):
+            for key in [n for n in tr.namelist() if n.startswith(sub + '/')]:
+                assert tr.read(key) == paper.read('evidence/' + key) == evidence.read('AirDive-Evidence/report/' + key)
+            assert tr.read(sub + '/README.md') and tr.read(sub + '/check.py')
+        for key in ['method.png', 'frontier.png', 'spatial.png', 'block.png']:
+            assert (DOCS / 'figures' / key).read_bytes() == tr.read(key) == paper.read(key)
+            assert 'figures/' + key in Page('index.html').targets
