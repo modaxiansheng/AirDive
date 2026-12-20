@@ -13,6 +13,12 @@
 
 **AirDive Joint reaches 95.25% on LIBERO Base and 81.04% on LIBERO-PRO.** We use the same controller on both suites. It combines a frozen skill ranker with RGB-D checks that guide approaches, verify targets and recover from failed attempts. No model weights were updated.
 
+[![Measured hand path, RGB-D evidence and outcome of LIBERO-Plus pair 12](docs/figures/overview.png)](docs/figures/overview.png)
+
+**Two names for one can.** At step 15 the detector already had a position for “alphabet soup”. The instruction requested tomato sauce. AirDive checked the exposed lid and side in the same frame and added a tomato sauce entry just **0.521 mm** from the earlier horizontal estimate. The hand approached at step 16 and the simulator returned success at step 159. The line shows measured hand positions.
+
+An offline check across three recoveries found the same **1,007** side and lid samples at both estimates. These measurements compare estimates without a ground-truth pose. Dispatch also changed, so a separate test would be needed to isolate the effect of changing only the name. [Inspect all 12 layouts](https://modaxiansheng.github.io/AirDive/#vision).
+
 ## How does AirDive compare with other systems?
 
 On **LIBERO Base**, Joint reaches 95.25% across 2,000 starts. [EVA, §IV-A](https://arxiv.org/html/2612.09399v1) reports 89.75% without training on LIBERO demonstrations. AirDive’s largest margin is on Goal (95.0% vs. 83.8%). [Unitas, Table 1](https://arxiv.org/html/2610.12099v1) reports 99.8% after training on standard LIBERO demonstrations.
@@ -31,6 +37,25 @@ On **LIBERO-PRO**, six conditions cover 30 tasks under position and task changes
 
 - **Four PRO perturbations.** Across all 8,000 shared task and start indices, Joint solves 6,483 and [K9D-v2](https://github.com/Aarav-111/Humanoid-Operating-System/tree/main/Benchmarks/LIBERO-PRO/K9D-v2) solves 7,511. Only Joint succeeds on 170 indices and only K9D-v2 on 1,198. The same index does not guarantee identical observations.
 - **[EmboDive 27B](https://github.com/yanglei18/EmboDive)** [reports](https://github.com/yanglei18/EmboDive/blob/f96f2e5fd1b59612189674348385152980548333/embodive/benchmarks/catalog.json) 58/80 on Base (scaled80) and 108/160 on PRO (full160). AirDive solves 73/80 and 127/160 on tasks matched by instruction and initial-state index. Base uses states 0 and 1 per task. PRO uses state 0 per task and perturbation. Settled-state hashes agree on 58/80 and 116/160 inputs respectively. These runs lack a common timing protocol.
+
+### Which wins appeared in the new controller?
+
+Of **404 new successes** for Joint over Original on LIBERO-PRO, K9D-v2 also solved 371. Of the other **33**, **23** involved putting an object into an upper drawer. Original already solved 137 of the 170 indices where Joint succeeded and K9D-v2 failed. All three Position leads over both references below were already present in Original, with identical verdicts on 146 successes and four failures.
+
+[Goal 3](https://modaxiansheng.github.io/AirDive/#drawerStudy) is the only one of 40 parent tasks to move from behind K9D-v2 to ahead when summing the four changes. Counts are native successes over 50 starts per change.
+
+| Upper drawer | Original | Joint | K9D-v2 | Joint gains on indices K9D-v2 missed |
+| --- | ---: | ---: | ---: | ---: |
+| Semantic | 46 | 46 | 49 | 0 |
+| Object · larger bowl | 0 | **34** | 25 | 17 |
+| Position | 50 | 50 | 50 | 0 |
+| Task · cream cheese packet | 0 | **46** | 41 | 6 |
+| Total / 200 | 96 | **176** | 165 | **23** |
+
+- **Larger bowl.** Original issued no task command. Joint checked the rim and handle geometry and issued a task command on 45 starts. Eleven ended unsuccessfully at the lift. All 34 native successes occurred during placement, before a release command. Stable placement remains unverified.
+- **Cream cheese packet.** Original stopped after 106 steps on all 50 starts. Joint checked pull distance and gripper opening and located the packet again. It succeeded 46 times during release. Three descents and one lift stalled.
+
+On all 80 drawer gains, Joint requested a ranking and dispatched the unique RGB-D match without using the order. The two programs differ in several routines. The indexed counts cannot isolate the contribution of each check. For K9D-v2 we matched the task, instruction and start index. Camera observations and settled states may differ. RoboFoundry supplies percentages, with Task changes aligned only by parent. [Download the data and offline checks](https://modaxiansheng.github.io/AirDive/paper/AirDive-evidence.zip) and run `python3 -IBS AirDive-Evidence/report/versions/check.py` after extracting.
 
 ### Why do task wins and mean success disagree?
 
@@ -114,11 +139,11 @@ The paper reports paired task outcomes, then traces how visual evidence changes 
 
 The [four-page summary](https://github.com/modaxiansheng/AirDive/blob/171202d10383ad1a0b21bcd45999bbae59728682/docs/paper/AirDive.pdf) is an archived draft.
 
-## When can the robot recover a missing target?
+## When can the robot recover the requested object?
 
 [Explore 12 paired layouts](https://modaxiansheng.github.io/AirDive/#vision) with recorded simulator images and measured hand trajectories.
 
-AirDive checks what the camera supports before choosing the next robot action. In two familiar LIBERO-Plus tasks the recovery branch looks for one missing object outside a detected basket. It checks the geometry of a butter packet or the side and lid of a sauce can. The controller can then dispatch a grasp without updating the frozen model.
+AirDive checks what the camera supports before choosing the next robot action. In two familiar LIBERO-Plus tasks the recovery branch checks the same frame when one requested object is missing from the list. It tests candidates outside a detected basket. It checks the geometry of a butter packet or the side and lid of a sauce can. The controller can then dispatch a grasp without updating the frozen model.
 
 | Paired layouts | Existing localizer | With recovery |
 | --- | ---: | ---: |

@@ -368,3 +368,63 @@ h1{font-size:clamp(78px,8.3vw,122px);font-weight:760;line-height:1.05;letter-spa
   .positionPanels li{gap:5px;font-size:13px}
   #positionCases tr th:first-child{overflow-wrap:anywhere}
 }
+
+/* The reconstruction and the trajectories are one linked paper figure. */
+#canOverview{margin-bottom:clamp(24px,3.2vw,44px)}
+.canTop{display:flex;gap:10px 20px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.canTop h3,#drawerStudy h3{font-size:clamp(21px,2.4vw,27px);letter-spacing:-.025em;line-height:1.22}
+#canOverview a:not(.canImage){font-size:14px;color:#005dbd;font-weight:550}
+#canOverview a:not(.canImage):hover{text-decoration:underline}
+.canImage,.canImage img{display:block;width:100%;height:auto;cursor:zoom-in}
+#canOverview figcaption{margin-top:18px;line-height:1.55}
+#canOverview .note{font-size:14px;line-height:1.55;margin-top:8px}
+#drawerStudy{--drawer-ink:#0d6864;--drawer-bg:#d5efeb;--drawer-mid:#486580;--drawer-line:#c7d1d8;border-top:1px solid var(--rule);margin-top:28px;padding-top:24px}
+.drawerIntro{margin:10px 0 18px;max-width:76ch}
+.drawerPanels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--drawer-line);border-top:1.5px solid var(--ink);font-variant-numeric:tabular-nums}
+.drawerPanels figure{min-width:0;padding:18px 21px}
+.drawerPanels figure+figure{border-left:1px solid var(--drawer-line)}
+.drawerPanels figcaption b{color:var(--drawer-ink);margin-right:5px}
+#drawerStudy .drawerPanels .note{margin:12px 0 0}
+.gainLabels{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;font-size:14px;font-weight:500;line-height:1.3;margin:16px 0 8px}
+.gainLabels strong{display:block;font-size:25px;letter-spacing:-.035em;line-height:1.12}
+.gainLabels span:last-child{text-align:right}
+.gainLabels span:first-child{color:var(--drawer-mid)}
+.gainLabels span:last-child,.gainBreakdown .gainLabels span:first-child,#drawerCounts strong{color:var(--drawer-ink)}
+.gainBreakdown .gainLabels span:last-child{color:var(--muted)}
+.gainStrip,.outcomeStrip{display:flex;gap:2px;height:14px}
+.gainStrip i:first-child{background:var(--drawer-mid)}
+.gainStrip i:last-child,.gainBreakdown .gainStrip i:first-child{background:var(--drawer-ink)}
+.gainBreakdown{position:relative;margin-top:9px;padding:8px 14px 12px;background:#f0f8f8;border-right:2px solid var(--drawer-ink)}
+.gainBreakdown .gainLabels{margin-top:0}
+.gainBreakdown .gainStrip i:last-child{background:#b8c7d3}
+#external #drawerCounts caption{color:var(--muted);margin:12px 0;font-size:14px;font-weight:450}
+#external #drawerCounts :is(td,th){padding-block:8px}
+#drawerCounts thead{color:var(--muted)}
+#drawerCounts strong{display:inline-block;min-width:2.6em;padding:0 4px;background:var(--drawer-bg);text-align:center}
+#external #drawerCounts tfoot :is(td,th){border-top:1.5px solid var(--ink);border-bottom:0;font-weight:650}
+#drawerStudy .comparisonMethods{border:0;margin:0}
+#drawerStudy .comparisonMethods[open]{padding-bottom:2px}
+#drawerStudy .comparisonMethods summary{padding-bottom:0}
+#drawerStudy .comparisonMethods[open] summary{padding-bottom:16px}
+.outcomeStrip{margin:17px 0 12px;gap:0;height:20px;position:relative}
+.outcomeStrip::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(2% - 1px),#fff calc(2% - 1px) 2%)}
+.outcomeStrip i:first-child,.drawerPanels li:first-child::before{background:var(--drawer-ink)}
+.outcomeStrip i:nth-child(2),.drawerPanels li:nth-child(2)::before{background:#ac5831}
+.outcomeStrip i:last-child,.drawerPanels li:last-child::before{background:#94a5b8}
+.drawerPanels ul{list-style:none;padding:0;margin:0;font-size:14px}
+.drawerPanels li{display:flex;align-items:baseline;gap:8px;padding:3px 0}
+.drawerPanels li::before{content:"";width:10px;height:10px;flex:none}
+.drawerPanels li b{width:2ch;text-align:right}
+.drawerLimits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4%;font-size:15px;margin:16px 0}
+@media(max-width:880px){
+  .drawerPanels,.drawerLimits{grid-template-columns:minmax(0,1fr)}
+  .drawerLimits{gap:12px}
+  .drawerPanels figure+figure{border-left:0;border-top:1px solid var(--drawer-line)}
+}
+@media(max-width:520px){
+  .drawerPanels figure{padding:14px 10px}
+  .gainLabels{font-size:13px}
+  .gainBreakdown{padding-inline:9px}
+  #canOverview figcaption{font-size:15px}
+  #external #drawerCounts{font-size:clamp(11px,3.4vw,14px)}
+}

@@ -820,3 +820,107 @@ def test_task_evidence_archives(tmp_path):
                               ('channels', [])]:
             subprocess.run([sys.executable, '-IBS', 'check.py', *flags],
                            cwd=tmp_path / folder, check=True)
+
+
+def test_visual_evidence_archives(tmp_path):
+    """All three downloads carry the same five datasets and offline checkers."""
+    import sys
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr, \
+            ZipFile(PAPER / 'AirDive-sources.zip') as main, \
+            ZipFile(PAPER / 'AirDive-evidence.zip') as report:
+        for folder in ('can', 'development', 'tools', 'versions', 'atlas'):
+            dest = tmp_path / folder
+            dest.mkdir()
+            copies = []
+            for archive, root in ((tr, ''), (main, 'evidence/'),
+                                  (report, 'AirDive-Evidence/report/')):
+                prefix = root + folder + '/'
+                names = [n[len(prefix):] for n in archive.namelist()
+                         if n.startswith(prefix) and not n.endswith('/')]
+                assert len(names) == len(set(names))
+                assert 'check.py' in names and any(n.endswith('.csv') for n in names)
+                if folder == 'atlas':
+                    assert any(n.endswith('.png') for n in names)
+                copies.append({n: archive.read(prefix + n) for n in names})
+            assert copies[0] == copies[1] == copies[2], folder
+            for name, data in copies[0].items():
+                assert Path(name).name == name and name not in ('.', '..')
+                (dest / name).write_bytes(data)
+            subprocess.run([sys.executable, '-IBS', 'check.py'], cwd=dest, check=True)
+        groups = tmp_path / 'k9.csv'
+        groups.write_bytes(tr.read('k9tasks/groups.csv'))
+        rates = tmp_path / 'rates.csv'
+        rates.write_bytes(tr.read('foundry/tasks.csv'))
+        subprocess.run([sys.executable, '-IBS', 'check.py', '--groups', groups,
+                        '--foundry', rates, '--results', DOCS.parent / 'results'],
+                       cwd=tmp_path / 'versions', check=True)
+
+
+def test_figure_files_and_can_measurements():
+    """The linked image and caption use the same evidence as the two papers."""
+    from math import hypot
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr, \
+            ZipFile(PAPER / 'AirDive-sources.zip') as main:
+        for name in ('overview.png', 'drawer.png', 'handover.png'):
+            data = tr.read(name)
+            assert data.startswith(b'\x89PNG\r\n\x1a\n') and main.read(name) == data
+            if name == 'overview.png':
+                assert (DOCS / 'figures' / name).read_bytes() == data
+        pairs = _rows(tr, 'can/observations.csv')
+        binding = _rows(tr, 'can/binding.csv')
+    pair, = [r for r in pairs if int(r['pair']) == 12]
+    shift = hypot(*(float(pair[f'soup_{axis}_mm']) - float(pair[f'approach_{axis}_mm'])
+                    for axis in ('x', 'y')))
+    assert round(shift, 3) == 0.521
+    assert {int(r['pair']) for r in binding} == {9, 11, 12}
+    samples = sum(int(r['wall_shared']) + int(r['lid_shared']) for r in binding)
+    assert samples == 1007
+    home = (DOCS / 'index.html').read_text(encoding='utf8')
+    overview = home.split('id="canOverview"', 1)[1].split('</figure>', 1)[0]
+    assert 'href="figures/overview.png"' in overview and 'src="figures/overview.png"' in overview
+    readme = (DOCS.parent / 'README.md').read_text(encoding='utf8')
+    assert 'docs/figures/overview.png' in readme
+    for doc in (overview, readme):
+        assert f'{shift:.3f} mm' in doc and f'{samples:,}' in doc
+
+
+def test_drawer_gain_breakdown():
+    """Recompute the nested bars, 200-start table and terminal outcome strips."""
+    from collections import Counter
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr:
+        groups = _rows(tr, 'versions/groups.csv')
+        ends = _rows(tr, 'versions/endpoints.csv')
+    drawer = {r['axis']: r for r in groups if r['suite'] == 'Goal' and r['task'] == '3'}
+    assert len(groups) == 160 and set(drawer) == {'Semantic', 'Object', 'Position', 'Task'}
+    gains = sum(int(r['gained']) for r in groups)
+    extra = sum(int(r['new_k9d_miss']) for r in groups)
+    retained = sum(int(r['kept_k9d_miss']) for r in groups)
+    upper = sum(int(r['new_k9d_miss']) for r in drawer.values())
+    assert (gains, extra, retained, upper) == (404, 33, 137, 23)
+    home = (DOCS / 'index.html').read_text(encoding='utf8')
+    assert home.count('id="drawerStudy"') == 1
+    study = home.split('id="drawerStudy"', 1)[1].split('id="positionStudy"', 1)[0]
+    assert all(str(v) in study for v in (gains, retained, retained + extra))
+    labels = [int(v) for v in re.findall(r'<strong>(\d+)</strong>', study.split('class="note"', 1)[0])]
+    assert labels == [gains - extra, extra, upper, extra - upper]
+    bars = [int(v) for v in re.findall(r'style="flex:(\d+)"', study)]
+    assert bars[:4] == labels
+    counts = study.split('id="drawerCounts"', 1)[1].split('</table>', 1)[0]
+    columns = ('original', 'joint', 'k9d')
+    expected = {axis: [int(r[c]) for c in columns] for axis, r in drawer.items()}
+    expected['Total / 200'] = [sum(col) for col in zip(*expected.values())]
+    assert expected['Total / 200'] == [96, 176, 165]
+    for label, values in expected.items():
+        row = counts.split(f'>{label}</th>', 1)[1].split('</tr>', 1)[0]
+        assert list(map(int, re.findall(r'<td>(\d+)</td>', re.sub(r'</?strong>', '', row)))) == values
+    phases = Counter(r['joint_end'] for r in ends)
+    order = ('place bowl', 'lift bowl', 'no applicable skill',
+             'release packet', 'lower to packet', 'raise packet')
+    assert bars[4:] == [phases[p] for p in order] == [34, 11, 5, 46, 3, 1]
+    assert list(map(int, re.findall(r'<li><b>(\d+)</b>', study))) == bars[4:]
+    for axis in ('Object', 'Task'):
+        won = [r for r in ends if r['axis'] == axis and r['joint_success'] == '1']
+        failed = sum(r['k9d_success'] == '0' for r in won)
+        assert failed == int(drawer[axis]['new_k9d_miss'])
+        assert f'{failed} of the {len(won)}' in study
+        assert all(r['joint_drawer'] == '1' and r['joint_ranked'] == '0' for r in won)

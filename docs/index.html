@@ -7,7 +7,7 @@
 <meta name="description" content="AirDive Joint reaches 95.25% native success on LIBERO Base and 81.04% on LIBERO-PRO. Explore results across 40 tasks, paired robot trajectories and failure cases.">
 <title>AirDive: Visual Evidence for Training-Free Robot Manipulation</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="project.css?v=tasks9">
+<link rel="stylesheet" href="project.css?v=trace10">
 <link rel="stylesheet" href="study.css">
 <script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=joint7"></script><script defer src="study.js"></script>
 </head>
@@ -41,6 +41,12 @@
 </figure>
 </div>
 <div class="wrap">
+<figure id="canOverview" aria-labelledby="canTitle">
+<div class="canTop"><h3 id="canTitle">One can, two names, two decisions</h3><a href="figures/overview.png" target="_blank" rel="noopener">Full resolution ↗</a></div>
+<a class="canImage" href="figures/overview.png" target="_blank" rel="noopener" aria-label="Open the full-size trajectory and RGB-D figure in a new tab"><img src="figures/overview.png" width="2888" height="1366" alt="LIBERO-Plus pair 12. Both controllers clear the view through step 15. Only the recovery controller approaches at step 16, raises the hand and reaches a successful verdict at step 159. The line traces the measured hand position."></a>
+<figcaption><strong>LIBERO-Plus · pair 12.</strong> The detector had a position for “alphabet soup”. The instruction asked for tomato sauce. Testing the lid and side in the same frame added the requested entry just <strong>0.521 mm</strong> from the earlier estimate in the horizontal plane. The robot could now approach the can.
+<p class="note">An offline check across three sauce recoveries found the same <strong>1,007</strong> side and lid samples at both estimates. The test compares estimates without a ground-truth pose. The runs also changed the dispatch rule, so they cannot establish whether a name change alone would suffice. <a href="#vision">Explore all 12 pairs ↓</a></p></figcaption>
+</figure>
 <section id="external" aria-labelledby="externalTitle">
 <div class="tag">LIBERO-PRO &nbsp; / &nbsp; Published comparisons</div>
 <h2 class="sectionhead" id="externalTitle">Where does AirDive stand?</h2>
@@ -61,6 +67,60 @@
 <p>With Qwen3.5-4B, AirDive leads EVA in all six conditions (<strong>+31.57 pp</strong> overall). AirDive ranks skills using text and executes them with simulator depth. EVA plans poses with depth estimated by FoundationStereo.</p>
 <p class="note">We recomputed means from published results without rerunning the other systems. RoboFoundry updates its programs from the first scored rollout. K9D-v2 plans offline before executing its skills.</p>
 </div>
+</div>
+<div id="drawerStudy">
+<h3>Which gains set AirDive apart on the same task indices?</h3>
+<p class="drawerIntro">Across 8,000 LIBERO-PRO starts, Joint gained 404 successes over Original and lost three. How often did those gains occur where K9D-v2 failed?</p>
+<div class="drawerPanels">
+<figure>
+<figcaption><b>(a)</b> The 404 gains over Original</figcaption>
+<div class="gainLabels"><span><strong>371</strong> K9D-v2 also solved</span><span><strong>33</strong> K9D-v2 missed</span></div>
+<div class="gainStrip" aria-hidden="true"><i style="flex:371"></i><i style="flex:33"></i></div>
+<div class="gainBreakdown">
+<div class="gainLabels"><span><strong>23</strong> Upper drawer</span><span><strong>10</strong> Other tasks</span></div>
+<div class="gainStrip" aria-hidden="true"><i style="flex:23"></i><i style="flex:10"></i></div>
+</div>
+<p class="note">Of the 170 indices where Joint succeeded and K9D-v2 failed, Original had already solved 137. The remaining <strong>33</strong> appear above. K9D-v2 succeeded where Joint failed on 1,198 indices.</p>
+</figure>
+<figure>
+<figcaption><b>(b)</b> Goal 3 · Fill the upper drawer</figcaption>
+<table id="drawerCounts">
+<caption>Native successes over 50 starts per change</caption>
+<thead><tr><th scope="col">Change</th><th scope="col">Original</th><th scope="col">Joint</th><th scope="col">K9D-v2</th></tr></thead>
+<tbody>
+<tr><th scope="row">Semantic</th><td>46</td><td>46</td><td>49</td></tr>
+<tr><th scope="row">Object</th><td>0</td><td><strong>34</strong></td><td>25</td></tr>
+<tr><th scope="row">Position</th><td>50</td><td>50</td><td>50</td></tr>
+<tr><th scope="row">Task</th><td>0</td><td><strong>46</strong></td><td>41</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">Total / 200</th><td>96</td><td><strong>176</strong></td><td>165</td></tr></tfoot>
+</table>
+</figure>
+</div>
+<details class="comparisonMethods">
+<summary>Inspect the two drawer routines and all 100 terminal outcomes</summary>
+<div class="drawerPanels">
+<figure>
+<figcaption><b>(c)</b> Object change · Larger bowl</figcaption>
+<p class="note">Original issued no task command on any start. Joint checked the bowl rim and handle geometry. It issued a task command in 45 trials.</p>
+<div class="outcomeStrip" aria-hidden="true"><i style="flex:34"></i><i style="flex:11"></i><i style="flex:5"></i></div>
+<ul><li><b>34</b> Success during placement</li><li><b>11</b> Unsuccessful at the lift</li><li><b>5</b> No applicable skill</li></ul>
+<p class="note">K9D-v2 failed on <strong>17 of the 34</strong> successes. All 34 verdicts came before the first release command. We cannot verify stable placement.</p>
+</figure>
+<figure>
+<figcaption><b>(d)</b> Task change · Cream cheese packet</figcaption>
+<p class="note">Original stopped after the pull sequence at step 106 on every start. Joint checked pull distance and gripper opening, then located the packet again.</p>
+<div class="outcomeStrip" aria-hidden="true"><i style="flex:46"></i><i style="flex:3"></i><i style="flex:1"></i></div>
+<ul><li><b>46</b> Success during release</li><li><b>3</b> Stalls on descent</li><li><b>1</b> Stall during the lift</li></ul>
+<p class="note">K9D-v2 failed on <strong>6 of the 46</strong> successes. The four stalls left the hand 151–217 mm from the commanded point.</p>
+</figure>
+</div>
+<div class="drawerLimits">
+<p><strong>When did ranking matter?</strong> On all 80 drawer gains, Joint dispatched the unique RGB-D match. It still requested a ranking. The versions differ in more than one routine, so these records cannot isolate the benefit of an individual check.</p>
+<p><strong>What was already working?</strong> On the three Position tasks where Joint exceeds both references below, Original and Joint achieved the same 146/150 successes. The two versions also share all four zero scores.</p>
+</div>
+<p class="note">We matched instructions and initial-state indices in the <a href="https://github.com/Aarav-111/Humanoid-Operating-System/blob/main/Benchmarks/LIBERO-PRO/K9D-v2/results/official_eval.jsonl">K9D-v2 records</a>. Settled states and camera views may differ across systems. RoboFoundry reports percentages, so we compare those separately. Its Task column matches only the parent task. <a href="paper/AirDive-evidence.zip" download>Download the counts and checks ↓</a></p>
+</details>
 </div>
 <div id="positionStudy">
 <h3>Why does AirDive lead on more tasks but trail on average?</h3>
@@ -241,9 +301,9 @@
 </section>
 <section class="part" id="vision">
 <div class="visionOpening"><div><div class="tag">LIBERO-Plus &nbsp; / &nbsp; Target recovery</div>
-<h2 class="sectionhead">Can the robot recover a missing target?</h2>
+<h2 class="sectionhead">When can the robot recover the requested object?</h2>
 <p class="lead">Joint trails the Q4 controller on a 280-start development panel. Q4 solved <strong>227/280</strong> starts and Joint solved <strong>164/280</strong>. Joint gained two cases and lost 65 relative to Q4.</p>
-<p>In a separate experiment on <strong>12 paired layouts</strong>, recovery raised success from <strong>2 to 8</strong>. A and B share a localizer and a frozen ranker. B can recover a missing target before reaching. It needs a visible basket and one candidate at least 140 mm from the basket center. Butter needs a flat red top. A sauce can needs a red side and an exposed lid.</p>
+<p>In a separate experiment on <strong>12 paired layouts</strong>, recovery raised success from <strong>2 to 8</strong>. A and B share a localizer and a frozen ranker. B checks the same frame when the list lacks an entry for the requested item. An earlier estimate can exist under a different name. It needs a visible basket and one candidate at least 140 mm from the basket center. Butter needs a flat red top. A sauce can needs a red side and an exposed lid.</p>
 </div>
 <figure class="cameraHero">
 <div class="cameraTitle"><span>LIBERO-Plus</span> RGB-D observations · step 15</div>
@@ -271,7 +331,7 @@
 <p class="note" id="pairTotals"></p>
 <p class="note">The still shows B’s last source frame before its first approach. The slider reads measured hand positions, with phases from the controller. A grasp label does not confirm contact. Later grasp and release images were unavailable on recovery runs. Only the simulator determines success.</p>
 <p class="note"><strong>Could one fixed point reproduce the commands?</strong> All three butter recoveries shared one planar approach target. The two most distant sauce can targets were 85.152&nbsp;mm apart. Any fixed point must lie at least <strong>42.576&nbsp;mm</strong> from one of them. This bound describes the recorded targets alone. It cannot establish grasp accuracy or predict success.</p>
-<p class="note">Each task has three A-first and three B-first pairs. Ranking scores matched within pairs. The butter target coincided with an earlier estimate. No recovered sauce can needed a yaw change, so these trials cannot isolate its effect. <a href="paper/AirDive-evidence.zip" download>Download evidence ↓</a></p>
+<p class="note">Each task has three A-first and three B-first pairs. Ranking scores matched within pairs. The butter target coincided with an earlier estimate. On the three sauce recoveries, the earlier soup center and the new sauce center were less than 1 mm apart in the horizontal plane. No recovered sauce can needed a yaw change, so these trials cannot isolate its effect. <a href="paper/AirDive-evidence.zip" download>Download evidence ↓</a></p>
 </section>
 <section class="part" id="matching" aria-labelledby="matchTitle">
 <div class="tag">Decision timing &nbsp; / &nbsp; Independent checks</div>
