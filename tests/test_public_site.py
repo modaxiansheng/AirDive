@@ -1,6 +1,11 @@
 """Verify that a fresh checkout includes the public study and its linked resources."""
+import csv
+import re
+import zlib
 from html.parser import HTMLParser
+from itertools import combinations
 from pathlib import Path
+from statistics import quantiles
 from urllib.parse import urlsplit
 from zipfile import ZipFile
 
@@ -12,6 +17,7 @@ class Page(HTMLParser):
     def __init__(self, name):
         super().__init__()
         self.targets, self.anchors = set(), set()
+        self.destinations = []
         self.feed((DOCS / name).read_text(encoding="utf8"))
         self.close()
 
@@ -19,6 +25,9 @@ class Page(HTMLParser):
         fields = dict(attrs)
         if fields.get("id"):
             self.anchors.add(fields["id"])
+        if fields.get("data-dest"):
+            assert tag == "a" and fields["href"] == "paper/AirDive.pdf"
+            self.destinations.append(fields["data-dest"])
         for key in ("href", "src"):
             if fields.get(key):
                 self.targets.add(fields[key])
@@ -41,6 +50,55 @@ def test_project_links_and_archive():
         assert any("archive.html#" + key in links for key in archive.anchors), name
 
 
+def _pdf_destinations(path):
+    """Read pdfTeX name-tree entries, excluding GoTo links to undefined names."""
+    pdf = path.read_bytes()
+    entry = rb"\(((?:section|appendix|page)\.[A-Z0-9]+)\)\s*\d+\s+0\s+R"
+    names = set(re.findall(entry, pdf))
+    stream = rb"/Type\s*/ObjStm\b[^<>]*?/FlateDecode[^<>]*?>>\s*stream\r?\n"
+    for match in re.finditer(stream, pdf):
+        objects = zlib.decompress(memoryview(pdf)[match.end():])
+        names.update(re.findall(entry, objects))
+    return {name.decode("ascii") for name in names}
+
+
+def test_full_paper_navigation():
+    home = Page("index.html")
+    assert {"paper-guide", "brush", "descent", "follow-up"} <= home.anchors
+    destinations = [f"section.{n}" for n in range(1, 10)]
+    destinations += [f"appendix.{letter}" for letter in "ABCDEFGHIJKLMNOPQRS"]
+    assert home.destinations[:len(destinations)] == destinations
+    assert set(home.destinations) == set(destinations)
+    readme = (DOCS.parent / "README.md").read_text(encoding="utf8")
+    links = set(re.findall(r"AirDive\.pdf#nameddest=([\w.]+)", readme))
+    assert {"appendix.Q", "appendix.R", "appendix.S"} <= links <= set(destinations)
+    assert "nameddest=" in (DOCS / "project.js").read_text(encoding="utf8")
+    for filename, count in (("AirDive.pdf", 26), ("AirDive-TR.pdf", 24)):
+        names = _pdf_destinations(PAPER / filename)
+        pages = {name for name in names if name.startswith("page.")}
+        assert pages == {f"page.{n}" for n in range(1, count + 1)}, filename
+        if filename == "AirDive.pdf":
+            assert names - pages == set(destinations)
+
+
+def _source_dependencies(archive, main):
+    """Walk local TeX inputs and figures without compiling downloaded sources."""
+    pending, seen = [main], set()
+    while pending:
+        name = pending.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        text = archive.read(name).decode()
+        for part in re.findall(r"\\input\{([^}]+)\}", text):
+            pending.append(part if part.endswith(".tex") else part + ".tex")
+        for image in re.findall(r"\\includegraphics(?:\[[^]]*\])?\{([^}]+)\}", text):
+            # The main paper iterates over camera frames 09 and 12.
+            for frame in ("09", "12") if r"\pn" in image else ("",):
+                assert archive.read(image.replace(r"\pn", frame))
+    return seen
+
+
 def test_publication_assets():
     downloads = {"AirDive.pdf", "AirDive-TR.pdf", "AirDive-study.zip",
                  "AirDive-sources.zip", "AirDive-TR-sources.zip", "AirDive-evidence.zip"}
@@ -56,11 +114,26 @@ def test_publication_assets():
                 assert z.testzip() is None
     with ZipFile(PAPER / "AirDive-TR-sources.zip") as z:
         assert b"Public draft" in z.read("AirDive_TR.tex")
+        assert {"followup.tex", "direction.tex", "releaseplot.tex", "segment.tex",
+                "gripcurve.tex"} <= _source_dependencies(z, "AirDive_TR.tex")
         for i in range(1, 13):
             frame = f"plus{i:02d}.png"
             assert (PAPER / frame).read_bytes() == z.read(frame)
     with ZipFile(PAPER / "AirDive-sources.zip") as z:
-        assert b"[preprint]{icml2027}" in z.read("AirDive_ICML2027.tex")
+        article = z.read("AirDive_ICML2027.tex").decode()
+        assert r"\usepackage[preprint]{icml2027}" in article
+        assert r"\bibliography{AirDive_ICML2027}" in article
+        assert r"\bibliographystyle{icml2027}" in article
+        for file in ("AirDive_ICML2027.bib", "icml2027.sty", "icml2027.bst",
+                     "algorithm.sty", "algorithmic.sty", "fancyhdr.sty"):
+            assert z.read(file)
+        assert {"controls.tex", "releaseplot.tex", "segment.tex", "gripcurve.tex"} <= (
+            _source_dependencies(z, "AirDive_ICML2027.tex"))
+        main, appendix = article.split(r"\appendix")
+        assert main.count(r"\section{") == 9 and appendix.count(r"\section{") == 16
+        controls = z.read("controls.tex").decode()
+        assert re.findall(r"\\section\{[^}]+\}\s*\\label\{app:([^}]+)\}", controls) == [
+            "direction", "followup", "scope"]
     with ZipFile(PAPER / "AirDive-study.zip") as z:
         for name in ("AirDive.pdf", "AirDive-TR.pdf", "AirDive-evidence.zip"):
             assert z.read("AirDive/paper/" + name) == (PAPER / name).read_bytes()
@@ -68,11 +141,9 @@ def test_publication_assets():
 
 def test_current_evidence_matches_both_drafts():
     """Compare published copies without executing code from downloaded archives."""
-    import csv
     import json
     from collections import Counter
     from hashlib import sha256
-    from itertools import combinations
     from math import dist
 
     with ZipFile(PAPER / "AirDive-evidence.zip") as evidence, \
@@ -84,19 +155,24 @@ def test_current_evidence_matches_both_drafts():
             assert sha256(evidence.read(root + name)).hexdigest() == digest
         for name in report.namelist():
             assert evidence.read(root + "report/" + name) == report.read(name)
-        assert paper.read("plus12.png") == report.read("plus12.png")
+        for name in ("packing.png", "plus09.png", "plus12.png", "pack2.png",
+                     "releaseplot.tex", "segment.tex", "gripcurve.tex"):
+            assert paper.read(name) == report.read(name), name
         for line in paper.read("SHA256SUMS").decode().splitlines():
             digest, name = line.split("  ", 1)
             assert sha256(paper.read(name)).hexdigest() == digest
         article = paper.read("AirDive_ICML2027.tex").decode()
         assert "AirDive: When Can a Robot Act?" in article
+        # The short paper's three illustrations remain available as supplements.
         for figure in ("decision", "reply", "sites"):
-            assert rf"\input{{{figure}}}" in article
             assert b"tikzpicture" in paper.read(figure + ".tex")
         for name in ("repeats/runs.csv", "lid/laptop.csv", "lid/runs.csv", "lid/requests.csv"):
             assert paper.read("evidence/" + name) == report.read(name)
-        for name in ("packing.png", "plus09.png", "releaseplot.tex", "pack2.png", "segment.tex"):
-            assert report.read(name)
+        for folder, tables in (("followup", ("runs", "mugs", "opening")),
+                               ("views", ("runs", "wrist", "handling", "pairs", "cameras"))):
+            for file in ["README.md", "check.py"] + [t + ".csv" for t in tables]:
+                name = folder + "/" + file
+                assert paper.read("evidence/" + name) == report.read(name), name
 
         def rows(name):
             return list(csv.DictReader(report.read(name).decode().splitlines()))
@@ -191,3 +267,100 @@ def test_current_evidence_matches_both_drafts():
         assert [r["variant"] for r in followup] == list("CBWR")
         assert [int(r["score"]) for r in followup] == [50, 100, 50, 50]
         assert [int(r["success"]) for r in followup] == [0, 1, 0, 0]
+
+
+def _rows(archive, name):
+    return list(csv.DictReader(archive.read(name).decode().splitlines()))
+
+
+def test_separate_followup():
+    """Keep the three new blocks separate from the six earlier blocks."""
+    with ZipFile(PAPER / "AirDive-TR-sources.zip") as report, \
+            ZipFile(PAPER / "AirDive-sources.zip") as paper:
+        runs = _rows(report, "followup/runs.csv")
+        mugs = _rows(report, "followup/mugs.csv")
+        opening = _rows(report, "followup/opening.csv")
+        tables = [report.read("followup.tex").decode(), paper.read("controls.tex").decode()]
+    assert len(runs) == 12 and sum(int(r["success"]) for r in runs) == 1
+    assert all(0 < float(r["dispatch_ms"]) <= float(r["change_ms"]) <=
+               float(r["feedback_ms"]) < 5000 and r["first_step"] == "1" for r in runs)
+    times = [float(r["feedback_ms"]) for r in runs]
+    assert round(quantiles(times, n=100, method="inclusive")[94]) == 3981
+    home = (DOCS / "index.html").read_text(encoding="utf8").split('id="follow-up"')[1]
+    home = home.split("</section>", 1)[0]
+    readme = (DOCS.parent / "README.md").read_text(encoding="utf8")
+    for start, block, order, verdicts in ((0, "packing", "CBWR", "0100"),
+                                          (4, "packing_random", "RWBC", "0000"),
+                                          (8, "mugs", "ABBA", "0000")):
+        group = runs[start:start+4]
+        assert [r["block"] for r in group] == [block] * 4
+        assert [r["period"] for r in group] == list("1234")
+        assert "".join(r["arm"] for r in group) == order
+        assert "".join(r["success"] for r in group) == verdicts
+        # Four distinct reset frames rule out strict matching in every block.
+        assert [len({r[k] for r in group}) for k in
+                ("reset_rgb", "controller_rgb", "other_reset")] == [4, 4, 1]
+        assert all(0 < int(r["changed_pixels"]) <= 640 * 480 for r in group)
+        lo, hi = min(times[start:start+4]), max(times[start:start+4])
+        span = f"{lo:.0f}–{hi:.0f}"
+        assert f"<td>{order}</td><td>{verdicts}</td><td>{span}</td>" in home
+        assert f"| {order} | {verdicts} | {span} |" in readme
+        for source in tables:
+            scores = ", ".join(r["score"] for r in group)
+            line, = [s for s in source.splitlines() if f"& {order} & {scores} &" in s]
+            assert f"{lo:,.0f}--{hi:,.0f}" in line and f"{verdicts.count('1')}/4" in line
+
+    assert len(mugs) == 4 and [int(r["step"]) for r in opening] == list(range(78, 95))
+    for mug, run, first_low in zip(mugs, runs[8:], (94, 94, 90, 94)):
+        assert (mug["arm"], mug["period"]) == (run["arm"], run["period"])
+        assert run["score"] == "15" and mug["loss_logged"] == "1"
+        assert mug["planned"] == mug["issued"] == mug["consumed"] == "19"
+        column = mug["arm"] + mug["period"]
+        assert next(int(r["step"]) for r in opening if float(r[column]) < .008) == first_low
+
+
+def test_packing_branches():
+    """The eight view records and four standard captures are subsets of the follow-up."""
+    with ZipFile(PAPER / "AirDive-TR-sources.zip") as report:
+        runs = _rows(report, "followup/runs.csv")[:8]
+        captures = _rows(report, "captures/runs.csv")
+        views = _rows(report, "views/runs.csv")
+        wrist = _rows(report, "views/wrist.csv")
+        pairs = _rows(report, "views/pairs.csv")
+        handling = _rows(report, "views/handling.csv")
+    assert len(views) == len(wrist) == len(runs) == 8
+    assert len(captures) == 4 and len(pairs) == 12
+    assert [r["survey"] for r in views] == ["L"] * 4 + ["none"] + ["LR"] * 3
+    assert [int(r["retreat_steps"]) for r in runs] == [0, 7, 7, 7, 0, 0, 0, 0]
+    for i, (run, view, shoe) in enumerate(zip(runs, views, wrist)):
+        task = "standard" if i < 4 else "random"
+        assert view["task"] == shoe["task"] == task
+        assert run["period"] == view["period"] == shoe["period"]
+        assert run["arm"] == view["variant"]
+        assert all(run[k] == view[k] for k in ("score", "success", "steps"))
+        assert round(float(run["feedback_ms"]), 6) == float(view["motion_ms"])
+        if i < 4:
+            assert all(view[k] == captures[i][k] for k in
+                       ("period", "variant", "score", "success", "steps", "shared_retreat"))
+        # An empty field denotes a disabled branch. Zero means enabled but unused.
+        assert run["wrist_shift"] == ("0" if run["arm"] in "WC" else "")
+        assert run["rescan"] == ("0" if run["arm"] in "RC" else "")
+        assert view["anchor_candidates"] == view["extra_scan_markers"] == "0"
+        assert 0 < int(view["home_hits"]) <= int(view["home_queries"])
+        assert bool(view["shared_retreat"]) == (run["retreat_steps"] == "7")
+        assert view["brush_score"] == ("0.273" if i == 4 else "")
+        source, call, step = {"L": ("left_wrist", "12", "40"), "none": ("head", "20", "10"),
+                              "LR": ("right_wrist", "11", "70")}[view["survey"]]
+        assert (view["brush_source"], view["first_moving_call"], shoe["shoe_step"]) == (
+            source, call, step)
+        assert shoe["wrist_log"].count("far") == (2 if task == "standard" else 1)
+    for task, order in (("standard", "CBWR"), ("random", "RWBC")):
+        group = [r for r in pairs if r["task"] == task]
+        assert [r["variants"] for r in group] == ["".join(p) for p in combinations(order, 2)]
+        for r in group:
+            differs = task == "random" and "R" in r["variants"]
+            assert r["same_target"] == r["same_feedback"] == ("0" if differs else "1")
+            assert (r["first_call_diff"] == "11") == differs
+    assert [float(r["transfer_mm"]) for r in handling] == [11.3, 11.3, 11.3, 11.2]
+    assert all(r["transfer_reached"] == "0" and int(r["transfer_next"]) == int(r["transfer_call"]) + 1
+               for r in handling)

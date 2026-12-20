@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="description" content="Explore how a robot recovers a missing target in LIBERO-Plus and checks whether to descend after a blocked approach in RoboDojo.">
+<meta name="description" content="Read AirDive and explore evidence from simulated robot manipulation, from a visual decision to measured motion and task completion.">
 <title>AirDive: When Can a Robot Act?</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="project.css?v=descent5">
+<link rel="stylesheet" href="project.css?v=full6">
 <link rel="stylesheet" href="study.css">
-<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=descent5"></script><script defer src="study.js"></script>
+<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=full6"></script><script defer src="study.js"></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to study</a>
@@ -25,8 +25,8 @@
 <div class="kicker"><i></i> Robot manipulation <span> / </span> Research draft</div>
 <h1>Air<span>Dive</span></h1>
 <h2>When Can a Robot Act?</h2>
-<p>After 15 shared commands, one controller stopped. The other located a missing target in the same camera frame and reached for it. See when the robot can act and when a <a href="#descent">blocked approach</a> calls for a stop.</p>
-<div class="actions"><a href="paper/AirDive.pdf" class="cta dark"><svg viewBox="0 0 20 20"><path d="M4 2h8l4 4v12H4zM11 2v5h5M7 11h6m-6 3h4"/></svg>Read paper</a><a href="paper/AirDive-TR.pdf" class="cta">Technical report <span>↗</span></a><a href="#vision" class="actionlink">Explore pairs ↓</a></div>
+<p>When does a camera frame justify a grasp? When should a robot stop after a <a href="#descent">blocked approach</a>? Trace the decision, the first measured motion and the final task verdict.</p>
+<div class="actions"><a href="paper/AirDive.pdf" class="cta dark"><svg viewBox="0 0 20 20"><path d="M4 2h8l4 4v12H4zM11 2v5h5M7 11h6m-6 3h4"/></svg>Full paper</a><a href="paper/AirDive-TR.pdf" class="cta">Technical report <span>↗</span></a><a href="#vision" class="actionlink">Explore pairs ↓</a></div>
 </div>
 <figure class="cameraHero">
 <div class="cameraTitle"><span>LIBERO-Plus</span> RGB-D observations · step 15</div>
@@ -41,6 +41,48 @@
 <a href="#vision"><b>12</b><span>Paired Plus layouts</span></a><a href="#vision"><b>6</b><span>Visual recoveries</span></a><a href="#vision"><b>2 → 8</b><span>Successes out of 12</span></a><a href="#results"><b>54</b><span>RoboDojo inputs</span></a>
 </div></div>
 <div class="wrap">
+<details id="paper-guide">
+<summary><strong>Inside the full paper</strong><span>26 pages · Main text, references and appendices A–S</span></summary>
+<div class="paperContents">
+<div><h3>Main text</h3>
+<a href="paper/AirDive.pdf" data-dest="section.1"><span>1</span>Introduction</a>
+<a href="paper/AirDive.pdf" data-dest="section.2"><span>2</span>Related work</a>
+<a href="paper/AirDive.pdf" data-dest="section.3"><span>3</span>Training-free manipulation</a>
+<a href="paper/AirDive.pdf" data-dest="section.4"><span>4</span>From dispatch to motion</a>
+<a href="paper/AirDive.pdf" data-dest="section.5"><span>5</span>RoboDojo experiments</a>
+<a href="paper/AirDive.pdf" data-dest="section.6"><span>6</span>Failure analysis</a>
+<a href="paper/AirDive.pdf" data-dest="section.7"><span>7</span>Recovering a missing target</a>
+<a href="paper/AirDive.pdf" data-dest="section.8"><span>8</span>Limitations</a>
+<a href="paper/AirDive.pdf" data-dest="section.9"><span>9</span>Conclusion</a>
+<p class="afterConclusion">The conclusion and disclosures are on page 8. References span pages 8–9.</p>
+</div>
+<div><h3>Appendices A–I</h3>
+<a href="paper/AirDive.pdf" data-dest="appendix.A"><span>A</span>Timing and missed deadlines</a>
+<a href="paper/AirDive.pdf" data-dest="appendix.B"><span>B</span>Wrist camera consistency</a>
+<a href="paper/AirDive.pdf" data-dest="appendix.C"><span>C</span>Inputs and prior exposure</a>
+<a href="paper/AirDive.pdf" data-dest="appendix.D"><span>D</span>Weights and sample composition</a>
+<a href="paper/AirDive.pdf" data-dest="appendix.E"><span>E</span>Reproduction and pairing</a>
+<a href="paper/AirDive.pdf" data-dest="appendix.F"><span>F</span>Targeted repairs</a>
+<a href="paper/AirDive.pdf" data-dest="appendix.G"><span>G</span>Motion and wrist pose</a>
+<a href="paper/AirDive.pdf" data-dest="appendix.H"><span>H</span>Shared moves, different decisions</a>
+<a href="paper/AirDive.pdf" data-dest="appendix.I"><span>I</span>Comparing development runs</a>
+</div>
+<div><h3>Appendices J–S</h3>
+<a href="paper/AirDive.pdf" data-dest="appendix.J"><span>J</span>Parallel task assignment</a>
+<a href="paper/AirDive.pdf" data-dest="appendix.K"><span>K</span>One controller at two sites</a>
+<a href="paper/AirDive.pdf" data-dest="appendix.L"><span>L</span>Deadlines and event definitions</a>
+<a href="paper/AirDive.pdf" data-dest="appendix.M"><span>M</span>Which actions does vision support?</a>
+<a href="paper/AirDive.pdf" data-dest="appendix.N"><span>N</span>Testing a single edit</a>
+<a href="paper/AirDive.pdf" data-dest="appendix.O"><span>O</span>Matching before attribution</a>
+<a href="paper/AirDive.pdf" data-dest="appendix.P"><span>P</span>Blockage and release</a>
+<a href="paper/AirDive.pdf" data-dest="appendix.Q"><span>Q</span>24 runs and the direction check</a>
+<a href="paper/AirDive.pdf" data-dest="appendix.R"><span>R</span>Separate 12-run follow-up</a>
+<a href="paper/AirDive.pdf" data-dest="appendix.S"><span>S</span>Action criteria and attribution across controllers</a>
+</div>
+</div>
+<p class="note">Links open the full paper. If your PDF viewer opens at the beginning, use the numbered sections or lettered appendices in its outline.</p>
+<p class="note">Earlier draft · <a href="https://github.com/modaxiansheng/AirDive/blob/171202d10383ad1a0b21bcd45999bbae59728682/docs/paper/AirDive.pdf">Archived four-page summary ↗</a></p>
+</details>
 <section class="part" id="vision">
 <div class="tag">LIBERO-Plus &nbsp; / &nbsp; Two familiar tasks</div>
 <h2 class="sectionhead">What changed after the camera cleared?</h2>
@@ -155,10 +197,29 @@
 <p class="note"><strong>When does B exit?</strong> If the hand misses the waypoint and the move reports a block or an inverse kinematics error, B checks the remaining displacement. It exits the lid routine if forward travel is nonpositive or sideways travel exceeds forward travel. All four B runs logged this exit. The same test would reject all four A approaches offline.</p>
 <aside aria-label="RoboDojo development sample">
 <strong>Original 24 RoboDojo runs · 7 successes</strong>
-<p>Six familiar inputs each ran four times in ABBA or BAAB order. A used the original program. B changed one task-specific behavior. All 24 moved within five seconds. A succeeded in 4/12 and B in 3/12. These counts exclude the separate 12-run follow-up.</p>
+<p>Six familiar inputs each ran four times in ABBA or BAAB order. A used the original program. B changed one task-specific behavior. All 24 moved within five seconds (P95 2.090 s). A succeeded in 4/12 and B in 3/12. These counts exclude the <a href="#follow-up">separate 12-run follow-up</a>.</p>
 <ul><li>Packing <b>0/8</b></li><li>Laptop storage <b>0/8</b></li><li>Language sorting <b>4/4</b></li><li>Equation solving <b>3/4</b></li></ul>
-<p><strong>No block passed the strict reset check.</strong> Within each block, four reset RGB digests differed while the other nine fields matched. The first 16 runs have original receipts. Only audit records were available for the last eight. These counts cannot establish a causal effect.</p>
+<p><strong>No block passed the strict reset check.</strong> Within each block, four reset RGB digests differed while the other nine fields matched. The first 16 runs have original receipts. Only audit records were available for the last eight. These counts cannot establish a causal effect. <a href="paper/AirDive.pdf" data-dest="appendix.Q">Appendix Q ↗</a></p>
 </aside>
+</section>
+<section id="follow-up" aria-labelledby="followTitle">
+<div>
+<h3 id="followTitle">A separate 12-run development follow-up</h3>
+<p>We revisited the two packing layouts and added a mug-hanging task. All 12 runs moved within five seconds (P95 3.981 s). On standard packing, B, W and R reached a retreat target. Only B completed the task. Each mug trial scored 15 points and failed.</p>
+<p class="note">Each group had four different reset RGB digests and four different controller RGB digests. The other nine reset fields matched. No group passed the strict reset check. We cannot rank the programs or pool these counts with the original 24.</p>
+</div>
+<div>
+<table aria-describedby="followKey">
+<caption>Follow-up only · 1 success in 12 runs</caption>
+<thead><tr><th scope="col">Input</th><th scope="col">Order</th><th scope="col">Verdicts</th><th scope="col">First motion (ms)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Standard packing</th><td>CBWR</td><td>0100</td><td>1928–1974</td></tr>
+<tr><th scope="row">Randomized packing</th><td>RWBC</td><td>0000</td><td>1909–2313</td></tr>
+<tr><th scope="row">Randomized mug hanging</th><td>ABBA</td><td>0000</td><td>3870–4041</td></tr>
+</tbody>
+</table>
+<p id="followKey" class="note">Letters label programs within each task in this follow-up. The digits give native verdicts in the same order (1 = success). <a href="paper/AirDive.pdf" data-dest="appendix.R">Appendix R ↗</a></p>
+</div>
 </section>
 <div class="scoreDemo" id="score-example">
 <div>
@@ -236,7 +297,7 @@
 <section class="part end" id="cite">
 <div class="tag">06 &nbsp; / &nbsp; Reproduce &amp; cite</div>
 <h2 class="sectionhead">Check the numbers.</h2>
-<p class="lead">The four-page preprint includes three figures and two tables. The technical report includes the camera evidence. RoboDojo, LIBERO-Plus and LIBERO Base use separate protocols.</p>
+<p class="lead">The <a href="#paper-guide">26-page paper</a> includes 19 appendices. The <a href="paper/AirDive-TR.pdf">24-page technical report</a> shows the camera views and gripper traces. RoboDojo, LIBERO-Plus and LIBERO Base use separate protocols.</p>
 <div class="actions"><a class="cta dark" href="paper/AirDive-study.zip" download>Download code &amp; data ↓</a><a class="cta" href="paper/AirDive-sources.zip" download>ICML sources ↓</a><a class="cta" href="paper/AirDive-TR-sources.zip" download>TR sources ↓</a><a class="cta" href="paper/AirDive-evidence.zip" download>Evidence ↓</a></div>
 <p class="note">Extract the evidence archive. From its parent directory, check the recorded targets, ranking times and RoboDojo trials with Python 3.10 or later.</p>
 <pre class="shell"><code>python3 -IBS AirDive-Evidence/check.py</code></pre>

@@ -3,16 +3,37 @@
   <h1>AirDive: When Can a Robot Act?</h1>
   <p>Research draft · ICML 2027 target · LIBERO-Plus and RoboDojo</p>
   <p>
+    <a href="https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf">Full paper</a> ·
     <a href="https://modaxiansheng.github.io/AirDive/">Project page</a> ·
-    <a href="https://modaxiansheng.github.io/AirDive/paper/AirDive-sources.zip">Preprint source</a> ·
+    <a href="https://modaxiansheng.github.io/AirDive/paper/AirDive-sources.zip">Paper source</a> ·
     <a href="reproduction/README.md">Reproduce the tables</a> ·
     <a href="docs/benchmark-history.md">Earlier benchmarks</a>
   </p>
 </div>
 
+## Reading guide
+
+The **26-page paper** contains the main argument on pages 1–8, references on pages 8–9 and 19 appendices on pages 10–26. The **24-page technical report** shows the recorded views and control traces.
+
+AirDive uses frozen models and task programs to decide when a robot has enough evidence to act. We trace the first change in a command, the first measured motion and the final task verdict separately.
+
+[Browse all sections and appendices](https://modaxiansheng.github.io/AirDive/#paper-guide) · [Technical report](https://modaxiansheng.github.io/AirDive/paper/AirDive-TR.pdf) · [Evidence](https://modaxiansheng.github.io/AirDive/paper/AirDive-evidence.zip)
+
+| Where to start | What to look for |
+| --- | --- |
+| [Main text](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.1) | [Controller](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.3), [motion timing](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.4), [RoboDojo experiments](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.5) and [target recovery](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.7) |
+| [Appendices A–F](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.A) | Timing protocol, camera checks, development inputs, reproduction and repairs |
+| [Appendices G–L](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.G) | Wrist pose, decisions, execution conditions, deadlines and progress |
+| [Appendices M–P](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.M) | Visual evidence, isolated edits, action matching and release |
+| [Appendix Q](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.Q) | The original 24 runs and the direction check after a blocked approach |
+| [Appendix R](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.R) | A separate 12-run follow-up on packing and mug hanging |
+| [Appendix S](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.S) | Action criteria across controllers and limits on attributing outcomes to a mechanism |
+
+The [four-page summary](https://github.com/modaxiansheng/AirDive/blob/171202d10383ad1a0b21bcd45999bbae59728682/docs/paper/AirDive.pdf) is an archived draft.
+
 ## When can the robot recover a missing target?
 
-[Explore 12 paired layouts](https://modaxiansheng.github.io/AirDive/#vision) · [Preprint](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf) · [Technical report](https://modaxiansheng.github.io/AirDive/paper/AirDive-TR.pdf) · [Evidence](https://modaxiansheng.github.io/AirDive/paper/AirDive-evidence.zip)
+[Explore 12 paired layouts](https://modaxiansheng.github.io/AirDive/#vision) with recorded simulator images and measured hand trajectories.
 
 AirDive checks what the camera supports before choosing the next robot action. In two familiar LIBERO-Plus tasks the recovery branch looks for one missing object outside a detected basket. It checks the geometry of a butter packet or the side and lid of a sauce can. The controller can then dispatch a grasp without updating the frozen model.
 
@@ -26,7 +47,7 @@ In all six recoveries the first 15 commands, step-15 RGB-D image and calibration
 
 **Could one fixed point reproduce the approach commands?** The three butter recoveries shared the same planar target, which also matched an earlier estimate. The two most distant tomato sauce targets were 85.152 mm apart. By the triangle inequality, any fixed point on the table must lie at least **42.576 mm** from one of them. Their midpoint attains this bound across all three can targets. This comparison concerns recorded commands alone. It cannot establish grasp accuracy or predict whether a fixed grasp would succeed.
 
-The four-page preprint includes three figures and two tables. The project page pairs recorded simulator images with measured hand trajectories. The preprint and technical report come with [preprint sources](https://modaxiansheng.github.io/AirDive/paper/AirDive-sources.zip), [report sources](https://modaxiansheng.github.io/AirDive/paper/AirDive-TR-sources.zip) and [code and data](https://modaxiansheng.github.io/AirDive/paper/AirDive-study.zip). The [archived source](reproduction/AirDive_ICML2027.tex) and checks below preserve an earlier response study. The historical 280-start Plus benchmark uses different controllers and layouts. Its scores stay separate from this 12-pair comparison.
+The paper and technical report come with [paper sources](https://modaxiansheng.github.io/AirDive/paper/AirDive-sources.zip), [report sources](https://modaxiansheng.github.io/AirDive/paper/AirDive-TR-sources.zip) and [code and data](https://modaxiansheng.github.io/AirDive/paper/AirDive-study.zip). The [archived source](reproduction/AirDive_ICML2027.tex) and checks below preserve an earlier response study. The historical 280-start Plus benchmark uses different controllers and layouts. Its scores stay separate from this 12-pair comparison.
 
 ## When can the controller decide before the ranker replies?
 
@@ -48,7 +69,7 @@ A tried the descent, met another block and closed without a hold. B checked the 
 
 When an unreached approach reports a block or an inverse kinematics error, B checks the displacement from the returned hand position to the next target. It exits the lid routine if forward travel is nonpositive or sideways travel exceeds forward travel. All four B runs logged this exit. The same geometric test would reject all four A approaches offline.
 
-### Six familiar RoboDojo inputs
+### Original 24 runs on six familiar RoboDojo inputs
 
 The original 24 runs used four fresh resets per input in alternating ABBA and BAAB orders. A ran the original program. B changed one behavior specific to the task. These counts exclude the separate 12-run follow-up. All 24 showed measured feedback within five seconds (P95 2.090 s).
 
@@ -62,7 +83,7 @@ The original 24 runs used four fresh resets per input in alternating ABBA and BA
 
 **Zero of six blocks passed the strict reset check.** Each had four different head-camera RGB digests and nine matching reset fields. The counts are descriptive. They cannot identify a causal effect. The first 16 runs have original receipts. Only audit records were available for the last eight.
 
-### What does a blocked move mean in packing?
+### What does a blocked move mean in the original packing runs?
 
 On the standard packing layout each version scored 25 and 50 once apiece. The first six state-changing requests matched. The seventh, a hover over the shoe, already differed before the edited retreat.
 
@@ -73,6 +94,18 @@ On the randomized packing layout, 27 moves with the gripper commanded closed had
 The controller’s initial RGB images differed at 15.60% of pixels between the two A runs and 17.33% between the two B runs. The reset records contain only image digests. These percentages compare the later controller frames across runs.
 
 The six Plus gains above followed matching images and commands. The timing and RoboDojo studies tested different changes. We report them separately and did not evaluate a combined controller.
+
+### A separate 12-run development follow-up
+
+We revisited both packing layouts and added one randomized mug-hanging input. All 12 runs moved within five seconds (P95 3.981 s). One finished successfully. Letters label programs within each task in this follow-up. Each digit gives the corresponding native verdict in execution order (1 = success).
+
+| Input | Order | Verdicts | First motion (ms) |
+| --- | :---: | :---: | ---: |
+| Standard packing | CBWR | 0100 | 1928–1974 |
+| Randomized packing | RWBC | 0000 | 1909–2313 |
+| Randomized mug hanging | ABBA | 0000 | 3870–4041 |
+
+On standard packing, B, W and R reached a retreat target. Only B completed the task. All four mug trials scored 15 points and failed. Each group had four different reset RGB digests and four different controller RGB digests. The other nine reset fields matched. No group qualified for a strict comparison. Reused layouts and different tasks preclude pooling these counts with the original 24 or ranking the programs.
 
 ### What can the program know before a result arrives?
 
@@ -122,7 +155,7 @@ python3 -IBS examples/first_motion.py
 python3 -IBS scripts/paired_deadlines.py
 ```
 
-The first command verifies the manuscript snapshot and prints Table 1. The second counts changes on the same starts. The third runs a **synthetic** two-coordinate example. Its first target change occurs at 0.31 s. The wrong coordinate moves in step 2, so only step 3 registers a response, at 0.60 s. The fourth reproduces the threshold sweep and both LIBERO endpoints.
+The first command verifies the archived response study and prints its Table 1. The second counts changes on the same starts. The third runs a **synthetic** two-coordinate example. Its first target change occurs at 0.31 s. The wrong coordinate moves in step 2, so only step 3 registers a response, at 0.60 s. The fourth reproduces the threshold sweep and both LIBERO endpoints.
 
 To browse locally, open [docs/index.html](docs/index.html) in a browser, or serve the project directory and visit [localhost](http://127.0.0.1:8060/docs/).
 
@@ -130,7 +163,7 @@ To browse locally, open [docs/index.html](docs/index.html) in a browser, or serv
 python3 -m http.server 8060 --bind 127.0.0.1
 ```
 
-The [reproduction guide](reproduction/README.md) maps paper claims to files and checks. The extracts support recalculating reported numbers. Running the robot again also requires the simulator, assets, programs, model weights and execution environment.
+The [reproduction guide](reproduction/README.md) maps the archived response study to files and checks. The extracts support recalculating reported numbers. Running the robot again also requires the simulator, assets, programs, model weights and execution environment.
 
 ## Read the results
 
