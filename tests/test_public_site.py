@@ -1324,3 +1324,26 @@ def test_retry_reserve_and_archived_disagreements():
     assert saved == list(map(sorted, remaining))
     assert len(saved[1]) == 29 and min(saved[1]) >= 120
     assert saved[0] == [112,112,113,113,114,114,114,114,114,141,158]
+
+def test_natural_lift_policy_comparison():
+    import json
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr:
+        layout = _rows(tr, 'replay/layouts.csv')
+        trials = _rows(tr, 'replay/trials.csv')
+        pairs = _rows(tr, 'replay/pairs.csv')
+    assert (len(layout), len(trials), len(pairs)) == (83, 376, 690)
+    arms = {(r['layout'],r['arm']): r for r in trials}
+    cases = []
+    for row in layout:
+        if row['group'] != 'diff':
+            continue
+        runs = [arms[row['layout'],a] for a in ('original','proprio','sham','visual')]
+        assert runs[0]['command_class'] == runs[3]['command_class']
+        assert runs[1]['command_class'] == runs[2]['command_class']
+        assert int(runs[3]['additional_images']) == 2
+        cases.append([int(row['task'])] + [int(rec['native']) for rec in runs])
+    html = (DOCS/'index.html').read_text(encoding='utf8')
+    page = json.loads(html.split('data-lifts="',1)[1].split('"',1)[0])
+    assert sorted(page) == sorted(cases)
+    assert list(map(sum,zip(*page)))[1:] == [29,9,9,29]
+    assert [sum(r[4]-r[2] for r in page if r[0]==k) for k in (4,5,8,10)] == [3,2,4,11]

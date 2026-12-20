@@ -97,7 +97,22 @@ On the earlier eight shallow layouts, updating the center blocked one successful
 
 On 735 archived lifts, two alarms disagree 40 times. A rule based on absolute finger opening stays silent while a rule based on its change fires. Eleven of the 40 episodes fail. **Nine of those failures have only 112–114 steps left.** With a 120-step reserve, 31 episodes meet the time requirement and 29 of those already succeed.
 
-A controller that changes only eligible disagreements can therefore recover at most two of these failures. Both occur under Object perturbations, on Spatial tasks 5 and 8. The archive does not tell us whether either object slipped. [Vary the reserve](https://modaxiansheng.github.io/AirDive/#retryBudget) to see which failures remain eligible. Run the report's reserve/check.py to recompute the counts from lift/lift.csv.
+A controller that changes only eligible disagreements can therefore recover at most two of these failures. Both occur under Object perturbations, on Spatial tasks 5 and 8. In the reproduced runs the robot picked up the wrong bowl in both cases. [Vary the reserve](https://modaxiansheng.github.io/AirDive/#retryBudget) to see which failures remain eligible. Run the report's reserve/check.py to recompute the counts from lift/lift.csv.
+
+### Did another look rescue a placement?
+
+Across the [40 alarm disagreements](https://modaxiansheng.github.io/AirDive/#naturalLifts), requiring visual confirmation preserved 20 successes relative to retrying directly. **Continuing without a retry gave the same 29 successes as confirmation and used 80 fewer images.** The time control waited for the duration of visual review on the same start before retrying without images.
+
+| Policy on the same 40 starts | Native | Continuous | Final | Extra images |
+|---|---:|---:|---:|---:|
+| Continue | 29 | 24 | 29 | 0 |
+| Direct retry | 9 | 5 | 10 | 0 |
+| Time control | 9 | 5 | 10 | 0 |
+| Confirm with two views | 29 | 24 | 29 | 80 |
+
+Eleven of the twenty differences come from Spatial task 10. Giving the four tasks equal weight yields a 47.36 percentage point advantage over direct retry and zero over continuation. The four policies also agree on 31 matched controls (30 native successes). In the 40 disagreements, eight failures lifted neither bowl and three lifted a distractor. With a 112-step reserve and a low-opening alarm, five direct retries and three visually confirmed retries began across the eight empty lifts. None reached a second closure.
+
+On twelve new layouts of familiar tasks, five policies issued the same commands and solved 11/12. These diagnostics earn no benchmark credit. The 32-step withdrawal check cannot change native scores. The [report source](docs/paper/AirDive-TR-sources.zip) includes the tables and replay/check.py for 376 executions and 690 comparisons on 83 layouts. The historical reference combines Original phase readings and a same-start Joint trace. Only the latter recorded individual commands.
 
 ### Stopping an empty transfer
 

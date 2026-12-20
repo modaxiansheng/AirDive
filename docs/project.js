@@ -543,3 +543,32 @@
   get('reserveControls').hidden = false;
   renderReserve();
 })();
+
+// Compare the same layouts under each retry policy.
+(() => {
+  const get = id => document.getElementById(id);
+  const study = get('naturalLifts');
+  if (!study) return;
+  const records = JSON.parse(study.dataset.lifts);
+  const choice = get('naturalTask');
+  const rows = Array.from(get('naturalGrid').children);
+  function drawLifts() {
+    const task = Number(choice.value);
+    const subset = records.filter(r => !task || r[0] === task);
+    const totals = rows.map((row,i) => {
+      const count = subset.reduce((n,r) => n + r[i+1],0);
+      row.children[2].textContent = count + '/' + subset.length;
+      row.children[1].replaceChildren(...subset.map(r => {
+        const cell = document.createElement('i');
+        cell.className = r[i+1] ? 'kept' : r[1] ? 'lost' : 'miss';
+        return cell;
+      }));
+      return count;
+    });
+    get('naturalAnswer').textContent = 'Confirmation preserves ' + (totals[3]-totals[1]) +
+      ' successes over direct retry and adds ' + (totals[3]-totals[0]) + ' over continuation.';
+  }
+  choice.addEventListener('change',drawLifts);
+  get('naturalControls').hidden = false;
+  drawLifts();
+})();
