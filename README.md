@@ -41,7 +41,7 @@ In a [separate LIBERO Goal timing study](results/first-action-abba.csv), we sele
 
 [Explore the timing records](https://modaxiansheng.github.io/AirDive/dispatch.html) or [check the counts](scripts/verify_action_abba.py). Progress means the hand moved at least 1 mm closer to an active waypoint, timed from policy entry. Matching targets were observed after the runs. They cannot guarantee the same choice on a new input.
 
-**Does a fixed reset identify the effect of a change?** In a separate RoboDojo packing diagnostic, four runs shared the task, seed and layout. Nine of ten reset fields matched, but head-camera RGB differed. Each version scored 25 once and 50 once. All four runs failed. The first six state-changing requests matched. The seventh, a hover over the shoe, already differed before the edited retreat. These trials cannot isolate the effect of that edit.
+**Does a fixed reset identify the effect of a change?** We tested two familiar RoboDojo packing layouts, using ABBA on the standard one and BAAB on the randomized one. All eight runs moved within five seconds and failed. Within each layout the head camera produced four distinct RGB digests at reset. The other reset fields matched. On the first layout each version scored 25 and 50 once apiece. The first six state-changing requests matched. The seventh, a hover over the shoe, already differed before the edited retreat. The second layout has no comparable request analysis here. Neither block can isolate the effect of that edit.
 
 The six Plus gains above followed matching images and commands. The timing and packing studies tested different changes. We report them separately and did not evaluate a combined controller.
 

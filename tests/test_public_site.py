@@ -113,3 +113,10 @@ def test_current_evidence_matches_both_drafts():
         assert [int(r["success"]) for r in attempts] == [0] * 4
         requests = [r for r in rows("packing/agreement.csv") if r["event"] == "request"]
         assert [len({r["p" + str(i)] for i in range(1, 5)}) for r in requests] == [1] * 6 + [4]
+        packing = rows("packing/blocks.csv")
+        assert len(packing) == 8
+        for layout, order in (("standard", "ABBA"), ("randomized", "BAAB")):
+            group = [r for r in packing if r["layout"] == layout]
+            assert "".join(r["arm"] for r in group) == order
+            assert len({r["rgb_code"] for r in group}) == 4
+            assert all(0 < int(r["motion_us"]) < 5_000_000 and r["native"] == "0" for r in group)
