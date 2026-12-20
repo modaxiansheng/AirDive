@@ -564,9 +564,74 @@ def test_full_rosters():
         tables = {k: _rows(tr, "rosters/" + k + ".csv") for k in ("base", "pro", "plus")}
         _check_roster_tables(tables, icml.read("AirDive_ICML2027.tex").decode(),
                              tr.read("benchmark.tex").decode())
-        for archive in (tr, icml):
+        # The report gives PRO counts and the paper gives the rate.
+        # Check the numerator in both packages, then each printed form.
+        assert len(tables["pro"]) == 8000
+        assert sum(int(row["joint"]) for row in tables["pro"]) == 6483
+        for archive, pro_result in ((tr, "6483"), (icml, "81.04")):
             text = " ".join(archive.read(n).decode() for n in archive.namelist() if n.endswith(".tex"))
             compact = re.sub(r"[,~\s]|\\,", "", text)
-            for number in ("1905", "6483", "227", "164", "3.10", "5.01"):
+            for number in ("1905", pro_result, "227", "164", "3.10", "5.01"):
                 assert number in compact, number
     _roster_crosscheck(tables)
+
+
+def test_published_reference_comparisons():
+    """Compute the six condition means from component rates, never rounded column means."""
+    from itertools import product
+    records = DOCS.parent / "results"
+    with (records / "checkpoint/pro-joint.csv").open(encoding="utf8") as f:
+        pro = list(csv.DictReader(f))
+    with (records / "base-paired.csv").open(encoding="utf8") as f:
+        base = list(csv.DictReader(f))
+
+    # Each column pairs Position with Task within a suite. Long and the other
+    # perturbations occur only in the 8,000-start comparison.
+    counts = []
+    for suite in ("libero_object", "libero_goal", "libero_spatial"):
+        for axis in ("swap", "task"):
+            group = [r for r in pro if r["family"] == suite and r["axis"] == axis]
+            assert len(group) == 500
+            assert {(int(r["task"]), int(r["episode"])) for r in group} == set(product(range(10), range(50)))
+            counts.append(sum(int(r["success"]) for r in group))
+    assert counts == [436, 489, 358, 393, 424, 483]
+    rates = {
+        "K9D-v2": [100, 100, 98.8, 93, 96.6, 97],  # Table 3, no Env
+        "RoboFoundry": [96, 98, 88, 86, 92, 91.5],  # Table 4, no privileged poses
+        "AirDive Joint": [n / 5 for n in counts],
+        "EVA · Opus 5.5": [91.6, 98.2, 71.4, 80, 72.6, 85.4],  # Table II
+        "EVA · Qwen3.5-4B": [70.4, 71.4, 32.4, 33.4, 54.4, 65.2],
+    }
+    opus = [round(x * 5) for x in rates["EVA · Opus 5.5"]]
+    assert [sum(counts[i:i+2]) - sum(opus[i:i+2]) for i in (0, 2, 4)] == [-24, -6, 117]
+    assert sum(counts) - sum(opus) == 87
+    assert all(a > b for a, b in zip(rates["AirDive Joint"], rates["EVA · Qwen3.5-4B"]))
+
+    # EmboDive scaled80 uses the first two states per task. Its full160 uses
+    # one state for each task and perturbation. These are index matches only.
+    base_subset = [r for r in base if int(r["episode"]) < 2]
+    pro_subset = [r for r in pro if int(r["episode"]) == 0]
+    assert (sum(int(r["joint_success"]) for r in base_subset), len(base_subset)) == (73, 80)
+    assert (sum(int(r["success"]) for r in pro_subset), len(pro_subset)) == (127, 160)
+    assert sum(int(r["success"]) for r in pro) - 170 == 7511 - 1198 == 6313
+
+    home = (DOCS / "index.html").read_text(encoding="utf8")
+    assert home.index('id="external"') < home.index('id="benchmarks"')
+    chart = home.split('class="externalChart"', 1)[1].split("</figure>", 1)[0]
+    table = home.split('id="externalCells"', 1)[1].split("</table>", 1)[0]
+    readme = (DOCS.parent / "README.md").read_text(encoding="utf8")
+    for method, values in rates.items():
+        mean = f"{sum(values) / len(values):.2f}%"
+        item, = [li for li in chart.split("<li") if method in li]
+        assert f'--rate:{mean}"' in item and f"<b>{mean}</b>" in item
+        row = table.split(">" + method + "</th>", 1)[1].split("</tr>", 1)[0]
+        pairs = [f"{a:g} / {b:g}" for a, b in zip(values[::2], values[1::2])]
+        assert re.findall(r"<td>([^<]+)</td>", row) == pairs
+        line, = [line for line in readme.splitlines() if line.startswith("|") and method in line and mean in line]
+        assert all(pair in line for pair in pairs)
+    for doc in (home.split('id="external"', 1)[1].split("</section>", 1)[0], readme):
+        for value in ("2612.09399v1", "2609.32862", "2612.08663v1", "2610.12099v1",
+                      "f96f2e5fd1b59612189674348385152980548333", "89.75%", "99.8%",
+                      "73/80", "58/80", "127/160", "108/160", "116/160", "6,483", "7,511",
+                      "170", "1,198", "FoundationStereo", "+2.90 pp", "+31.57 pp", "2,583", "2,496"):
+            assert value in doc, value

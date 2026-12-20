@@ -13,6 +13,27 @@
 
 **AirDive Joint reaches 95.25% on LIBERO Base and 81.04% on LIBERO-PRO.** We use the same controller on both suites. It combines a frozen skill ranker with RGB-D checks that guide approaches, verify targets and recover from failed attempts. No model weights were updated.
 
+## How does AirDive compare with other systems?
+
+On **LIBERO Base**, Joint reaches 95.25% across 2,000 starts. [EVA, §IV-A](https://arxiv.org/html/2612.09399v1) reports 89.75% without training on LIBERO demonstrations. AirDive’s largest margin is on Goal (95.0% vs. 83.8%). [Unitas, Table 1](https://arxiv.org/html/2610.12099v1) reports 99.8% after training on standard LIBERO demonstrations.
+
+On **LIBERO-PRO**, six conditions cover 30 tasks under position and task changes, with 50 starts per task and change. The table shows **position / task success (%)** and the equal-weight mean of all six published rates. We used existing AirDive records and published results for other systems. We did not rerun them.
+
+| System | Object | Goal | Spatial | Mean |
+| --- | ---: | ---: | ---: | ---: |
+| [K9D-v2, Table 3](https://arxiv.org/html/2612.08663v1) | 100 / 100 | 98.8 / 93 | 96.6 / 97 | 97.57% |
+| [RoboFoundry, Table 4](https://arxiv.org/html/2609.32862) | 96 / 98 | 88 / 86 | 92 / 91.5 | 91.92% |
+| **[AirDive Joint](results/checkpoint/pro-joint.csv)** | **87.2 / 97.8** | **71.6 / 78.6** | **84.8 / 96.6** | **86.10%** |
+| [EVA · Opus 5.5, Table II](https://arxiv.org/html/2612.09399v1) | 91.6 / 98.2 | 71.4 / 80 | 72.6 / 85.4 | 83.20% |
+| [EVA · Qwen3.5-4B, Table II](https://arxiv.org/html/2612.09399v1) | 70.4 / 71.4 | 32.4 / 33.4 | 54.4 / 65.2 | 54.53% |
+
+**Spatial tasks explain the +2.90 pp difference from EVA with Opus 5.5** (2,583 vs. 2,496 successes in 3,000 starts). Joint solves 907/1,000 Spatial starts against EVA’s reported 790, offsetting deficits of 24 on Object and six on Goal. Joint exceeds EVA with Qwen3.5-4B in all six conditions (+31.57 pp overall). AirDive uses this model for skill ranking with simulator depth. EVA uses it for pose planning with FoundationStereo depth. RoboFoundry evolves its programs from the first scored rollout. K9D-v2 computes plans offline. These system differences prevent attributing the gaps to a single mechanism.
+
+- **Four PRO perturbations.** Across all 8,000 shared task and start indices, Joint solves 6,483 and [K9D-v2](https://github.com/Aarav-111/Humanoid-Operating-System/tree/main/Benchmarks/LIBERO-PRO/K9D-v2) solves 7,511. Only Joint succeeds on 170 indices and only K9D-v2 on 1,198. The same index does not guarantee identical observations.
+- **[EmboDive 27B](https://github.com/yanglei18/EmboDive)** [reports](https://github.com/yanglei18/EmboDive/blob/f96f2e5fd1b59612189674348385152980548333/embodive/benchmarks/catalog.json) 58/80 on Base (scaled80) and 108/160 on PRO (full160). AirDive solves 73/80 and 127/160 on tasks matched by instruction and initial-state index. Base uses states 0 and 1 per task. PRO uses state 0 per task and perturbation. Settled-state hashes agree on 58/80 and 116/160 inputs respectively. These runs lack a common timing protocol.
+
+## What changed within AirDive?
+
 | Native task success | Original | AirDive Joint | Change | Gained | Lost |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | [Base](docs/base-comparison.md) · 2,000 starts | 1,843 (92.15%) | **1,905 (95.25%)** | **+3.10 pp** | 65 | 3 |
