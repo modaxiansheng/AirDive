@@ -161,6 +161,29 @@
 <p>Both policies have 155 steps left on the one start where success changes. The same hand clears the original estimate by <strong>100.043 mm</strong> and the revised estimate by <strong>99.884 mm</strong>. The update prevents a retry that succeeded with the original center.</p>
 <p class="note">Direct invoked four retries. The two-view policy invoked five. The comparison changes both visual confirmation and the target estimate. All unshifted controls succeeded. Repeating these eight starts with 300 steps produced the same verdicts.</p>
 </div>
+<div id="withdrawal">
+<div class="tag">Eight new layouts &nbsp; / &nbsp; 45 mm upward offset</div>
+<h3>Did the placement last when the gripper opened?</h3>
+<p>All four policies saw the same images. We changed whether vision could veto the retry and which center guided clearance and descent. All solved the same four layouts. On one, the task check briefly turned false.</p>
+<div class="releaseTrace" role="img" aria-label="Layout 3. In both original-center policies only step three of opening failed. Both updated-center policies passed all 32 steps.">
+<div class="traceTimes"><span>Layout 3</span><span>1</span><span>8</span><span>16</span><span>24</span><span>32</span></div>
+<div><span>Original center</span><i class="gapStep" data-predicate="11011111111111111111111111111111"></i></div>
+<div><span>Updated center</span><i data-predicate="11111111111111111111111111111111"></i></div>
+</div>
+<p class="note">Each square is one step after native scoring. At step 3, both original-center policies lose the task predicate. It returns at step 4. Continuous success is 3/8 versus 4/8. Final success is 4/8 for all four policies.</p>
+<details class="studyFold"><summary>What changed on the earlier layouts?</summary><p>The original eight shallow grasps were replayed separately. Changing the center blocked one recovery at the clearance cutoff under either confirmation rule. On the single historical radial miss, allowing nine steps to reopen made a direct retry possible. Both cameras still failed the 15 mm check. Relaxing it to 32 mm allowed recovery. On eight further layouts even a 24 mm radial shift triggered no alarm.</p></details>
+</div>
+<div id="retryBudget">
+<div class="tag">Recorded lifts &nbsp; / &nbsp; 735 episodes without forced opening</div>
+<h3>Was there time to recover?</h3>
+<p>Two alarms disagree on 40 lifts. One checks opening above 0.18 and the other checks an absolute change above 0.09. Eleven of those episodes fail. Nine have only 112–114 steps left at lift. A retry requires 120.</p>
+<div id="reserveStrip" role="img" aria-label="29 successes meet the time requirement, 2 failures meet it and 9 failures do not."></div>
+<div class="reserveLegend"><span>Already solved</span><span>Failed with time</span><span>Too late</span></div>
+<div class="anchorTest" id="reserveControls" hidden><label for="reserveLimit">Steps required for a retry</label><output for="reserveLimit" id="reserveValue">120</output>
+<input type="range" min="110" max="120" step="1" value="120" id="reserveLimit" data-remaining="[[112,112,113,113,114,114,114,114,114,141,158],[127,133,138,142,142,144,146,147,148,149,152,152,152,153,154,154,154,154,154,154,154,154,155,155,156,156,156,156,157]]">
+<p id="reserveAnswer" role="status">31 meet the time requirement. At most 2 failures could be recovered.</p><button type="button" id="reserveReset">Reset to 120</button></div>
+<p class="note">Each square is one episode. We only allow changes when the alarms disagree and enough steps remain. The shallow-grasp experiment also uses a low-opening alarm, which is separate from this comparison. Lowering the reserve changes eligibility. The archive cannot tell us whether a retry would succeed.</p>
+</div>
 <div id="faultComparison">
 <div class="tag">Controlled gripper faults &nbsp; / &nbsp; Development only</div>
 <h3>Can the robot stop an empty transfer?</h3>

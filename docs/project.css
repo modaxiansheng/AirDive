@@ -643,3 +643,18 @@ h1{font-size:clamp(78px,8.3vw,122px);font-weight:760;line-height:1.05;letter-spa
 .retryChart>div:nth-child(2){--wins:50%;--ink:#0b756a}
 .retryChart>div:nth-child(3){--wins:37.5%;--ink:#25609c}
 @media(max-width:480px){.retryChart>div{grid-template-columns:minmax(100px,1fr) 1fr 30px;gap:6px;font-size:13px}}
+
+#withdrawal{border-top:1px solid var(--rule);margin-top:32px;padding-top:24px}
+.releaseTrace{margin:20px 0 12px;font-size:15px;font-variant-numeric:tabular-nums}
+.releaseTrace>div{display:grid;grid-template-columns:9em minmax(0,1fr);align-items:center;gap:10px;margin:8px 0}
+.releaseTrace i{height:22px;background:#08746b;mask:repeating-linear-gradient(90deg,#000 0,#000 calc(3.125% - 2px),transparent calc(3.125% - 2px),transparent 3.125%)}
+.releaseTrace .gapStep{background:linear-gradient(90deg,#08746b 6.25%,#bf5028 6.25% 9.375%,#08746b 9.375%)}
+.releaseTrace .traceTimes{grid-template-columns:9em 1fr 1fr 1fr 1fr auto;color:var(--muted)}
+@media(max-width:540px){.releaseTrace{font-size:12px}.releaseTrace>div{gap:4px;grid-template-columns:8em minmax(0,1fr)}.releaseTrace .traceTimes{grid-template-columns:8em 1fr 1fr 1fr 1fr auto}}
+
+#retryBudget{margin-top:32px;padding-top:24px;border-top:1px solid var(--rule)}
+#reserveStrip{margin:20px 0 12px;height:24px;background:linear-gradient(90deg,#08746b 72.5%,#b54820 72.5% var(--edge,77.5%),#a6b2c1 var(--edge,77.5%));mask:repeating-linear-gradient(90deg,#000 0,#000 calc(2.5% - 2px),transparent calc(2.5% - 2px),transparent 2.5%)}
+.reserveLegend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.reserveLegend span:before{content:"";display:inline-block;background:#08746b;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.reserveLegend span:nth-child(2):before{background:#b54820}
+.reserveLegend span:nth-child(3):before{background:#a6b2c1}

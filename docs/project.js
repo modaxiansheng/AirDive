@@ -517,3 +517,29 @@
   document.getElementById('faultControls').hidden = false;
   draw();
 })();
+
+// Recorded remaining steps for the two groups of disagreements.
+(() => {
+  const get = id => document.getElementById(id);
+  const limit = get('reserveLimit');
+  if (!limit) return;
+  const [losses, wins] = JSON.parse(limit.dataset.remaining);
+  const strip = get('reserveStrip');
+  function renderReserve() {
+    const b = Number(limit.value);
+    const count = steps => steps.filter(n => n >= b).length;
+    const solved = count(wins);
+    const failed = count(losses);
+    const total = solved + failed;
+    const tooLate = wins.length + losses.length - total;
+    strip.style.setProperty('--edge', (100 * total / (wins.length + losses.length)) + '%');
+    strip.setAttribute('aria-label', solved + ' successes meet the time requirement, ' +
+      failed + ' failures meet it and ' + tooLate + ' failures do not.');
+    get('reserveValue').textContent = String(b);
+    get('reserveAnswer').textContent = total + ' meet the time requirement. At most ' + failed + ' failures could be recovered.';
+  }
+  limit.addEventListener('input', renderReserve);
+  get('reserveReset').addEventListener('click', () => { limit.value = '120'; renderReserve(); });
+  get('reserveControls').hidden = false;
+  renderReserve();
+})();

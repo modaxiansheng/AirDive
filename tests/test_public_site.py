@@ -1272,3 +1272,55 @@ def test_review_costs_and_gripper_interventions():
                 assert len(group)==8 and sum(int(r['success']) for r in group)==(8 if case=='clean' else n)
     for key in ('100.043','99.884','18.872'):
         assert all(key in path.read_text(encoding='utf8') for path in (DOCS/'index.html', DOCS.parent/'README.md'))
+
+
+def test_postscore_withdrawal():
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr:
+        trials = _rows(tr, 'crossed/trials.csv')
+        records = _rows(tr, 'crossed/withdrawal.csv')
+        replay = _rows(tr, 'relocate/trials.csv')
+    assert len(trials) == len(records) == 132 and len(replay) == 180
+    def key(row):
+        return tuple(row[k] for k in ('sample', 'layout', 'condition', 'arm'))
+    by_key = {key(row): row for row in records}
+    assert len(by_key) == len(trials) and set(by_key) == set(map(key, trials))
+    page = (DOCS / 'index.html').read_text(encoding='utf8')
+    interrupted = []
+    for row in trials:
+        trace = by_key[key(row)]['predicate_01_32']
+        assert len(trace) == 32 and trace[-1] == row['success']
+        if row['success'] == '1' and '0' in trace:
+            assert trace.count('0') == 1
+            interrupted.append(row['layout'])
+        if key(row)[:3] == ('new', '3', 'shallow'):
+            assert trace == ('110' + '1'*29 if row['arm'].startswith('old') else '1'*32)
+            assert f'data-predicate="{trace}"' in page
+    assert len(interrupted) == 11 and len(set(interrupted)) == 5
+    for center in ('old', 'new'):
+        for rule in ('free', 'confirm'):
+            group = [row for row in trials if row['sample'] == 'new' and
+                     row['condition'] == 'shallow' and row['arm'] == center+'_'+rule]
+            assert len(group) == 8 and sum(int(row['success']) for row in group) == 4
+            assert sum(int(row['stable']) for row in group) == (3 if center == 'old' else 4)
+            assert sum(int(row['retry']) for row in group) == (6 if rule == 'free' else 5)
+
+
+def test_retry_reserve_and_archived_disagreements():
+    from decimal import Decimal
+    import json
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr:
+        rows = _rows(tr, 'lift/lift.csv')
+        assert 'reserve/check.py' in tr.namelist()
+    remaining = [[], []]
+    for row in rows:
+        if not row['lift_q']:
+            continue
+        q = Decimal(row['lift_q'])
+        diff = abs(q - Decimal(row['grasp_q']))
+        if (q > Decimal('0.18')) != (diff > Decimal('0.09')):
+            remaining[int(row['success'])].append(220-int(row['lift_end']))
+    html = (DOCS/'index.html').read_text(encoding='utf8')
+    saved = json.loads(html.split('data-remaining="', 1)[1].split('"', 1)[0])
+    assert saved == list(map(sorted, remaining))
+    assert len(saved[1]) == 29 and min(saved[1]) >= 120
+    assert saved[0] == [112,112,113,113,114,114,114,114,114,141,158]

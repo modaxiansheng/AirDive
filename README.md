@@ -78,6 +78,27 @@ Changing the clearance threshold by 0.5 mm in either direction removes all three
 
 [Try changing the position tolerance](https://modaxiansheng.github.io/AirDive/#anchorCheck). The display evaluates one inequality on a recorded example. It predicts no new outcome.
 
+### Does the placement survive withdrawal?
+
+On eight new layouts we crossed the center used for clearance and descent with a requirement that vision confirm the miss. All four policies processed identical views at the decision. We froze native scores, then opened the gripper, lifted the hand and held it clear for a separate 32-step check.
+
+| New shallow grasps | Native | Continuous | Final |
+|---|---:|---:|---:|
+| Original center | 4/8 | 3/8 | 4/8 |
+| Original center with confirmation | 4/8 | 3/8 | 4/8 |
+| Updated center | 4/8 | 4/8 | 4/8 |
+| Updated center with confirmation | 4/8 | 4/8 | 4/8 |
+
+The [step-by-step record](https://modaxiansheng.github.io/AirDive/#withdrawal) shows the only difference. On layout 3 both original-center policies briefly lost the task predicate at step 3 and regained it at step 4. Requiring confirmation removed one failed retry with either center. No native outcome changed.
+
+On the earlier eight shallow layouts, updating the center blocked one successful retry under both confirmation rules. On the selected radial miss, the gripper reached 0.80 opening on step nine. A direct retry then succeeded at step 182. Widening the visual tolerance from 15 to 32 mm permitted recovery at step 187. None of eight further layouts triggered review under a 24 mm radial shift. These are development diagnostics. The [report source](docs/paper/AirDive-TR-sources.zip) includes the paired tables and checks in `crossed/` and `relocate/`.
+
+### Was there time to recover?
+
+On 735 archived lifts, two alarms disagree 40 times. A rule based on absolute finger opening stays silent while a rule based on its change fires. Eleven of the 40 episodes fail. **Nine of those failures have only 112–114 steps left.** With a 120-step reserve, 31 episodes meet the time requirement and 29 of those already succeed.
+
+A controller that changes only eligible disagreements can therefore recover at most two of these failures. Both occur under Object perturbations, on Spatial tasks 5 and 8. The archive does not tell us whether either object slipped. [Vary the reserve](https://modaxiansheng.github.io/AirDive/#retryBudget) to see which failures remain eligible. Run the report's reserve/check.py to recompute the counts from lift/lift.csv.
+
 ### Stopping an empty transfer
 
 We compared five schedules on eight layouts, each with a normal trial and a forced opening during lift or transport. All eight failed the original region or drift screen. These are diagnostics. A supplementary contact and drift screen retained seven.
