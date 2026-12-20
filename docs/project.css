@@ -705,3 +705,34 @@ h1{font-size:clamp(78px,8.3vw,122px);font-weight:760;line-height:1.05;letter-spa
  #choiceKey:not([hidden]){gap:4px 10px}
  #choicePanel p{font-size:14px}
 }
+
+/* Compare two measures at a time, keeping counts visible without color. */
+#refitControls{justify-content:space-between}
+#refitControls [role=group]{display:flex;gap:5px;flex-wrap:wrap}
+#refitControls button{font-size:14px;font-weight:600;border-radius:7px;padding:9px 12px;background:var(--mist)}
+#refitControls button:hover{background:#e4effc}
+#refitControls button[aria-pressed=true]{background:#144d83;color:white}
+#refitControls label{display:flex;align-items:center;gap:8px;max-width:100%}
+#refitMetric{min-width:0}
+#refitPanel{background:var(--mist);border-radius:12px;padding:16px 22px;font-variant-numeric:tabular-nums}
+#refitTable{width:100%;table-layout:fixed;text-align:left;font-size:15px;border-spacing:0;line-height:1.25}
+#refitTable thead{color:var(--muted);font-size:14px}
+#refitTable th{padding:8px 0}
+#refitTable th:first-child{width:10em}
+#refitTable :is(td,th):not(:first-child){text-align:right;padding-left:16px}
+#refitTable td{--bar:#405b7b}
+#refitTable td:last-child{--bar:#08746b}
+#refitTable td:before{content:"";float:left;width:calc(100% - 5em);height:12px;border-radius:3px;margin-top:3px;background:linear-gradient(to right,var(--bar) var(--fill),#dbe4ef var(--fill))}
+#refitScale{font-size:14px;color:var(--muted);margin:10px 0}
+#refitAnswer{border-top:1px solid #cedceb;padding-top:12px;font-weight:550;margin:0;font-size:15px}
+@media(max-width:690px){
+ #refitPanel{padding:10px 12px}
+ #refitTable,#refitTable thead,#refitScale{font-size:13px}
+ #refitTable th:first-child{width:6.2em}
+ #refitTable :is(td,th):not(:first-child){padding-left:9px}
+ #refitTable td:before{display:none}
+ #refitTable td:after{content:"";display:block;height:6px;border-radius:2px;margin-top:3px;background:linear-gradient(to right,var(--bar) var(--fill),#dbe4ef var(--fill))}
+ #refitControls label{font-size:14px;width:100%;justify-content:space-between}
+ #refitControls button{padding:8px;font-size:13px}
+ #refitAnswer{font-size:14px}
+}

@@ -79,6 +79,22 @@ On the remaining drawer miss, only the distractor survived detection. The gate n
 
 These 162 development trials contribute no benchmark scores. Each pair shares a layout, instruction and initial image. Extract the [report source](docs/paper/AirDive-TR-sources.zip) and run `python3 -IBS targetchoice/check.py` and `python3 -IBS ranks/check.py` there to verify paired tests and candidate rankings.
 
+### Can the robot find the missing bowl in the first image?
+
+[Compare five policies on 41 new layouts](https://modaxiansheng.github.io/AirDive/#refitChoice). The earlier 27-layout study allowed the overhead camera to choose only among existing candidates. Here we also let it add a missing candidate and tested the same rim fitter on the original image. Both bowl studies number tasks from one. The cross-system tables start at zero, so drawer S5 maps to S4. Each entry gives **native successes / stable withdrawals**. The three groups use separate layouts.
+
+| Development group | Layouts | Height | Matched wait | Overhead rerank | Overhead add | Same-frame refit |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Natural | 24 | 21 / 21 | 21 / 21 | 21 / 21 | 23 / 23 | 23 / 23 |
+| Nearly level bowls | 8 | 8 / 7 | 8 / 7 | 8 / 7 | 8 / 7 | 8 / 7 |
+| Artificial depth removal | 9 | 3 / 2 | 3 / 2 | 3 / 2 | 9 / 8 | 3 / 2 |
+
+Both natural selection errors involved a missing drawer bowl on Object S5. Refit and overhead addition corrected both from the first command (each gained two successes and lost none against Height, paired two-sided exact p = 0.50). Both still missed one grasp after choosing correctly. The 95th percentile time from image availability to the first step returning was **343 ms** for refitting and **909 ms** for overhead addition in local CPU simulation. Refitting used no extra images.
+
+The near-level test produced no wrong choices. Only after we deliberately removed depth 40–240 mm above the table from the first view did overhead addition beat refitting. It recovered six targets while the overhead depth stayed intact. This stress test cannot estimate natural failure rates. None of the 205 runs contributes to benchmark scores. The [report archive](docs/paper/AirDive-TR-sources.zip) includes `refit/trials.csv`.
+
+**How many extra views are needed in replay?** To match the overhead policy on every natural layout, the recorded branches need two views for the exact commands and zero for the success verdicts. The masked layouts require six for either goal. A post hoc rule based only on initial height error selects exactly the same branches as one that checks whether refitting adds a point. Neither rule was run online. Use `python3 -IBS refit/floor.py` in the archive to verify.
+
 ### Two cameras agree. Why keep going empty?
 
 [![The same missed grasp leads to two different failures](docs/figures/alignment.png)](https://modaxiansheng.github.io/AirDive/#anchorCheck)

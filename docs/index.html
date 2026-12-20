@@ -7,9 +7,9 @@
 <meta name="description" content="AirDive Joint reaches 95.25% native success on LIBERO Base and 81.04% on LIBERO-PRO. Explore results across 40 tasks, paired robot trajectories and failure cases.">
 <title>AirDive: When Does a Robot-Use Agent Need Another Look?</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="project.css?v=choice21">
+<link rel="stylesheet" href="project.css?v=refit21">
 <link rel="stylesheet" href="study.css">
-<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=choice21"></script><script defer src="study.js"></script>
+<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=refit21"></script><script defer src="study.js"></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to study</a>
@@ -98,7 +98,7 @@
 <span class="successRate">76.03% <span>→</span> <strong>81.04%</strong> <em>+5.01 pp</em></span>
 </a>
 </figure>
-<p class="shortResults">On changed spatial instructions AirDive scores <b>96.6%</b>, RoboFoundry 91.5% and K9D-v2 97.0%. Both systems lead AirDive on the six-condition mean. <a href="#spatialProfile">Compare tasks ↗</a> · <a href="#allBenchmarks">All benchmarks ↗</a> · <a href="#queryResults">Review policies ↗</a> · <a href="#targetChoice">Bowl choice ↗</a></p></div>
+<p class="shortResults">On changed spatial instructions AirDive scores <b>96.6%</b>, RoboFoundry 91.5% and K9D-v2 97.0%. Both systems lead AirDive on the six-condition mean. <a href="#spatialProfile">Compare tasks ↗</a> · <a href="#allBenchmarks">All benchmarks ↗</a> · <a href="#queryResults">Review policies ↗</a> · <a href="#targetChoice">Bowl choice ↗</a> · <a href="#refitChoice">Missing targets ↗</a></p></div>
 <details class="labFold"><summary><strong>All benchmarks and pilots</strong><span>7 evaluations · 3 small pilots</span></summary>
 <section id="allBenchmarks" class="newResults" aria-labelledby="allBenchTitle">
 <div class="tag">Coverage &nbsp; / &nbsp; Scoring protocols</div>
@@ -161,6 +161,40 @@
 <p><b>Object S5.</b> A rim fit near the drawer target measured 106.82 mm in radius, outside the allowed 46–62 mm range. Only the distractor remained, so the gate never opened. All six policies lifted it.</p>
 <p><b>Swap S4.</b> Every policy chose correctly on all three layouts. Two approaches stalled and one descent stalled. The hand never closed.</p>
 <p><b>After success.</b> On Object S10, Height briefly lost success during withdrawal on one cabinet layout. The last frame passed. The same interruption affected every policy on one Swap S5 layout.</p>
+</details>
+</section></details>
+<details class="labFold"><summary><strong>Finding a missing bowl</strong><span>41 new layouts · 5 policies</span></summary>
+<section id="refitChoice" class="newResults" aria-labelledby="refitTitle">
+<div class="tag">LIBERO-PRO Spatial &nbsp; / &nbsp; 205 development runs</div>
+<h3 id="refitTitle">Does the robot need a second camera?</h3>
+<p>Refitting the original image corrected <b>both wrong choices in 24 natural layouts</b>. The overhead camera found six targets that refitting missed, all in a stress test with depth deliberately removed from the first image.</p>
+<div class="pickView" id="refitControls" hidden>
+<div role="group" aria-label="Layout group">
+<button type="button" data-layer="natural" aria-pressed="true">Natural · 24</button>
+<button type="button" data-layer="support" aria-pressed="false">Nearly level · 8</button>
+<button type="button" data-layer="sensor" aria-pressed="false">Depth removed · 9</button>
+</div>
+<label>Measure <select id="refitMetric"><option value="outcome">Success and stability</option><option value="choice">Target and first command</option><option value="cost">Extra images and delay</option></select></label>
+</div>
+<div id="refitPanel">
+<table id="refitTable" aria-label="Natural layouts" aria-describedby="refitScale">
+<thead><tr><th scope="col">Policy</th><th scope="col">Native success</th><th scope="col">Stable withdrawal</th></tr></thead>
+<tbody>
+<tr data-policy="height"><th scope="row">Height</th><td>21/24</td><td>21/24</td></tr>
+<tr data-policy="wait"><th scope="row">Matched wait</th><td>21/24</td><td>21/24</td></tr>
+<tr data-policy="rank"><th scope="row">Overhead rerank</th><td>21/24</td><td>21/24</td></tr>
+<tr data-policy="add"><th scope="row">Overhead add</th><td>23/24</td><td>23/24</td></tr>
+<tr data-policy="refit"><th scope="row">Same-frame refit</th><td>23/24</td><td>23/24</td></tr>
+</tbody></table>
+<p id="refitScale">Stable withdrawal requires continuous success, hand separation and limited drift for 32 extra steps.</p>
+<p id="refitAnswer" role="status">Both missing bowls were in drawers on Object S5. All five policies chose correctly on a cabinet layout where the gripper came up empty.</p>
+</div>
+<p class="note">These groups use separate layouts. The two stress tests cannot tell us how often natural errors occur. The <a href="#targetChoice">earlier 27 layouts</a> tested a camera that could only choose among existing candidates. <a href="paper/AirDive-TR-sources.zip" download>Download the trial records ↓</a></p>
+<details class="studyFold"><summary>What changed across the five policies?</summary>
+<p>Task numbers here and in the earlier bowl study start at one. Drawer S5 corresponds to S4 in zero-based comparisons.</p>
+<p>Height ranks rims by the named surface’s height. Matched wait adds the delay of the overhead check without reading another image. Both overhead policies see the same extra image. Rerank can reorder existing candidates. Add can also insert missing rims. Refit looks for missing rims with the same fitter on the original image.</p>
+<p>Matching overhead commands in replay took two extra natural views. Matching success required none. Under depth removal both required six. An initial error rule selected the same branches as a rule using refit feedback. Both were devised after the runs.</p>
+<p>The target was absent from the list in every wrong choice. Reranking never had a chance to correct a ranking error. On natural layouts, Refit and Add each gained two successes over Height and lost none (paired two-sided exact p = 0.50). Neither improved on the other. The 205 executions contribute no benchmark scores.</p>
 </details>
 </section></details>
 <details class="labFold"><summary><strong>When does another look help?</strong><span>62 → 36 visual queries · 11/16 solved</span></summary>

@@ -1382,3 +1382,42 @@ def test_target_choice_chart():
         wins, reads = (sum(int(r[k]) for r in rows) for k in ('success', 'reads'))
         fallback = section.split(f'data-mode="{mode}"', 1)[1].split('</tr>', 1)[0]
         assert f'<td>{wins}/27</td><td>{reads}</td>' in fallback
+
+
+def test_refit_choice_chart():
+    """Recompute the five paired policies and nearest-rank latency within each group."""
+    import json
+    from math import ceil
+
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as report:
+        trials = _rows(report, 'refit/trials.csv')
+    script = (DOCS / 'project.js').read_text(encoding='utf8')
+    chart, _ = json.JSONDecoder().raw_decode(script.split('const refitTrials = ', 1)[1])
+    html = (DOCS / 'index.html').read_text(encoding='utf8')
+    assert html.count('id="refitChoice"') == 1
+    section = html.split('id="refitChoice"', 1)[1].split('</section>', 1)[0]
+    modes = re.findall(r'<tr data-policy="(\w+)">', section)
+    assert modes == ['height', 'wait', 'rank', 'add', 'refit']
+    groups = {'natural': 24, 'support': 8, 'sensor': 9}
+    assert re.findall(r'data-layer="(\w+)"', section) == list(chart) == list(groups)
+    assert len(trials) == len({(r['layout'], r['mode']) for r in trials}) == 205
+    assert len({r['layout'] for r in trials}) == 41
+    for layer, size in groups.items():
+        data = chart[layer]
+        assert data['n'] == size
+        layouts = {r['layout'] for r in trials if r['layer'] == layer}
+        assert len(layouts) == size
+        for mode in modes:
+            rows = [r for r in trials if r['layer'] == layer and r['mode'] == mode]
+            assert {r['layout'] for r in rows} == layouts
+            p95 = sorted(float(r['return_ms']) for r in rows)[ceil(0.95 * size) - 1]
+            native = sum(int(r['success']) for r in rows)
+            stable = sum(int(r['stable']) for r in rows)
+            assert data[mode] == [
+                native, stable, sum(r['selection'] == 'correct' for r in rows),
+                sum(r['first_diff_step'] == '1' for r in rows),
+                sum(int(r['reads']) - 1 for r in rows), round(p95)
+            ]
+            if layer == 'natural':
+                fallback = section.split(f'data-policy="{mode}"', 1)[1].split('</tr>', 1)[0]
+                assert f'<td>{native}/24</td><td>{stable}/24</td>' in fallback

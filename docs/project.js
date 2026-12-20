@@ -668,3 +668,79 @@
   drawChoice();
   key.hidden = controls.hidden = false;
 })();
+
+// Compare the same five policies within each of three disjoint sets of layouts.
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const table = byId('refitTable');
+  const controls = byId('refitControls');
+  const metric = byId('refitMetric');
+  if (!table || !controls || !metric) return;
+
+  // Native, stable, correct choice, changed first command vs Height, extra images, return p95 (ms).
+  const refitTrials = {
+    "natural": {
+      "n": 24,
+      "height": [21, 21, 22, 0, 0, 99],
+      "wait": [21, 21, 22, 0, 0, 921],
+      "rank": [21, 21, 22, 0, 24, 943],
+      "add": [23, 23, 24, 2, 24, 909],
+      "refit": [23, 23, 24, 2, 0, 343]
+    },
+    "support": {
+      "n": 8,
+      "height": [8, 7, 8, 0, 0, 131],
+      "wait": [8, 7, 8, 0, 0, 1108],
+      "rank": [8, 7, 8, 0, 8, 1103],
+      "add": [8, 7, 8, 0, 8, 1158],
+      "refit": [8, 7, 8, 0, 0, 341]
+    },
+    "sensor": {
+      "n": 9,
+      "height": [3, 2, 3, 0, 0, 90],
+      "wait": [3, 2, 3, 0, 0, 943],
+      "rank": [3, 2, 3, 0, 9, 846],
+      "add": [9, 8, 9, 6, 9, 940],
+      "refit": [3, 2, 3, 0, 0, 246]
+    }
+  };
+  const answer = byId('refitAnswer');
+  const scale = byId('refitScale');
+  const findings = {
+    natural: answer.textContent,
+    support: 'The bowls differed in height by just 5.50–11.74 mm. All five policies issued identical commands. One placement briefly lost success during withdrawal.',
+    sensor: 'We removed depth 40–240 mm above the table from the main view alone. Overhead add recovered three drawer bowls and three stove bowls. All six corrections changed the first command.'
+  };
+  const metrics = {
+    outcome: [0, 'Native success', 'Stable withdrawal', scale.textContent],
+    choice: [2, 'Correct target', 'First command changed', 'We compare each first approach command with Height on the same layout. A change alone does not imply success.'],
+    cost: [4, 'Extra images', 'First step p95', 'Images count extra captures across the group. Time runs from the first image becoming available until the first step returns in local CPU simulation. The time scale spans 0–1,200 ms.']
+  };
+  const buttons = controls.querySelectorAll('button[data-layer]');
+  function draw(button) {
+    for (const item of buttons) item.setAttribute('aria-pressed', String(button === item));
+    const layer = button.dataset.layer;
+    const data = refitTrials[layer];
+    const [offset, left, right, note] = metrics[metric.value];
+    table.setAttribute('aria-label', button.textContent + ' · ' + left + ' and ' + right);
+    const headers = table.tHead.rows[0].cells;
+    headers[1].textContent = left;
+    headers[2].textContent = right;
+    for (const row of table.tBodies[0].rows) {
+      for (let i = 0; i < 2; i++) {
+        const value = data[row.dataset.policy][offset + i];
+        const cell = row.cells[i + 1];
+        const time = offset + i === 5;
+        cell.textContent = value + (time ? ' ms' : offset === 4 ? '' : '/' + data.n);
+        cell.style.setProperty('--fill', 100 * value / (time ? 1200 : data.n) + '%');
+      }
+    }
+    scale.textContent = note;
+    answer.textContent = findings[layer];
+  }
+  for (const button of buttons) button.addEventListener('click', () => draw(button));
+  metric.addEventListener('change', () => draw(controls.querySelector('[aria-pressed="true"]')));
+  draw(buttons[0]);
+  controls.hidden = false;
+})();
