@@ -318,3 +318,53 @@ h1{font-size:clamp(78px,8.3vw,122px);font-weight:760;line-height:1.05;letter-spa
   .earlyProgress li{font-size:13px;gap:6px}
   .comparisonMethods summary{font-size:15px}
 }
+
+/* Position perturbations, indexed by the benchmark's zero-based task IDs. */
+#positionStudy{--sea:#0d6967;--sea-bg:#d5efeb;--loss:#853d27;--loss-bg:#f8e6dc;border-top:1px solid var(--rule);margin-top:26px;padding-top:24px}
+#positionStudy h3{margin:0 0 18px;font-size:clamp(20px,2.4vw,26px);line-height:1.22;letter-spacing:-.025em}
+.positionPanels{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);border:1px solid #c7d1d8;border-top:1.5px solid var(--ink)}
+.positionPanels figure{min-width:0;padding:18px 21px}
+.positionPanels figure+figure{border-left:1px solid #c7d1d8}
+.positionPanels figcaption b{color:var(--sea);margin-right:5px}
+.positionPanels .note{margin:6px 0 0}
+#external #positionMap{margin:8px 0 13px;border-spacing:2px;border-collapse:separate;table-layout:fixed;font-size:14px}
+#positionMap tr th:first-child{width:4.1em}
+#external #positionMap :is(td,th){padding:6px 0;line-height:1.3;border:none;text-align:center}
+#external #positionMap th:first-child{text-align:left}
+#positionMap thead th{color:var(--muted);font-weight:500}
+#positionMap td{font-weight:550;letter-spacing:-.03em}
+#positionMap .higher,.mapKey span:first-child{color:var(--sea);background:var(--sea-bg)}
+#positionMap .lower,.mapKey span:last-child{color:var(--loss);background:var(--loss-bg)}
+#positionMap .zero{color:#fff;background:#914b35}
+#positionMap .tie,.mapKey span:nth-child(2){background:#edf1f4;color:#495667}
+.mapKey{display:flex;justify-content:center;gap:8px;font-size:13px;font-weight:550}
+.mapKey span{padding:2px 9px}
+.positionPanels ul{list-style:none;padding:0;margin:12px 0}
+.positionPanels li{display:grid;grid-template-columns:7.4em minmax(0,1fr) 4em;align-items:center;gap:10px;font-size:14px;padding:5px 0}
+.positionPanels li i{height:12px;background:linear-gradient(to right,#849aaf var(--pct),#edf1f4 var(--pct))}
+.positionPanels li:last-child{color:var(--sea);font-weight:600}
+.positionPanels li:last-child i{background:linear-gradient(to right,var(--sea) var(--pct),#edf1f4 var(--pct))}
+.positionPanels li b{text-align:right;font-variant-numeric:tabular-nums}
+#positionStudy .comparisonMethods{margin:0;border-top:0}
+#positionStudy .comparisonText ul{padding-left:1.25em;margin:12px 0;font-size:15px}
+#positionStudy .comparisonText li+li{margin-top:5px}
+#positionStudy .comparisonText strong+p{margin-top:8px}
+#positionCases caption{padding-bottom:10px}
+#positionCases tbody+tbody{border-top:1.5px solid var(--ink)}
+#positionCases tbody:first-of-type td:nth-child(2){color:var(--sea);font-weight:650}
+#positionCases tbody+tbody td:nth-child(2){color:var(--loss)}
+#positionStudy+.spatialStudy{margin-top:0;border-top:none}
+@media(max-width:960px){
+  .positionPanels{grid-template-columns:minmax(0,1fr)}
+  .positionPanels figure+figure{border-left:0;border-top:1px solid #c7d1d8}
+}
+@media(max-width:520px){
+  .positionPanels figure{padding:15px 9px}
+  #external #positionMap{font-size:clamp(10px,2.9vw,14px);border-spacing:1px}
+  #positionMap tr th:first-child{width:3.65em}
+  #positionMap td{letter-spacing:-.055em}
+  .mapKey{font-size:12px;gap:5px}
+  .mapKey span{padding:2px 6px}
+  .positionPanels li{gap:5px;font-size:13px}
+  #positionCases tr th:first-child{overflow-wrap:anywhere}
+}

@@ -32,6 +32,24 @@ On **LIBERO-PRO**, six conditions cover 30 tasks under position and task changes
 - **Four PRO perturbations.** Across all 8,000 shared task and start indices, Joint solves 6,483 and [K9D-v2](https://github.com/Aarav-111/Humanoid-Operating-System/tree/main/Benchmarks/LIBERO-PRO/K9D-v2) solves 7,511. Only Joint succeeds on 170 indices and only K9D-v2 on 1,198. The same index does not guarantee identical observations.
 - **[EmboDive 27B](https://github.com/yanglei18/EmboDive)** [reports](https://github.com/yanglei18/EmboDive/blob/f96f2e5fd1b59612189674348385152980548333/embodive/benchmarks/catalog.json) 58/80 on Base (scaled80) and 108/160 on PRO (full160). AirDive solves 73/80 and 127/160 on tasks matched by instruction and initial-state index. Base uses states 0 and 1 per task. PRO uses state 0 per task and perturbation. Settled-state hashes agree on 58/80 and 116/160 inputs respectively. These runs lack a common timing protocol.
 
+### Why do task wins and mean success disagree?
+
+Under **Position** changes, AirDive has a higher success rate than RoboFoundry on **19 of 30 tasks**, ties on one and trails on ten. The mean is **81.20%** for AirDive, **92.00%** for RoboFoundry and **98.47%** for K9D-v2. With all 30 tasks in the denominator, AirDive’s four zero-success tasks contribute −11.93 percentage points to the gap with RoboFoundry. The other 26 contribute +1.13 points, leaving a **10.80-point deficit**.
+
+The first three rows cover every task on which AirDive exceeds both systems. The last four cover every task it fails on all 50 starts. We match base task descriptions to the Position columns in [RoboFoundry, Tables 10–12](https://arxiv.org/html/2609.32862). We retain its published percentages without privileged poses and give counts for AirDive and [K9D-v2](https://arxiv.org/html/2612.08663v1).
+
+| Position task | AirDive | RoboFoundry | K9D-v2 | Last recorded stage on the four zero-success tasks |
+| --- | ---: | ---: | ---: | --- |
+| Goal 0 · Open the middle drawer | 50/50 | 71% | 49/50 | — |
+| Spatial 1 · Bowl beside the ramekin to plate | 47/50 | 89% | 45/50 | — |
+| Spatial 4 · Bowl in the upper drawer to plate | 49/50 | 88% | 38/50 | — |
+| Object 2 · Salad dressing to basket | 0/50 | 100% | 50/50 | 50 stalled while lowering the hand |
+| Goal 1 · Bowl to stove | 0/50 | 99% | 50/50 | 50 stalled during transport |
+| Goal 5 · Push plate to front of stove | 0/50 | 71% | 45/50 | 29 stalls in the table-touch phase, 21 in the plate-slide phase |
+| Spatial 3 · Bowl on the cookie box to plate | 0/50 | 88% | 50/50 | 36 stalled while lowering the hand, 10 on approach, 4 ended in the retraction phase without success |
+
+On the four zero-success tasks, AirDive made waypoint progress on all 200 starts. The controller recorded a stall on **196/200**. Only **2/200** reached the step limit. K9D-v2 solved **195/200** at the corresponding indices. These observations locate the final recorded stage. Identifying the cause requires controlled interventions, since an earlier mistake can surface later in a trajectory.
+
 ### Can one task explain the Spatial lead?
 
 | Spatial change | AirDive | EVA · Opus 5.5 | Extra successes | Minimum after dropping one shared task |

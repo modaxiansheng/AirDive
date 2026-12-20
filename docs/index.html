@@ -7,7 +7,7 @@
 <meta name="description" content="AirDive Joint reaches 95.25% native success on LIBERO Base and 81.04% on LIBERO-PRO. Explore results across 40 tasks, paired robot trajectories and failure cases.">
 <title>AirDive: Visual Evidence for Training-Free Robot Manipulation</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="project.css?v=references8">
+<link rel="stylesheet" href="project.css?v=tasks9">
 <link rel="stylesheet" href="study.css">
 <script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=joint7"></script><script defer src="study.js"></script>
 </head>
@@ -61,6 +61,68 @@
 <p>With Qwen3.5-4B, AirDive leads EVA in all six conditions (<strong>+31.57 pp</strong> overall). AirDive ranks skills using text and executes them with simulator depth. EVA plans poses with depth estimated by FoundationStereo.</p>
 <p class="note">We recomputed means from published results without rerunning the other systems. RoboFoundry updates its programs from the first scored rollout. K9D-v2 plans offline before executing its skills.</p>
 </div>
+</div>
+<div id="positionStudy">
+<h3>Why does AirDive lead on more tasks but trail on average?</h3>
+<div class="positionPanels">
+<figure>
+<figcaption><b>(a)</b> AirDive minus RoboFoundry</figcaption>
+<p class="note">Position changes · success gap in percentage points</p>
+<table id="positionMap" aria-label="AirDive minus RoboFoundry by suite and task number, in percentage points">
+<thead><tr><th scope="col">Task</th><th scope="col">0</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th><th scope="col">9</th></tr></thead>
+<tbody>
+<tr><th scope="row">Object</th><td class="higher">+2</td><td class="higher">+2</td><td class="zero">−100</td><td class="higher">+3</td><td class="higher">+4</td><td class="higher">+12</td><td class="higher">+3</td><td class="lower">−2</td><td class="higher">+12</td><td class="lower">−24</td></tr>
+<tr><th scope="row">Goal</th><td class="higher">+29</td><td class="zero">−99</td><td class="higher">+5</td><td class="higher">+10</td><td class="tie">0</td><td class="zero">−71</td><td class="lower">−22</td><td class="higher">+5</td><td class="lower">−50</td><td class="higher">+29</td></tr>
+<tr><th scope="row">Spatial</th><td class="higher">+2</td><td class="higher">+5</td><td class="higher">+11</td><td class="zero">−88</td><td class="higher">+10</td><td class="higher">+2</td><td class="lower">−3</td><td class="higher">+12</td><td class="higher">+3</td><td class="lower">−26</td></tr>
+</tbody>
+</table>
+<div class="mapKey"><span>19 higher</span><span>1 tie</span><span>10 lower</span></div>
+</figure>
+<figure>
+<figcaption><b>(b)</b> Mean success on the same 30 tasks</figcaption>
+<p class="note">Each task has equal weight.</p>
+<ul>
+<li><span>K9D-v2</span><i style="--pct:98.47%" aria-hidden="true"></i><b>98.47%</b></li>
+<li><span>RoboFoundry</span><i style="--pct:92.00%" aria-hidden="true"></i><b>92.00%</b></li>
+<li><span>AirDive Joint</span><i style="--pct:81.20%" aria-hidden="true"></i><b>81.20%</b></li>
+</ul>
+<p class="note">The four tasks with zero successes contribute −11.93 points to the gap with RoboFoundry. The other 26 contribute +1.13 points, leaving a <strong>10.80-point deficit</strong>.</p>
+</figure>
+</div>
+<details class="comparisonMethods">
+<summary>See the three tasks where AirDive leads both systems and the four it never solves</summary>
+<div class="comparisonGrid">
+<div>
+<table id="positionCases" aria-describedby="positionSource">
+<caption>Success under position changes</caption>
+<thead><tr><th scope="col">Task</th><th scope="col">AirDive</th><th scope="col">RoboFoundry</th><th scope="col">K9D-v2</th></tr></thead>
+<tbody>
+<tr><th scope="row">Goal 0 · Open the middle drawer</th><td>50/50</td><td>71%</td><td>49/50</td></tr>
+<tr><th scope="row">Spatial 1 · Bowl beside the ramekin to plate</th><td>47/50</td><td>89%</td><td>45/50</td></tr>
+<tr><th scope="row">Spatial 4 · Bowl in the upper drawer to plate</th><td>49/50</td><td>88%</td><td>38/50</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row">Object 2 · Salad dressing to basket</th><td>0/50</td><td>100%</td><td>50/50</td></tr>
+<tr><th scope="row">Goal 1 · Bowl to stove</th><td>0/50</td><td>99%</td><td>50/50</td></tr>
+<tr><th scope="row">Goal 5 · Push plate to front of stove</th><td>0/50</td><td>71%</td><td>45/50</td></tr>
+<tr><th scope="row">Spatial 3 · Bowl on the cookie box to plate</th><td>0/50</td><td>88%</td><td>50/50</td></tr>
+</tbody>
+</table>
+<p id="positionSource" class="note">We match the base task descriptions to the Position columns in <a href="https://arxiv.org/html/2609.32862">RoboFoundry, Tables 10–12</a>. We keep the reported percentages without privileged poses. AirDive and <a href="https://arxiv.org/html/2612.08663v1">K9D-v2</a> report counts out of 50. Inputs and adaptation rules differ across systems.</p>
+</div>
+<div class="comparisonText">
+<strong>Where did the four unsuccessful tasks stop?</strong>
+<p>AirDive made progress toward a waypoint on all 200 starts. The controller recorded a stall on <strong>196/200</strong>. Only <strong>2/200</strong> reached the step limit. K9D-v2 solved <strong>195/200</strong> at the corresponding indices.</p>
+<ul>
+<li><strong>Salad dressing.</strong> All 50 stalled while lowering the hand.</li>
+<li><strong>Bowl to stove.</strong> All 50 stalled during transport.</li>
+<li><strong>Plate push.</strong> 29 stalls occurred in the table-touch phase and 21 in the plate-slide phase.</li>
+<li><strong>Bowl on the cookie box.</strong> 36 stalled while lowering the hand and 10 on approach. Four ended in the retraction phase without success.</li>
+</ul>
+<p class="note">The last recorded stage identifies where to inspect the trajectory. Earlier errors in localization or grasping could explain the same stop.</p>
+</div>
+</div>
+</details>
 </div>
 <div class="comparisonGrid spatialStudy">
 <div>

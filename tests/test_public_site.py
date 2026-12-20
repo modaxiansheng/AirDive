@@ -732,3 +732,91 @@ def test_skill_selection_evidence(tmp_path):
                               ('feedback', [])]:
             subprocess.run([sys.executable, '-IBS', 'check.py', *flags],
                            cwd=tmp_path / folder, check=True)
+
+
+def test_position_task_comparison():
+    """Check all 30 signs, the two contributions to the mean and seven case rows."""
+    # RoboFoundry Tables 10–12, ordinary Position columns, in native task order.
+    # Keep the rates as reported, including values that 50 binary trials cannot yield.
+    foundry = {
+        'Object': [98, 98, 100, 97, 96, 88, 97, 98, 88, 100],
+        'Goal': [71, 99, 95, 90, 100, 71, 98, 95, 90, 71],
+        'Spatial': [98, 89, 89, 88, 88, 98, 97, 88, 97, 88],
+    }
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr:
+        data = _rows(tr, 'cross/indices.csv')
+    groups = {(r['suite'], int(r['task'])): r for r in data
+              if r['axis'] == 'Position' and r['suite'] in foundry}
+    assert len(groups) == 30
+    home = (DOCS / 'index.html').read_text(encoding='utf8')
+    study = home.split('id="positionStudy"', 1)[1].split('class="comparisonGrid spatialStudy"', 1)[0]
+    heat = study.split('id="positionMap"', 1)[1].split('</table>', 1)[0]
+    cases = study.split('id="positionCases"', 1)[1].split('</table>', 1)[0]
+    readme = (DOCS.parent / 'README.md').read_text(encoding='utf8')
+    margins, examples, zero = {}, {}, set()
+    totals = [0, 0, 0]
+    for suite, rates in foundry.items():
+        row = heat.split('>' + suite + '</th>', 1)[1].split('</tr>', 1)[0]
+        expected = []
+        for task, rf in enumerate(rates):
+            key = suite, task
+            r = groups[key]
+            assert r['starts'] == '50'
+            joint, k9d = (int(r['both']) + int(r[k]) for k in ('airdive_only', 'k9d_only'))
+            totals = [x + y for x, y in zip(totals, (joint * 2, rf, k9d * 2))]
+            margin = margins[key] = joint * 2 - rf
+            if not joint:
+                zero.add(key)
+            if not joint or (joint > k9d and margin > 0):
+                examples[key] = (f'{joint}/50', f'{rf}%', f'{k9d}/50')
+            kind = 'higher' if margin > 0 else 'zero' if not joint else 'lower' if margin else 'tie'
+            signed = f'{margin:+}' if margin else '0'
+            expected.append((kind, signed.replace('-', '−')))
+        assert re.findall(r'<td class="(\w+)">([^<]+)</td>', row) == expected
+    assert len(examples) == 7 and len(zero) == 4
+    assert cases.count('<th scope="row">') == 7
+    for (suite, task), values in examples.items():
+        case = cases.split(f'>{suite} {task} · ', 1)[1].split('</tr>', 1)[0]
+        assert tuple(re.findall(r'<td>([^<]+)</td>', case)) == values
+        assert f'| {suite} {task} · ' + case.split('</th>')[0] + ' | ' + ' | '.join(values) + ' |' in readme
+    assert sum(int(groups[k]['k9d_only']) for k in zero) == 195
+    with (DOCS.parent / 'results/checkpoint/pro-joint.csv').open(encoding='utf8') as f:
+        misses = [r for r in csv.DictReader(f) if r['axis'] == 'swap'
+                  and (r['family'].split('_')[1].title(), int(r['task'])) in zero]
+    assert len(misses) == 200 and all(r['progress_ms'] and r['success'] == '0' for r in misses)
+    assert sum(r['n_steps'] == r['budget'] for r in misses) == 2
+    assert (sum(d > 0 for d in margins.values()), sum(d == 0 for d in margins.values()),
+            sum(d < 0 for d in margins.values())) == (19, 1, 10)
+    loss = sum(margins[k] for k in zero)
+    assert (loss, sum(margins.values()) - loss) == (-358, 34)
+    for doc in (study, readme):
+        assert all(f'{v/30:.2f}%' in doc for v in totals)
+        assert all(v in doc for v in ('−11.93', '+1.13', '10.80', '196/200', '2/200', '195/200'))
+
+
+def test_task_evidence_archives(tmp_path):
+    """All downloads must reproduce the external comparisons and endpoint counts."""
+    import sys
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr, \
+            ZipFile(PAPER / 'AirDive-sources.zip') as main, \
+            ZipFile(PAPER / 'AirDive-evidence.zip') as report:
+        for folder, datasets in [('k9tasks', ('groups.csv', 'tasks.csv')),
+                                 ('foundry', ('tasks.csv',)),
+                                 ('stops', ('events.csv', 'stalls.csv')),
+                                 ('channels', ('channels.csv', 'conveyor.csv'))]:
+            dest = tmp_path / folder
+            dest.mkdir()
+            for name in (*datasets, 'check.py', 'README.md'):
+                rel = f'{folder}/{name}'
+                payload = tr.read(rel)
+                assert payload == main.read('evidence/' + rel)
+                assert payload == report.read('AirDive-Evidence/report/' + rel)
+                (dest / name).write_bytes(payload)
+        indices = tmp_path / 'indices.csv'
+        indices.write_bytes(tr.read('cross/indices.csv'))
+        for folder, flags in [('k9tasks', ['--indices', indices]),
+                              ('foundry', ['--indices', indices]),
+                              ('stops', ['--groups', tmp_path / 'k9tasks/groups.csv']),
+                              ('channels', [])]:
+            subprocess.run([sys.executable, '-IBS', 'check.py', *flags],
+                           cwd=tmp_path / folder, check=True)
