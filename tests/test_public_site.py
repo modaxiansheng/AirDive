@@ -1347,3 +1347,38 @@ def test_natural_lift_policy_comparison():
     assert sorted(page) == sorted(cases)
     assert list(map(sum,zip(*page)))[1:] == [29,9,9,29]
     assert [sum(r[4]-r[2] for r in page if r[0]==k) for k in (4,5,8,10)] == [3,2,4,11]
+
+
+def test_target_choice_chart():
+    """Compare every plotted layout, including missing lifts and the withdrawal check."""
+    import json
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as report:
+        trials = _rows(report, 'targetchoice/trials.csv')
+    script = (DOCS / 'project.js').read_text(encoding='utf8')
+    chart, _ = json.JSONDecoder().raw_decode(script.split('const choiceTrials = ', 1)[1])
+    html = (DOCS / 'index.html').read_text(encoding='utf8')
+    assert html.count('id="targetChoice"') == 1
+    section = html.split('id="targetChoice"', 1)[1].split('</section>', 1)[0]
+    modes = re.findall(r'<tr data-mode="(\w+)">', section)
+    assert modes == ['original', 'frame', 'height', 'support', 'gated', 'wait']
+    assert len(trials) == len({(r['layout'], r['mode']) for r in trials}) == 162
+    assert list(chart) == ['object', 'lan', 'swap']
+    fields = ('target_covered', 'selection', 'held', 'success', 'stable', 'final_predicate')
+    for axis, data in chart.items():
+        for mode in modes:
+            rows = sorted((r for r in trials if r['axis'] == axis and r['mode'] == mode),
+                          key=lambda r: int(r['layout']))
+            tasks = [5, 8, 10] if axis == 'object' else [4, 5, 8]
+            assert [int(r['task']) for r in rows] == [t for t in tasks for _ in range(3)]
+            bits = [''.join('1' if r[k] in ('correct', '1') else '0' for r in rows)
+                    for k in fields]
+            assert data[mode] == bits + [sum(int(r['reads']) for r in rows)]
+            if mode == 'gated':
+                assert data['gate'] == [sum(int(r[k] or 0) for r in rows)
+                                        for k in ('queried', 'linked', 'changed_with_view')]
+    assert list(map(sum, zip(*(data['gate'] for data in chart.values())))) == [26, 20, 0]
+    for mode in modes:
+        rows = [r for r in trials if r['mode'] == mode]
+        wins, reads = (sum(int(r[k]) for r in rows) for k in ('success', 'reads'))
+        fallback = section.split(f'data-mode="{mode}"', 1)[1].split('</tr>', 1)[0]
+        assert f'<td>{wins}/27</td><td>{reads}</td>' in fallback

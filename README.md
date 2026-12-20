@@ -60,6 +60,25 @@ The hand moved 1 mm toward its waypoint earlier in **15/15 moving pairs**, with 
 
 [![Paired first progress, full episode time and the eight replay costs preserving all decisions](docs/figures/cost.png)](https://modaxiansheng.github.io/AirDive/#queryResults)
 
+### Would a second view change which bowl the robot grasps?
+
+[Compare six policies on the same 27 layouts](https://modaxiansheng.github.io/AirDive/#targetChoice). Each LIBERO-PRO Spatial scene contains two black bowls. On **26 extra views**, the overhead camera uniquely matched an existing candidate **20 times** and changed the choice **0 times**. Height, Support, Gated and Wait issued identical commands on every layout.
+
+| Policy | Correct choice | Correct lift | Native | Stable | Image reads |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original · dispatch and previews | 24 | 21 | 21 | 20 | 45 |
+| Frame · original selector, one view | 21 | 18 | 18 | 16 | 27 |
+| Height · add rim proposals and rank by height | 26 | 23 | 23 | 21 | 27 |
+| Support · require a unique match to override Frame | 26 | 23 | 23 | 21 | 27 |
+| Gated · allow Support an overhead check | 26 | 23 | 23 | 21 | 53 |
+| Wait · pause Support for the same extra time | 26 | 23 | 23 | 21 | 27 |
+
+Height recovered two drawer placements over Original and lost none (exact two-sided sign test, p = 0.50). Against Frame it gained five with no losses (p = 0.0625). That comparison changes both proposals and ranking. The five gains came from just two of nine task and perturbation groups (grouped sign test, p = 0.50). Applying the height rule to the old list offline reproduces all 27 original single-frame choices. The expanded list adds five targets and three distractors. Every initially wrong choice after expansion lacks a selectable target, leaving no opportunity for a fixed-list camera to improve identity. Only Original retained the full dispatcher. The overhead check took a median **336.76 ms** when triggered in offline CPU simulation.
+
+On the remaining drawer miss, only the distractor survived detection. The gate needed two candidates, so every policy lifted the wrong bowl. In three Swap layouts every policy chose correctly but stopped before closure. A separate 32-step withdrawal check required continuous success, separation and limited drift. One cabinet placement lost success briefly even though its final frame passed.
+
+These 162 development trials contribute no benchmark scores. Each pair shares a layout, instruction and initial image. Extract the [report source](docs/paper/AirDive-TR-sources.zip) and run `python3 -IBS targetchoice/check.py` and `python3 -IBS ranks/check.py` there to verify paired tests and candidate rankings.
+
 ### Two cameras agree. Why keep going empty?
 
 [![The same missed grasp leads to two different failures](docs/figures/alignment.png)](https://modaxiansheng.github.io/AirDive/#anchorCheck)

@@ -572,3 +572,99 @@
   get('naturalControls').hidden = false;
   drawLifts();
 })();
+
+// Compare bowl choices on matching layouts, ordered by task within each axis.
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const study = byId('targetChoice');
+  if (!study) return;
+  const axis = byId('choiceAxis');
+  const metric = byId('choiceMetric');
+  const controls = byId('choiceControls');
+  const groups = byId('choiceGroups');
+  const key = byId('choiceKey');
+  const answer = byId('choiceAnswer');
+  const rows = [...study.querySelectorAll('tr[data-mode]')];
+  if (!axis || !metric || !controls || !groups || !key || !answer || rows.length !== 6) return;
+
+  if (rows.some(row => row.cells.length !== 4 || !row.cells[1].firstElementChild)) return;
+
+  // Candidate coverage, choice, lift, native, stable, final, then total image reads.
+  // Each bit is one layout. Gate totals count requests, unique matches and switches.
+  const choiceTrials = {
+    "object": {
+      "original": ["000000111", "000111111", "000111111", "000111111", "000111111", "000111111", 27],
+      "frame": ["000000111", "000000111", "000000111", "000000111", "000000110", "000000111", 9],
+      "height": ["110111111", "110111111", "110111111", "110111111", "110111110", "110111111", 9],
+      "support": ["110111111", "110111111", "110111111", "110111111", "110111110", "110111111", 9],
+      "gated": ["110111111", "110111111", "110111111", "110111111", "110111110", "110111111", 17],
+      "wait": ["110111111", "110111111", "110111111", "110111111", "110111110", "110111111", 9],
+      "gate": [8, 8, 0]
+    },
+    "lan": {
+      "original": ["111111111", "111111111", "111111111", "111111111", "111111111", "111111111", 9],
+      "frame": ["111111111", "111111111", "111111111", "111111111", "111111111", "111111111", 9],
+      "height": ["111111111", "111111111", "111111111", "111111111", "111111111", "111111111", 9],
+      "support": ["111111111", "111111111", "111111111", "111111111", "111111111", "111111111", 9],
+      "gated": ["111111111", "111111111", "111111111", "111111111", "111111111", "111111111", 18],
+      "wait": ["111111111", "111111111", "111111111", "111111111", "111111111", "111111111", 9],
+      "gate": [9, 6, 0]
+    },
+    "swap": {
+      "original": ["111111111", "111111111", "000111111", "000111111", "000011111", "000111111", 9],
+      "frame": ["111111111", "111111111", "000111111", "000111111", "000011111", "000111111", 9],
+      "height": ["111111111", "111111111", "000111111", "000111111", "000011111", "000111111", 9],
+      "support": ["111111111", "111111111", "000111111", "000111111", "000011111", "000111111", 9],
+      "gated": ["111111111", "111111111", "000111111", "000111111", "000011111", "000111111", 18],
+      "wait": ["111111111", "111111111", "000111111", "000111111", "000011111", "000111111", 9],
+      "gate": [9, 6, 0]
+    }
+  };
+  function drawChoice() {
+    const all = axis.value === 'all';
+    const axes = all ? Object.keys(choiceTrials) : [axis.value];
+    const selected = axes.map(name => choiceTrials[name]);
+    const labels = all ? ['Object','Lan','Swap'] : axis.value === 'object' ? ['S5','S8','S10'] : ['S4','S5','S8'];
+    const bits = mode => selected.map(group => group[mode][metric.value]).join('');
+    const baseline = bits('original');
+    const height = bits('height');
+    const header = labels.map(label => {
+      const span = document.createElement('span');
+      span.textContent = label;
+      return span;
+    });
+    groups.replaceChildren(...header);
+    for (const row of rows) {
+      const mode = row.dataset.mode;
+      const values = bits(mode);
+      const cells = Array.from(values, (hit, i) => {
+        const cell = document.createElement('i');
+        cell.className = hit === baseline[i] ? (hit === '1' ? 'pass' : 'miss') : (hit === '1' ? 'gain' : 'loss');
+        cell.setAttribute('aria-hidden', 'true');
+        return cell;
+      });
+      const track = row.cells[1].firstElementChild;
+      track.replaceChildren(...cells);
+      track.className = all ? 'byAxis' : 'byTask';
+      const count = Array.from(values).filter(hit => hit === '1').length;
+      track.setAttribute('role', 'img');
+      track.setAttribute('aria-label', labels.map((label, i) => {
+        const size = values.length / 3;
+        const group = values.slice(i * size, (i + 1) * size);
+        return label + ' ' + Array.from(group).filter(hit => hit === '1').length + ' of ' + size;
+      }).join(', '));
+      row.cells[2].textContent = count + '/' + values.length;
+      row.cells[3].textContent = selected.reduce((sum, group) => sum + group[mode][6], 0);
+    }
+    const changes = value => Array.from(height).filter((hit,i) => hit === value && hit !== baseline[i]).length;
+    const totals = [0,1,2].map(i => selected.reduce((sum,group) => sum + group.gate[i], 0));
+    answer.textContent = axis.selectedOptions[0].textContent + ' · ' + metric.selectedOptions[0].textContent +
+      '. Compared with Original, Height gained ' + changes('1') + ' and lost ' + changes('0') + '. Gated used ' +
+      totals[0] + ' extra views, found ' + totals[1] + ' unique matches and switched ' + totals[2] + ' times.';
+  }
+  axis.addEventListener('change', drawChoice);
+  metric.addEventListener('change', drawChoice);
+  drawChoice();
+  key.hidden = controls.hidden = false;
+})();

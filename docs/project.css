@@ -671,3 +671,37 @@ h1{font-size:clamp(78px,8.3vw,122px);font-weight:760;line-height:1.05;letter-spa
 .naturalKey span:before{content:"";display:inline-block;background:#dce5ee;width:11px;height:11px;border-radius:2px;margin-right:5px}
 #naturalAnswer{font-weight:600}
 @media(max-width:620px){#naturalGrid>div{font-size:12px;grid-template-columns:4.8em minmax(0,1fr) 3.2em;gap:5px}#naturalGrid span{gap:1px}#naturalGrid i{height:16px;border-radius:0}.naturalKey{font-size:12px;gap:4px 10px}}
+
+/* Paired choices, grouped by axis or task. */
+#choiceControls label{display:flex;align-items:center;gap:8px;max-width:100%}
+#choiceControls select{max-width:100%;min-width:0}
+#choicePanel{background:var(--mist);padding:18px 22px;border-radius:12px;font-variant-numeric:tabular-nums}
+#choiceTable{width:100%;border-spacing:0 7px;line-height:1.25;font-size:15px;table-layout:fixed}
+#choiceTable th{text-align:left}
+#choiceTable th:first-child{width:6em}
+#choiceTable :is(th,td):nth-last-child(-n+2){text-align:right;width:4.5em}
+#choiceTable thead{color:var(--muted);font-size:14px}
+#choiceGroups{font-weight:500;text-align:center}
+#choiceGroups span{display:inline-block;width:33.333%}
+#choiceTable td span{display:flex;gap:2px}
+#choiceTable i{flex:1;height:21px;background:#cddae6;border-radius:2px}
+#choiceTable .byAxis i:nth-child(9n+10),#choiceTable .byTask i:nth-child(3n+4){margin-left:5px}
+#choiceTable .pass,#choiceKey span:first-child:before{background:#405b7b}
+#choiceTable .gain,#choiceKey span:nth-child(2):before{background:#08746b}
+#choiceTable .loss,#choiceKey span:nth-child(3):before{background:#b54820}
+#choiceKey:not([hidden]){display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:10px}
+#choiceKey span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;background:#cddae6}
+#choicePanel p{font-weight:550;margin:14px 0 0;font-size:15px}
+@media(max-width:620px){
+ #choicePanel{padding:12px 8px}
+ #choiceControls label{font-size:14px;width:100%;justify-content:space-between}
+ #choiceControls select{padding:8px 4px}
+ #choiceTable,#choiceTable thead,#choiceKey:not([hidden]){font-size:12px}
+ #choiceTable th:first-child{width:4.6em}
+ #choiceTable :is(th,td):nth-last-child(-n+2){width:3.2em}
+ #choiceTable td span{gap:1px}
+ #choiceTable i{height:16px;border-radius:0}
+ #choiceTable .byAxis i:nth-child(9n+10),#choiceTable .byTask i:nth-child(3n+4){margin-left:2px}
+ #choiceKey:not([hidden]){gap:4px 10px}
+ #choicePanel p{font-size:14px}
+}
