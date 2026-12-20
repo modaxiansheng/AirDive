@@ -635,3 +635,100 @@ def test_published_reference_comparisons():
                       "73/80", "58/80", "127/160", "108/160", "116/160", "6,483", "7,511",
                       "170", "1,198", "FoundationStereo", "+2.90 pp", "+31.57 pp", "2,583", "2,496"):
             assert value in doc, value
+
+    # A task can contribute at most 50 more successes than EVA per condition.
+    # EVA supplies aggregate rates only, so these are bounds, not per-task scores.
+    bounds = home.split('id="spatialBounds"', 1)[1].split("</table>", 1)[0]
+    for label, indices in (("Position", [4]), ("Task", [5]), ("Both", [4, 5])):
+        a = sum(counts[i] for i in indices)
+        b = sum(opus[i] for i in indices)
+        n = 500 * len(indices)
+        floor = a - b - 50 * len(indices)
+        assert floor > 0
+        row = bounds.split(">" + label + "</th>", 1)[1].split("</tr>", 1)[0]
+        assert re.findall(r"<td>(.*?)</td>", row) == [
+            f"{a:,}/{n:,}", f"{b:,}/{n:,}", f"+{a-b}", f"≥ +{floor}"]
+        assert f"+{floor} over {n - 50 * len(indices)} starts" in readme
+
+
+def test_spatial_motion_and_dispatch():
+    with (DOCS.parent / "results/checkpoint/pro-joint.csv").open(encoding="utf8") as f:
+        pro = list(csv.DictReader(f))
+    home = (DOCS / "index.html").read_text(encoding="utf8")
+    figure = home.split('class="earlyProgress"', 1)[1].split("</figure>", 1)[0]
+    for suite in ("Object", "Spatial"):
+        omitted = motion = progress = 0
+        for axis, label in (("swap", "position"), ("task", "task")):
+            group = [r for r in pro if r["family"] == "libero_" + suite.lower() and r["axis"] == axis]
+            assert len(group) == 500 and all(float(r["request_ms"]) > 0 for r in group)
+            solved = [r for r in group if r["success"] == "1"]
+            omitted += sum(r["ranked"] == "0" for r in solved)
+            m, p = [{r["uid"] for r in solved if r[key] and float(r[key]) <= 100}
+                    for key in ("motion_ms", "progress_ms")]
+            assert p == (m if suite == "Spatial" else set())
+            motion += len(m)
+            progress += len(p)
+            line, = [li for li in figure.splitlines() if suite + " · " + label in li]
+            assert f'--motion:{len(m)/5:g}%;--progress:{len(p)/5:g}%' in line
+            assert f'<b>{len(m)} {"progress" if p else "motion"}</b>' in line
+        if suite == "Spatial":
+            assert (motion, progress, omitted) == (789, 789, 861)
+        else:
+            assert (motion, progress) == (925, 0)
+    for doc in (home, (DOCS.parent / "README.md").read_text(encoding="utf8")):
+        assert all(f"{n}/1,000" in doc for n in (925, 789, 861))
+
+
+def test_k9d_task_sensitivity():
+    with ZipFile(PAPER / "AirDive-TR-sources.zip") as tr:
+        rows = _rows(tr, "cross/indices.csv")
+    groups = {}
+    for row in rows:
+        groups.setdefault((row["suite"], row["axis"]), []).append(row)
+    assert len(groups) == 16
+
+    def margin(r):
+        return int(r["airdive_only"]) - int(r["k9d_only"])
+
+    def scores(group):
+        return tuple(sum(int(r["both"]) + int(r[key]) for r in group)
+                     for key in ("airdive_only", "k9d_only"))
+
+    assert [key for key, g in groups.items() if sum(map(margin, g)) > 0] == [("Spatial", "Semantic")]
+    semantic = groups[("Spatial", "Semantic")]
+    assert len(semantic) == 10 and all(r["starts"] == "50" for r in semantic)
+    assert scores(semantic) == (486, 469)
+    assert tuple(sum(int(r[k]) for r in semantic) for k in ("airdive_only", "k9d_only")) == (25, 8)
+    largest = max(semantic, key=margin)
+    assert largest["task"] == "4" and scores([largest]) == (50, 29)
+    assert scores([r for r in semantic if r != largest]) == (436, 440)
+    for doc in ((DOCS / "index.html").read_text(encoding="utf8"),
+                (DOCS.parent / "README.md").read_text(encoding="utf8")):
+        for pair in ("486/500 vs. 469/500", "50/50 vs. 29/50", "436/450 vs. 440/450"):
+            assert pair in doc
+
+
+def test_skill_selection_evidence(tmp_path):
+    """The three source archives agree with the released controller records."""
+    import sys
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr, \
+            ZipFile(PAPER / 'AirDive-sources.zip') as main, \
+            ZipFile(PAPER / 'AirDive-evidence.zip') as report:
+        for folder, data in [('selection', 'groups.csv'), ('order', 'arms.csv'),
+                             ('feedback', 'trace.csv')]:
+            dest = tmp_path / folder
+            dest.mkdir()
+            for name in (data, 'check.py', 'README.md'):
+                rel = f'{folder}/{name}'
+                contents = tr.read(rel)
+                assert contents == main.read('evidence/' + rel)
+                assert contents == report.read('AirDive-Evidence/report/' + rel)
+                (dest / name).write_bytes(contents)
+        results = DOCS.parent / 'results'
+        (tmp_path / 'indices.csv').write_bytes(tr.read('cross/indices.csv'))
+        for folder, flags in [('order', ['--source', results / 'paired-ranking.json']),
+                              ('selection', ['--pro', results / 'checkpoint/pro-joint.csv',
+                                             '--indices', tmp_path / 'indices.csv']),
+                              ('feedback', [])]:
+            subprocess.run([sys.executable, '-IBS', 'check.py', *flags],
+                           cwd=tmp_path / folder, check=True)

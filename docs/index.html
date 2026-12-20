@@ -62,9 +62,35 @@
 <p class="note">We recomputed means from published results without rerunning the other systems. RoboFoundry updates its programs from the first scored rollout. K9D-v2 plans offline before executing its skills.</p>
 </div>
 </div>
+<div class="comparisonGrid spatialStudy">
+<div>
+<table id="spatialBounds" aria-describedby="boundNote">
+<caption>Can one task explain the Spatial lead?</caption>
+<thead><tr><th scope="col">Change</th><th scope="col">AirDive</th><th scope="col">EVA<br>Opus 5.5</th><th scope="col">Extra<br>successes</th><th scope="col">Omit one<br>task</th></tr></thead>
+<tbody>
+<tr><th scope="row">Position</th><td>424/500</td><td>363/500</td><td>+61</td><td>≥ +11</td></tr>
+<tr><th scope="row">Task</th><td>483/500</td><td>427/500</td><td>+56</td><td>≥ +6</td></tr>
+<tr class="ours"><th scope="row">Both</th><td>907/1,000</td><td>790/1,000</td><td>+117</td><td>≥ +17</td></tr>
+</tbody>
+</table>
+<p class="note" id="boundNote">Each task contributes at most 50 successes per condition. Dropping the same task from both systems leaves AirDive at least 17 successes ahead over 900 starts. We derive these bounds from EVA’s published rates without access to its individual trials.</p>
+</div>
+<figure class="earlyProgress">
+<figcaption>Does early motion advance the task?</figcaption>
+<p class="note">AirDive successes with the indicated event by 100 ms, per 500 starts</p>
+<ul>
+<li><span>Object · position</span><i style="--motion:87.2%;--progress:0%" aria-hidden="true"></i><b>436 motion</b></li>
+<li><span>Object · task</span><i style="--motion:97.8%;--progress:0%" aria-hidden="true"></i><b>489 motion</b></li>
+<li><span>Spatial · position</span><i style="--motion:63%;--progress:63%" aria-hidden="true"></i><b>315 progress</b></li>
+<li><span>Spatial · task</span><i style="--motion:94.8%;--progress:94.8%" aria-hidden="true"></i><b>474 progress</b></li>
+</ul>
+<p class="note">From policy entry, 925/1,000 Object starts show 1 mm of hand motion by the deadline and eventual success. None make 1 mm of progress toward an active waypoint that quickly. In Spatial, all 789/1,000 timely motions that end in success also meet the progress deadline.</p>
+</figure>
+</div>
 <details class="comparisonMethods">
 <summary>Inspect the six conditions and other evaluation sets</summary>
 <div class="comparisonGrid">
+<div>
 <table id="externalCells">
 <caption>Position / task success (%) by suite</caption>
 <thead><tr><th scope="col">System</th><th scope="col">Object</th><th scope="col">Goal</th><th scope="col">Spatial</th></tr></thead>
@@ -76,9 +102,13 @@
 <tr><th scope="row">EVA · Qwen3.5-4B</th><td>70.4 / 71.4</td><td>32.4 / 33.4</td><td>54.4 / 65.2</td></tr>
 </tbody>
 </table>
+<p class="note">Across the two Spatial conditions, AirDive requests a skill ranking on every start. It succeeds on 861/1,000 starts without using the returned order for dispatch. This count overlaps the progress results. It cannot predict performance if we disable ranking.</p>
+</div>
 <div class="comparisonText">
+<p><strong>Does a different order change the choice?</strong> On 24 separate development starts, a fixed order changed the candidate sequence 16 times. In all 24 cases the robot selected the same skill or exhausted the list in both runs. One command trace changed. Final outcomes stayed the same, with 11 successes per controller. <a href="archive.html#rk-title">Inspect both panels</a>.</p>
 <p><strong>LIBERO Base.</strong> AirDive solves 95.25% of 2,000 starts. <a href="https://arxiv.org/html/2612.09399v1">EVA</a> reports 89.75% without training on LIBERO demonstrations. <a href="https://arxiv.org/html/2610.12099v1">Unitas</a> reports 99.8% after training on them.</p>
 <p><strong>Four PRO perturbations.</strong> Across 8,000 common task and start indices, AirDive solves 6,483 and <a href="https://github.com/Aarav-111/Humanoid-Operating-System/tree/main/Benchmarks/LIBERO-PRO/K9D-v2">K9D-v2</a> solves 7,511. Only AirDive succeeds on 170 indices and only K9D-v2 on 1,198. The indices cover language, object, position and task changes. Matching indices do not guarantee the same observations.</p>
+<p><strong>One task can reverse the result against K9D-v2.</strong> AirDive leads in one of 16 suite and perturbation combinations, Spatial under semantic changes (486/500 vs. 469/500). Only AirDive succeeds on 25 indices and only K9D-v2 on eight. Omitting the largest contributor, task 4 (50/50 vs. 29/50), reverses the lead to 436/450 vs. 440/450.</p>
 <p><strong><a href="https://github.com/yanglei18/EmboDive">EmboDive 27B</a>.</strong> On its <a href="https://github.com/yanglei18/EmboDive/blob/f96f2e5fd1b59612189674348385152980548333/embodive/benchmarks/catalog.json">published subsets</a>, AirDive solves 73/80 against 58/80 on Base (scaled80) and 127/160 against 108/160 on PRO (full160). We matched tasks, instructions and start indices. Base uses states 0 and 1 per task. PRO uses state 0 for each task and perturbation. Settled-state hashes agree on 58/80 and 116/160 inputs respectively. The runs lack a shared timing protocol.</p>
 </div>
 </div>

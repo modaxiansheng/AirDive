@@ -32,6 +32,26 @@ On **LIBERO-PRO**, six conditions cover 30 tasks under position and task changes
 - **Four PRO perturbations.** Across all 8,000 shared task and start indices, Joint solves 6,483 and [K9D-v2](https://github.com/Aarav-111/Humanoid-Operating-System/tree/main/Benchmarks/LIBERO-PRO/K9D-v2) solves 7,511. Only Joint succeeds on 170 indices and only K9D-v2 on 1,198. The same index does not guarantee identical observations.
 - **[EmboDive 27B](https://github.com/yanglei18/EmboDive)** [reports](https://github.com/yanglei18/EmboDive/blob/f96f2e5fd1b59612189674348385152980548333/embodive/benchmarks/catalog.json) 58/80 on Base (scaled80) and 108/160 on PRO (full160). AirDive solves 73/80 and 127/160 on tasks matched by instruction and initial-state index. Base uses states 0 and 1 per task. PRO uses state 0 per task and perturbation. Settled-state hashes agree on 58/80 and 116/160 inputs respectively. These runs lack a common timing protocol.
 
+### Can one task explain the Spatial lead?
+
+| Spatial change | AirDive | EVA · Opus 5.5 | Extra successes | Minimum after dropping one shared task |
+| --- | ---: | ---: | ---: | ---: |
+| Position | 424/500 | 363/500 | +61 | +11 over 450 starts |
+| Task | 483/500 | 427/500 | +56 | +6 over 450 starts |
+| Both | **907/1,000** | **790/1,000** | **+117** | **+17 over 900 starts** |
+
+Each task contributes at most 50 successes per condition. Removing any one task from both systems can erase at most 100 of the 117 extra successes. These are conservative bounds from EVA’s aggregate rates. We have no individual EVA trials.
+
+The [K9D-v2 comparison](docs/paper/AirDive-TR-sources.zip) illustrates the opposite case. AirDive leads in one of 16 suite and perturbation combinations, Spatial under semantic changes (486/500 vs. 469/500). Only AirDive succeeds on 25 indices and only K9D-v2 on eight. Removing task 4, the largest contributor (50/50 vs. 29/50), reverses the result to 436/450 vs. 440/450. See `cross/indices.csv` inside the archive.
+
+**Does early motion advance the task?** [AirDive’s logs](results/checkpoint/pro-joint.csv) show 315/500 Spatial position starts and 474/500 Spatial task starts with at least 1 mm of progress toward an active waypoint within 100 ms of policy entry and eventual success (789/1,000). In the same two Object conditions, 925/1,000 starts show 1 mm of hand motion by that deadline and eventual success, yet none meet the progress deadline.
+
+Separately, **861/1,000** Spatial starts succeed without using the returned skill order for dispatch. Every start requests a ranking. This count overlaps the timing analysis and cannot estimate performance with the model disabled.
+
+**Which decision changed?** Two [development panels](results/paired-ranking.json) cover 24 distinct starts. Keeping the model request but fixing the skill order changed the sequence on 16 starts. It changed the selected skill on none, including cases where both controllers exhausted the list. The command sequence differed once. With no request, eight command sequences differed. All three variants succeeded on the same 11 starts. These inputs cannot establish that the model is dispensable on unseen tasks.
+
+The [evidence download](docs/paper/AirDive-evidence.zip) contains three new checks under `report/`. Run `python3 -IBS order/check.py` there for the ranking controls, `python3 -IBS selection/check.py` for the 160 groups and task removal bounds, and `python3 -IBS feedback/check.py` for a separate four-run RoboDojo timing diagnosis. The latter compares event times within each trace. Initial RGB images differed across runs.
+
 ## What changed within AirDive?
 
 | Native task success | Original | AirDive Joint | Change | Gained | Lost |

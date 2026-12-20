@@ -282,28 +282,39 @@ h1{font-size:clamp(78px,8.3vw,122px);font-weight:760;line-height:1.05;letter-spa
 #external a{text-decoration:underline;text-decoration-color:#a9bbd0;text-underline-offset:3px}
 #external a:hover{text-decoration-color:currentColor}
 #external .note{font-size:14px;line-height:1.5}
-.externalChart figcaption,#externalCells caption{font-size:17px;line-height:1.25;font-weight:630;text-align:left}
+#external :is(figcaption,caption){font-size:17px;line-height:1.25;font-weight:630;text-align:left}
 .externalChart ul{display:grid;gap:0;list-style:none;margin:13px 0;padding:0}
 .externalChart li{display:grid;grid-template-columns:9.2em minmax(0,1fr) 4.15em;align-items:center;gap:12px;padding:10px 0;font-size:15px}
 .externalChart b{font-variant-numeric:tabular-nums;text-align:right;font-weight:570}
 .externalChart li span{background:linear-gradient(to right,#90a6bd var(--rate),#e9eff6 var(--rate));height:11px;border-radius:2px}
 .externalChart .ours span{background:linear-gradient(to right,var(--blue) var(--rate),#e9eff6 var(--rate))}
 #external .ours,#external .ours :is(b,th){color:var(--blue);font-weight:680}
+.spatialStudy{border-top:1px solid var(--rule);margin-top:26px;padding-top:24px}
+.earlyProgress figcaption+.note{margin-top:9px}
+.earlyProgress ul{list-style:none;margin:6px 0 0;padding:0}
+.earlyProgress li{display:grid;grid-template-columns:7.8em minmax(0,1fr) 6.5em;gap:10px;align-items:center;padding:7px 0;font-size:14px}
+.earlyProgress b{text-align:right;font-weight:560;font-variant-numeric:tabular-nums}
+.earlyProgress i{height:11px;border-radius:2px;background:linear-gradient(to right,var(--blue) 0 var(--progress),#90a6bd var(--progress) var(--motion),#e9eff6 var(--motion))}
+#external :is(table,.earlyProgress ul)+.note{margin-top:14px}
 .comparisonMethods{border-block:1px solid var(--rule);margin-top:26px}
 .comparisonMethods summary{cursor:pointer;padding:15px 0;color:var(--blue);font-weight:560;list-style-position:inside}
 .comparisonMethods summary:focus-visible{outline:3px solid #69acff;outline-offset:3px}
 .comparisonMethods[open]{padding-bottom:24px}
 .comparisonMethods .comparisonGrid{padding-top:10px}
-#externalCells{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+#external table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 #externalCells caption{padding-bottom:12px}
-#externalCells :is(th,td){padding:11px 0 11px 5px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--rule)}
-#externalCells tr th:first-child{text-align:left;padding-left:0;white-space:normal}
-#externalCells tbody th{font-weight:450}
+#external :is(th,td){padding:11px 0 11px 5px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--rule)}
+#external tr th:first-child{text-align:left;padding-left:0;white-space:normal}
+#external tbody th{font-weight:450}
+#spatialBounds :is(th,td){padding-block:9px;line-height:1.35}
+#spatialBounds thead th{vertical-align:bottom}
 @media(max-width:960px){.comparisonGrid{grid-template-columns:minmax(0,1fr);gap:24px}}
 @media(max-width:520px){
   .externalChart li{font-size:14px;gap:7px}
-  #externalCells{font-size:clamp(11px,3.18vw,14px);table-layout:fixed}
+  #external table{font-size:clamp(11px,3.18vw,14px)}
+  #externalCells{table-layout:fixed}
   #externalCells tr th:first-child{width:27%;overflow-wrap:anywhere}
-  #externalCells :is(td,th){padding-inline:1px}
+  #external :is(td,th){padding-inline:1px}
+  .earlyProgress li{font-size:13px;gap:6px}
   .comparisonMethods summary{font-size:15px}
 }
