@@ -1,27 +1,51 @@
 <div align="center">
   <img src="docs/mark.svg" width="54" alt="">
-  <h1>AirDive: When Can a Robot Act?</h1>
-  <p>Research draft · ICML 2027 target · LIBERO-Plus and RoboDojo</p>
+  <h1>AirDive: Visual Evidence for Training-Free Robot Manipulation</h1>
+  <p>ICML 2027 research draft · LIBERO Base, PRO and Plus · RoboDojo</p>
   <p>
     <a href="https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf">Full paper</a> ·
     <a href="https://modaxiansheng.github.io/AirDive/">Project page</a> ·
     <a href="https://modaxiansheng.github.io/AirDive/paper/AirDive-sources.zip">Paper source</a> ·
-    <a href="reproduction/README.md">Reproduce the tables</a> ·
+    <a href="#run-on-cpu">Reproduce the tables</a> ·
     <a href="docs/benchmark-history.md">Earlier benchmarks</a>
   </p>
 </div>
 
+**AirDive Joint reaches 95.25% on LIBERO Base and 81.04% on LIBERO-PRO.** We use the same controller on both suites. It combines a frozen skill ranker with RGB-D checks that guide approaches, verify targets and recover from failed attempts. No model weights were updated.
+
+| Native task success | Original | AirDive Joint | Change | Gained | Lost |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Base](docs/base-comparison.md) · 2,000 starts | 1,843 (92.15%) | **1,905 (95.25%)** | **+3.10 pp** | 65 | 3 |
+| [PRO](docs/checkpoint.md) · 8,000 starts | 6,082 (76.03%) | **6,483 (81.04%)** | **+5.01 pp** | 404 | 3 |
+
+Each comparison pairs the simulator’s verdicts by input. A gain is a failure under Original and a success under Joint. A loss is the reverse. Changes are in percentage points (pp). We matched instructions, settled states and step budgets. The original recordings cannot establish pixel equality. Development included benchmark examples, so these results do not measure transfer to unseen tasks.
+
+## Where does Joint improve?
+
+**Object changes account for 195 of the 401 additional PRO successes.** Each perturbation covers 40 tasks with 50 starts per task. Seven tasks improved on balance across perturbations. The other 33 had unchanged success counts.
+
+| PRO perturbation | Original | AirDive Joint | Change | Gained | Lost |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Language | 1,833 (91.65%) | 1,910 (95.50%) | +3.85 pp | 78 | 1 |
+| Object | 1,206 (60.30%) | **1,401 (70.05%)** | **+9.75 pp** | 195 | 0 |
+| Swap | 1,513 (75.65%) | 1,546 (77.30%) | +1.65 pp | 35 | 2 |
+| Task | 1,530 (76.50%) | 1,626 (81.30%) | +4.80 pp | 96 | 0 |
+
+[Compare all 40 tasks](https://modaxiansheng.github.io/AirDive/archive.html#pro-run) · [Base pairs](results/base-paired.csv) · [PRO pairs](results/checkpoint/pro-joint.csv) · [Controller implementation and setup](docs/joint-libero.md)
+
+**LIBERO-Plus.** On a separate [LIBERO-Plus development panel](results/plus-completion.md), Q4 solved **227/280 (81.07%)** and Joint solved **164/280 (58.57%)** on the same starts. Joint gained two and lost 65 relative to Q4. The 12-layout recovery experiment below is a separate comparison.
+
+**Joint vs. Replay.** On Base, Joint’s first-motion P95 was **101.83 ms**. [Replay](docs/replay.md) solved 1,906/2,000 (95.30%) with a **74.72 ms** first-motion P95. Its waypoint-progress P95 increased by 16.72 ms. Clearing the camera view can move the hand before it advances toward the task.
+
 ## Reading guide
 
-The **26-page paper** contains the main argument on pages 1–8, references on pages 8–9 and 19 appendices on pages 10–26. The **24-page technical report** shows the recorded views and control traces.
-
-AirDive uses frozen models and task programs to decide when a robot has enough evidence to act. We trace the first change in a command, the first measured motion and the final task verdict separately.
+The paper reports paired task outcomes, then traces how visual evidence changes an action. The technical report shows recorded views and control traces.
 
 [Browse all sections and appendices](https://modaxiansheng.github.io/AirDive/#paper-guide) · [Technical report](https://modaxiansheng.github.io/AirDive/paper/AirDive-TR.pdf) · [Evidence](https://modaxiansheng.github.io/AirDive/paper/AirDive-evidence.zip)
 
 | Where to start | What to look for |
 | --- | --- |
-| [Main text](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.1) | [Controller](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.3), [motion timing](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.4), [RoboDojo experiments](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.5) and [target recovery](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.7) |
+| [Main text](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.1) | [AirDive](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.3), [40 tasks](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.4), [target recovery](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.5), [motion timing](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.6), [RoboDojo](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.7) |
 | [Appendices A–F](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.A) | Timing protocol, camera checks, development inputs, reproduction and repairs |
 | [Appendices G–L](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.G) | Wrist pose, decisions, execution conditions, deadlines and progress |
 | [Appendices M–P](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.M) | Visual evidence, isolated edits, action matching and release |
@@ -47,7 +71,7 @@ In all six recoveries the first 15 commands, step-15 RGB-D image and calibration
 
 **Could one fixed point reproduce the approach commands?** The three butter recoveries shared the same planar target, which also matched an earlier estimate. The two most distant tomato sauce targets were 85.152 mm apart. By the triangle inequality, any fixed point on the table must lie at least **42.576 mm** from one of them. Their midpoint attains this bound across all three can targets. This comparison concerns recorded commands alone. It cannot establish grasp accuracy or predict whether a fixed grasp would succeed.
 
-The paper and technical report come with [paper sources](https://modaxiansheng.github.io/AirDive/paper/AirDive-sources.zip), [report sources](https://modaxiansheng.github.io/AirDive/paper/AirDive-TR-sources.zip) and [code and data](https://modaxiansheng.github.io/AirDive/paper/AirDive-study.zip). The [archived source](reproduction/AirDive_ICML2027.tex) and checks below preserve an earlier response study. The historical 280-start Plus benchmark uses different controllers and layouts. Its scores stay separate from this 12-pair comparison.
+The paper and technical report come with [paper sources](https://modaxiansheng.github.io/AirDive/paper/AirDive-sources.zip), [report sources](https://modaxiansheng.github.io/AirDive/paper/AirDive-TR-sources.zip) and [code and data](https://modaxiansheng.github.io/AirDive/paper/AirDive-study.zip). The [archived source](reproduction/AirDive_ICML2027.tex) and checks below preserve an earlier response study.
 
 ## When can the controller decide before the ranker replies?
 
@@ -148,6 +172,16 @@ In a separate [2,000-pair LIBERO comparison](docs/replay.md), first-motion P95 f
 
 Run these commands from the root of the study checkout with Python 3.10 or later. The checks use the standard library and bundled records. They work offline without model weights, a simulator or a GPU.
 
+To verify the paired Base and PRO records and the completed Plus panel, run
+
+```sh
+python3 -m scripts.base_pairs results/base-paired.csv
+python3 -m scripts.pro_pairs
+python3 -m scripts.verify_plus_completion
+```
+
+For the earlier response study and timing examples, run
+
 ```sh
 python3 -IBS reproduction/check.py --tex reproduction/AirDive_ICML2027.tex --csv table1
 python3 -IBS reproduction/comparison/check.py --csv transitions
@@ -236,6 +270,7 @@ For an online model callback, see the [separate RGB-D pilot](docs/lean-rgbd.md).
 
 | Location | What to look for |
 | --- | --- |
+| [airdive_joint/](airdive_joint) | LIBERO controllers, skill dispatch and recovery routines |
 | [reproduction/](reproduction/README.md) | Matched events, verdicts, manuscript snapshot and offline checks |
 | [examples/](examples/first_motion.py) | Standalone first-motion detector with a synthetic trace |
 | [airdive_lean/](airdive_lean/fixed.py) | Fixed-program host, feedback bridge and session logic |

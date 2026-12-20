@@ -17,6 +17,19 @@
   }
   window.addEventListener('scroll', highlight, {passive:true}); highlight();
 
+  // The printed table shows rates. Counts come from the same pairs.
+  const units = byId('benchUnits');
+  const outcomes = document.querySelectorAll('#proTable [data-n]');
+  for (const cell of outcomes) cell.dataset.rate = cell.textContent;
+  Array.from(units.children).forEach((button, i) => {
+    button.addEventListener('click', () => {
+      for (const item of units.children) item.setAttribute('aria-pressed', String(item === button));
+      for (const cell of outcomes) cell.textContent = i ? cell.dataset.n : cell.dataset.rate;
+      byId('proCaption').textContent = i ? 'Native successes by perturbation' : 'Native success by perturbation';
+    });
+  });
+  units.hidden = false;
+
   // PDF section destinations survive changes in pagination. The plain link
   // in the markup opens the complete paper even when scripting is off.
   for (const link of document.querySelectorAll('a[data-dest]')) {

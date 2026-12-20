@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: "Use this citation for AirDive software. Include the exact Git commit used for your analysis."
 type: software
-title: "AirDive: When Can a Robot Act?"
+title: "AirDive: Visual Evidence for Training-Free Robot Manipulation"
 authors:
   - name: "AirDive contributors"
 repository-code: "https://github.com/modaxiansheng/AirDive"
 license: Apache-2.0
-abstract: "Research software for training-free robot manipulation, visual target recovery and paired analysis of measured motion and task outcomes in simulation."
+abstract: "Training-free manipulation with frozen models and visual checks for skill selection and target recovery. Paired simulator records compare the same Joint controller with Original on LIBERO Base and PRO."
 keywords:
   - robot manipulation
   - simulation

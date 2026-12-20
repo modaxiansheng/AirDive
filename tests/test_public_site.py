@@ -2,6 +2,8 @@
 import csv
 import re
 import zlib
+import shutil
+import subprocess
 from html.parser import HTMLParser
 from itertools import combinations
 from pathlib import Path
@@ -11,6 +13,7 @@ from zipfile import ZipFile
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 PAPER = DOCS / "paper"
+TITLE = "AirDive: Visual Evidence for Training-Free Robot Manipulation"
 
 
 class Page(HTMLParser):
@@ -73,10 +76,23 @@ def test_full_paper_navigation():
     links = set(re.findall(r"AirDive\.pdf#nameddest=([\w.]+)", readme))
     assert {"appendix.Q", "appendix.R", "appendix.S"} <= links <= set(destinations)
     assert "nameddest=" in (DOCS / "project.js").read_text(encoding="utf8")
-    for filename, count in (("AirDive.pdf", 26), ("AirDive-TR.pdf", 24)):
+    for filename in ("AirDive.pdf", "AirDive-TR.pdf"):
         names = _pdf_destinations(PAPER / filename)
         pages = {name for name in names if name.startswith("page.")}
-        assert pages == {f"page.{n}" for n in range(1, count + 1)}, filename
+        count = len(pages)
+        # Check the PDF page tree independently of name-tree navigation, even
+        # when a minimal CPU checkout lacks Poppler.
+        if shutil.which("pdfinfo"):
+            metadata = subprocess.check_output(["pdfinfo", PAPER / filename]).decode("utf8", "replace")
+            assert int(re.search(r"(?m)^Pages:\s+(\d+)", metadata)[1]) == count
+        else:
+            pdf = (PAPER / filename).read_bytes()
+            chunks = [pdf] + [zlib.decompress(pdf[m.end():]) for m in
+                              re.finditer(rb"/Type\s*/ObjStm\b[^<>]*?/FlateDecode[^<>]*?>>\s*stream\r?\n", pdf)]
+            counts = [int(n) for data in chunks for obj in re.findall(rb"<<([^<>]*?/Type\s*/Pages\b[^<>]*?)>>", data)
+                      for n in re.findall(rb"/Count\s*(\d+)", obj)]
+            assert counts and max(counts) == count
+        assert count >= 19 and pages == {f"page.{n}" for n in range(1, count + 1)}, filename
         if filename == "AirDive.pdf":
             assert names - pages == set(destinations)
 
@@ -92,10 +108,24 @@ def _source_dependencies(archive, main):
         text = archive.read(name).decode()
         for part in re.findall(r"\\input\{([^}]+)\}", text):
             pending.append(part if part.endswith(".tex") else part + ".tex")
-        for image in re.findall(r"\\includegraphics(?:\[[^]]*\])?\{([^}]+)\}", text):
-            # The main paper iterates over camera frames 09 and 12.
-            for frame in ("09", "12") if r"\pn" in image else ("",):
-                assert archive.read(image.replace(r"\pn", frame))
+        # Resolve camera filenames from the enclosing literal foreach lists.
+        # The tests only read the sources and do not execute TeX.
+        loops = list(re.finditer(r"\\foreach\s+([^\s{}]+)\s+in\s+\{([^{}]+)\}", text))
+        for match in re.finditer(r"\\includegraphics(?:\[[^]]*\])?\{([^}]+)\}", text):
+            image = match[1]
+            variables = re.findall(r"\\[a-zA-Z]+", image)
+            if not variables:
+                assert archive.read(image)
+                continue
+            var, = variables
+            loop = next(m for m in reversed(loops)
+                        if m.end() < match.start() and var in m[1].split("/"))
+            index = loop[1].split("/").index(var)
+            values = [item.strip().split("/")[index] for item in loop[2].split(",")]
+            assert values
+            for value in values:
+                assert re.fullmatch(r"[a-zA-Z0-9_-]+", value)
+                assert archive.read(image.replace(var, value))
     return seen
 
 
@@ -113,7 +143,11 @@ def test_publication_assets():
             with ZipFile(PAPER / name) as z:
                 assert z.testzip() is None
     with ZipFile(PAPER / "AirDive-TR-sources.zip") as z:
-        assert b"Public draft" in z.read("AirDive_TR.tex")
+        report_main = z.read("AirDive_TR.tex")
+        assert b"Public draft" in report_main
+        if rb"\newcommand{\draftstatus}" in report_main:
+            assert report_main.count(rb"\newcommand{\draftstatus}{Public draft}") == 1
+            assert b"Anonymous technical report" not in report_main
         assert {"followup.tex", "direction.tex", "releaseplot.tex", "segment.tex",
                 "gripcurve.tex"} <= _source_dependencies(z, "AirDive_TR.tex")
         for i in range(1, 13):
@@ -155,14 +189,16 @@ def test_current_evidence_matches_both_drafts():
             assert sha256(evidence.read(root + name)).hexdigest() == digest
         for name in report.namelist():
             assert evidence.read(root + "report/" + name) == report.read(name)
-        for name in ("packing.png", "plus09.png", "plus12.png", "pack2.png",
+        for name in ("packing.png", "plus09.png", "plus12.png", "pack2.png", "scene0.png", "scene6.png",
                      "releaseplot.tex", "segment.tex", "gripcurve.tex"):
             assert paper.read(name) == report.read(name), name
         for line in paper.read("SHA256SUMS").decode().splitlines():
             digest, name = line.split("  ", 1)
             assert sha256(paper.read(name)).hexdigest() == digest
         article = paper.read("AirDive_ICML2027.tex").decode()
-        assert "AirDive: When Can a Robot Act?" in article
+        assert TITLE in " ".join(article.split())
+        for path in ("README.md", "CITATION.cff", "docs/index.html"):
+            assert TITLE in (DOCS.parent / path).read_text(encoding="utf8")
         # The short paper's three illustrations remain available as supplements.
         for figure in ("decision", "reply", "sites"):
             assert b"tikzpicture" in paper.read(figure + ".tex")
@@ -364,3 +400,173 @@ def test_packing_branches():
     assert [float(r["transfer_mm"]) for r in handling] == [11.3, 11.3, 11.3, 11.2]
     assert all(r["transfer_reached"] == "0" and int(r["transfer_next"]) == int(r["transfer_call"]) + 1
                for r in handling)
+
+
+def _roster_crosscheck(tables):
+    """Join the public ledgers without exporting identifiers or executing downloaded code."""
+    from collections import Counter
+    from itertools import product
+
+    def read(relative):
+        with (DOCS.parent / "results" / relative).open(encoding="utf8", newline="") as f:
+            return list(csv.DictReader(f))
+
+    def number(value):
+        return float(value) if value else None
+
+    def timely(row, key):
+        return row[key] == "1" and bool(row[key + "_ms"]) and float(row[key + "_ms"]) <= 100
+
+    def scores(group, ref):
+        pairs = [(int(row[ref]), int(row["joint"])) for row in group]
+        return (sum(a for a, b in pairs), sum(b for a, b in pairs),
+                pairs.count((0, 1)), pairs.count((1, 0)))
+
+    def identity(row):
+        return tuple(row[k] for k in ("suite", "task", "episode", "seed", "change"))
+
+    q4 = {identity(r): r for r in read("checkpoint/plus-panels.csv") if r["group"] == "dev"}
+    assert len(q4) == 280
+    suites = {"libero_10": "Long", "libero_goal": "Goal", "libero_object": "Object",
+              "libero_spatial": "Spatial"}
+    spec = {
+        "base": ("base-paired.csv", ["Base"], (1843, 1905, 65, 3), (1624, 1805), 1165),
+        "pro": ("checkpoint/pro-joint.csv", "Language Object Swap Task".split(),
+                (6082, 6483, 404, 3), (5069, 5592), 3372),
+        "plus": ("plus-completion.csv", "Background Camera Language Layout Light Noise Robot".split(),
+                 (227, 164, 2, 65), (95, 68), None),
+    }
+
+    for name, (source, axes, expected, fast, progress) in spec.items():
+        rows = tables[name]
+        ref = "q4" if name == "plus" else "original"
+        slots = range(1, 2 if name == "plus" else 51)
+        tasks = [f"T{i:02d}" for i in range(1, 11)]
+        cells = set(product(suites.values(), tasks, axes, slots))
+        for r in rows:
+            cells.remove((r["suite"], r["task"], r["axis"], int(r["pair"])))
+        assert not cells
+        assert scores(rows, ref) == expected
+        assert tuple(sum(timely(r, k) for r in rows) for k in (ref, "joint")) == fast
+        if progress is not None:
+            assert sum(r["joint"] == "1" and bool(r["joint_progress_ms"]) and
+                       float(r["joint_progress_ms"]) <= 100 for r in rows) == progress
+
+        # Task aliases are local. Compare the multiset of complete paired events
+        # within each suite and perturbation, including null timing observations.
+        ledger = []
+        for r in read(source):
+            suite = suites[r.get("family", r.get("suite"))]
+            if name == "base":
+                ledger.append((suite, "Base", r["original_success"], r["joint_success"],
+                               number(r["joint_motion_ms"]), number(r["joint_progress_ms"])))
+            elif name == "pro":
+                axis = "Language" if r["axis"] == "lan" else r["axis"].title()
+                ledger.append((suite, axis, r["old_success"], r["success"],
+                               number(r["motion_ms"]), number(r["progress_ms"])))
+            else:
+                match = q4.pop(identity(r))
+                assert match["success"] == r["reference_success"]
+                ledger.append((suite, r["change"].title(), match["success"], r["success"],
+                               number(r["motion_ms"]), number(match["motion_ms"]),
+                               r["segment"], match["called"], r["called"]))
+        exported = [(r["suite"], r["axis"], r[ref], r["joint"], number(r["joint_ms"])) +
+                    ((number(r["joint_progress_ms"]),) if name != "plus" else
+                     (number(r["q4_ms"]), r["joint_segment"], r["q4_called"], r["joint_called"]))
+                    for r in rows]
+        assert Counter(exported) == Counter(ledger), name
+        if name in ("base", "pro"):
+            net = Counter()
+            for r in rows:
+                net[r["suite"], r["task"]] += int(r["joint"]) - int(r[ref])
+            assert len(net) == 40
+            assert sum(n > 0 for n in net.values()) == (3 if name == "base" else 7)
+            assert sum(n for _, n in net.most_common(3)) == (62 if name == "base" else 264)
+    assert not q4
+    pro = tables["pro"]
+    by_axis = {k: scores([r for r in pro if r["axis"] == k], "original")
+               for k in spec["pro"][1]}
+    assert by_axis == {"Language": (1833, 1910, 78, 1), "Object": (1206, 1401, 195, 0),
+                       "Swap": (1513, 1546, 35, 2), "Task": (1530, 1626, 96, 0)}
+    replay = [r for r in read("base-replay.csv") if r["condition"] == "reuse-ready"]
+    assert len(replay) == 2000 and sum(int(r["success"]) for r in replay) == 1906
+    for source, key, p95 in ((replay, "motion_ms", 74.72), (tables["base"], "joint_ms", 101.83)):
+        observed = [float(r[key]) for r in source if r[key]]
+        assert round(quantiles(observed, n=100, method="inclusive")[94], 2) == p95
+
+    home = (DOCS / "index.html").read_text(encoding="utf8")
+    table = home.split('id="proTable"', 1)[1].split("</table>", 1)[0]
+    for axis, (a, b, gain, loss) in (*by_axis.items(), ("All PRO", spec["pro"][2])):
+        row = table.split(">" + axis + "</th>", 1)[1].split("</tr>", 1)[0]
+        assert re.findall('data-n="([0-9,]+)"', row) == [f"{a:,}", f"{b:,}"]
+        n = 8000 if axis == "All PRO" else 2000
+        assert f"+{100*(b-a)/n:.2f}" in row
+        assert f"<td>{gain}</td><td>{loss}</td>" in row
+    for doc in (home, (DOCS.parent / "README.md").read_text(encoding="utf8")):
+        for value in ("92.15%", "95.25%", "+3.10 pp", "76.03%", "81.04%", "+5.01 pp",
+                      "227/280", "164/280", "74.72 ms", "101.83"):
+            assert value in doc, value
+
+
+
+def _check_roster_tables(tables, paper_tex, report_tex):
+    """Match the numeric cells in the two independently formatted LaTeX tables."""
+    from decimal import Decimal, ROUND_HALF_UP
+
+    def cells(text, width):
+        out = set()
+        for line in text.splitlines():
+            if line.count("&") != width - 1:
+                continue
+            line = line.replace(r"\textcolor{accent}", "")
+            line = re.sub(r"\\(?:textbf|mathbf|strong)\b|[{}$,\\]", "", line)
+            out.add(tuple(v.strip() for v in line.split("&")))
+        return out
+
+    def percentage(a, n):
+        return str((100 * Decimal(a) / n).quantize(Decimal(".01"), rounding=ROUND_HALF_UP))
+
+    icml = cells(paper_tex, 9)
+    technical = {row[1:] for row in cells(report_tex, 8)}
+    labels = {"Light": "Lighting", "Noise": "Sensor noise", "Robot": "Robot pose"}
+    for dataset, rows in tables.items():
+        ref = "q4" if dataset == "plus" else "original"
+        key = "suite" if dataset == "base" else "axis"
+        for category in sorted({r[key] for r in rows}) + ["All"]:
+            group = [r for r in rows if category == "All" or r[key] == category]
+            n = len(group)
+            a, b = [sum(int(r[c]) for r in group) for c in (ref, "joint")]
+            g, l = [sum(r[ref] + r["joint"] == code for r in group) for code in ("01", "10")]
+            delta = ("+" if b > a else "") + percentage(b-a, n)
+            tr = (labels.get(category, category), n, a, b, g, l, delta)
+            assert tuple(map(str, tr)) in technical, tr
+            if dataset == "plus":
+                continue
+            name = category if category != "All" else ("Base" if dataset == "base" else "PRO")
+            fast = [sum(r[c] == "1" and bool(r[c+"_ms"]) and float(r[c+"_ms"]) <= 100
+                        for r in group) for c in (ref, "joint")]
+            row = (name, n, percentage(a, n), percentage(b, n), delta, g, l, *fast)
+            assert tuple(map(str, row)) in icml, row
+
+
+def test_full_rosters():
+    """All releases must carry the same three paired populations and checker."""
+    with ZipFile(PAPER / "AirDive-TR-sources.zip") as tr, \
+            ZipFile(PAPER / "AirDive-sources.zip") as icml, \
+            ZipFile(PAPER / "AirDive-evidence.zip") as evidence:
+        names = {"README.md", "check.py", "base.csv", "pro.csv", "plus.csv"}
+        for archive, prefix in ((tr, "rosters/"), (icml, "evidence/rosters/"),
+                                (evidence, "AirDive-Evidence/report/rosters/")):
+            assert {n[len(prefix):] for n in archive.namelist() if n.startswith(prefix)} == names
+            for name in names:
+                assert archive.read(prefix + name) == tr.read("rosters/" + name)
+        assert b"report/rosters/check.py" in evidence.read("AirDive-Evidence/check.py")
+        tables = {k: _rows(tr, "rosters/" + k + ".csv") for k in ("base", "pro", "plus")}
+        _check_roster_tables(tables, icml.read("AirDive_ICML2027.tex").decode(),
+                             tr.read("benchmark.tex").decode())
+        for archive in (tr, icml):
+            text = " ".join(archive.read(n).decode() for n in archive.namelist() if n.endswith(".tex"))
+            compact = re.sub(r"[,~\s]|\\,", "", text)
+            for number in ("1905", "6483", "227", "164", "3.10", "5.01"):
+                assert number in compact, number
+    _roster_crosscheck(tables)

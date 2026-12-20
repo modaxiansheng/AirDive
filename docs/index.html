@@ -4,57 +4,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="description" content="Read AirDive and explore evidence from simulated robot manipulation, from a visual decision to measured motion and task completion.">
-<title>AirDive: When Can a Robot Act?</title>
+<meta name="description" content="AirDive Joint reaches 95.25% native success on LIBERO Base and 81.04% on LIBERO-PRO. Explore results across 40 tasks, paired robot trajectories and failure cases.">
+<title>AirDive: Visual Evidence for Training-Free Robot Manipulation</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="project.css?v=full6">
+<link rel="stylesheet" href="project.css?v=joint7">
 <link rel="stylesheet" href="study.css">
-<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=full6"></script><script defer src="study.js"></script>
+<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=joint7"></script><script defer src="study.js"></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to study</a>
 <header class="mast"><div class="wrap headrow">
 <a href="#overview" class="word"><img src="mark.svg" alt="" width="30" height="30">AirDive</a>
-<nav id="links" aria-label="Sections"><a href="#vision">Visual decisions</a><a href="#finding">Timing</a><a href="#replay">Replay</a><a href="#results">RoboDojo</a><a href="#transfer">Base</a><a href="#cite">Downloads</a></nav>
+<nav id="links" aria-label="Sections"><a href="#benchmarks">Results</a><a href="#vision">Vision</a><a href="#finding">Timing</a><a href="#replay">Gripper</a><a href="#results">RoboDojo</a><a href="#transfer">Base replay</a><a href="#cite">Downloads</a></nav>
 <a class="repo" href="https://github.com/modaxiansheng/AirDive">GitHub ↗</a>
 <button aria-label="Toggle navigation" id="burger" aria-controls="links" aria-expanded="false">☰</button>
 </div></header>
 <main id="main">
 <div id="overview" class="wrap intro">
 <div class="introtext">
-<div class="kicker"><i></i> Robot manipulation <span> / </span> Research draft</div>
+<div class="kicker"><i></i> ICML 2027 <span> / </span> Research draft</div>
 <h1>Air<span>Dive</span></h1>
-<h2>When Can a Robot Act?</h2>
-<p>When does a camera frame justify a grasp? When should a robot stop after a <a href="#descent">blocked approach</a>? Trace the decision, the first measured motion and the final task verdict.</p>
-<div class="actions"><a href="paper/AirDive.pdf" class="cta dark"><svg viewBox="0 0 20 20"><path d="M4 2h8l4 4v12H4zM11 2v5h5M7 11h6m-6 3h4"/></svg>Full paper</a><a href="paper/AirDive-TR.pdf" class="cta">Technical report <span>↗</span></a><a href="#vision" class="actionlink">Explore pairs ↓</a></div>
+<h2>Visual Evidence for Training-Free Robot Manipulation</h2>
+<p>AirDive pairs a frozen skill ranker with RGB-D checks to select an action, verify its target and recover from failure. We evaluate the same Joint controller on Base and PRO across 40 tasks.</p>
+<div class="actions"><a href="paper/AirDive.pdf" class="cta dark"><svg viewBox="0 0 20 20"><path d="M4 2h8l4 4v12H4zM11 2v5h5M7 11h6m-6 3h4"/></svg>Full paper</a><a href="paper/AirDive-TR.pdf" class="cta">Technical report <span>↗</span></a><a href="#benchmarks" class="actionlink">Results ↓</a></div>
 </div>
-<figure class="cameraHero">
-<div class="cameraTitle"><span>LIBERO-Plus</span> RGB-D observations · step 15</div>
-<div class="cameraPair">
-<a href="#vision" data-pick="12"><span class="rgb"><img src="paper/plus12.png" width="256" height="256" alt="Tomato sauce scene"><i style="left:45.71%;top:50.73%"></i></span>12 &nbsp; Tomato sauce ↘</a>
-<a href="#vision" data-pick="5"><span class="rgb"><img src="paper/plus05.png" width="256" height="256" alt="Butter scene"><i style="left:25.48%;top:49.9%"></i></span>05 &nbsp; Butter ↘</a>
-</div>
-<figcaption>Recorded simulator frames. Rings mark the projected centers of the estimated top surfaces.</figcaption>
+<figure class="scoreHero" aria-labelledby="scoreTitle">
+<figcaption id="scoreTitle">Native task success <span>Original → AirDive Joint</span></figcaption>
+<a href="archive.html#base-compare">
+<span class="suiteName">LIBERO Base <small>2,000 paired starts</small></span>
+<span class="successRate">92.15% <span>→</span> <strong>95.25%</strong> <em>+3.10 pp</em></span>
+</a>
+<a href="#benchmarks">
+<span class="suiteName">LIBERO-PRO <small>8,000 paired starts</small></span>
+<span class="successRate">76.03% <span>→</span> <strong>81.04%</strong> <em>+5.01 pp</em></span>
+</a>
 </figure>
 </div>
-<div class="strip"><div class="wrap numbers">
-<a href="#vision"><b>12</b><span>Paired Plus layouts</span></a><a href="#vision"><b>6</b><span>Visual recoveries</span></a><a href="#vision"><b>2 → 8</b><span>Successes out of 12</span></a><a href="#results"><b>54</b><span>RoboDojo inputs</span></a>
-</div></div>
 <div class="wrap">
 <details id="paper-guide">
-<summary><strong>Inside the full paper</strong><span>26 pages · Main text, references and appendices A–S</span></summary>
+<summary><strong>Inside the full paper</strong><span>Main text, references and appendices A–S</span></summary>
 <div class="paperContents">
 <div><h3>Main text</h3>
 <a href="paper/AirDive.pdf" data-dest="section.1"><span>1</span>Introduction</a>
 <a href="paper/AirDive.pdf" data-dest="section.2"><span>2</span>Related work</a>
-<a href="paper/AirDive.pdf" data-dest="section.3"><span>3</span>Training-free manipulation</a>
-<a href="paper/AirDive.pdf" data-dest="section.4"><span>4</span>From dispatch to motion</a>
-<a href="paper/AirDive.pdf" data-dest="section.5"><span>5</span>RoboDojo experiments</a>
-<a href="paper/AirDive.pdf" data-dest="section.6"><span>6</span>Failure analysis</a>
-<a href="paper/AirDive.pdf" data-dest="section.7"><span>7</span>Recovering a missing target</a>
+<a href="paper/AirDive.pdf" data-dest="section.3"><span>3</span>AirDive</a>
+<a href="paper/AirDive.pdf" data-dest="section.4"><span>4</span>Manipulation across 40 tasks</a>
+<a href="paper/AirDive.pdf" data-dest="section.5"><span>5</span>Recovering a missing target</a>
+<a href="paper/AirDive.pdf" data-dest="section.6"><span>6</span>When does earlier motion help?</a>
+<a href="paper/AirDive.pdf" data-dest="section.7"><span>7</span>RoboDojo</a>
 <a href="paper/AirDive.pdf" data-dest="section.8"><span>8</span>Limitations</a>
 <a href="paper/AirDive.pdf" data-dest="section.9"><span>9</span>Conclusion</a>
-<p class="afterConclusion">The conclusion and disclosures are on page 8. References span pages 8–9.</p>
 </div>
 <div><h3>Appendices A–I</h3>
 <a href="paper/AirDive.pdf" data-dest="appendix.A"><span>A</span>Timing and missed deadlines</a>
@@ -83,10 +82,43 @@
 <p class="note">Links open the full paper. If your PDF viewer opens at the beginning, use the numbered sections or lettered appendices in its outline.</p>
 <p class="note">Earlier draft · <a href="https://github.com/modaxiansheng/AirDive/blob/171202d10383ad1a0b21bcd45999bbae59728682/docs/paper/AirDive.pdf">Archived four-page summary ↗</a></p>
 </details>
+<section class="part" id="benchmarks" aria-labelledby="benchTitle">
+<div class="tag">LIBERO-PRO &nbsp; / &nbsp; 40 tasks × 50 starts per change</div>
+<h2 class="sectionhead" id="benchTitle">Where does Joint improve?</h2>
+<p class="lead">Joint gains 404 successes and loses 3 across 8,000 paired starts. Object changes show the largest increase, <strong>+9.75 percentage points</strong>. They account for 195 of the 401 additional successes.</p>
+<div class="benchControls">
+<h3 id="proCaption">Native success by perturbation</h3>
+<div id="benchUnits" class="presets" role="group" aria-label="Display native success as" hidden><button type="button" aria-pressed="true">Rates</button><button type="button" aria-pressed="false">Counts</button></div>
+</div>
+<table id="proTable" aria-labelledby="proCaption" aria-describedby="proNote">
+<thead><tr><th scope="col">Change</th><th scope="col">Original</th><th scope="col">Joint</th><th scope="col">Δ (pp)</th><th scope="col">Gained</th><th scope="col">Lost</th></tr></thead>
+<tbody>
+<tr><th scope="row">Language</th><td data-n="1,833">91.65%</td><td data-n="1,910">95.50%</td><td style="--gain:38.5%">+3.85</td><td>78</td><td>1</td></tr>
+<tr><th scope="row">Object</th><td data-n="1,206">60.30%</td><td data-n="1,401">70.05%</td><td style="--gain:97.5%">+9.75</td><td>195</td><td>0</td></tr>
+<tr><th scope="row">Swap</th><td data-n="1,513">75.65%</td><td data-n="1,546">77.30%</td><td style="--gain:16.5%">+1.65</td><td>35</td><td>2</td></tr>
+<tr><th scope="row">Task</th><td data-n="1,530">76.50%</td><td data-n="1,626">81.30%</td><td style="--gain:48%">+4.80</td><td>96</td><td>0</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">All PRO</th><td data-n="6,082">76.03%</td><td data-n="6,483">81.04%</td><td style="--gain:50.125%">+5.01</td><td>404</td><td>3</td></tr></tfoot>
+</table>
+<p class="note" id="proNote">Each perturbation covers 2,000 starts. A gain means Original failed and Joint succeeded. A loss is the reverse. Blue bars show the rate change on a 0–10 percentage point scale. Only <strong>7 of 40 tasks</strong> improved on balance. The other 33 had equal success counts.</p>
+<p class="note">On Base, Joint solved <strong>1,905/2,000</strong> versus 1,843 for Original, with 65 gains and 3 losses. We paired instructions, settled states and step budgets. The original archive cannot establish pixel equality. Development included benchmark examples.</p>
+<p class="note"><a href="archive.html#base-compare">Compare Base controllers ↗</a> &nbsp; · &nbsp; <a href="archive.html#pro-run">Explore all 40 PRO tasks ↗</a> &nbsp; · &nbsp; <a href="#transfer">Joint vs. Replay ↓</a></p>
+</section>
 <section class="part" id="vision">
-<div class="tag">LIBERO-Plus &nbsp; / &nbsp; Two familiar tasks</div>
-<h2 class="sectionhead">What changed after the camera cleared?</h2>
-<p class="lead">A and B share a localizer and a frozen ranker. B can recover a missing target before reaching. It needs a visible basket and one candidate at least 140 mm from the basket center. Butter needs a flat red top. A sauce can needs a red side and an exposed lid.</p>
+<div class="visionOpening"><div><div class="tag">LIBERO-Plus &nbsp; / &nbsp; Target recovery</div>
+<h2 class="sectionhead">Can the robot recover a missing target?</h2>
+<p class="lead">Joint trails the Q4 controller on a 280-start development panel. Q4 solved <strong>227/280</strong> starts and Joint solved <strong>164/280</strong>. Joint gained two cases and lost 65 relative to Q4.</p>
+<p>In a separate experiment on <strong>12 paired layouts</strong>, recovery raised success from <strong>2 to 8</strong>. A and B share a localizer and a frozen ranker. B can recover a missing target before reaching. It needs a visible basket and one candidate at least 140 mm from the basket center. Butter needs a flat red top. A sauce can needs a red side and an exposed lid.</p>
+</div>
+<figure class="cameraHero">
+<div class="cameraTitle"><span>LIBERO-Plus</span> RGB-D observations · step 15</div>
+<div class="cameraPair">
+<a href="#layouts" data-pick="12"><span class="rgb"><img src="paper/plus12.png" width="256" height="256" alt="Tomato sauce scene"><i style="left:45.71%;top:50.73%"></i></span>12 &nbsp; Tomato sauce ↘</a>
+<a href="#layouts" data-pick="5"><span class="rgb"><img src="paper/plus05.png" width="256" height="256" alt="Butter scene"><i style="left:25.48%;top:49.9%"></i></span>05 &nbsp; Butter ↘</a>
+</div>
+<figcaption>Recorded simulator frames. Rings mark the projected centers of the estimated top surfaces.</figcaption>
+</figure>
+</div>
 <div class="layoutGrid" id="layouts" role="group" aria-label="Choose a paired layout"></div>
 <div class="pairView">
 <figure><div class="rgb"><img id="viewFrame" width="256" height="256" src="paper/plus12.png" alt="Pair 12 simulator image"><i id="viewPoint"></i></div>
@@ -286,7 +318,7 @@
 <section class="part" id="transfer">
 <div class="tag">05 &nbsp; / &nbsp; LIBERO Base</div>
 <h2 class="sectionhead">Did the hand move toward the goal?</h2>
-<p class="lead">The first movement can clear a camera’s view. On 2,000 paired starts, Replay lowered the slow tail for motion, while the slow tail for waypoint progress grew slightly.</p>
+<p class="lead">Replay is a separate Base controller. It solved <strong>1,906/2,000 (95.30%)</strong> versus Joint’s 1,905 (95.25%). First-motion P95 fell to <strong>74.72 ms</strong> while waypoint-progress P95 rose by 16.72 ms. Moving to clear the camera can precede task progress.</p>
 <div class="compare">
 <div><div class="topline"><h3>First motion</h3><span>95th percentile</span></div><div class="values">101.83 <span>→</span> <b>74.72</b> ms</div><p>Replay moved earlier on 431 of 2,000 pairs. The median paired difference was +0.778 ms.</p></div>
 <div><div class="topline"><h3>Waypoint progress</h3><span>95th percentile</span></div><div class="values">1.521 <span>→</span> <b>1.538</b> s</div><p>Of 1,892 Replay starts with motion by 100 ms and eventual success, 641 had no progress by 100 ms.</p></div>
@@ -297,12 +329,12 @@
 <section class="part end" id="cite">
 <div class="tag">06 &nbsp; / &nbsp; Reproduce &amp; cite</div>
 <h2 class="sectionhead">Check the numbers.</h2>
-<p class="lead">The <a href="#paper-guide">26-page paper</a> includes 19 appendices. The <a href="paper/AirDive-TR.pdf">24-page technical report</a> shows the camera views and gripper traces. RoboDojo, LIBERO-Plus and LIBERO Base use separate protocols.</p>
+<p class="lead">The <a href="#paper-guide">paper</a> includes 19 appendices. The <a href="paper/AirDive-TR.pdf">technical report</a> shows the camera views and gripper traces. The LIBERO and RoboDojo comparisons use separate protocols.</p>
 <div class="actions"><a class="cta dark" href="paper/AirDive-study.zip" download>Download code &amp; data ↓</a><a class="cta" href="paper/AirDive-sources.zip" download>ICML sources ↓</a><a class="cta" href="paper/AirDive-TR-sources.zip" download>TR sources ↓</a><a class="cta" href="paper/AirDive-evidence.zip" download>Evidence ↓</a></div>
 <p class="note">Extract the evidence archive. From its parent directory, check the recorded targets, ranking times and RoboDojo trials with Python 3.10 or later.</p>
 <pre class="shell"><code>python3 -IBS AirDive-Evidence/check.py</code></pre>
 <div class="bib"><div class="topline"><h3>Software citation</h3><button id="copy" class="tracebtn">Copy BibTeX</button></div><pre id="citation">@software{airdive,
-  title  = {AirDive: When Can a Robot Act?},
+  title  = {AirDive: Visual Evidence for Training-Free Robot Manipulation},
   author = {{AirDive contributors}},
   url    = {https://github.com/modaxiansheng/AirDive},
   note   = {Research software, development snapshot}

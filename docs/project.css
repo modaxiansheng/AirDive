@@ -207,3 +207,69 @@ h1{font-size:clamp(78px,8.3vw,122px);font-weight:760;line-height:1.05;letter-spa
   #follow-up :is(td,th){font-size:13px;padding-inline:3px}
   #follow-up thead th{font-size:12px}
 }
+
+/* Matched LIBERO outcomes */
+.intro{grid-template-columns:1.04fr 1fr;gap:6%;padding-block:clamp(40px,4.6vw,68px)}
+.intro h1{font-size:clamp(69px,7.3vw,98px)}
+.intro h2{font-size:clamp(28px,3vw,39px);line-height:1.11;text-wrap:balance}
+.scoreHero{font-variant-numeric:tabular-nums;border-block:2px solid var(--ink);min-width:0}
+.scoreHero figcaption,.suiteName,.successRate,.benchControls{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.scoreHero figcaption{font-size:14px;padding:12px 0;font-weight:650}
+.scoreHero figcaption span,.suiteName small{color:var(--muted);font-weight:450;font-size:13px}
+.scoreHero a{display:block;border-top:1px solid var(--rule);padding:22px 0}
+.suiteName{font-size:18px;letter-spacing:-.02em;font-weight:640}
+.suiteName small{letter-spacing:0}
+.successRate{margin-top:7px;line-height:1.2;color:var(--muted);font-weight:480;font-size:clamp(25px,3vw,37px);letter-spacing:-.045em}
+.successRate span{color:#8495ab;font-size:.76em}
+.successRate strong{font-weight:670;color:var(--ink)}
+.successRate em{color:var(--blue);font-size:.65em;font-style:normal;letter-spacing:-.025em;font-weight:630;white-space:nowrap}
+.scoreHero a:hover strong,#benchmarks a{color:var(--blue)}
+#benchmarks a:hover{text-decoration:underline;text-underline-offset:3px}
+#benchmarks{padding-block:clamp(38px,4.5vw,60px)}
+.benchControls{align-items:center;flex-wrap:wrap;margin:10px 0}
+.benchControls h3{font-size:18px;font-weight:610;letter-spacing:-.02em}
+#benchUnits{margin:0}
+#benchUnits[hidden]{display:none}
+#proTable{width:100%;border-collapse:collapse;border-block:2px solid var(--ink);font-variant-numeric:tabular-nums}
+#proTable :is(td,th){padding:12px clamp(5px,1.6vw,19px);text-align:right;white-space:nowrap}
+#proTable tr>:first-child{text-align:left;padding-left:0}
+#proTable tr>:last-child{padding-right:0}
+#proTable thead{font-size:14px;color:var(--muted);border-bottom:1px solid var(--ink)}
+#proTable tbody tr+tr{border-top:1px solid var(--rule)}
+#proTable tbody th{font-weight:480}
+#proTable tbody tr:hover{background:var(--mist)}
+#proTable td:nth-child(3),#proTable tfoot{font-weight:660}
+#proTable tfoot{border-top:1px solid var(--ink)}
+#proTable tr>:nth-child(4){width:28%}
+#proTable td:nth-child(4){position:relative;color:var(--blue);font-weight:630}
+#proTable td:nth-child(4):before{content:"";position:absolute;top:calc(50% - 4px);height:8px;left:12%;width:calc(50% - 25px);background:linear-gradient(90deg,var(--blue) var(--gain),#e6eff9 var(--gain))}
+.visionOpening{display:grid;grid-template-columns:1.15fr 1fr;gap:5%;align-items:center}
+.visionOpening .lead{margin-bottom:16px}
+@media(min-width:781px) and (max-width:940px){
+  .headrow nav{gap:14px;font-size:13px;white-space:nowrap}
+}
+@media(max-width:940px){
+  .intro{gap:3%}
+  .scoreHero figcaption span,.suiteName small{font-size:12px}
+  .scoreHero a{padding:18px 0}
+  #proTable td:nth-child(4):before{left:6%}
+}
+@media(max-width:780px){
+  .intro,.visionOpening{grid-template-columns:minmax(0,1fr);gap:26px}
+  .intro{padding-block:32px}
+  .intro h2{max-width:515px;font-size:clamp(26px,5.9vw,35px)}
+  .successRate{font-size:clamp(23px,6vw,32px)}
+  #proTable{font-size:14px}
+  #proTable :is(td,th){padding:11px 4px}
+  #proTable tr>:nth-child(4){width:24%}
+}
+@media(max-width:560px){
+  .scoreHero figcaption{font-size:13px;flex-wrap:wrap;gap:3px 10px}
+  .scoreHero a{padding:12px 0}
+  .suiteName{font-size:16px}
+  #proTable,#proTable thead{font-size:clamp(11px,3.2vw,14px)}
+  #proTable :is(td,th){padding:12px 2px}
+  #proTable tr>:nth-child(4){width:17%}
+  #proTable td:nth-child(4):before{top:auto;bottom:6px;left:14%;height:3px;width:82%}
+  .benchControls h3{font-size:16px}
+}
