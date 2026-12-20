@@ -7,9 +7,9 @@
 <meta name="description" content="Explore 12 paired LIBERO-Plus layouts and trace robot decisions from recorded camera frames and measured simulator feedback.">
 <title>AirDive: Matching Visual Evidence to the Next Action in Training-Free Robot Manipulation</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="project.css?v=decision3">
+<link rel="stylesheet" href="project.css?v=release4">
 <link rel="stylesheet" href="study.css">
-<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=decision3"></script><script defer src="study.js"></script>
+<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=release4"></script><script defer src="study.js"></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to study</a>
@@ -86,9 +86,30 @@
 <h3>Same first target, different commands</h3>
 <p>A waited for the ranking. B checked once and chose a fixed skill order while the reply was pending. The first target matched within all six groups, even as skill order and the first task command differed. We could verify that match only after the runs.</p>
 <h3>Same reset label, different images</h3>
-<p>We tested two RoboDojo packing layouts in opposite orders, ABBA and BAAB. All eight runs moved within five seconds and failed. Each layout produced four distinct reset images. On the first layout, the seventh state-changing request already differed before the edited retreat. Neither group isolates its effect.</p>
+<p>We tested two RoboDojo packing layouts in opposite orders, ABBA and BAAB. All eight runs moved within five seconds and failed. Each layout produced four distinct head-camera RGB digests at reset. On the first layout, the seventh state-changing request already differed before the edited retreat. Neither group isolates its effect.</p>
 </div>
 </div>
+<section id="brush" aria-labelledby="brushTitle">
+<h3 id="brushTitle">Can a blocked move still reach its target?</h3>
+<p>On the randomized layout, we counted 27 moves with the gripper commanded closed where the next state-changing request opened the same gripper. Of 12 blocked moves, <strong>four reached the target</strong> and eight fell short. All 15 unblocked moves reached it.</p>
+<div class="brushGrid">
+<div>
+<div class="brushLabel">Brush placement · Select a run</div>
+<div id="brushChoices" role="group" aria-label="Select a brush descent to inspect"></div>
+<p class="note">Bars show distance to the requested position. Arrival requires at most 10 mm (line) and 5° of orientation error. With steps left, the controller flags a move as blocked if the hand stops more than 5 mm from the planned endpoint.</p>
+</div>
+<div id="brushReading" aria-live="polite" aria-atomic="true">
+<div id="brushStatus"></div>
+<dl>
+<div><dt>Open command</dt><dd id="brushOpen"></dd></div>
+<div><dt id="brushReclose">After reclosure</dt><dd id="brushGrip"></dd></div>
+<div><dt>Holding and width &gt; 6 mm</dt><dd id="brushCarry"></dd></div>
+<div><dt>Native score and verdict</dt><dd id="brushScore"></dd></div>
+</dl>
+</div>
+</div>
+<p class="note">All four descents led to an open command. Only run 1 passed the carry check. Run 4 reached the target yet scored zero. The controller used hand position to choose the opening width. It never required arrival before opening. These runs cannot tell us whether adding that check helps.</p>
+</section>
 <div class="scoreDemo" id="score-example">
 <div>
 <h3>When can we skip a calculation?</h3>

@@ -122,6 +122,39 @@
     running=setInterval(()=>{byId('step').stepUp();renderTrace();if(+byId('step').value===652)stop()},1000/12);
   });
   on('step','input',()=>{stop();renderTrace()});on('goto47','click',()=>{stop();byId('step').value=47;renderTrace()});renderTrace();
+  // The four brush descents in execution order. Positions and jaw widths are in mm.
+  const brushTrials = [
+    {"version":"B","target":[77.3508066,-11.427889,814.5],"end":[75.4664176,-8.3137681,831.9369672],"blocked":true,"reached":false,"openStep":845,"recloseStep":851,"holding":true,"width":20.0,"score":25,"success":false},
+    {"version":"A","target":[94.9975701,-5.6979601,814.5],"end":[95.2225485,-1.5669894,830.7663813],"blocked":true,"reached":false,"openStep":856,"recloseStep":863,"holding":false,"width":0.0,"score":25,"success":false},
+    {"version":"A","target":[79.251721,-8.5339303,814.5],"end":[77.3084385,-5.9436617,830.6628122],"blocked":true,"reached":false,"openStep":844,"recloseStep":851,"holding":true,"width":3.8,"score":25,"success":false},
+    {"version":"B","target":[75.771824,-30.4113407,814.5],"end":[75.7663496,-30.1251682,815.3256583],"blocked":false,"reached":true,"openStep":812,"recloseStep":820,"holding":false,"width":0.0,"score":0,"success":false}
+  ];
+  const brushButtons = brushTrials.map((trial, i) => {
+    const error = Math.hypot(...trial.target.map((v, j) => v - trial.end[j]));
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-controls', 'brushReading');
+    button.innerHTML = '<span>Run '+(i+1)+' · '+trial.version+'</span>'+
+      '<span class="brushTrack" aria-hidden="true"><i style="width:'+(100*error/20)+'%"></i></span>'+
+      '<b>'+error.toFixed(2)+' mm</b>';
+    button.addEventListener('click', () => showBrush(i));
+    byId('brushChoices').appendChild(button);
+    return button;
+  });
+
+  function showBrush(i) {
+    const trial = brushTrials[i];
+    brushButtons.forEach((b, j) => b.setAttribute('aria-pressed', String(i===j)));
+    byId('brushStatus').textContent = 'Run '+(i+1)+' · '+(trial.blocked?'Blocked':'Unblocked')+
+      ' · '+(trial.reached?'Target reached':'Target missed');
+    byId('brushOpen').textContent = 'Ended at step '+trial.openStep;
+    byId('brushReclose').textContent = 'Reclosed at step '+trial.recloseStep;
+    byId('brushGrip').textContent = trial.width.toFixed(1)+' mm · '+(trial.holding?'Holding':'No hold');
+    byId('brushCarry').textContent = trial.holding && trial.width>6 ? 'Passed' : 'Failed';
+    byId('brushScore').textContent = trial.score+' points · '+(trial.success?'Success':'Failure');
+  }
+  showBrush(0);
+
   // This example uses tenths so that equality with the incumbent is exact.
   function scoreBound() {
     const edge = Math.round(10 * Number(byId('edgeScore').value));

@@ -69,6 +69,8 @@ def test_publication_assets():
 def test_current_evidence_matches_both_drafts():
     """Compare published copies without executing code from downloaded archives."""
     import csv
+    import json
+    from collections import Counter
     from hashlib import sha256
     from itertools import combinations
     from math import dist
@@ -82,7 +84,7 @@ def test_current_evidence_matches_both_drafts():
             assert sha256(evidence.read(root + name)).hexdigest() == digest
         for name in report.namelist():
             assert evidence.read(root + "report/" + name) == report.read(name)
-        for name in ("packing.png", "plus09.png", "plus12.png"):
+        for name in ("packing.png", "plus09.png", "plus12.png", "releaseplot.tex", "pack2.png"):
             assert paper.read(name) == report.read(name)
 
         def rows(name):
@@ -120,3 +122,35 @@ def test_current_evidence_matches_both_drafts():
             assert "".join(r["arm"] for r in group) == order
             assert len({r["rgb_code"] for r in group}) == 4
             assert all(0 < int(r["motion_us"]) < 5_000_000 and r["native"] == "0" for r in group)
+
+        openings = rows("transitions.csv")
+        assert len(openings) == 27
+        assert Counter((r["blocked"], r["reached"]) for r in openings) == {
+            ("1", "0"): 8, ("1", "1"): 4, ("0", "1"): 15,
+        }
+        assert report.read("pack2.png") == report.read("frames/pack2.png")
+        script = (DOCS / "project.js").read_text()
+        trials, _ = json.JSONDecoder().raw_decode(script.split("const brushTrials = ", 1)[1])
+        descents = [m for m in rows("release/moves.csv") if m["brush"] == "1"]
+        grips = rows("release/grips.csv")
+        runs = rows("release/runs.csv")
+        assert len(trials) == len(descents) == len(grips) == len(runs) == 4
+        for trial, m, g, run in zip(trials, descents, grips, runs):
+            for key in ("target", "end"):
+                assert trial[key] == [float(m[f"{key}_{k}_mm"]) for k in "xyz"]
+            assert trial["version"] == run["version"]
+            assert trial["score"] == int(run["partial_score"])
+            assert trial["success"] == (run["success"] == "1")
+            assert trial["blocked"] == (m["blocked"] == "1")
+            assert trial["reached"] == (m["reached"] == "1")
+            assert trial["openStep"] == int(g["open_end"])
+            assert trial["recloseStep"] == int(g["reclose_end"])
+            assert trial["holding"] == (g["reclose_hold"] == "1")
+            assert trial["width"] == float(g["reclose_width_mm"])
+        clock = rows("holds/timestamps.csv")
+        assert len(clock) == 314
+        for task, count, seconds in (("tile", 120, 29.177), ("conveyor", 192, 48.171)):
+            holds = [r for r in clock if r["case"] == task and r["changed"] == "0"]
+            assert len(holds) == count
+            t = sum(float(r["feedback_ms"]) - float(r["command_ms"]) for r in holds)
+            assert round(t / 1000, 3) == seconds

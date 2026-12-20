@@ -120,3 +120,24 @@ h1{font-size:clamp(78px,8.3vw,122px);font-weight:760;line-height:1.05;letter-spa
 .scoreScale span:nth-child(2){position:absolute;left:66.6667%;transform:translateX(-50%);white-space:nowrap}
 #scoreResult{font-size:15px;font-weight:600;display:block;min-height:3.1em}
 @media(max-width:850px){.scoreDemo{grid-template-columns:minmax(0,1fr);gap:18px}}
+
+/* Recorded brush descents, with a shared 0–20 mm scale. */
+#brush{margin-top:27px;padding-top:23px;border-top:1px solid var(--rule)}
+#brush h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+#brush p{margin-top:8px;color:var(--muted);max-width:104ch}
+.brushGrid{display:grid;grid-template-columns:1.12fr 1fr;gap:clamp(26px,4.5vw,70px);align-items:center;margin:18px 0 12px}
+.brushLabel,#brushStatus{font-size:15px;font-weight:650;margin-bottom:7px}
+#brushChoices button{width:100%;display:grid;grid-template-columns:74px 1fr 77px;align-items:center;text-align:left;gap:10px;padding:7px 9px;border-radius:6px;font-size:14px;font-variant-numeric:tabular-nums}
+#brushChoices button:hover{background:var(--mist)}
+#brushChoices button[aria-pressed=true]{background:#e4effc;color:#074f9d;box-shadow:inset 3px 0 var(--blue)}
+#brushChoices b{text-align:right;font-weight:620}
+.brushTrack{display:block;position:relative;height:9px;background:#dee6f0}
+.brushTrack i{display:block;background:#93abc4;height:100%}
+[aria-pressed=true] .brushTrack i{background:var(--blue)}
+.brushTrack:after{content:"";position:absolute;background:var(--ink);width:1px;left:50%;inset-block:-4px}
+#brushReading dl{margin:0;font-size:14px}
+#brushReading dl div{display:flex;justify-content:space-between;border-top:1px solid var(--rule);padding:7px 0;gap:12px}
+#brushReading dt{color:var(--muted)}
+#brushReading dd{margin:0;font-weight:590;font-variant-numeric:tabular-nums;text-align:right}
+@media(max-width:850px){.brushGrid{grid-template-columns:minmax(0,1fr);gap:17px}#brushChoices button{min-height:42px}}
+@media(max-width:480px){#brushChoices button{grid-template-columns:62px 1fr 67px;gap:7px;font-size:13px}#brushReading dl{font-size:13px}}

@@ -41,7 +41,13 @@ In a [separate LIBERO Goal timing study](results/first-action-abba.csv), we sele
 
 [Explore the timing records](https://modaxiansheng.github.io/AirDive/dispatch.html) or [check the counts](scripts/verify_action_abba.py). Progress means the hand moved at least 1 mm closer to an active waypoint, timed from policy entry. Matching targets were observed after the runs. They cannot guarantee the same choice on a new input.
 
-**Does a fixed reset identify the effect of a change?** We tested two familiar RoboDojo packing layouts, using ABBA on the standard one and BAAB on the randomized one. All eight runs moved within five seconds and failed. Within each layout the head camera produced four distinct RGB digests at reset. The other reset fields matched. On the first layout each version scored 25 and 50 once apiece. The first six state-changing requests matched. The seventh, a hover over the shoe, already differed before the edited retreat. The second layout has no comparable request analysis here. Neither block can isolate the effect of that edit.
+**Does a fixed reset identify the effect of a change?** We tested two familiar RoboDojo packing layouts, using ABBA on the standard one and BAAB on the randomized one. All eight runs moved within five seconds and failed. Within each layout the head camera produced four distinct RGB digests at reset. The other reset fields matched. On the first layout each version scored 25 and 50 once apiece. The first six state-changing requests matched. The seventh, a hover over the shoe, already differed before the edited retreat. Neither block isolates the effect of that edit.
+
+**Can a blocked move still reach the target?** On the randomized layout, 27 moves with the gripper commanded closed had an opening command as the next state-changing request on the same arm. Of 12 moves marked blocked, four reached the target and eight fell short. All 15 unblocked moves reached it. With steps remaining, the controller flags a move as blocked when the hand ends more than 5 mm from the planned endpoint. Arrival allows up to 10 mm and 5° of error relative to the requested pose. Both conditions can hold.
+
+[Inspect the four brush placements](https://modaxiansheng.github.io/AirDive/#brush). The controller used hand position to choose the opening width after each descent. It sent the open command without requiring arrival. The first three stopped 17.81, 16.78 and 16.48 mm from the target. The fourth reached it with 0.87 mm of position error and still scored zero. Only run 1 met both conditions after reclosure. The controller reported a hold and the measured width exceeded 6 mm. These observations cannot identify why the tasks failed.
+
+The controller’s initial RGB images differed at 15.60% of pixels between the two A runs and 17.33% between the two B runs. The reset records contain only image digests. These percentages compare the later controller frames across runs.
 
 The six Plus gains above followed matching images and commands. The timing and packing studies tested different changes. We report them separately and did not evaluate a combined controller.
 
@@ -59,9 +65,10 @@ From the repository root, extract the [evidence archive](docs/paper/AirDive-evid
 python3 -m zipfile -e docs/paper/AirDive-evidence.zip .
 python3 -IBS AirDive-Evidence/check.py
 python3 -IBS AirDive-Evidence/report/decisions.py
+python3 -IBS AirDive-Evidence/report/transitions.py
 ~~~
 
-The second script reports the smallest worst-case distance for a fixed target and counts the events that preceded the ranking. The `report/waiting` and `report/packing` directories contain the underlying tables and protocol notes.
+The decision check reports the smallest worst-case distance for a fixed target and counts the events that preceded the ranking. The transition check examines the packing and timing records. The `report/waiting` and `report/packing` directories contain the underlying tables and protocol notes.
 
 ## How soon does the robot move?
 
@@ -115,6 +122,15 @@ Each run uses the **same 54 development inputs**, one per RoboDojo configuration
 - **Why count feedback?** A dispatched every first command before five seconds. Five responses arrived late and one never qualified. The missing response counts against the deadline. Only the 53 measured times enter A's P95.
 - **Why keep both success measures?** B solved one more input than A. Gains concentrated in the largest group, while two smaller groups lost successes. The [equal-weight mean fell](reproduction/comparison/README.md).
 - **Why inspect the tail?** In P, all 19 failures followed early feedback. Both late episodes succeeded. The [26 inputs assigned to the cluster](reproduction/parallel/README.md) had a P95 of 26.235 s. The [same split on a single GPU](reproduction/allocation/README.md) also produced a large gap, so task assignment matters.
+
+**What delayed the two late responses in P?** The four intervals below partition elapsed time through the first matching feedback. A hold step keeps every target below its change threshold.
+
+| Task | To dispatch | Inside hold steps | Gaps before target change | Change to feedback | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Tile game | 0.333 s | 29.177 s (120 steps) | 3.583 s | 0.251 s | 33.344 s |
+| Conveyor matching | 1.634 s | 48.171 s (192 steps) | 2.543 s | 0.268 s | 52.617 s |
+
+The intervals are rounded separately. Hold steps include simulation and observation work. Their duration cannot tell us how much time a different controller could save.
 
 The [6,300-episode protocol](reproduction/protocol/README.md) requires a separate evaluation across three seeds. These development outcomes contribute no scores to that run. [Historical records](reproduction/history/README.md) match at least 4,214 roster entries. Repeated inputs and task-specific code limit claims about transfer to unseen tasks. B and P also differ in execution and task code, so the comparison cannot isolate one optimization.
 
