@@ -23,9 +23,47 @@ AirDive checks what the camera supports before choosing the next robot action. I
 | Tomato sauce | 0/6 | 3/6 |
 | Total | 2/12 | 8/12 |
 
-In all six recoveries the first 15 commands, step-15 RGB-D image and calibration, and four ranking scores matched within each pair. A stopped without a usable skill. B approached at step 16 and eventually succeeded. On the other six layouts the full command sequences matched, including four failures. The three recovered butter centers coincided with earlier estimates. No recovered can required a different grasp angle.
+In all six recoveries the first 15 commands, step-15 RGB-D image and calibration, and four ranking scores matched within each pair. A stopped without a usable skill. B approached at step 16 and eventually succeeded. On the other six layouts the full command sequences matched, including four failures. No recovered can required a different grasp angle.
 
-The project page pairs recorded simulator images with measured hand trajectories. The 21-page preprint and 15-page technical report come with [preprint sources](https://modaxiansheng.github.io/AirDive/paper/AirDive-sources.zip), [report sources](https://modaxiansheng.github.io/AirDive/paper/AirDive-TR-sources.zip) and [code and data](https://modaxiansheng.github.io/AirDive/paper/AirDive-study.zip). The [archived 17-page source](reproduction/AirDive_ICML2027.tex) and checks below preserve an earlier response study. The historical 280-start Plus benchmark uses different controllers and layouts. Its scores stay separate from this 12-pair comparison.
+**Could one fixed point reproduce the approach commands?** The three butter recoveries shared the same planar target, which also matched an earlier estimate. The two most distant tomato sauce targets were 85.152 mm apart. By the triangle inequality, any fixed point on the table must lie at least **42.576 mm** from one of them. Their midpoint attains this bound across all three can targets. This comparison concerns recorded commands alone. It cannot establish grasp accuracy or predict whether a fixed grasp would succeed.
+
+The project page pairs recorded simulator images with measured hand trajectories. The preprint and technical report come with [preprint sources](https://modaxiansheng.github.io/AirDive/paper/AirDive-sources.zip), [report sources](https://modaxiansheng.github.io/AirDive/paper/AirDive-TR-sources.zip) and [code and data](https://modaxiansheng.github.io/AirDive/paper/AirDive-study.zip). The [archived source](reproduction/AirDive_ICML2027.tex) and checks below preserve an earlier response study. The historical 280-start Plus benchmark uses different controllers and layouts. Its scores stay separate from this 12-pair comparison.
+
+## When can the controller decide before the ranker replies?
+
+In a [separate LIBERO Goal timing study](results/first-action-abba.csv), we selected six starts with prior waits and ran each in A–B–B–A order. A waited for the ranking. B checked once and used a fixed skill order while the reply was pending. The first target matched within all six groups, although skill order and the first task command differed between versions. B decided before the reply in all 12 trials and issued its first task command before the reply in only three.
+
+| Across the six starts | Wait (A) | Check once (B) |
+| --- | ---: | ---: |
+| Neutral hold steps, total | 37 | 0 |
+| Progress by 100 ms and eventual success | 0/12 | 10/12 |
+| Eventual success | 10/12 | 10/12 |
+
+[Explore the timing records](https://modaxiansheng.github.io/AirDive/dispatch.html) or [check the counts](scripts/verify_action_abba.py). Progress means the hand moved at least 1 mm closer to an active waypoint, timed from policy entry. Matching targets were observed after the runs. They cannot guarantee the same choice on a new input.
+
+**Does a fixed reset identify the effect of a change?** In a separate RoboDojo packing diagnostic, four runs shared the task, seed and layout. Nine of ten reset fields matched, but head-camera RGB differed. Each version scored 25 once and 50 once. All four runs failed. The first six state-changing requests matched. The seventh, a hover over the shoe, already differed before the edited retreat. These trials cannot isolate the effect of that edit.
+
+The six Plus gains above followed matching images and commands. The timing and packing studies tested different changes. We report them separately and did not evaluate a combined controller.
+
+### What can the program know before a result arrives?
+
+A fixed first target can still lead to different joint commands. To justify skipping a computation, specify the output that must stay unchanged and check every possible value of the missing input. For example, the mug-rack search scores a pose by `edge + 0.3 × min(contrast, 5)`. If `edge + 1.5` falls strictly below the best score, this pose cannot win. A tie is evaluated. [Try the score bound](https://modaxiansheng.github.io/AirDive/#score-example).
+
+An independent check on 8,000 synthetic triples preserves both the winning index and score. This check covers the capped term alone. The development implementation also crops images and uses a tighter numerical test. We have no closed-loop gain to report for this change.
+
+### Check the decision records
+
+From the repository root, extract the [evidence archive](docs/paper/AirDive-evidence.zip) and run the checks with Python 3.10 or later. The scripts use the standard library and run offline.
+
+~~~sh
+python3 -m zipfile -e docs/paper/AirDive-evidence.zip .
+python3 -IBS AirDive-Evidence/check.py
+python3 -IBS AirDive-Evidence/report/decisions.py
+~~~
+
+The second script reports the smallest worst-case distance for a fixed target and counts the events that preceded the ranking. The `report/waiting` and `report/packing` directories contain the underlying tables and protocol notes.
+
+## How soon does the robot move?
 
 **Can a controller meet a five-second deadline while the robot is still waiting?** In one mug-hanging trial the controller sent its first command at 0.511 s. That command stayed below the displacement threshold. The target crossed the threshold at 4.940 s, but matching feedback arrived at **5.248 s**. The simulator recorded failure after 678 steps. [Follow the three timestamps](reproduction/timeline/README.md) in this separate diagnostic.
 

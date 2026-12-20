@@ -7,9 +7,9 @@
 <meta name="description" content="Explore 12 paired LIBERO-Plus layouts and trace robot decisions from recorded camera frames and measured simulator feedback.">
 <title>AirDive: Matching Visual Evidence to the Next Action in Training-Free Robot Manipulation</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="project.css">
+<link rel="stylesheet" href="project.css?v=decision3">
 <link rel="stylesheet" href="study.css">
-<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js"></script><script defer src="study.js"></script>
+<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=decision3"></script><script defer src="study.js"></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to study</a>
@@ -61,7 +61,49 @@
 </div>
 <p class="note" id="pairTotals"></p>
 <p class="note">The still shows B’s last source frame before its first approach. The slider reads measured hand positions, with phases from the controller. A grasp label does not confirm contact. Later grasp and release images were unavailable on recovery runs. Only the simulator determines success.</p>
-<p class="note">Each task has three A-first and three B-first pairs. Ranking scores matched within pairs. The three recovered butter centers coincided with earlier estimates. No recovered sauce can needed a yaw change, so these trials cannot isolate its effect. <a href="paper/AirDive-evidence.zip" download>Download evidence ↓</a></p>
+<p class="note"><strong>Could one fixed point reproduce the commands?</strong> All three butter recoveries shared one planar approach target. The two most distant sauce can targets were 85.152&nbsp;mm apart. Any fixed point must lie at least <strong>42.576&nbsp;mm</strong> from one of them. This bound describes the recorded targets alone. It cannot establish grasp accuracy or predict success.</p>
+<p class="note">Each task has three A-first and three B-first pairs. Ranking scores matched within pairs. The butter target coincided with an earlier estimate. No recovered sauce can needed a yaw change, so these trials cannot isolate its effect. <a href="paper/AirDive-evidence.zip" download>Download evidence ↓</a></p>
+</section>
+<section class="part" id="matching" aria-labelledby="matchTitle">
+<div class="tag">Decision timing &nbsp; / &nbsp; Independent checks</div>
+<h2 class="sectionhead" id="matchTitle">Can the robot choose before the ranker replies?</h2>
+<div class="matchStudy">
+<div>
+<table>
+<caption>LIBERO Goal · Six starts with prior waits, each run A–B–B–A</caption>
+<thead><tr><th scope="col">Measurement</th><th scope="col">A · Wait</th><th scope="col">B · Check once</th></tr></thead>
+<tbody>
+<tr><th scope="row">Decision before reply</th><td>0/12</td><td>12/12</td></tr>
+<tr><th scope="row">First task command before reply</th><td>0/12</td><td>3/12</td></tr>
+<tr><th scope="row">Neutral hold steps, total</th><td>37</td><td>0</td></tr>
+<tr class="progressRow"><th scope="row">Progress by 100 ms and eventual success</th><td>0/12</td><td>10/12</td></tr>
+<tr><th scope="row">Eventual success</th><td>10/12</td><td>10/12</td></tr>
+</tbody>
+</table>
+<p class="note">Progress requires a 1 mm gain toward an active waypoint. Time starts at policy entry. <a href="dispatch.html">Explore the 24 trials ↗</a></p>
+</div>
+<div class="matchText">
+<h3>Same first target, different commands</h3>
+<p>A waited for the ranking. B checked once and chose a fixed skill order while the reply was pending. The first target matched within all six groups, even as skill order and the first task command differed. We could verify that match only after the runs.</p>
+<h3>Same reset label, different images</h3>
+<p>Four RoboDojo packing runs shared the task, seed and layout. Only head-camera RGB differed among ten reset fields. Each version scored 25 once and 50 once. All four runs failed. The first six requests that changed state matched. The seventh, a hover over the shoe, already differed before the edited retreat. These runs cannot isolate its effect.</p>
+</div>
+</div>
+<div class="scoreDemo" id="score-example">
+<div>
+<h3>When can we skip a calculation?</h3>
+<p>In a separate mug-rack fit, contrast adds at most 1.5 to a pose’s edge score. If even that maximum falls below the best score so far, the pose cannot win. The controller evaluates ties.</p>
+<p class="note">Illustrative scores. The bound applies to this calculation alone. We have no equivalent guarantee for the pending ranking.</p>
+</div>
+<div>
+<label for="edgeScore">Edge score <output id="edgeValue" for="edgeScore">1.2</output></label>
+<input id="edgeScore" type="range" min="0" max="3" value="1.2" step="0.1" aria-describedby="scoreResult">
+<div class="scoreMeter" aria-hidden="true"><span id="scoreEdge"></span><span class="scoreExtra"></span></div>
+<div class="scoreScale"><span>0</span><span>Best so far 3.0</span><span>4.5</span></div>
+<output for="edgeScore" id="scoreResult" aria-live="polite">1.2 + 1.5 = 2.7 · Skip contrast</output>
+</div>
+</div>
+<p class="area">The <a href="#vision">six Plus gains</a> followed matched camera frames and command prefixes. These studies tested separate changes. We did not evaluate a combined controller.</p>
 </section>
 <section class="part" id="finding">
 <div class="tag">01 &nbsp; / &nbsp; RoboDojo timing</div>
@@ -123,16 +165,17 @@
 <section class="part end" id="cite">
 <div class="tag">06 &nbsp; / &nbsp; Reproduce &amp; cite</div>
 <h2 class="sectionhead">Check the numbers.</h2>
-<p class="lead">The 21-page preprint presents the method. The 15-page technical report includes the camera evidence. RoboDojo, LIBERO-Plus and LIBERO Base use separate protocols.</p>
+<p class="lead">The preprint presents the method. The technical report includes the camera evidence. RoboDojo, LIBERO-Plus and LIBERO Base use separate protocols.</p>
 <div class="actions"><a class="cta dark" href="paper/AirDive-study.zip" download>Download code &amp; data ↓</a><a class="cta" href="paper/AirDive-sources.zip" download>ICML sources ↓</a><a class="cta" href="paper/AirDive-TR-sources.zip" download>TR sources ↓</a><a class="cta" href="paper/AirDive-evidence.zip" download>Evidence ↓</a></div>
-<pre class="shell"><code>python3 -IBS scripts/paired_deadlines.py</code></pre>
+<p class="note">Extract the evidence archive. From its parent directory, check the recorded targets, ranking times and packing trials with Python 3.10 or later.</p>
+<pre class="shell"><code>python3 -IBS AirDive-Evidence/check.py</code></pre>
 <div class="bib"><div class="topline"><h3>Software citation</h3><button id="copy" class="tracebtn">Copy BibTeX</button></div><pre id="citation">@software{airdive,
   title  = {AirDive: Matching Visual Evidence to the Next Action in Training-Free Robot Manipulation},
   author = {{AirDive contributors}},
   url    = {https://github.com/modaxiansheng/AirDive},
   note   = {Research software, development snapshot}
 }</pre></div>
-<p class="note">Research drafts · December 2026. Cite the exact software version you used. The command checks the archived deadline analysis.</p>
+<p class="note">Research drafts · December 2026. Cite the exact software version you used. The evidence includes selected simulator frames and recorded signals.</p>
 </section>
 <footer><a class="word" href="#overview"><img src="mark.svg" alt="" width="30" height="30">AirDive</a><a href="#overview">Back to top ↑</a></footer>
 </div></main>

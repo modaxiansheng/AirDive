@@ -122,6 +122,20 @@
     running=setInterval(()=>{byId('step').stepUp();renderTrace();if(+byId('step').value===652)stop()},1000/12);
   });
   on('step','input',()=>{stop();renderTrace()});on('goto47','click',()=>{stop();byId('step').value=47;renderTrace()});renderTrace();
+  // This example uses tenths so that equality with the incumbent is exact.
+  function scoreBound() {
+    const edge = Math.round(10 * Number(byId('edgeScore').value));
+    const ceiling = edge + 15;
+    const show = n => (n / 10).toFixed(1);
+    byId('edgeValue').value = show(edge);
+    byId('scoreEdge').style.width = (edge / 45 * 100) + '%';
+    const choice = ceiling < 30 ? 'Skip contrast' :
+      ceiling === 30 ? 'Possible tie · Evaluate contrast' : 'Evaluate contrast';
+    byId('scoreResult').value = show(edge) + ' + 1.5 = ' + show(ceiling) + ' · ' + choice;
+  }
+  on('edgeScore', 'input', scoreBound);
+  scoreBound();
+
   on('copy','click',async()=>{
     const text=byId('citation').textContent;
     let ok=false;

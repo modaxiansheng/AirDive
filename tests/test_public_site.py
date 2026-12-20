@@ -64,3 +64,52 @@ def test_publication_assets():
     with ZipFile(PAPER / "AirDive-study.zip") as z:
         for name in ("AirDive.pdf", "AirDive-TR.pdf", "AirDive-evidence.zip"):
             assert z.read("AirDive/paper/" + name) == (PAPER / name).read_bytes()
+
+
+def test_current_evidence_matches_both_drafts():
+    """Compare published copies without executing code from downloaded archives."""
+    import csv
+    from hashlib import sha256
+    from itertools import combinations
+    from math import dist
+
+    with ZipFile(PAPER / "AirDive-evidence.zip") as evidence, \
+            ZipFile(PAPER / "AirDive-TR-sources.zip") as report, \
+            ZipFile(PAPER / "AirDive-sources.zip") as paper:
+        root = "AirDive-Evidence/"
+        for line in evidence.read(root + "SHA256SUMS").decode().splitlines():
+            digest, name = line.split("  ", 1)
+            assert sha256(evidence.read(root + name)).hexdigest() == digest
+        for name in report.namelist():
+            assert evidence.read(root + "report/" + name) == report.read(name)
+        for name in ("packing.png", "plus09.png", "plus12.png"):
+            assert paper.read(name) == report.read(name)
+
+        def rows(name):
+            return list(csv.DictReader(report.read(name).decode().splitlines()))
+
+        points = {}
+        for row in rows("data/frames.csv"):
+            if row["trigger"] == "1":
+                xy = tuple(float(row["approach_" + k + "_m"]) * 1000 for k in "xy")
+                points.setdefault(row["object"], []).append(xy)
+        butter = points.pop("butter")
+        assert len(butter) == 3 and len(set(butter)) == 1
+        cans, = points.values()
+        assert len(cans) == 3
+        a, b = max(combinations(cans, 2), key=lambda pair: dist(*pair))
+        mid = tuple((x + y) / 2 for x, y in zip(a, b))
+        assert round(dist(a, b) / 2, 3) == round(max(dist(mid, c) for c in cans), 3) == 42.576
+
+        trials = rows("waiting/trials.csv")
+        for arm, expected in (("A", (0, 0, 0, 10)), ("B", (12, 3, 10, 10))):
+            runs = [r for r in trials if r["arm"] == arm]
+            assert len(runs) == 12
+            assert (sum(float(r["decision_ms"]) < float(r["ready_ms"]) for r in runs),
+                    sum(float(r["task_command_ms"]) < float(r["ready_ms"]) for r in runs),
+                    sum(float(r["task_progress_ms"]) <= 100 and r["native"] == "1" for r in runs),
+                    sum(int(r["native"]) for r in runs)) == expected
+        attempts = rows("packing/runs.csv")
+        assert [int(r["success"]) for r in attempts] == [0] * 4
+        requests = [r for r in rows("packing/agreement.csv") if r["event"] == "request"]
+        assert [len({r["p" + str(i)] for i in range(1, 5)}) for r in requests] == [1] * 6 + [4]
