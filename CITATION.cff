@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Use this citation for AirDive software. Include the exact Git commit used for your analysis."
+type: software
+title: "AirDive: Matching Visual Evidence to the Next Action in Training-Free Robot Manipulation"
+authors:
+  - name: "AirDive contributors"
+repository-code: "https://github.com/modaxiansheng/AirDive"
+license: Apache-2.0
+abstract: "Research software for training-free robot manipulation, visual target recovery and paired analysis of measured motion and task outcomes in simulation."
+keywords:
+  - robot manipulation
+  - simulation
+  - visual target recovery
+  - evaluation
+  - response time

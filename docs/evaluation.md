@@ -178,7 +178,7 @@ python -m scripts.eval plus280 --output runs/plus280 \
 python -m scripts.eval --check-run runs/plus280
 ```
 
-[Inspect every trial](https://modaxiansheng.github.io/AirDive/#plus-grid) or run `python -m scripts.plus_report` with Python 3.10 or later. This checks the [trial table](../results/plus-280.csv), roster digest, trial IDs, time ranges, task coverage and chart. The launcher uses the same roster as the measured run. The published code includes portability changes. Results come from the original experiment.
+[Inspect every trial](archive.html#plus-grid) or run `python -m scripts.plus_report` with Python 3.10 or later. This checks the [trial table](../results/plus-280.csv), roster digest, trial IDs, time ranges, task coverage and chart. The launcher uses the same roster as the measured run. The published code includes portability changes. Results come from the original experiment.
 
 | Change | Native successes | No segment | No measured motion | First motion P95 | Started within 100 ms and succeeded |
 |---|---:|---:|---:|---:|---:|
@@ -228,7 +228,7 @@ Pair by job ID and verify the initial state and instruction digests. A `unique_r
 
 ### Inspect the paired pilot
 
-The [pilot data](../results/paired-timing.json) contain the 24 paired jobs used in the [interactive timeline](https://modaxiansheng.github.io/AirDive/#timing). Each record contains the job and two sets of observed timings. Only pairs with matching initial-state and instruction digests are included. The CPU experiment used Qwen3.5-4B in FP32, Mesa rendering, an optional calibrated overhead view and a control loop paced at up to 20 Hz.
+The [pilot data](../results/paired-timing.json) contain the 24 paired jobs used in the [interactive timeline](archive.html#timing). Each record contains the job and two sets of observed timings. Only pairs with matching initial-state and instruction digests are included. The CPU experiment used Qwen3.5-4B in FP32, Mesa rendering, an optional calibrated overhead view and a control loop paced at up to 20 Hz.
 
 All time fields use milliseconds from policy entry. `motion` records the first 1 mm of displacement. `decision` marks skill selection, `reply` the ranker return, `end` the end of control and `time` the overall policy duration including any pending reply. The step budget includes `hold` steps. A `direct` decision uses geometric checks and a `ranked` decision uses the model scores. Trial outcomes use native simulator success.
 

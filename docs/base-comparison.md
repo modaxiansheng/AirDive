@@ -1,6 +1,6 @@
 # LIBERO Base on 2,000 matched inputs
 
-[Compare the runs](https://modaxiansheng.github.io/AirDive/#base-compare) · [Paired CSV](../results/base-paired.csv) · [Summary script](../scripts/base_pairs.py) · [Controllers](joint-libero.md)
+[Compare the runs](archive.html#base-compare) · [Paired CSV](../results/base-paired.csv) · [Summary script](../scripts/base_pairs.py) · [Controllers](joint-libero.md)
 
 Each controller ran on the same 40 tasks, with 50 initial states per task and seed 2026. The 200 pilot inputs (states 8–12) are included once. Pairing checked instructions, settled state and step budget. The original archive lacks the complete camera and motor traces needed for a byte-level comparison across all three runs. Development included benchmark examples.
 

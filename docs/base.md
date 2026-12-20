@@ -1,6 +1,6 @@
 # LIBERO Base · 2,000 trials
 
-[Explore the tasks](https://modaxiansheng.github.io/AirDive/#base-run) · [Full run](../results/base-2000.csv) · [Wait control](../results/base-wait-200.csv) · [Verification script](../scripts/base_report.py)
+[Explore the tasks](archive.html#base-run) · [Full run](../results/base-2000.csv) · [Wait control](../results/base-wait-200.csv) · [Verification script](../scripts/base_report.py)
 
 AirDive succeeded in **1,843/2,000 trials (92.15%)**. The slowest suite was Long. It accounted for 233 of the 285 starts later than 100 ms, all 17 cases without a measured displacement and 114 of the 157 failures.
 

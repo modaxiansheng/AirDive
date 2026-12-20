@@ -2,7 +2,7 @@
 
 See the [paired joint evaluation](checkpoint.md#base-and-pro-under-matched-inputs) for the follow-up on the same inputs. Select Original in the explorer to view this run.
 
-[Explore the 160 combinations](https://modaxiansheng.github.io/AirDive/#pro-run) · [Verify the records](../scripts/pro_report.py) · [Rebuild the schedule](../scripts/base_schedule.py)
+[Explore the 160 combinations](archive.html#pro-run) · [Verify the records](../scripts/pro_report.py) · [Rebuild the schedule](../scripts/base_schedule.py)
 
 The frozen controller solved **6,082 of 8,000 trials (76.025%)**. Language changes preserved the highest success rate. Object changes cost the most successes, and the swap axis had the longest first-motion tail.
 

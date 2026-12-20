@@ -1,6 +1,6 @@
 # AirDive benchmark checkpoint
 
-19 December 2026 · [Compare seven runs](https://modaxiansheng.github.io/AirDive/#checkpoint) · [Download CSVs](../results/checkpoint)
+19 December 2026 · [Compare seven runs](archive.html#checkpoint) · [Download CSVs](../results/checkpoint)
 
 Success means the simulator returned a positive native outcome. Each row below refers to one fixed protocol. We report technical exceptions and expert rejections separately. Empty time fields mean the event was not observed or could not be timed. P95 uses linear interpolation over trials with a measured event. First motion is a 1 mm displacement from the settled starting position. It may clear a camera view. For task progress, we require a 1 mm reduction in distance to an active task waypoint after excluding holds and view clearance.
 
@@ -31,7 +31,7 @@ The pose run combines 200 development trials and 1,800 extension trials. Against
 
 For PRO we paired all 8,000 inputs by ID, seed, instruction, settled state and step budget. We observed no missing outcomes, technical exceptions or input mismatches. The original run did not retain all raw images, so these checks do not establish pixel equality. The 800 pilot trials and the earlier 5,600-trial interim analysis are already included. All 50 initial states per task and change are represented.
 
-[Explore these trials](https://modaxiansheng.github.io/AirDive/#pro-run) · [Original protocol](pro.md) · [Paired records](../results/checkpoint/pro-joint.csv)
+[Explore these trials](archive.html#pro-run) · [Original protocol](pro.md) · [Paired records](../results/checkpoint/pro-joint.csv)
 
 | Change | Original | Joint | Joint rate | Recovered | Lost | Joint motion P95 |
 |---|---:|---:|---:|---:|---:|---:|

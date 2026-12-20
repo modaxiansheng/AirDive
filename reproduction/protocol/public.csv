@@ -1,0 +1,7 @@
+source,seed,Generalization,Precision,Long-Horizon,Memory,Open
+rgbd,0,263,164,196,192,257
+rgbd,1,281,167,217,192,237
+rgbd,2,274,162,208,192,253
+rgb,0,275,149,192,189,256
+rsi,0,434,334,320,285,333
+official,3,259,153,175,205,233

@@ -1,0 +1,10 @@
+program,after_step,query,found,confidence
+original,46,1,1,0.95703125
+original,46,2,1,0.9375
+original,46,3,0,
+original,46,4,1,0.86328125
+original,46,5,1,0.75390625
+original,46,6,0,
+original,46,7,1,0.95703125
+original,46,8,1,0.94140625
+revised,46,1,1,0.95703125

@@ -1,0 +1,19 @@
+configuration,condition,dispatch_s,change_s,feedback_s,feedback_step,success,score,steps
+Mugs standard,original,0.515756,5.805912,6.056111,3,0,0,316
+Mugs standard,revised,0.516826,5.122058,5.402700,3,0,0,310
+Mugs standard,additional,0.511220,5.890817,6.190659,3,0,0,452
+Mugs randomized,original,0.515806,5.472722,5.784546,3,0,0,529
+Mugs randomized,revised,0.511023,4.939577,5.248461,3,0,0,678
+Mugs randomized,additional,0.493406,4.358012,4.648963,3,0,0,691
+Sort standard,original,0.576424,0.576426,0.805814,1,0,0,909
+Sort standard,revised,0.575322,0.575324,0.809671,1,1,100,645
+Sort standard,additional,0.567991,0.567993,0.796827,1,1,100,636
+Sort randomized,original,0.619375,0.619383,0.904359,1,0,0,973
+Sort randomized,revised,0.599198,0.599200,0.877373,1,1,100,652
+Sort randomized,additional,0.590835,0.590837,0.863685,1,0,0,1026
+Conveyor,original,1.609603,,,,0,0,120
+Conveyor,revised,1.666858,1.666863,1.937314,1,0,0,560
+Conveyor,additional,1.601632,1.601637,1.877890,1,1,100,293
+Egg holder,original,0.687370,0.687378,0.932844,1,0,0,644
+Egg holder,revised,0.659350,0.659351,0.904994,1,0,25,596
+Egg holder,additional,0.663907,0.663909,0.921190,1,0,40,573

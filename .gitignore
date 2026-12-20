@@ -15,3 +15,24 @@ configs/smoke/twin*.jsonl
 *.log
 build/
 dist/
+
+# Publish only the reviewed paper assets.
+/docs/paper/*
+!/docs/paper/AirDive-TR-sources.zip
+!/docs/paper/AirDive-TR.pdf
+!/docs/paper/AirDive-evidence.zip
+!/docs/paper/AirDive-sources.zip
+!/docs/paper/AirDive-study.zip
+!/docs/paper/AirDive.pdf
+!/docs/paper/plus01.png
+!/docs/paper/plus02.png
+!/docs/paper/plus03.png
+!/docs/paper/plus04.png
+!/docs/paper/plus05.png
+!/docs/paper/plus06.png
+!/docs/paper/plus07.png
+!/docs/paper/plus08.png
+!/docs/paper/plus09.png
+!/docs/paper/plus10.png
+!/docs/paper/plus11.png
+!/docs/paper/plus12.png

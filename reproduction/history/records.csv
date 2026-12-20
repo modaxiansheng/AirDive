@@ -1,0 +1,16 @@
+stratum,initial,expanded,trace_only,recent,other_seed,entries
+listed,0,0,0,0,0,3
+listed,0,0,0,1,0,15
+listed,0,0,0,1,1,1
+listed,0,1,0,1,1,1
+listed,1,1,0,0,0,1
+listed,1,1,0,1,1,52
+prior,1,1,0,0,0,89
+prior,1,1,0,0,1,3858
+prior,1,1,0,1,1,3
+uncertain,0,0,0,0,1,31
+unmatched,0,0,0,0,0,1779
+unmatched,0,0,0,0,1,273
+unmatched,0,1,0,0,0,21
+unmatched,0,1,0,0,1,95
+unmatched,0,1,1,0,1,78

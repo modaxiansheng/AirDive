@@ -1,0 +1,243 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 316" role="img" aria-labelledby="title desc">
+<title id="title">First motion and native success on 54 development inputs</title>
+<desc id="desc">Each column compares the same input. Timely successes rose from 28 to 30 to 33. The two late responses in run P both ended in success.</desc>
+<rect width="1120" height="316" rx="16" fill="#f6f8f6"/>
+<g fill="#163b35" font-family="DejaVu Sans, sans-serif">
+<text x="32" y="44" font-size="26" font-weight="bold">When did the robot move?</text>
+<text x="1086" y="43" text-anchor="end" font-size="16">RoboDojo  /  54 development inputs</text>
+<g transform="translate(38 82)"><circle r="5.3" fill="#0b7866"/></g>
+<text x="52" y="88" font-size="16">Early pass</text>
+<g transform="translate(196 82)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<text x="210" y="88" font-size="16">Early fail</text>
+<g transform="translate(340 82)"><circle r="4.6" fill="none" stroke="#0b7866" stroke-width="2.5"/></g>
+<text x="354" y="88" font-size="16">Late pass</text>
+<g transform="translate(496 82)"><rect x="-4" y="-4" width="8" height="8" rx="1.5" fill="none" stroke="#cb5029" stroke-width="2.3"/></g>
+<text x="510" y="88" font-size="16">Late fail</text>
+<g transform="translate(632 82)"><path d="M-4,-4L4,4M-4,4L4,-4" fill="none" stroke="#474e5c" stroke-width="2.6"/></g>
+<text x="646" y="88" font-size="16">No response</text>
+<text x="1086" y="88" text-anchor="end" font-size="16" font-weight="bold">Early motion + pass</text>
+<path d="M32 105H1088 M32 253H1088" stroke="#c7d6d0"/>
+<text x="34" y="139" font-size="20" font-weight="bold">A</text>
+<path d="M78 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(78 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M94 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(94 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M110 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(110 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M126 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(126 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M142 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(142 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M158 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(158 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M174 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(174 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M190 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(190 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M206 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(206 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M222 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(222 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M238 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(238 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M254 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(254 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M270 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(270 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M286 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(286 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M302 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(302 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M318 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(318 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M334 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(334 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M350 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(350 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M366 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(366 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M382 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(382 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M398 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(398 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M414 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(414 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M430 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(430 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M446 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(446 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M462 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(462 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M478 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(478 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M494 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(494 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M510 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(510 133)"><circle r="5.3" fill="#0b7866"/></g>
+<path d="M526 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(526 133)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<path d="M542 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(542 133)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<path d="M558 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(558 133)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<path d="M574 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(574 133)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<path d="M590 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(590 133)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<path d="M606 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(606 133)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<path d="M622 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(622 133)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<path d="M638 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(638 133)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<path d="M654 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(654 133)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<path d="M670 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(670 133)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<path d="M686 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(686 133)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<path d="M702 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(702 133)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<path d="M718 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(718 133)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<path d="M734 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(734 133)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<path d="M750 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(750 133)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<path d="M766 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(766 133)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<path d="M782 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(782 133)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<path d="M798 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(798 133)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<path d="M814 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(814 133)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<path d="M830 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(830 133)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<path d="M846 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(846 133)"><circle r="4.6" fill="none" stroke="#0b7866" stroke-width="2.5"/></g>
+<path d="M862 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(862 133)"><circle r="4.6" fill="none" stroke="#0b7866" stroke-width="2.5"/></g>
+<path d="M878 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(878 133)"><circle r="4.6" fill="none" stroke="#0b7866" stroke-width="2.5"/></g>
+<path d="M894 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(894 133)"><rect x="-4" y="-4" width="8" height="8" rx="1.5" fill="none" stroke="#cb5029" stroke-width="2.3"/></g>
+<path d="M910 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(910 133)"><rect x="-4" y="-4" width="8" height="8" rx="1.5" fill="none" stroke="#cb5029" stroke-width="2.3"/></g>
+<path d="M926 130V226" stroke="#dce7e2" stroke-width="1.5"/>
+<g transform="translate(926 133)"><path d="M-4,-4L4,4M-4,4L4,-4" fill="none" stroke="#474e5c" stroke-width="2.6"/></g>
+<text x="1086" y="139" text-anchor="end" font-weight="bold" font-size="21">28 / 54</text>
+<text x="34" y="184" font-size="20" font-weight="bold">B</text>
+<g transform="translate(78 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(94 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(110 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(126 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(142 178)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(158 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(174 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(190 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(206 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(222 178)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(238 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(254 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(270 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(286 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(302 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(318 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(334 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(350 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(366 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(382 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(398 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(414 178)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(430 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(446 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(462 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(478 178)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(494 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(510 178)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(526 178)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(542 178)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(558 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(574 178)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(590 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(606 178)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(622 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(638 178)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(654 178)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(670 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(686 178)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(702 178)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(718 178)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(734 178)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(750 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(766 178)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(782 178)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(798 178)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(814 178)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(830 178)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(846 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(862 178)"><circle r="4.6" fill="none" stroke="#0b7866" stroke-width="2.5"/></g>
+<g transform="translate(878 178)"><circle r="4.6" fill="none" stroke="#0b7866" stroke-width="2.5"/></g>
+<g transform="translate(894 178)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(910 178)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(926 178)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<text x="1086" y="184" text-anchor="end" font-weight="bold" font-size="21">30 / 54</text>
+<text x="34" y="229" font-size="20" font-weight="bold">P</text>
+<g transform="translate(78 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(94 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(110 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(126 223)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(142 223)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(158 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(174 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(190 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(206 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(222 223)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(238 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(254 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(270 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(286 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(302 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(318 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(334 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(350 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(366 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(382 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(398 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(414 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(430 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(446 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(462 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(478 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(494 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(510 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(526 223)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(542 223)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(558 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(574 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(590 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(606 223)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(622 223)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(638 223)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(654 223)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(670 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(686 223)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(702 223)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(718 223)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(734 223)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(750 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(766 223)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(782 223)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(798 223)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(814 223)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(830 223)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<g transform="translate(846 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(862 223)"><circle r="4.6" fill="none" stroke="#0b7866" stroke-width="2.5"/></g>
+<g transform="translate(878 223)"><circle r="4.6" fill="none" stroke="#0b7866" stroke-width="2.5"/></g>
+<g transform="translate(894 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(910 223)"><circle r="5.3" fill="#0b7866"/></g>
+<g transform="translate(926 223)"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="#cb5029"/></g>
+<text x="1086" y="229" text-anchor="end" font-weight="bold" font-size="21">33 / 54</text>
+<text x="32" y="290" font-size="16">One column per input, ordered by run A. Early means feedback before 5 s. Pass and fail refer to the final verdict.</text>
+</g></svg>

@@ -62,7 +62,7 @@ class StackViewerTest(unittest.TestCase):
         path = self.docs / 'stack-data.js'
         self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),
                          '72ebcb41292fa452737e64618493ea0daf4b5f049198790f63dae519545393f8')
-        self.assertIn('href="stack.html"', (self.docs / 'index.html').read_text())
+        self.assertIn('href="stack.html"', (self.docs / 'archive.html').read_text())
         page = (self.docs / 'stack.html').read_text()
         for asset in ['stack-data.js','stack.js','stack.css']:
             self.assertIn('"' + asset + '"', page)

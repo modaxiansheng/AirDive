@@ -1,0 +1,6 @@
+dimension,tasks,configs,slots_per_seed,weight
+Generalization,12,24,600,2
+Precision,8,8,400,3
+Long-Horizon,8,8,400,3
+Memory,6,6,300,4
+Open,8,8,400,3

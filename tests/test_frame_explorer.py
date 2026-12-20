@@ -12,7 +12,7 @@ def test_released_traces():
     assert script == render(panels)
     data = json.loads(script.split("window.airFrameRuns = ", 1)[1].strip().removesuffix(";"))
     assert set(data) == {"reference", "starts", "tasks", "remaining"}
-    page = (Path(OUT).parent / "index.html").read_text()
+    page = (Path(OUT).parent / "archive.html").read_text()
     assert page.index("frame-data.js") < page.index("frame-explorer.js")
     for key, pairs in panels.items():
         assert f'<option value="{key}">' in page

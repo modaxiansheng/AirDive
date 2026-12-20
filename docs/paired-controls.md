@@ -1,6 +1,6 @@
 # What changes when a controller waits for ranking?
 
-[Interactive comparison](https://modaxiansheng.github.io/AirDive/#controls-study) · [72 measurements](../results/paired-controls.json) · [Full Base comparison](base-comparison.md)
+[Interactive comparison](archive.html#controls-study) · [72 measurements](../results/paired-controls.json) · [Full Base comparison](base-comparison.md)
 
 On six selected starts per suite, Joint and the controller that waited for ranking both solved four starts in each suite. Joint advanced toward the first task waypoint earlier in the median warm pair. Changes in total elapsed time were smaller and differed in direction between suites.
 
@@ -55,4 +55,4 @@ Both controllers request a ranking. Fixed order ignores the reply. In the second
 
 The two studies have distinct starts. Four starts in the second study reuse tasks from the first, and five reuse instructions. Each six-way comparison matched on reset state, instruction and observation. Observation digests differ from the older benchmark runs on those scheduled jobs. The two samples differ in composition and support within-start comparisons only. Neither study increases the size of a benchmark.
 
-[Explore the comparison](https://modaxiansheng.github.io/AirDive/#ranking-study) or inspect [the aggregates](../results/paired-ranking.json). Run `python3 scripts/verify_ranking.py` to check the published counts and timing summaries. The second study releases aggregate data only. Its raw trajectories cannot be reconstructed from the summaries.
+[Explore the comparison](archive.html#ranking-study) or inspect [the aggregates](../results/paired-ranking.json). Run `python3 scripts/verify_ranking.py` to check the published counts and timing summaries. The second study releases aggregate data only. Its raw trajectories cannot be reconstructed from the summaries.

@@ -14,7 +14,7 @@ class MotionComparison(unittest.TestCase):
     def test_browser_source(self):
         self.assertEqual(motion.javascript(self.pairs), motion.VIEW.read_text())
         page = (motion.ROOT / "docs/motion.html").read_text()
-        self.assertIn('href="motion.html"', (motion.ROOT / "docs/index.html").read_text())
+        self.assertIn('href="motion.html"', (motion.ROOT / "docs/archive.html").read_text())
         self.assertIn('src="motion-data.js"', page)
         self.assertIn('src="motion.js"', page)
 

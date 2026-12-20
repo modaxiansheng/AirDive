@@ -1,0 +1,4 @@
+task,dimension,per_seed,first_layout,last_layout
+imitate_sorting_sequence,Memory,15,50,64
+make_kong,Long-Horizon,15,50,64
+play_tic_tac_toe,Long-Horizon,25,50,74
