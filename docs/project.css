@@ -495,3 +495,91 @@ h1{font-size:clamp(78px,8.3vw,122px);font-weight:760;line-height:1.05;letter-spa
   .blockStats dt{font-size:13px}
 }
 @media(max-width:345px){#spatialRates caption span{float:none;display:block}}
+
+/* Replaying skill order and reading the gripper after a lift */
+#decisionEvidence{padding:clamp(26px,4vw,48px) 0 0;margin:34px 0;border-top:1px solid var(--rule)}
+#decisionEvidence h3{font-size:clamp(21px,2.4vw,27px);line-height:1.22;letter-spacing:-.025em;margin:9px 0 12px}
+#decisionEvidence>p{max-width:92ch}
+#decisionEvidence .note,#decisionEvidence details p{font-size:14px;line-height:1.55;color:var(--muted);margin-top:10px}
+#decisionEvidence .spatialCases{margin-bottom:20px}
+#decisionEvidence .studyFold p{max-width:94ch;margin-top:4px}
+#liftControl>div{grid-column:1}
+#liftControl label{margin-right:0}
+#liftCutoff{display:inline-block;min-width:3.6ch;color:var(--blue);font-weight:680}
+#liftTable{width:100%;border-collapse:collapse;font-size:15px;line-height:1.35}
+#liftTable caption{text-align:left;font-weight:550;padding:12px 0 0}
+#liftTable :is(th,td){padding:10px 6px;text-align:right;border-bottom:1px solid var(--rule)}
+#liftTable tr th:first-child{padding-left:0;text-align:left}
+#liftTable thead th{color:var(--muted);font-size:14px;font-weight:530}
+#liftTable tbody th{font-weight:540}
+#liftTable td:nth-child(2) b{color:#00715e}
+#liftTable td:last-child b{color:#9e4019}
+#liftNote{margin-top:12px;font-size:15px}
+@media(max-width:780px){#liftControl>div{grid-column:1/-1}}
+@media(max-width:640px){
+  #liftTable,#liftTable thead th{font-size:13px}
+  #liftTable :is(th,td){padding:9px 3px}
+  #liftTable td{white-space:nowrap}
+  #liftTable th:first-child{width:34%}
+  #liftNote{font-size:14px}
+}
+/* Recorded LIBERO trajectories */
+.movieIntro,.filmHeading,.movieFoot,.take figcaption,.filmSeek,.labFold>summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.movieIntro{padding:clamp(20px,3vw,43px) 0 24px;align-items:end}
+.movieIntro h1{font-size:clamp(48px,5.7vw,78px);letter-spacing:-.07em;line-height:1.03;margin:0 0 8px;color:var(--ink);font-weight:760}
+.movieIntro h1 span{color:#056acb}
+.movieIntro h2{font-size:clamp(16px,2vw,24px);font-weight:510;letter-spacing:-.035em;line-height:1.25}
+.movieIntro .actions{margin:0 0 2px;gap:10px;flex-shrink:0}.movieIntro .cta{padding:10px 15px;font-size:14px}.movieIntro .actionlink{margin-left:8px;font-size:14px}
+.stripShots,.filmGrid,.filmDuos,.compareFilms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.filmGrid{row-gap:30px}.filmDuos,.compareFilms{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 32px}.compareFilms{gap:8px}
+.take{margin:0;min-width:0}
+.take video{display:block;aspect-ratio:1;width:100%;height:auto;border-radius:11px;background:#e9e6df;object-fit:contain}
+.take figcaption{padding:11px 0 0;margin:0;line-height:1.25;align-items:baseline;gap:5px;flex-wrap:wrap;font-size:15px;letter-spacing:-.015em;color:var(--ink)}
+.take figcaption span,.filmHeading span,.movieFoot,.filmPair p,.filmNotes,.shortResults{font-size:14px;font-weight:400;color:var(--muted);letter-spacing:0}
+.take figcaption span{font-size:12px;font-variant-numeric:tabular-nums;color:#006c59}
+.take[data-status="failed"] figcaption span{color:#ac411d}
+.movieFoot{padding-block:16px}
+.movieFoot button,.filmSeek button{flex-shrink:0;border:1px solid var(--rule);border-radius:24px;padding:6px 16px;font-size:13px;font-weight:600;color:#134c8b}
+.movieFoot button:hover,.filmSeek button:hover{background:var(--mist)}
+.filmHeading{padding:34px 0 22px;border-top:1px solid var(--rule);margin-top:26px}
+.filmHeading h2{font-size:clamp(26px,3.2vw,39px);letter-spacing:-.05em;line-height:1.08}
+.filmHeading span{font-family:var(--mono);font-size:12px;text-transform:uppercase}
+.filmPair h3{font-size:18px;font-weight:630;margin-bottom:12px;letter-spacing:-.024em}
+.compareFilms video{border-radius:7px;cursor:pointer}
+.filmSeek{gap:12px;margin-block:13px 8px}
+.filmSeek[hidden],#filmMotion[hidden]{display:none}
+.filmSeek button{width:70px;padding:5px}
+.filmSeek input{flex:1;min-width:0;cursor:pointer;accent-color:#0763bd;margin:0}
+.filmSeek output{width:75px;text-align:right;font:12px var(--mono);color:var(--muted)}
+.filmNotes,.movieEvidence{margin:26px 0}.filmNotes summary{cursor:pointer;font-weight:600;color:#174f87}
+.filmNotes p{margin-top:8px;max-width:87ch}.filmNotes a,.shortResults a{color:var(--blue)}
+.movieEvidence .scoreHero{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;border-top:0;border-bottom:1px solid var(--rule)}
+.movieEvidence .scoreHero figcaption{grid-column:1/-1}
+.shortResults{margin-top:15px;font-size:16px}
+.labFold{border-top:1px solid var(--rule)}
+.labFold>summary{font-size:18px;min-height:63px;cursor:pointer;line-height:1.2;padding:12px 0}
+.labFold>summary::-webkit-details-marker{display:none}
+.labFold>summary span{margin-left:auto;font-size:14px;color:var(--muted)}
+.labFold>summary:after{content:"+";margin:0 8px;color:var(--blue);font-size:24px;font-weight:400}
+.labFold[open]>summary:after{content:"−"}
+.labFold>summary:hover,.labFold[open]>summary{color:var(--blue)}
+.labFold[open]{padding-bottom:35px}
+.labFold[open]>.part,#cite{padding:32px 0}
+#cite>.tag{display:none}#cite .labFold{margin-top:25px}
+@media(max-width:990px){
+ .movieIntro{align-items:start;flex-direction:column;gap:18px}
+ .movieIntro .actions{flex-wrap:wrap}.filmDuos{grid-template-columns:1fr;gap:32px}
+ .filmGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .movieEvidence .scoreHero{display:block}
+}
+@media(max-width:660px){
+ .movieIntro{padding:22px 0 18px}.movieIntro h1{font-size:58px}.movieIntro h2{max-width:29ch;font-size:19px}
+ .movieIntro .cta{padding:9px 11px;font-size:12px}.movieIntro .actions{gap:7px}.movieIntro .actionlink{display:none}
+ .stripShots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:9px}
+ .stripShots .take{flex:0 0 87%;scroll-snap-align:start}
+ .movieFoot{align-items:center;gap:8px;padding:6px 0}.movieFoot p,.movieFoot button{font-size:12px}.movieFoot button{padding:6px 10px}
+ .filmGrid{gap:22px 10px}.take figcaption{font-size:14px}.take figcaption span{font-size:11px}
+ .filmHeading{flex-wrap:wrap;gap:9px;padding-top:24px}.filmHeading h2{width:100%}
+ .filmPair p{font-size:13px}.labFold>summary{font-size:16px}.labFold>summary span{display:none}
+ .shortResults{font-size:15px}
+}

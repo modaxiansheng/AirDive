@@ -7,27 +7,86 @@
 <meta name="description" content="AirDive Joint reaches 95.25% native success on LIBERO Base and 81.04% on LIBERO-PRO. Explore results across 40 tasks, paired robot trajectories and failure cases.">
 <title>AirDive: Visual Evidence for Training-Free Robot Manipulation</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="project.css?v=spatial11">
+<link rel="stylesheet" href="project.css?v=films18">
 <link rel="stylesheet" href="study.css">
-<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=spatial8"></script><script defer src="study.js"></script>
+<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=films18"></script><script defer src="study.js"></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to study</a>
 <header class="mast"><div class="wrap headrow">
 <a href="#overview" class="word"><img src="mark.svg" alt="" width="30" height="30">AirDive</a>
-<nav id="links" aria-label="Sections"><a href="#external">Results</a><a href="#vision">Vision</a><a href="#finding">Timing</a><a href="#replay">Gripper</a><a href="#results">RoboDojo</a><a href="#transfer">Base replay</a><a href="#cite">Downloads</a></nav>
+<nav id="links" aria-label="Sections"><a href="#films">Videos</a><a href="#pairs">Side by side</a><a href="#gallery">Tasks</a><a href="#evidence">Results</a><a href="#cite">Downloads</a></nav>
 <a class="repo" href="https://github.com/modaxiansheng/AirDive">GitHub ↗</a>
 <button aria-label="Toggle navigation" id="burger" aria-controls="links" aria-expanded="false">☰</button>
 </div></header>
 <main id="main">
-<div id="overview" class="wrap intro">
-<div class="introtext">
-<div class="kicker"><i></i> ICML 2027 <span> / </span> Research draft</div>
-<h1>Air<span>Dive</span></h1>
-<h2>Visual Evidence for Training-Free Robot Manipulation</h2>
-<p>AirDive pairs a frozen skill ranker with RGB-D checks to select an action, verify its target and recover from failure. We evaluate the same Joint controller on Base and PRO across 40 tasks.</p>
-<div class="actions"><a href="paper/AirDive.pdf" class="cta dark"><svg viewBox="0 0 20 20"><path d="M4 2h8l4 4v12H4zM11 2v5h5M7 11h6m-6 3h4"/></svg>Full paper</a><a href="paper/AirDive-TR.pdf" class="cta">Technical report <span>↗</span></a><a href="#external" class="actionlink">Results ↓</a></div>
-</div>
+<div class="wrap">
+<div id="overview" class="movieIntro"><div><h1>Air<span>Dive</span></h1><h2>Visual Evidence for Training-Free Robot Manipulation</h2></div><div class="actions"><a href="paper/AirDive.pdf" class="cta dark"><svg viewBox="0 0 20 20"><path d="M4 2h8l4 4v12H4zM11 2v5h5M7 11h6m-6 3h4"/></svg>ICML draft</a><a href="paper/AirDive-TR.pdf" class="cta">Technical report <span>↗</span></a><a href="#evidence" class="actionlink">Results ↓</a></div></div>
+<section id="films" class="cinema" aria-label="LIBERO robot manipulation videos">
+<div class="stripShots"><figure class="take" data-status="success">
+<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="88" aria-label="Between two dishes. Pick up the black bowl between the plate and the ramekin and place it on the plate. Success at step 88." src="videos/between.mp4" poster="videos/between.jpg"><a href="videos/between.mp4">Watch Between two dishes</a></video>
+<figcaption><strong>Between two dishes</strong><span>Success · 88 steps</span></figcaption></figure><figure class="take" data-status="success">
+<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="228" aria-label="Switch on the stove. Turn on the stove and put the moka pot on it. Success at step 228." src="videos/stove.mp4" poster="videos/stove.jpg"><a href="videos/stove.mp4">Watch Switch on the stove</a></video>
+<figcaption><strong>Switch on the stove</strong><span>Success · 228 steps</span></figcaption></figure><figure class="take" data-status="success">
+<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="248" aria-label="Open and fill the drawer. Open the top drawer and put the bowl inside. Success at step 248." src="videos/fill.mp4" poster="videos/fill.jpg"><a href="videos/fill.mp4">Watch Open and fill the drawer</a></video>
+<figcaption><strong>Open and fill the drawer</strong><span>Success · 248 steps</span></figcaption></figure></div>
+<div class="movieFoot"><p>LIBERO · Simulation replays from recorded development runs · 20 fps</p><button id="filmMotion" type="button" hidden>Pause videos</button></div>
+</section>
+<section id="pairs" class="cinema"><div class="filmHeading"><h2>Same start, different outcomes</h2><span>LIBERO-PRO · 4 pairs</span></div>
+<div class="filmDuos"><article class="filmPair"><h3>Which bowl is outside?</h3><div class="compareFilms"><figure class="take" data-status="failed">
+<video muted playsinline controls preload="none" width="512" height="512" data-steps="220" aria-label="Reference. Pick the akita black bowl not between the plate and the ramekin and place it on the plate. Failed at step 220." src="videos/outside-reference.mp4" poster="videos/outside-reference.jpg"><a href="videos/outside-reference.mp4">Watch Reference</a></video>
+<figcaption><strong>Reference</strong><span>Failed · 220 steps</span></figcaption></figure><figure class="take" data-status="success">
+<video muted playsinline controls preload="none" width="512" height="512" data-steps="185" aria-label="Combined. Pick the akita black bowl not between the plate and the ramekin and place it on the plate. Success at step 185." src="videos/outside-combined.mp4" poster="videos/outside-combined.jpg"><a href="videos/outside-combined.mp4">Watch Combined</a></video>
+<figcaption><strong>Combined</strong><span>Success · 185 steps</span></figcaption></figure></div>
+ <div class="filmSeek" hidden><button type="button" aria-label="Play or pause both videos for Which bowl is outside?">Play</button><input type="range" value="0" min="0" max="220" step="1" aria-label="Simulator step for Which bowl is outside?"><output>0 / 220</output></div>
+ <p>Identical first 95 steps. One hand waits 48 steps longer.</p></article><article class="filmPair"><h3>Open, then place</h3><div class="compareFilms"><figure class="take" data-status="failed">
+<video muted playsinline controls preload="none" width="512" height="512" data-steps="106" aria-label="Reference. Open the top layer of the drawer and put the cream cheese inside. Failed at step 106." src="videos/packet-reference.mp4" poster="videos/packet-reference.jpg"><a href="videos/packet-reference.mp4">Watch Reference</a></video>
+<figcaption><strong>Reference</strong><span>Failed · 106 steps</span></figcaption></figure><figure class="take" data-status="success">
+<video muted playsinline controls preload="none" width="512" height="512" data-steps="221" aria-label="Combined. Open the top layer of the drawer and put the cream cheese inside. Success at step 221." src="videos/packet-combined.mp4" poster="videos/packet-combined.jpg"><a href="videos/packet-combined.mp4">Watch Combined</a></video>
+<figcaption><strong>Combined</strong><span>Success · 221 steps</span></figcaption></figure></div>
+ <div class="filmSeek" hidden><button type="button" aria-label="Play or pause both videos for Open, then place">Play</button><input type="range" value="0" min="0" max="221" step="1" aria-label="Simulator step for Open, then place"><output>0 / 221</output></div>
+ <p>Both open the drawer. Only one reaches for the packet.</p></article><article class="filmPair"><h3>Close after release</h3><div class="compareFilms"><figure class="take" data-status="failed">
+<video muted playsinline controls preload="none" width="512" height="512" data-steps="304" aria-label="Reference. Put black bowl inside bottom drawer and close it. Failed at step 304." src="videos/close-reference.mp4" poster="videos/close-reference.jpg"><a href="videos/close-reference.mp4">Watch Reference</a></video>
+<figcaption><strong>Reference</strong><span>Failed · 304 steps</span></figcaption></figure><figure class="take" data-status="success">
+<video muted playsinline controls preload="none" width="512" height="512" data-steps="200" aria-label="Combined. Put black bowl inside bottom drawer and close it. Success at step 200." src="videos/close-combined.mp4" poster="videos/close-combined.jpg"><a href="videos/close-combined.mp4">Watch Combined</a></video>
+<figcaption><strong>Combined</strong><span>Success · 200 steps</span></figcaption></figure></div>
+ <div class="filmSeek" hidden><button type="button" aria-label="Play or pause both videos for Close after release">Play</button><input type="range" value="0" min="0" max="304" step="1" aria-label="Simulator step for Close after release"><output>0 / 304</output></div>
+ <p>Both let go of the bowl. The reference stalls during closure.</p></article><article class="filmPair"><h3>Load the microwave</h3><div class="compareFilms"><figure class="take" data-status="failed">
+<video muted playsinline controls preload="none" width="512" height="512" data-steps="113" aria-label="Reference. Place yellow and white mug in microwave and close door. Failed at step 113." src="videos/oven-reference.mp4" poster="videos/oven-reference.jpg"><a href="videos/oven-reference.mp4">Watch Reference</a></video>
+<figcaption><strong>Reference</strong><span>Failed · 113 steps</span></figcaption></figure><figure class="take" data-status="success">
+<video muted playsinline controls preload="none" width="512" height="512" data-steps="298" aria-label="Combined. Place yellow and white mug in microwave and close door. Success at step 298." src="videos/oven-combined.mp4" poster="videos/oven-combined.jpg"><a href="videos/oven-combined.mp4">Watch Combined</a></video>
+<figcaption><strong>Combined</strong><span>Success · 298 steps</span></figcaption></figure></div>
+ <div class="filmSeek" hidden><button type="button" aria-label="Play or pause both videos for Load the microwave">Play</button><input type="range" value="0" min="0" max="298" step="1" aria-label="Simulator step for Load the microwave"><output>0 / 298</output></div>
+ <p>The reference holds still for all 113 steps.</p></article></div></section>
+<section id="gallery" class="cinema"><div class="filmHeading"><h2>More tasks</h2><span>LIBERO Base · 11 runs</span></div>
+<div class="filmGrid"><figure class="take" data-status="success">
+<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="332" aria-label="Two moka pots. Put both moka pots on the stove. Success at step 332." src="videos/moka.mp4" poster="videos/moka.jpg"><a href="videos/moka.mp4">Watch Two moka pots</a></video>
+<figcaption><strong>Two moka pots</strong><span>Success · 332 steps</span></figcaption></figure><figure class="take" data-status="success">
+<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="142" aria-label="Orange juice. Pick up the orange juice and place it in the basket. Success at step 142." src="videos/juice.mp4" poster="videos/juice.jpg"><a href="videos/juice.mp4">Watch Orange juice</a></video>
+<figcaption><strong>Orange juice</strong><span>Success · 142 steps</span></figcaption></figure><figure class="take" data-status="success">
+<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="124" aria-label="Back compartment. Pick up the book and place it in the back compartment of the caddy. Success at step 124." src="videos/book.mp4" poster="videos/book.jpg"><a href="videos/book.mp4">Watch Back compartment</a></video>
+<figcaption><strong>Back compartment</strong><span>Success · 124 steps</span></figcaption></figure><figure class="take" data-status="success">
+<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="276" aria-label="Mug and pudding. Put the white mug on the plate and put the chocolate pudding to the right of the plate. Success at step 276." src="videos/pudding.mp4" poster="videos/pudding.jpg"><a href="videos/pudding.mp4">Watch Mug and pudding</a></video>
+<figcaption><strong>Mug and pudding</strong><span>Success · 276 steps</span></figcaption></figure><figure class="take" data-status="success">
+<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="110" aria-label="Wine rack. Put the wine bottle on the rack. Success at step 110." src="videos/wine.mp4" poster="videos/wine.jpg"><a href="videos/wine.mp4">Watch Wine rack</a></video>
+<figcaption><strong>Wine rack</strong><span>Success · 110 steps</span></figcaption></figure><figure class="take" data-status="success">
+<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="169" aria-label="Out of the top drawer. Pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate. Success at step 169." src="videos/retrieve.mp4" poster="videos/retrieve.jpg"><a href="videos/retrieve.mp4">Watch Out of the top drawer</a></video>
+<figcaption><strong>Out of the top drawer</strong><span>Success · 169 steps</span></figcaption></figure><figure class="take" data-status="success">
+<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="292" aria-label="Soup and sauce. Put both the alphabet soup and the tomato sauce in the basket. Success at step 292." src="videos/soup.mp4" poster="videos/soup.jpg"><a href="videos/soup.mp4">Watch Soup and sauce</a></video>
+<figcaption><strong>Soup and sauce</strong><span>Success · 292 steps</span></figcaption></figure><figure class="take" data-status="success">
+<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="76" aria-label="Stove dial. Turn on the stove. Success at step 76." src="videos/dial.mp4" poster="videos/dial.jpg"><a href="videos/dial.mp4">Watch Stove dial</a></video>
+<figcaption><strong>Stove dial</strong><span>Success · 76 steps</span></figcaption></figure><figure class="take" data-status="success">
+<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="197" aria-label="Close the drawer. Put the black bowl in the bottom drawer of the cabinet and close it. Success at step 197." src="videos/shut.mp4" poster="videos/shut.jpg"><a href="videos/shut.mp4">Watch Close the drawer</a></video>
+<figcaption><strong>Close the drawer</strong><span>Success · 197 steps</span></figcaption></figure><figure class="take" data-status="failed">
+<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="321" aria-label="Left and right plates. Put the white mug on the left plate and put the yellow and white mug on the right plate. Failed at step 321." src="videos/cups.mp4" poster="videos/cups.jpg"><a href="videos/cups.mp4">Watch Left and right plates</a></video>
+<figcaption><strong>Left and right plates</strong><span>Failed · 321 steps</span></figcaption></figure><figure class="take" data-status="failed">
+<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="100" aria-label="Mug into microwave. Put the yellow and white mug in the microwave and close it. Failed at step 100." src="videos/microwave.mp4" poster="videos/microwave.jpg"><a href="videos/microwave.mp4">Watch Mug into microwave</a></video>
+<figcaption><strong>Mug into microwave</strong><span>Failed · 100 steps</span></figcaption></figure></div>
+<details class="filmNotes"><summary>How we verified the 22 replays</summary>
+<p>Each film starts at reset and follows the recorded commands at 20 simulator steps per second. We checked the initial state and calibrated view, then matched hand position, finger positions and the terminal flag on all 4,350 steps. The re-rendered camera shows simulation time. Videos stop at the recorded endpoint.</p>
+<p>These selected examples use development controllers with a frozen Qwen3-VL-4B ranker. Each pair shares an initial state, instruction and step budget. Multiple controller changes and reply times vary together. We exclude these examples from the benchmark scores. <a href="videos/records.csv" download>Download the replay index ↓</a></p></details>
+</section>
+<div id="evidence" class="movieEvidence"><div class="filmHeading"><h2>Benchmark results</h2><span>AirDive Joint · 40 tasks</span></div>
 <figure class="scoreHero" aria-labelledby="scoreTitle">
 <figcaption id="scoreTitle">Native task success <span>Original → AirDive Joint</span></figcaption>
 <a href="archive.html#base-compare">
@@ -39,14 +98,16 @@
 <span class="successRate">76.03% <span>→</span> <strong>81.04%</strong> <em>+5.01 pp</em></span>
 </a>
 </figure>
-</div>
-<div class="wrap">
+<p class="shortResults">On changed spatial instructions AirDive scores <b>96.6%</b>, RoboFoundry 91.5% and K9D-v2 97.0%. Both systems lead AirDive on the six-condition mean. <a href="#spatialProfile">Compare tasks ↗</a></p></div>
+<details class="labFold"><summary><strong>A can with two names</strong><span>RGB-D and motion</span></summary>
 <figure id="canOverview" aria-labelledby="canTitle">
 <div class="canTop"><h3 id="canTitle">One can, two names, two decisions</h3><a href="figures/overview.png" target="_blank" rel="noopener">Full resolution ↗</a></div>
 <a class="canImage" href="figures/overview.png" target="_blank" rel="noopener" aria-label="Open the full-size trajectory and RGB-D figure in a new tab"><img src="figures/overview.png" width="2888" height="1366" alt="LIBERO-Plus pair 12. Both controllers clear the view through step 15. Only the recovery controller approaches at step 16, raises the hand and reaches a successful verdict at step 159. The line traces the measured hand position."></a>
 <figcaption><strong>LIBERO-Plus · pair 12.</strong> The detector had a position for “alphabet soup”. The instruction asked for tomato sauce. Testing the lid and side in the same frame added the requested entry just <strong>0.521 mm</strong> from the earlier estimate in the horizontal plane. The robot could now approach the can.
 <p class="note">An offline check across three sauce recoveries found the same <strong>1,007</strong> side and lid samples at both estimates. The test compares estimates without a ground-truth pose. The runs also changed the dispatch rule, so they cannot establish whether a name change alone would suffice. <a href="#vision">Explore all 12 pairs ↓</a></p></figcaption>
 </figure>
+</details>
+<details class="labFold"><summary><strong>Across systems</strong><span>LIBERO-PRO</span></summary>
 <section id="external" aria-labelledby="externalTitle">
 <div class="tag">LIBERO-PRO &nbsp; / &nbsp; Published comparisons</div>
 <h2 class="sectionhead" id="externalTitle">Where does AirDive stand?</h2>
@@ -65,7 +126,7 @@
 <div class="comparisonText">
 <p><strong>Spatial tasks account for the lead over EVA with Opus 5.5.</strong> AirDive solves 907 of 1,000 Spatial starts against EVA’s reported 790. It trails EVA by 24 successes on Object and six on Goal. The totals are 2,583 and 2,496 successes over 3,000 starts (<strong>+2.90 pp</strong>).</p>
 <p>With Qwen3.5-4B, AirDive leads EVA in all six conditions (<strong>+31.57 pp</strong> overall). AirDive ranks skills using text and executes them with simulator depth. EVA plans poses with depth estimated by FoundationStereo.</p>
-<p class="note">We recomputed means from published results without rerunning the other systems. RoboFoundry updates its programs from the first scored rollout. K9D-v2 plans offline before executing its skills. <a href="#spatialProfile">Compare the ten Spatial tasks ↓</a></p>
+<p class="note">We recomputed means from published results without rerunning the other systems. RoboFoundry updates its programs from the first scored rollout. K9D-v2 plans offline before executing its skills. <a href="#spatialProfile">Compare the ten Spatial tasks ↓</a> · <a href="#decisionEvidence">Inspect skill order and lift feedback ↓</a></p>
 </div>
 </div>
 <div id="drawerStudy">
@@ -236,6 +297,8 @@
 </div>
 </details>
 </section>
+</details>
+<details class="labFold"><summary><strong>Spatial instructions</strong><span>Breakdown by task</span></summary>
 <section id="spatialProfile" aria-labelledby="spatialTitle">
 <div class="tag">LIBERO-PRO &nbsp; / &nbsp; Spatial task changes</div>
 <h3 id="spatialTitle">Who does best on the hardest tasks?</h3>
@@ -267,6 +330,48 @@
 <figcaption>On the other six tasks, each system solves 297 of 300 starts. Matching instructions and start indices cannot establish equal camera views. AirDive Original and Joint agree on all 500 verdicts.</figcaption></figure>
 </details>
 </section>
+</details>
+<details class="labFold"><summary><strong>Skill order and grasp feedback</strong><span>Interactive thresholds</span></summary>
+<section id="decisionEvidence" aria-labelledby="decisionTitle">
+<div class="tag">LIBERO &nbsp; / &nbsp; Decisions inside a skill</div>
+<h3 id="decisionTitle">Which bowl did the robot choose? Did it come along?</h3>
+<p>The ranking model orders skills. The bowl skill chooses a rim from the image. After the hand rises, its position tells us where the arm went. Finger opening gives a second clue about the grasp.</p>
+<figure class="paperPanel">
+<a href="figures/readout.png" target="_blank" rel="noopener"><img src="figures/readout.png" width="2400" height="1040" loading="lazy" alt="On 18 bowl starts, 17 commands and one measured movement precede the model reply. Finger openings separate outcomes on 57 cabinet lifts but overlap across the wider sample."></a>
+<figcaption>AirDive Original. Left, timing on 18 negated instructions. Center, 57 cabinet transfers. Right, 735 lifts including those 57. These records are separate from the skill-order replay.</figcaption>
+</figure>
+<div class="spatialCases">
+<p><strong>Change the skill order</strong>Of 452 historical inputs that used a ranking, 451 took that route again. With hold steps fixed, replaying scores in place of the registry order changed the attempt order in <b>451/451</b> pairs. The preview found no proposal in 307 and just one in 144. Skill selection matched in every pair. So did the 396 nonempty and 55 empty traces. Both orders solved <b>64/451</b>.</p>
+<p><strong>After lifting · Check the fingers</strong>In 57 archived cabinet transfers, the hand always finished within <b>6.86 mm</b> of its lift target. Finger openings overlapped at grasp. After lift, the six failures had smaller openings than all 51 successes, with <b>112–114 steps</b> left. The records cannot tell us whether the bowl slipped.</p>
+</div>
+<div class="rankBox">
+<div class="rankControl" id="liftControl" hidden>
+<div><label for="liftGate">Flag lifts with an opening below</label> <output id="liftCutoff" for="liftGate">0.03</output></div>
+<span>0.01</span><input id="liftGate" type="range" min="1" max="10" step="1" value="3" aria-describedby="liftExplanation"><span>0.10</span>
+</div>
+<table id="liftTable">
+<caption>Which transfers would the check flag?</caption>
+<thead><tr><th scope="col">Recorded lifts</th><th scope="col">Failures flagged</th><th scope="col">Successes flagged</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cabinet top · 57</th><td><b id="cabCaught">6</b> / 6</td><td><b id="cabFalse">0</b> / 51</td></tr>
+<tr><th scope="row">All Spatial · 735</th><td><b id="allCaught">8</b> / 66</td><td><b id="allFalse">0</b> / 669</td></tr>
+</tbody>
+</table>
+<p id="liftNote" role="status" aria-atomic="true">Across all 735 lifts, this check misses <strong id="liftMissed">58</strong> of the 66 failures.</p>
+</div>
+<p class="note" id="liftExplanation">Opening is finger separation divided by 80 mm. We chose 0.03 after seeing the results. The 735 lifts include the 57 cabinet cases. Sixteen other starts ended before lift. Changing the cutoff only reclassifies these records. Testing a regrasp requires new trials.</p>
+<details class="studyFold">
+<summary>Separate the effects of skill order, waiting and target choice</summary>
+<p><b>Target choice.</b> In 18 of the 451 pairs, the instruction excludes the bowl between two dishes. The fixed order tried groceries first and score replay tried a compound skill first. Both initial skills declined. Each order then selected the bowl skill and solved 16/18. All 2,448 aligned steps matched. A direct test would swap positive and negated requests on the same scene and score the selected bowl against independent labels.</p>
+<p><b>Waiting.</b> Keeping skill order fixed and removing holds on the 238 inputs with waits changed success from 48/238 to 51/238, with seven gains and four losses. These simulations used recorded scores without live inference or wall-clock pacing. Settled states matched within each local pair and differed from the historical runs.</p>
+</details>
+<details class="studyFold">
+<summary>What do the external systems tell us?</summary>
+<p>RoboFoundry can revise skills across scored trials. K9D-v2 checks the held object before release under a plan fixed in advance. Among ten S0 starts only AirDive Joint solved, K9D-v2 reported six completed plans with the goal unmet, three exhausted budgets and one failed grasp. Two starts favored K9D-v2. The records leave the first bowl touched unknown.</p>
+<p>On the upper drawer, K9D-v2 exhausted its budget in all 35 failures across 200 starts. AirDive Joint solved 24 of those indices and lost 13 others. Matching indices cannot establish equal camera views or control budgets.</p>
+</details>
+</section>
+</details>
 <details id="paper-guide">
 <summary><strong>Inside the full paper</strong><span>Main text, references and appendices A–S</span></summary>
 <div class="paperContents">
@@ -308,6 +413,7 @@
 <p class="note">Links open the full paper. If your PDF viewer opens at the beginning, use the numbered sections or lettered appendices in its outline.</p>
 <p class="note">Earlier draft · <a href="https://github.com/modaxiansheng/AirDive/blob/171202d10383ad1a0b21bcd45999bbae59728682/docs/paper/AirDive.pdf">Archived four-page summary ↗</a></p>
 </details>
+<details class="labFold"><summary><strong>Benchmark tables</strong><span>Base and PRO</span></summary>
 <section class="part" id="benchmarks" aria-labelledby="benchTitle">
 <div class="tag">LIBERO-PRO &nbsp; / &nbsp; 40 tasks × 50 starts per change</div>
 <h2 class="sectionhead" id="benchTitle">Where does Joint improve?</h2>
@@ -330,6 +436,8 @@
 <p class="note">On Base, Joint solved <strong>1,905/2,000</strong> versus 1,843 for Original, with 65 gains and 3 losses. We paired instructions, settled states and step budgets. The original archive cannot establish pixel equality. Development included benchmark examples.</p>
 <p class="note"><a href="archive.html#base-compare">Compare Base controllers ↗</a> &nbsp; · &nbsp; <a href="archive.html#pro-run">Explore all 40 PRO tasks ↗</a> &nbsp; · &nbsp; <a href="#transfer">Joint vs. Replay ↓</a></p>
 </section>
+</details>
+<details class="labFold"><summary><strong>Object identity</strong><span>12 layouts</span></summary>
 <section class="part" id="vision">
 <div class="visionOpening"><div><div class="tag">LIBERO-Plus &nbsp; / &nbsp; Target recovery</div>
 <h2 class="sectionhead">When can the robot recover the requested object?</h2>
@@ -364,6 +472,8 @@
 <p class="note"><strong>Could one fixed point reproduce the commands?</strong> All three butter recoveries shared one planar approach target. The two most distant sauce can targets were 85.152&nbsp;mm apart. Any fixed point must lie at least <strong>42.576&nbsp;mm</strong> from one of them. This bound describes the recorded targets alone. It cannot establish grasp accuracy or predict success.</p>
 <p class="note">Each task has three A-first and three B-first pairs. Ranking scores matched within pairs. The butter target coincided with an earlier estimate. On the three sauce recoveries, the earlier soup center and the new sauce center were less than 1 mm apart in the horizontal plane. No recovered sauce can needed a yaw change, so these trials cannot isolate its effect. <a href="paper/AirDive-evidence.zip" download>Download evidence ↓</a></p>
 </section>
+</details>
+<details class="labFold"><summary><strong>Finding the next action</strong><span>Controller checks</span></summary>
 <section class="part" id="matching" aria-labelledby="matchTitle">
 <div class="tag">Decision timing &nbsp; / &nbsp; Independent checks</div>
 <h2 class="sectionhead" id="matchTitle">Can the robot choose before the ranker replies?</h2>
@@ -499,6 +609,8 @@
 </div>
 <p class="area">The <a href="#vision">six Plus gains</a> followed matched camera frames and command prefixes. These studies tested separate changes. We did not evaluate a combined controller.</p>
 </section>
+</details>
+<details class="labFold"><summary><strong>Time to first motion</strong><span>RoboDojo</span></summary>
 <section class="part" id="finding">
 <div class="tag">01 &nbsp; / &nbsp; RoboDojo timing</div>
 <h2 class="sectionhead">A deadline can change the winner.</h2>
@@ -528,9 +640,12 @@
 <a href="figures/block.png" target="_blank" rel="noopener"><img src="figures/block.png" width="2376" height="950" loading="lazy" alt="In the tile game and conveyor task, both versions always succeed but only B responds before five seconds. All twelve other attempts respond in time and fail."></a>
 <figcaption>The tile game and conveyor account for all four successes in each version. Every toolbox, pickup and packing attempt responds before five seconds and fails. Median first feedback falls from 2.907 s to 1.950 s.</figcaption>
 </figure>
+<p class="note">In a separate pickup study all four runs responded within five seconds and failed. The first C and B responses took 1.776 and 1.747 seconds. C reached its lift target within 0.6 mm. At step 101, with 99 steps left, three wrist queries returned no detection. The reset images differed.</p>
 <p class="note">All five blocks have four distinct reset RGB images and four distinct RGB images at controller entry. No block is strictly paired. These 20 runs contribute <strong>zero benchmark starts</strong>. <a href="paper/AirDive-TR.pdf">Read the development analysis ↗</a></p>
 </section>
 </section>
+</details>
+<details class="labFold"><summary><strong>Gripper and transfer</strong><span>Replay and methods</span></summary>
 <section class="part" id="replay">
 <div class="tag">02 &nbsp; / &nbsp; Recorded replay</div>
 <h2 class="sectionhead">The gripper targets diverge at step 47.</h2>
@@ -571,11 +686,12 @@
 <p class="note">Joint → Replay, in separate sessions on the same starts. LIBERO uses a 1 mm displacement threshold and an inclusive deadline from policy entry. Three missing progress events in each run sort last. We keep these measurements separate from RoboDojo.</p>
 <div class="actions"><a href="replay.html" class="cta">Explore all 2,000 pairs ↗</a><a class="actionlink" href="archive.html">Earlier benchmark studies ↗</a></div>
 </section>
+</details>
 <section class="part end" id="cite">
-<div class="tag">06 &nbsp; / &nbsp; Reproduce &amp; cite</div>
-<h2 class="sectionhead">Check the numbers.</h2>
-<p class="lead">The <a href="#paper-guide">paper</a> includes 19 appendices. The <a href="paper/AirDive-TR.pdf">technical report</a> shows the camera views and gripper traces. The LIBERO and RoboDojo comparisons use separate protocols.</p>
+<div class="tag">Resources</div>
+<h2 class="sectionhead">Downloads</h2>
 <div class="actions"><a class="cta dark" href="paper/AirDive-study.zip" download>Download code &amp; data ↓</a><a class="cta" href="paper/AirDive-sources.zip" download>ICML sources ↓</a><a class="cta" href="paper/AirDive-TR-sources.zip" download>TR sources ↓</a><a class="cta" href="paper/AirDive-evidence.zip" download>Evidence ↓</a></div>
+<details class="labFold"><summary><strong>Reproduce and cite</strong><span>Code and BibTeX</span></summary>
 <p class="note">Extract the evidence archive. From its parent directory, check the recorded targets, ranking times and RoboDojo trials with Python 3.10 or later.</p>
 <pre class="shell"><code>python3 -IBS AirDive-Evidence/check.py</code></pre>
 <div class="bib"><div class="topline"><h3>Software citation</h3><button id="copy" class="tracebtn">Copy BibTeX</button></div><pre id="citation">@software{airdive,
@@ -585,6 +701,7 @@
   note   = {Research software, development snapshot}
 }</pre></div>
 <p class="note">Research drafts · December 2026. Cite the exact software version you used. The evidence includes selected simulator frames and recorded signals.</p>
+</details>
 </section>
 <footer><a class="word" href="#overview"><img src="mark.svg" alt="" width="30" height="30">AirDive</a><a href="#overview">Back to top ↑</a></footer>
 </div></main>

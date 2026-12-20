@@ -973,10 +973,202 @@ def test_figure_sources_and_web_copies():
     with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr, \
             ZipFile(PAPER / 'AirDive-sources.zip') as paper, \
             ZipFile(PAPER / 'AirDive-evidence.zip') as evidence:
-        for sub in ('frontier', 'diagnose', 'traces', 'scenes', 'panels'):
+        for sub in ('frontier', 'diagnose', 'traces', 'scenes', 'panels', 'probes', 's0', 'lift', 'outcomes'):
             for key in [n for n in tr.namelist() if n.startswith(sub + '/')]:
                 assert tr.read(key) == paper.read('evidence/' + key) == evidence.read('AirDive-Evidence/report/' + key)
             assert tr.read(sub + '/README.md') and tr.read(sub + '/check.py')
-        for key in ['method.png', 'frontier.png', 'spatial.png', 'block.png']:
+        for key in ['method.png', 'frontier.png', 'spatial.png', 'block.png', 'readout.png']:
             assert (DOCS / 'figures' / key).read_bytes() == tr.read(key) == paper.read(key)
             assert 'figures/' + key in Page('index.html').targets
+        assert evidence.read('AirDive-Evidence/report/readout.png') == tr.read('readout.png')
+
+
+def _decision_section():
+    home = (DOCS / 'index.html').read_text(encoding='utf8')
+    assert home.count('id="decisionEvidence"') == 1
+    return home.split('id="decisionEvidence"', 1)[1].split('</section>', 1)[0]
+
+
+def test_skill_order_replay_and_negated_bowl_pairs():
+    from collections import Counter
+
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr:
+        starts = _rows(tr, 'probes/starts.csv')
+        pairs = _rows(tr, 's0/pairs.csv')
+    assert len({(r['split'], r['suite'], r['task'], r['index']) for r in starts}) == len(starts) == 452
+    routed = [r for r in starts if r['routed'] == '1']
+    assert Counter(r['candidates'] for r in routed) == {'0': 307, '1': 144}
+    assert all(r['attempts_changed'] == r['choice_equal'] == r['trace_equal'] == '1'
+               and r['fixed'] == r['scores'] for r in routed)
+    wins = sum(int(r['fixed']) for r in routed)
+    assert wins == 64 and sum(int(r['steps']) > 0 for r in routed) == 396
+
+    # This contrast uses only inputs that took the ranked path and waited locally.
+    waiting = [r for r in routed if int(r['holds']) > 0]
+    assert len(waiting) == 238 and all(bool(r['no_wait']) == (int(r['holds']) > 0) for r in routed)
+    assert Counter(r['fixed'] + r['no_wait'] for r in waiting) == {'00': 183, '01': 7, '10': 4, '11': 44}
+    assert all(r['task'] == '5' and r['suite'] in {'goal', 'goal_lan'} and r['holds'] == '2'
+               for r in waiting if r['fixed'] != r['no_wait'])
+
+    s0 = {r['index']: r for r in routed if r['suite'] == 'spatial_task' and r['task'] == '0'}
+    assert len(pairs) == len(s0) == 18 and set(s0) == {r['index'] for r in pairs}
+    for r in pairs:
+        src = s0[r['index']]
+        assert (r['fixed_first'], r['rank_first']) == ('groceries', 'compound')
+        assert r['fixed_second'] == r['rank_second'] == src['selected'] == 'bowls'
+        assert r['fixed_win'] == r['rank_win'] == src['fixed']
+        assert r['steps'] == src['steps'] and r['same_historical_state'] == '0'
+        for field in ('commands', 'trace'):
+            assert r['fixed_' + field] == r['rank_' + field] and len(r['fixed_' + field]) == 64
+    steps = sum(int(r['steps']) for r in pairs)
+    assert steps == 2448 and sum(int(r['rank_win']) for r in pairs) == 16
+    html = _decision_section()
+    assert f'{len(routed)}/{len(routed)}' in html and f'{wins}/{len(routed)}' in html
+    assert f'{steps:,}' in html and '16/18' in html and '48/238 to 51/238' in html
+
+
+def test_lift_cutoff_table_and_all_slider_values():
+    import json
+    from decimal import Decimal
+
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr:
+        records = _rows(tr, 'lift/lift.csv')
+    lifts = [r for r in records if r['lift_q']]
+    assert len(records) == 751 and len(lifts) == 735
+    assert all(r['success'] == '0' for r in records if not r['lift_q'])
+    cabinet = [r for r in lifts if r['axis'] == 'task' and r['task'] in {'3', '4', '7'}]
+    assert len(cabinet) == 57 and max(float(r['lift_mm']) for r in cabinet) == 6.86
+    failed = [r for r in cabinet if r['success'] == '0']
+    won = [r for r in cabinet if r['success'] == '1']
+    assert {220 - int(r['lift_end']) for r in failed} == {112, 113, 114}
+    assert max(float(r['lift_q']) for r in failed) < min(float(r['lift_q']) for r in won)
+
+    # The cabinet lifts are a subset of the full curve. Compare strict cutoffs
+    # on the released decimal readings without floating-point rounding.
+    samples = [[Decimal(r['lift_q']) for r in group if r['success'] == verdict]
+               for group in (cabinet, lifts) for verdict in ('0', '1')]
+    totals = [len(values) for values in samples]
+    assert totals == [6, 51, 66, 669]
+    script = (DOCS / 'project.js').read_text(encoding='utf8')
+    curve, _ = json.JSONDecoder().raw_decode(script.split('const liftCounts = ', 1)[1])
+    assert curve == [[sum(q * 100 < i for q in values) for values in samples] for i in range(1, 11)]
+    html = _decision_section()
+    assert 'id="liftGate" type="range" min="1" max="10" step="1" value="3"' in html
+    assert 'id="liftCutoff" for="liftGate">0.03</output>' in html
+    ids = ('cabCaught', 'cabFalse', 'allCaught', 'allFalse')
+    for key, count, total in zip(ids, curve[2], totals):
+        assert f'<b id="{key}">{count}</b> / {total}' in html
+    assert f'id="liftMissed">{totals[2] - curve[2][2]}</strong>' in html
+    assert '112–114 steps' in html and '6.86 mm' in html
+
+
+def test_external_endpoints_on_selected_tasks():
+    from collections import Counter
+
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr:
+        records = _rows(tr, 'outcomes/outcomes.csv')
+        spatial = {(r['task'], r['index']): r for r in _rows(tr, 'panels/spatial.csv')}
+        groups = _rows(tr, 'k9tasks/groups.csv')
+    task_keys = {('Spatial', t, 'Task') for t in ('0', '3', '4', '7')}
+    task_keys.update(('Goal', '3', axis) for axis in ('Semantic', 'Object', 'Position', 'Task'))
+
+    def key(r):
+        return r['suite'], r['task'], r['axis']
+
+    assert len(records) == 400 and {key(r) for r in records} == task_keys
+    totals = {key(r): r for r in groups}
+    for task in task_keys:
+        rows = [r for r in records if key(r) == task]
+        assert {int(r['index']) for r in rows} == set(range(50))
+        for field in ('airdive', 'k9d'):
+            assert sum(int(r[field]) for r in rows) == int(totals[task][field])
+    for r in records:
+        if r['suite'] == 'Spatial':
+            match = spatial[r['task'], r['index']]
+            assert (r['airdive'], r['k9d']) == (match['joint'], match['k9d'])
+        assert (r['air_endpoint'] == 'success') == (r['airdive'] == '1')
+        assert (r['k9_endpoint'] == 'success') == (r['k9d'] == '1')
+
+    s0 = [r for r in records if r['task'] == '0']
+    assert Counter(r['k9_endpoint'] for r in s0 if r['airdive'] == '1') == {
+        'success': 36, 'unmet': 6, 'limit': 3, 'grasp': 1}
+    assert Counter(r['air_endpoint'] for r in s0 if r['k9d'] == '1') == {
+        'success': 36, 'no_command': 1, 'below_limit': 1}
+    drawer = [r for r in records if r['suite'] == 'Goal']
+    failures = [r for r in drawer if r['k9d'] == '0']
+    assert len(drawer) == 200 and len(failures) == 35
+    assert all(r['k9_endpoint'] == 'limit' for r in failures)
+    assert sum(int(r['airdive']) for r in failures) == 24
+    assert sum(r['k9d'] == '1' and r['airdive'] == '0' for r in drawer) == 13
+    html = _decision_section()
+    assert all(token in html for token in ('35 failures', '200 starts', '24 of those', '13 others'))
+
+
+def test_pickup_case_at_the_two_run_cutoff():
+    """Check the first two recorded runs of the separate pickup diagnostic."""
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr, ZipFile(PAPER / 'AirDive-sources.zip') as paper:
+        revised, earlier = _rows(tr, 'probes/pickup.csv')
+        texts = [tr.read('benchmark.tex').decode(), paper.read('AirDive_ICML2027.tex').decode()]
+    runs = (revised, earlier)
+    assert [(r['period'], r['arm'], r['steps'], r['success']) for r in runs] == [
+        ('1', 'C', '101', '0'), ('2', 'B', '155', '0')]
+    assert all(revised[k] != earlier[k] for k in ('reset_rgb', 'controller_rgb'))
+    assert (revised['holding'], revised['lift_step']) == ('1', '83')
+    assert (revised['wrist_queries'], revised['wrist_detections']) == ('3', '0')
+    assert float(revised['grasp_opening']) > float(revised['lift_opening'])
+    assert not any(earlier[k] for k in ('grasp_opening', 'lift_opening', 'lift_error_mm', 'wrist_queries'))
+    values = [f"{float(r['feedback_ms']) / 1000:.3f}" for r in runs]
+    values += [revised[k] for k in ('grasp_opening', 'lift_opening', 'lift_error_mm')]
+    assert values == ['1.776', '1.747', '0.176', '0.016', '0.6']
+    for text in texts:
+        section = text.split('stainless steel nail clippers.', 1)[1][:1600]
+        assert all(value in section for value in values)
+
+
+def test_recorded_development_videos():
+    """Every video, poster and synchronized pair must match its replay index."""
+    import csv
+    from hashlib import sha256
+    from html.parser import HTMLParser
+
+    class Gallery(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.movies = {}
+            self.feed((DOCS / 'index.html').read_text())
+
+        def handle_starttag(self, tag, attrs):
+            if tag == 'video':
+                fields = dict(attrs)
+                assert {'controls', 'muted', 'playsinline', 'aria-label'} <= fields.keys()
+                assert fields['preload'] == 'none'
+                assert fields['src'] not in self.movies
+                self.movies[fields['src']] = fields
+
+    videos = Gallery().movies
+    folder = DOCS / 'videos'
+    with (folder / 'records.csv').open() as f:
+        records = list(csv.DictReader(f))
+    assert len(videos) == len(records) == 22
+    assert sum(int(r['steps']) for r in records) == 4350
+    assert sum(int(r['success']) for r in records) == 16
+    by_clip = {r['clip']: r for r in records}
+    assert {p.stem for p in folder.glob('*.mp4')} == set(by_clip)
+    for name, row in by_clip.items():
+        tag = videos['videos/' + name + '.mp4']
+        assert tag['poster'] == 'videos/' + name + '.jpg'
+        assert (DOCS / tag['poster']).read_bytes().startswith(b'\xff\xd8')
+        mp4 = (DOCS / tag['src']).read_bytes()
+        assert sha256(mp4).hexdigest() == row['film_sha256']
+        assert b'avc1' in mp4 and 0 < mp4.index(b'moov') < mp4.index(b'mdat')
+        assert int(row['fps']) == 20 and int(row['frames']) == 1 + int(tag['data-steps'])
+        assert 0 <= int(row['poster_step']) <= int(row['steps']) <= int(row['limit'])
+        if row['arm'] == 'reference':
+            other = by_clip[name.replace('-reference', '-combined')]
+            assert all(row[key] == other[key] for key in
+                       ('state_sha256', 'image_sha256', 'instruction', 'limit', 'index'))
+            assert (row['success'], other['success']) == ('0', '1')
+    assert sum(r['arm'] == 'reference' for r in records) == 4
+    with ZipFile(PAPER / 'AirDive-sources.zip') as src:
+        main = src.read('AirDive_ICML2027.tex').decode()
+        assert all(pic in main and src.read(pic) for pic in ('bowlsteps.png', 'drawersteps.png'))

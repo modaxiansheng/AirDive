@@ -11,6 +11,12 @@
   </p>
 </div>
 
+[**Watch 22 robot replays**](https://modaxiansheng.github.io/AirDive/#films) · [Compare four matched starts](https://modaxiansheng.github.io/AirDive/#pairs) · [Replay index](docs/videos/records.csv)
+
+<a href="https://modaxiansheng.github.io/AirDive/#films"><img src="docs/videos/between.jpg" width="32%" alt="Select a bowl between two dishes"> <img src="docs/videos/stove.jpg" width="32%" alt="Turn on the stove and place a moka pot"> <img src="docs/videos/fill.jpg" width="32%" alt="Open the drawer and place the bowl"></a>
+
+The videos replay 4,350 archived actions from selected development runs at 20 Hz. We matched every measured hand position, finger reading and terminal flag. These examples use separate controllers and contribute no benchmark scores.
+
 **AirDive Joint reaches 95.25% on LIBERO Base and 81.04% on LIBERO-PRO.** We use the same controller on both suites. It combines a frozen skill ranker with RGB-D checks that guide approaches, verify targets and recover from failed attempts. No model weights were updated.
 
 [![Measured hand path, RGB-D evidence and outcome of LIBERO-Plus pair 12](docs/figures/overview.png)](docs/figures/overview.png)
@@ -54,6 +60,20 @@ AirDive exceeds RoboFoundry at all ten ranks. It leads K9D-v2 for the lowest one
 - **S0 · Which bowl?** AirDive solves 46/50 against K9D-v2’s 38/50. The ranker orders skills. When the instruction excludes the bowl between the dishes, the bowl skill can select the rim farthest from their midpoint.
 - **S3, S4 and S7 · Cabinet top.** AirDive solves 140/150 against 150/150. All ten failures begin waypoint progress within 81 ms but reach the 220-step limit. Nine stop during release and one during retraction.
 - **Six remaining tasks.** Both solve 297/300. Overall AirDive solves 483/500 against 485/500. AirDive Original and Joint agree on all 500 outcomes. [Inspect the matched indices and cabinet timing](docs/figures/spatial.png).
+
+### Does skill order decide which bowl to pick?
+
+[![The two orders select the same bowl skill. Finger opening after lift separates six cabinet failures, but the signal misses most failures across Spatial tasks.](docs/figures/readout.png)](docs/figures/readout.png)
+
+**Change only the order.** We revisited all 452 inputs that used a ranking in Base and an early PRO sample. AirDive Original took the ranked path again on 451. With hold steps fixed, replaying scores in place of the registry order changed the sequence of attempts in all **451 pairs**. The preview found **307** starts with no proposal and **144** with one. No preview returned multiple candidates. Selections and recorded traces matched, including 396 pairs with actions and 55 empty pairs. Each order solved **64/451**.
+
+**Follow the negated instruction.** In the 18 S0 pairs within those 451, the fixed order tried groceries first and score replay tried a compound skill first. Both declined. Each order then chose the bowl skill. Each order solved **16/18** and all **2,448** aligned steps matched. The relation rule stayed fixed. Its effect needs a separate test with the same scene, opposite requests and labeled bowls.
+
+**Change only the wait.** With order fixed, removing hold steps on the 238 inputs with waits changed success from **48/238 to 51/238**, with seven gains and four losses. These local simulations matched settled states within pairs. The states differed from the historical runs. We used no live inference or wall-clock pacing.
+
+**Check what moved.** In 57 archived cabinet lifts from Original, every hand reached within 6.86 mm of its target. The six failures still had 112–114 steps left. All six had an opening below 0.03 of the 80 mm finger span after lift. None of the 51 successes did. Across all 735 Spatial lifts in the archive, including these 57, that cutoff flagged eight failures and zero successes but missed **58 of 66 failures**. Sixteen additional starts ended before lifting. We chose the cutoff retrospectively. The readings cannot establish whether the bowl moved with the hand.
+
+**Check the external logs.** RoboFoundry can revise skills between scored trials. K9D-v2 rechecks a grasp during execution. On the ten S0 indices solved only by Joint, K9D-v2 reported six completed plans without goal attainment, three exhausted budgets and one unsuccessful grasp. Two other indices favored K9D-v2. The records cannot identify the first bowl touched. On the upper drawer, all 35 K9D-v2 failures exhausted the budget. Joint solved 24 of these indices and failed on 13 that K9D-v2 solved. The two systems ran separately under their own sensing and control protocols.
 
 ### Which wins appeared in the new controller?
 
@@ -254,6 +274,8 @@ python3 -IBS AirDive-Evidence/report/lid/check.py
 ~~~
 
 The decision check reports the smallest worst-case distance for a fixed target and counts the events that preceded the ranking. The transition check examines the packing and timing records. The last two scripts check the original 24 runs and reconstruct the eight laptop approaches, respectively. The `report/waiting` and `report/packing` directories contain the underlying tables and protocol notes.
+
+In a separate pickup study all four runs responded within five seconds and failed. The first C and B responses took 1.776 and 1.747 seconds. C reached its lift target within 0.6 mm. At step 101, with 99 steps left, three wrist queries returned no detection. The reset images differed.
 
 ## How soon does the robot move?
 

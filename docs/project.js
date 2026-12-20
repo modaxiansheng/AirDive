@@ -53,6 +53,30 @@
   }
   spatialProfile();
 
+  // lift.csv, readings strictly below each hundredth from 0.01 to 0.10.
+  // Each row gives failures and successes flagged in cabinet lifts, then all lifts.
+  const liftCounts = [[0, 0, 0, 0], [0, 0, 0, 0], [6, 0, 8, 0], [6, 0, 8, 0], [6, 8, 24, 83], [6, 45, 51, 240], [6, 47, 53, 252], [6, 47, 56, 370], [6, 47, 60, 557], [6, 48, 61, 616]];
+  function liftReadings() {
+    const slider = byId('liftGate');
+    if (!slider) return;
+    function update() {
+      const step = Number(slider.value);
+      const cutoff = (step / 100).toFixed(2);
+      const [cabFail, cabWin, allFail, allWin] = liftCounts[step - 1];
+      slider.setAttribute('aria-valuetext', cutoff + ' of full opening');
+      byId('liftCutoff').value = cutoff;
+      byId('cabCaught').textContent = cabFail;
+      byId('cabFalse').textContent = cabWin;
+      byId('allCaught').textContent = allFail;
+      byId('allFalse').textContent = allWin;
+      byId('liftMissed').textContent = 66 - allFail;
+    }
+    slider.addEventListener('input', update);
+    update();
+    byId('liftControl').hidden = false;
+  }
+  liftReadings();
+
   // The printed table shows rates. Counts come from the same pairs.
   const units = byId('benchUnits');
   const outcomes = document.querySelectorAll('#proTable [data-n]');
@@ -291,4 +315,123 @@
     byId('copy').textContent=ok?'Copied':'Select and copy';
     setTimeout(()=>byId('copy').textContent='Copy BibTeX',2400);
   });
+})();
+// Show the matching evidence panel on entry, including previously shared deep links.
+(() => {
+  const openTarget = hash => {
+    const node = document.getElementById(hash.slice(1));
+    if (!node) return;
+    let folded = false;
+    for (let p=node; p; p=p.parentElement) {
+      if (p.tagName === 'DETAILS' && !p.open) { p.open = true; folded = true; }
+    }
+    if (folded) requestAnimationFrame(() => node.scrollIntoView({block:'start'}));
+  };
+  window.addEventListener('hashchange', () => openTarget(location.hash));
+  document.addEventListener('click', e => {
+    const a=e.target.closest('a[href^="#"]');
+    if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) openTarget(a.hash);
+  });
+  openTarget(location.hash);
+
+  const toggle = document.getElementById('filmMotion');
+  if (!toggle || !('IntersectionObserver' in window)) return;
+  const groups = new Map(), visible = new Set();
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let automatic = !reduced.matches && !navigator.connection?.saveData;
+  const refreshLabel = () => toggle.textContent = automatic ? 'Pause videos' : 'Play videos';
+  const observer = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      const g=groups.get(e.target);
+      if (e.isIntersecting && e.intersectionRatio>=.25) {
+        visible.add(g);
+        if (automatic && !g.manual && !document.hidden) g.start();
+      } else {
+        visible.delete(g);
+        g.stop();
+      }
+    }
+  }, {threshold:[0,.25]});
+  function watch(node,g) { groups.set(node,g); observer.observe(node); }
+  for (const video of document.querySelectorAll('.cinema video[loop]')) {
+    let expectedPause=false;
+    const g={
+      manual:false,
+      start() { if (video.paused) video.play().catch(()=>{}); },
+      stop() {
+        if (!video.paused && !document.pictureInPictureElement?.isSameNode(video)) {
+          expectedPause=true; video.pause();
+        }
+      }
+    };
+    video.addEventListener('pause',()=>{ if (!expectedPause) g.manual=true; expectedPause=false; });
+    video.addEventListener('play',()=>{ g.manual=false; });
+    watch(video,g);
+  }
+  for (const node of document.querySelectorAll('.filmPair')) {
+    const videos=[...node.querySelectorAll('video')];
+    const bar=node.querySelector('.filmSeek'), button=bar.querySelector('button');
+    const range=bar.querySelector('input'), output=bar.querySelector('output');
+    const end=Number(range.max), fps=20;
+    const lead=videos.find(v=>Number(v.dataset.steps)===end);
+    let running=false, raf=0, generation=0;
+    const status=()=>{button.textContent=running?'Pause':'Play';};
+    function display(n) {
+      range.value=n; output.value=n+' / '+end;
+    }
+    function seek(n) {
+      for (const v of videos) v.currentTime=Math.min(n,Number(v.dataset.steps))/fps;
+      display(n);
+    }
+    function tick(){
+      if (!running) return;
+      const t=lead.currentTime;
+      if (lead.ended) {
+        if (automatic && visible.has(g)) {g.stop();seek(0);g.start();}
+        else {g.stop();display(end);}
+        return;
+      }
+      display(Math.min(end,Math.floor(t*fps)));
+      for (const v of videos) if (v!==lead && !v.seeking && !v.ended &&
+        Math.abs(v.currentTime-t)>.07) v.currentTime=Math.min(t,Number(v.dataset.steps)/fps);
+      raf=requestAnimationFrame(tick);
+    }
+    const g={
+      manual:false,
+      start(){
+        if (running) return;
+        if (lead.ended || +range.value===end) seek(0);
+        const token=++generation;
+        running=true;status();
+        Promise.all(videos.filter(v=>+range.value<+v.dataset.steps).map(v=>v.play())).then(()=>{
+          if (token===generation && running) tick();
+        }).catch(()=>{if(token===generation)g.stop();});
+      },
+      stop(){
+        generation++;running=false;cancelAnimationFrame(raf);
+        videos.forEach(v=>v.pause());status();
+      }
+    };
+    function togglePair(){ g.manual=running;running?g.stop():g.start(); }
+    button.addEventListener('click',togglePair);
+    range.addEventListener('input',()=>{g.manual=true;g.stop();seek(+range.value);});
+    for (const v of videos) {
+      v.controls=false;v.addEventListener('click',togglePair);
+      v.addEventListener('error',()=>{g.stop();videos.forEach(a=>a.controls=true);bar.hidden=true;});
+    }
+    bar.hidden=false;watch(node,g);
+  }
+  function update() {
+    refreshLabel();
+    for (const g of groups.values()) {
+      if (!automatic || document.hidden) g.stop();
+      else if (!g.manual && visible.has(g)) g.start();
+    }
+  }
+  toggle.addEventListener('click',()=>{
+    automatic=!automatic;for (const g of groups.values()) g.manual=false;update();
+  });
+  document.addEventListener('visibilitychange',update);
+  reduced.addEventListener?.('change',e=>{if(e.matches){automatic=false;update();}});
+  toggle.hidden=false;refreshLabel();
 })();
