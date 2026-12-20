@@ -435,3 +435,40 @@
   reduced.addEventListener?.('change',e=>{if(e.matches){automatic=false;update();}});
   toggle.hidden=false;refreshLabel();
 })();
+
+// Compare matched review policies and inspect evaluation coverage.
+(() => {
+  'use strict';
+  const id = name => document.getElementById(name);
+  const scope = id('benchScope');
+  const picker = id('queryGroup');
+  function showCoverage() {
+    let shown = 0;
+    for (const row of id('benchMatrix').querySelectorAll('tbody tr')) {
+      row.hidden = scope.value !== 'all' && row.dataset.scope !== scope.value;
+      if (!row.hidden) shown += 1;
+    }
+    id('benchCount').textContent = shown + (shown === 1 ? ' row' : ' rows');
+  }
+  function showQueries() {
+    const records = JSON.parse(picker.selectedOptions[0].dataset.results);
+    const rows = id('queryBars').querySelectorAll('.qRow');
+    const peak = Math.max(...records.map(v => v[2]));
+    records.forEach(([n,wins,queries], j) => {
+      rows[j].querySelector('.qTrack span').style.width = (100 * queries / peak) + '%';
+      rows[j].children[2].textContent = queries + ' queries';
+      rows[j].children[3].textContent = wins + '/' + n + ' solved';
+    });
+    const early = records[1][3] - records[2][3];
+    const late = records[1][4] - records[2][4];
+    const views = records[2][3] + records[2][4];
+    id('qText').textContent = 'Compared with always reviewing, selective review skipped ' +
+      early + ' rereads at target selection and ' + late + ' after lift. Extra overhead views per policy (always and selective) were ' + views + '.';
+  }
+  scope.addEventListener('change', showCoverage);
+  picker.addEventListener('change', showQueries);
+  id('benchControls').hidden = false;
+  id('queryControls').hidden = false;
+  showCoverage();
+  showQueries();
+})();

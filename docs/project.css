@@ -583,3 +583,39 @@ h1{font-size:clamp(78px,8.3vw,122px);font-weight:760;line-height:1.05;letter-spa
  .filmPair p{font-size:13px}.labFold>summary{font-size:16px}.labFold>summary span{display:none}
  .shortResults{font-size:15px}
 }
+
+/* Benchmark inventory and matched perception queries. */
+.newResults{scroll-margin-top:88px;padding:20px 0 4px}
+.newResults h3{margin:8px 0 12px;font-size:clamp(24px,3vw,36px);letter-spacing:-.035em;line-height:1.16}
+.newResults p{max-width:86ch;margin:10px 0 18px}
+.newResults .note,.newResults figcaption{font-size:14px;color:var(--muted)}
+.newResults a{color:var(--blue)}
+.newResults img{width:100%;height:auto;display:block}
+.newResults .pickView:not([hidden]){display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:6px 0 18px}
+.newResults select{border:1px solid #c0cddd;border-radius:7px;background:white;color:var(--ink);font:inherit;padding:6px 12px}
+#benchCount{color:var(--muted);font:13px var(--mono)}
+.benchScroll{overflow-x:auto}
+#benchMatrix{width:100%;border-collapse:collapse;font-size:15px;line-height:1.4;text-align:left}
+#benchMatrix :is(td,th){padding:10px 11px;border-bottom:1px solid var(--rule);text-align:left}
+#benchMatrix thead{background:var(--mist);font-size:13px;color:var(--muted)}
+#benchMatrix tr>:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#benchMatrix tr[hidden]{display:none}
+#benchMatrix tbody tr:hover{background:#f6f9fd}
+#queryBars{padding:23px 24px;background:var(--mist);border-radius:12px}
+.qRow{display:grid;grid-template-columns:94px 1fr 104px 108px;align-items:center;gap:16px;margin:12px 0;line-height:1.25;font-size:15px;font-variant-numeric:tabular-nums}
+.qTrack{background:#dce6f1;border-radius:3px;overflow:hidden}
+.qTrack span{display:block;background:#8297b1;height:16px}
+.qRow:nth-child(2) .qTrack span{background:#365690}
+.qRow:nth-child(3) .qTrack span{background:#00776e}
+.qRow>b:last-child{text-align:right}
+#qText{margin:22px 0 1px;color:#364862;font-size:15px}
+@media(max-width:650px){
+ #queryBars{padding:12px 14px}
+ .qRow{grid-template-columns:1fr auto auto;column-gap:10px;row-gap:6px;margin:15px 0;font-size:13px}
+ .qTrack{grid-column:1/-1;grid-row:2}
+ .qTrack span{height:11px}
+ #benchMatrix{font-size:12px;overflow-wrap:anywhere}
+ #benchMatrix :is(td,th){padding:9px 5px}
+ #benchMatrix tr>:last-child{min-width:83px}
+ #benchMatrix tr>:first-child{width:25%}
+}

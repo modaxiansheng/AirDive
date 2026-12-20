@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="description" content="AirDive Joint reaches 95.25% native success on LIBERO Base and 81.04% on LIBERO-PRO. Explore results across 40 tasks, paired robot trajectories and failure cases.">
-<title>AirDive: Visual Evidence for Training-Free Robot Manipulation</title>
+<title>AirDive: When Does a Robot-Use Agent Need Another Look?</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="project.css?v=films18">
+<link rel="stylesheet" href="project.css?v=review19">
 <link rel="stylesheet" href="study.css">
-<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=films18"></script><script defer src="study.js"></script>
+<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=review19"></script><script defer src="study.js"></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to study</a>
@@ -21,7 +21,7 @@
 </div></header>
 <main id="main">
 <div class="wrap">
-<div id="overview" class="movieIntro"><div><h1>Air<span>Dive</span></h1><h2>Visual Evidence for Training-Free Robot Manipulation</h2></div><div class="actions"><a href="paper/AirDive.pdf" class="cta dark"><svg viewBox="0 0 20 20"><path d="M4 2h8l4 4v12H4zM11 2v5h5M7 11h6m-6 3h4"/></svg>ICML draft</a><a href="paper/AirDive-TR.pdf" class="cta">Technical report <span>↗</span></a><a href="#evidence" class="actionlink">Results ↓</a></div></div>
+<div id="overview" class="movieIntro"><div><h1>Air<span>Dive</span></h1><h2>When Does a Robot-Use Agent Need Another Look?</h2></div><div class="actions"><a href="paper/AirDive.pdf" class="cta dark"><svg viewBox="0 0 20 20"><path d="M4 2h8l4 4v12H4zM11 2v5h5M7 11h6m-6 3h4"/></svg>ICML draft</a><a href="paper/AirDive-TR.pdf" class="cta">Technical report <span>↗</span></a><a href="#evidence" class="actionlink">Results ↓</a></div></div>
 <section id="films" class="cinema" aria-label="LIBERO robot manipulation videos">
 <div class="stripShots"><figure class="take" data-status="success">
 <video muted playsinline controls preload="none" loop width="512" height="512" data-steps="88" aria-label="Between two dishes. Pick up the black bowl between the plate and the ramekin and place it on the plate. Success at step 88." src="videos/between.mp4" poster="videos/between.jpg"><a href="videos/between.mp4">Watch Between two dishes</a></video>
@@ -98,7 +98,49 @@
 <span class="successRate">76.03% <span>→</span> <strong>81.04%</strong> <em>+5.01 pp</em></span>
 </a>
 </figure>
-<p class="shortResults">On changed spatial instructions AirDive scores <b>96.6%</b>, RoboFoundry 91.5% and K9D-v2 97.0%. Both systems lead AirDive on the six-condition mean. <a href="#spatialProfile">Compare tasks ↗</a></p></div>
+<p class="shortResults">On changed spatial instructions AirDive scores <b>96.6%</b>, RoboFoundry 91.5% and K9D-v2 97.0%. Both systems lead AirDive on the six-condition mean. <a href="#spatialProfile">Compare tasks ↗</a> · <a href="#allBenchmarks">All benchmarks ↗</a> · <a href="#queryResults">Review policies ↗</a></p></div>
+<details class="labFold"><summary><strong>All benchmarks and pilots</strong><span>7 evaluations · 3 small pilots</span></summary>
+<section id="allBenchmarks" class="newResults" aria-labelledby="allBenchTitle">
+<div class="tag">Coverage &nbsp; / &nbsp; Scoring protocols</div>
+<h3 id="allBenchTitle">Where does AirDive succeed?</h3>
+<p>Joint uses one controller on Base and PRO. Other rows cover separate systems, subsets or development runs. The scores have different denominators.</p>
+<div class="pickView" id="benchControls" hidden><label for="benchScope">Show</label><select id="benchScope"><option value="all">All evaluations</option><option>Full</option><option>Subset</option><option>Ongoing</option><option>Pilot</option></select><span role="status" id="benchCount">18 rows</span></div>
+<div class="benchScroll" tabindex="0" role="region" aria-label="Benchmark results"><table id="benchMatrix"><thead><tr><th scope="col">Benchmark</th><th scope="col">Controller and coverage</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr data-scope="Full"><th scope="row">LIBERO Base</th><td>Joint · 40 tasks</td><td>1,905/2,000 · 95.25%</td></tr>
+<tr data-scope="Full"><th scope="row">LIBERO Base</th><td>Replay · same starts</td><td>1,906/2,000 · 95.30%</td></tr>
+<tr data-scope="Full"><th scope="row">LIBERO-PRO</th><td>Joint · four changes</td><td>6,483/8,000 · 81.04%</td></tr>
+<tr data-scope="Full"><th scope="row">LIBERO-90</th><td>Earlier system · 262 interruptions counted as unsuccessful</td><td>1,341/4,500 · 29.80%</td></tr>
+<tr data-scope="Subset"><th scope="row">LIBERO-Plus</th><td>Joint · development panel</td><td>164/280 · 58.57%</td></tr>
+<tr data-scope="Subset"><th scope="row">LIBERO-Plus</th><td>Q4 · same panel</td><td>227/280 · 81.07%</td></tr>
+<tr data-scope="Subset"><th scope="row">LIBERO-Plus</th><td>Q4 · second panel, 240 shared source states</td><td>223/280 · 79.64%</td></tr>
+<tr data-scope="Subset"><th scope="row">RoboTwin 2.0</th><td>Clean · one seed, one setup error</td><td>11/49 · 22.45%</td></tr>
+<tr data-scope="Subset"><th scope="row">RoboTwin 2.0</th><td>Clean · two earlier seeds, seven setup errors</td><td>22/93 · 23.66%</td></tr>
+<tr data-scope="Subset"><th scope="row">RoboTwin 2.0</th><td>Randomized · 329 candidates, 225 valid</td><td>39/225 · 17.33%</td></tr>
+<tr data-scope="Subset"><th scope="row">RoboCasa365</th><td>Target50 · 50 tasks, five seeds</td><td>0/250 · 0.00%</td></tr>
+<tr data-scope="Subset"><th scope="row">RoboDojo</th><td>Development P · raw count, five-capability mean 63.33%</td><td>35/54 · 64.81%</td></tr>
+<tr data-scope="Ongoing"><th scope="row">RoboDojo</th><td>Full run · five-capability score pending</td><td>6,300 planned</td></tr>
+<tr data-scope="Pilot"><th scope="row">RoboCasa365</th><td>Feedback pilot</td><td>3/9</td></tr>
+<tr data-scope="Pilot"><th scope="row">RoboCasa365</th><td>Extra pilot</td><td>0/4</td></tr>
+<tr data-scope="Pilot"><th scope="row">robosuite</th><td>Lift and Stack</td><td>6/6</td></tr>
+<tr data-scope="Pilot"><th scope="row">Gym ALOHA</th><td>Two episodes</td><td>1/2</td></tr>
+<tr data-scope="Pilot"><th scope="row">dm_control</th><td>Three episodes · mean reward</td><td>0.28 reward</td></tr>
+</tbody></table></div>
+<p class="note">Clean RoboTwin trials use custom instructions without expert screening. The randomized run excludes 50 expert rejections and 54 technical exceptions. The Target50 pilots have their own inputs. RoboDojo development outcomes never enter the full score. <a href="archive.html">Earlier protocols ↗</a></p>
+</section></details>
+<details class="labFold"><summary><strong>When does another look help?</strong><span>62 → 36 visual queries · 11/16 solved</span></summary>
+<section id="queryResults" class="newResults" aria-labelledby="queryTitle">
+<div class="tag">16 matched layouts &nbsp; / &nbsp; Three review policies</div>
+<h3 id="queryTitle">Which checks changed the next action?</h3>
+<p>Each policy reads the first view and takes a new image after lifting. Extra checks can revisit an existing image or request an overhead view. We count each analysis as one query.</p>
+<div class="pickView" id="queryControls" hidden><label for="queryGroup">Compare</label><select id="queryGroup"><option value="0" data-results="[[16,10,30,0,0],[16,11,62,16,15],[16,11,36,2,3]]">All layouts</option><option value="1" data-results="[[4,3,7,0,0],[4,4,16,4,4],[4,4,9,1,0]]">Negation</option><option value="2" data-results="[[4,3,8,0,0],[4,3,16,4,4],[4,3,8,0,0]]">Adjacency</option><option value="3" data-results="[[4,4,8,0,0],[4,4,16,4,4],[4,4,8,0,0]]">Cabinet</option><option value="4" data-results="[[4,0,7,0,0],[4,0,14,4,3],[4,0,11,1,3]]">Object change</option></select></div>
+<div id="queryBars" aria-live="polite" aria-atomic="true"><div class="qRow"><b>Never</b><div class="qTrack"><span style="width:48.39%"></span></div><span>30 queries</span><b>10/16 solved</b></div>
+<div class="qRow"><b>Always</b><div class="qTrack"><span style="width:100.00%"></span></div><span>62 queries</span><b>11/16 solved</b></div>
+<div class="qRow"><b>Selective</b><div class="qTrack"><span style="width:58.06%"></span></div><span>36 queries</span><b>11/16 solved</b></div>
+<p id="qText">Selective review skipped 14 target checks and 12 lift checks. Both policies requested the same five extra overhead views.</p></div>
+<p class="note">All 26 omitted queries were rereads. Commands matched on every layout, including one empty pair. On one negated instruction an overhead view found a missing target. On three changed-object trials the bowl rose with the hand, but the visual check still stopped the transfer. These counts do not establish a wall-clock speedup or equivalent success on new layouts.</p>
+<details class="studyFold"><summary>Reversing instructions and checking a missed grasp</summary><p>On eight separate layouts, reversing the instruction changed the first movement on 48/48 pairs. A constructed reverse goal kept the two directions separate. The ranking and geometry tests found no competing skills or conflicting geometric choices.</p><p>In a 12-layout cabinet test, the hand rose 113.78 mm while the bowl moved down 0.55 mm. The check detected the miss with 112 steps left. A retry required 120. All four conditions solved 11/12 and none retried.</p><p>These three studies include 192 executions on 36 independent development layouts. We excluded all 60 attempts affected by a cabinet setup error and used separately registered replacement layouts. <a href="paper/AirDive-evidence.zip">Download the checks and tables ↗</a></p></details>
+</section></details>
 <details class="labFold"><summary><strong>A can with two names</strong><span>RGB-D and motion</span></summary>
 <figure id="canOverview" aria-labelledby="canTitle">
 <div class="canTop"><h3 id="canTitle">One can, two names, two decisions</h3><a href="figures/overview.png" target="_blank" rel="noopener">Full resolution ↗</a></div>
@@ -372,6 +414,16 @@
 </details>
 </section>
 </details>
+<details class="labFold"><summary><strong>What does grasp error predict?</strong><span>735 recorded lifts</span></summary>
+<section id="sourceReview" class="newResults" aria-labelledby="sourceTitle">
+<div class="tag">Archived lifts &nbsp; / &nbsp; Retrospective analysis</div>
+<h3 id="sourceTitle">Can position error alone identify a missed grasp?</h3>
+<figure class="paperPanel"><a href="figures/support.png" target="_blank" rel="noopener"><img width="2392" height="1115" src="figures/support.png" loading="lazy" alt="At 36 grasp steps, 16 of 41 cabinet transfers fail and one of 30 transfers from other sources fails."></a>
+<figcaption>A 36-step grasp and an error above 7 mm select the same records. The two signals cannot be separated here.</figcaption></figure>
+<div class="spatialCases"><p><strong>Keep task counts fixed</strong>Among 113 cabinet transfers, 41 checks at the grasp limit cover 16 failures. Choosing the smallest post-lift openings covers 12. Uniform selection within groups covers 6.57 in expectation. Removing Position 9 leaves both rules at eight failures in 32 checks.</p>
+<p><strong>Let all 735 lifts compete</strong>The 41 largest grasp errors cover 17 failures, including all 16 found by the cabinet rule. Forty selections overlap. At this budget we find no advantage from using the source label. The global ranking requires seeing all trials.</p></div>
+<p class="note">These are retrospective selections. Acting on the 41 cabinet warnings could also disrupt 25 successful transfers.</p>
+</section></details>
 <details id="paper-guide">
 <summary><strong>Inside the full paper</strong><span>Main text, references and appendices A–S</span></summary>
 <div class="paperContents">
@@ -640,7 +692,7 @@
 <a href="figures/block.png" target="_blank" rel="noopener"><img src="figures/block.png" width="2376" height="950" loading="lazy" alt="In the tile game and conveyor task, both versions always succeed but only B responds before five seconds. All twelve other attempts respond in time and fail."></a>
 <figcaption>The tile game and conveyor account for all four successes in each version. Every toolbox, pickup and packing attempt responds before five seconds and fails. Median first feedback falls from 2.907 s to 1.950 s.</figcaption>
 </figure>
-<p class="note">In a separate pickup study all four runs responded within five seconds and failed. The first C and B responses took 1.776 and 1.747 seconds. C reached its lift target within 0.6 mm. At step 101, with 99 steps left, three wrist queries returned no detection. The reset images differed.</p>
+<p class="note">In a separate pickup study all four runs responded within five seconds and failed. The first C and B responses took 1.776 and 1.747 seconds. C reached its lift target within 0.6 mm. At step 101, with 99 steps left, three wrist queries returned no detection. The reset images differed. A later pickup retained an earlier hold flag through five unsuccessful searches and three empty closures. In a separate toolbox study all four attempts responded within two seconds and all failed. Neither development block contributes to the full evaluation.</p>
 <p class="note">All five blocks have four distinct reset RGB images and four distinct RGB images at controller entry. No block is strictly paired. These 20 runs contribute <strong>zero benchmark starts</strong>. <a href="paper/AirDive-TR.pdf">Read the development analysis ↗</a></p>
 </section>
 </section>
@@ -695,7 +747,7 @@
 <p class="note">Extract the evidence archive. From its parent directory, check the recorded targets, ranking times and RoboDojo trials with Python 3.10 or later.</p>
 <pre class="shell"><code>python3 -IBS AirDive-Evidence/check.py</code></pre>
 <div class="bib"><div class="topline"><h3>Software citation</h3><button id="copy" class="tracebtn">Copy BibTeX</button></div><pre id="citation">@software{airdive,
-  title  = {AirDive: Visual Evidence for Training-Free Robot Manipulation},
+  title  = {AirDive: When Does a Robot-Use Agent Need Another Look?},
   author = {{AirDive contributors}},
   url    = {https://github.com/modaxiansheng/AirDive},
   note   = {Research software, development snapshot}

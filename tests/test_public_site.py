@@ -13,7 +13,7 @@ from zipfile import ZipFile
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 PAPER = DOCS / "paper"
-TITLE = "AirDive: Visual Evidence for Training-Free Robot Manipulation"
+TITLE = "AirDive: When Does a Robot-Use Agent Need Another Look?"
 
 
 class Page(HTMLParser):
@@ -973,11 +973,11 @@ def test_figure_sources_and_web_copies():
     with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr, \
             ZipFile(PAPER / 'AirDive-sources.zip') as paper, \
             ZipFile(PAPER / 'AirDive-evidence.zip') as evidence:
-        for sub in ('frontier', 'diagnose', 'traces', 'scenes', 'panels', 'probes', 's0', 'lift', 'outcomes'):
+        for sub in ('frontier', 'diagnose', 'traces', 'scenes', 'panels', 'probes', 's0', 'lift', 'outcomes', 'screen', 'ambiguity', 'pickup', 'review', 'relation', 'coverage'):
             for key in [n for n in tr.namelist() if n.startswith(sub + '/')]:
                 assert tr.read(key) == paper.read('evidence/' + key) == evidence.read('AirDive-Evidence/report/' + key)
             assert tr.read(sub + '/README.md') and tr.read(sub + '/check.py')
-        for key in ['method.png', 'frontier.png', 'spatial.png', 'block.png', 'readout.png']:
+        for key in ['method.png', 'frontier.png', 'spatial.png', 'block.png', 'readout.png', 'support.png']:
             assert (DOCS / 'figures' / key).read_bytes() == tr.read(key) == paper.read(key)
             assert 'figures/' + key in Page('index.html').targets
         assert evidence.read('AirDive-Evidence/report/readout.png') == tr.read('readout.png')
@@ -1172,3 +1172,56 @@ def test_recorded_development_videos():
     with ZipFile(PAPER / 'AirDive-sources.zip') as src:
         main = src.read('AirDive_ICML2027.tex').decode()
         assert all(pic in main and src.read(pic) for pic in ('bowlsteps.png', 'drawersteps.png'))
+
+
+def test_benchmark_inventory_and_review_controls():
+    import json
+    from collections import Counter
+
+    home = (DOCS / 'index.html').read_text(encoding='utf8')
+    readme = (DOCS.parent / 'README.md').read_text(encoding='utf8')
+    assert all(home.count('id="' + key + '"') == 1
+               for key in ['allBenchmarks', 'queryResults', 'sourceReview'])
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr:
+        screens = _rows(tr, 'screen/groups.csv')
+        lifts = [r for r in _rows(tr, 'lift/lift.csv') if r['lift_q']]
+        review = _rows(tr, 'review/layouts.csv')
+        planned = _rows(tr, 'ambiguity/design.csv')
+        relation = _rows(tr, 'relation/relation.csv')
+        cabinet = _rows(tr, 'relation/cabinet.csv')
+        inventory = _rows(tr, 'coverage/groups.csv')
+        reward = _rows(tr, 'coverage/reward.csv')
+        tools = _rows(tr, 'pickup/tools.csv')
+        pickup = _rows(tr, 'pickup/runs.csv')
+        assert tr.read('support.png') == (DOCS / 'figures/support.png').read_bytes()
+    assert len(planned) == 192 and len({r['block'] for r in planned}) == 36
+    assert Counter(r['study'] for r in planned) == {'P01': 96, 'P02': 48, 'P03': 48}
+    assert len(relation) == 96 and all(r['hit'] == r['success'] == '1' for r in relation)
+    assert len({(r['group'],r['layout']) for r in relation}) == 8
+    assert len(cabinet) == 48 and all(r['retry'] == '0' for r in cabinet)
+    assert sum(int(r['success']) for r in cabinet) == 44
+    assert len(pickup) == len(tools) == 4 and all(r['success'] == '0' for r in tools + pickup)
+    assert len(review) == 48 and len({r['layout'] for r in review}) == 16
+    controls = [json.loads(s) for s in re.findall(r'data-results="(\[\[.*?\]\])"',home)]
+    assert len(controls) == 5
+    for scope, values in zip(['all','negation','adjacency','cabinet','object'], controls):
+        for i,mode in enumerate(['never','always','selective']):
+            group = [r for r in review if r['mode']==mode and scope in ('all',r['group'])]
+            assert values[i] == [len(group), sum(int(r['success']) for r in group),
+                                 sum(int(r['queries']) for r in group),
+                                 sum(r['source_review'] in ('overhead','reread') for r in group),
+                                 sum(r['lift_review'] in ('overhead','reread') for r in group)]
+    assert controls[0] == [[16,10,30,0,0],[16,11,62,16,15],[16,11,36,2,3]]
+    assert len(screens) == 40 and len(lifts) == 735
+    flags = [r for r in screens if r['cabinet']=='1']
+    assert [sum(int(r[k]) for r in flags) for k in ('n','failures','checks','hits','rank_hits')] == [113,16,41,16,12]
+    top = sorted(lifts, key=lambda r: -float(r['grasp_mm']))
+    assert float(top[40]['grasp_mm']) > float(top[41]['grasp_mm'])
+    assert sum(r['success']=='0' for r in top[:41]) == 17
+    assert home.count('data-scope=') == 18
+    for key in {(r['benchmark'],r['arm']) for r in inventory}:
+        subset = [r for r in inventory if (r['benchmark'],r['arm']) == key]
+        result = '{:,}/{:,}'.format(*(sum(int(r[k]) for r in subset) for k in ['successes','starts']))
+        assert all(key[0] in doc and result in doc for doc in (home,readme))
+    assert len(reward) == 3 and round(sum(float(r['mean_reward']) for r in reward)/3,2) == 0.28
+    assert all('0.28 reward' in doc and '6,300 planned' in doc for doc in (home,readme))

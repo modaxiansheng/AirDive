@@ -1,7 +1,7 @@
 <div align="center">
   <img src="docs/mark.svg" width="54" alt="">
-  <h1>AirDive: Visual Evidence for Training-Free Robot Manipulation</h1>
-  <p>ICML 2027 research draft · LIBERO Base, PRO and Plus · RoboDojo</p>
+  <h1>AirDive: When Does a Robot-Use Agent Need Another Look?</h1>
+  <p>ICML 2027 research draft · Benchmark results and paired robot experiments</p>
   <p>
     <a href="https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf">Full paper</a> ·
     <a href="https://modaxiansheng.github.io/AirDive/">Project page</a> ·
@@ -18,6 +18,41 @@
 The videos replay 4,350 archived actions from selected development runs at 20 Hz. We matched every measured hand position, finger reading and terminal flag. These examples use separate controllers and contribute no benchmark scores.
 
 **AirDive Joint reaches 95.25% on LIBERO Base and 81.04% on LIBERO-PRO.** We use the same controller on both suites. It combines a frozen skill ranker with RGB-D checks that guide approaches, verify targets and recover from failed attempts. No model weights were updated.
+
+## Which benchmarks have we tested?
+
+The same Joint controller runs on Base and PRO. Historical systems, task subsets and development panels answer different questions. [Filter by coverage on the project page](https://modaxiansheng.github.io/AirDive/#allBenchmarks).
+
+| Benchmark | Protocol | Result |
+|---|---|---:|
+| LIBERO Base | Full · Joint · 40 tasks | 1,905/2,000 · 95.25% |
+| LIBERO Base | Full · Replay · same starts | 1,906/2,000 · 95.30% |
+| LIBERO-PRO | Full · Joint · four changes | 6,483/8,000 · 81.04% |
+| LIBERO-90 | Full · Earlier system · 262 interruptions counted as unsuccessful | 1,341/4,500 · 29.80% |
+| LIBERO-Plus | Subset · Joint · development panel | 164/280 · 58.57% |
+| LIBERO-Plus | Subset · Q4 · same panel | 227/280 · 81.07% |
+| LIBERO-Plus | Subset · Q4 · second panel, 240 shared source states | 223/280 · 79.64% |
+| RoboTwin 2.0 | Subset · Clean · one seed, one setup error | 11/49 · 22.45% |
+| RoboTwin 2.0 | Subset · Clean · two earlier seeds, seven setup errors | 22/93 · 23.66% |
+| RoboTwin 2.0 | Subset · Randomized · 329 candidates, 225 valid | 39/225 · 17.33% |
+| RoboCasa365 | Subset · Target50 · 50 tasks, five seeds | 0/250 · 0.00% |
+| RoboDojo | Subset · Development P · raw count, five-capability mean 63.33% | 35/54 · 64.81% |
+| RoboDojo | Ongoing · Full run · five-capability score pending | 6,300 planned |
+| RoboCasa365 | Pilot · Feedback pilot | 3/9 |
+| RoboCasa365 | Pilot · Extra pilot | 0/4 |
+| robosuite | Pilot · Lift and Stack | 6/6 |
+| Gym ALOHA | Pilot · Two episodes | 1/2 |
+| dm_control | Pilot · Three episodes · mean reward | 0.28 reward |
+
+The [clean trials](docs/robotwin.md) used custom instructions and no expert screening. The randomized protocol excluded 50 expert rejections and 54 technical exceptions. The two kitchen pilots do not alter Target50. The RoboDojo development score is separate from the ongoing evaluation. [Earlier checkpoint](docs/checkpoint.md) · [Base and Replay](results/base-replay.csv) · [Plus completion](results/plus-completion.csv) · [Historical pilots](results/episodes.csv).
+
+## When does another look change a command?
+
+On **16 development layouts**, selective and mandatory review issued the same commands and solved the same **11/16**. Selective review made **36 visual queries instead of 62**. It skipped 14 rereads during target selection and 12 after lifting. Both policies kept all five extra overhead views. A policy with no extra review solved 10/16. [Compare the four groups](https://modaxiansheng.github.io/AirDive/#queryResults).
+
+Across eight other layouts, reversing the spatial instruction changed the first movement in all 48 paired comparisons. At fixed polarity, changing the skill order left the commands unchanged. The reversed goal was constructed. Each scene offered only one eligible skill. In a separate 12-layout study, a check detected an empty grasp with 112 steps left. The retry required 120. All four policies solved 11/12 and none retried.
+
+The three studies cover 192 executions on 36 generated layouts. The first cabinet batch had a setup error. We excluded all 60 affected executions and registered 16 replacement layouts with verified support conditions. No development execution changes a benchmark result. The [evidence archive](docs/paper/AirDive-evidence.zip) contains the derived tables and offline checks in report/review, report/relation and report/coverage.
 
 [![Measured hand path, RGB-D evidence and outcome of LIBERO-Plus pair 12](docs/figures/overview.png)](docs/figures/overview.png)
 
@@ -72,6 +107,10 @@ AirDive exceeds RoboFoundry at all ten ranks. It leads K9D-v2 for the lowest one
 **Change only the wait.** With order fixed, removing hold steps on the 238 inputs with waits changed success from **48/238 to 51/238**, with seven gains and four losses. These local simulations matched settled states within pairs. The states differed from the historical runs. We used no live inference or wall-clock pacing.
 
 **Check what moved.** In 57 archived cabinet lifts from Original, every hand reached within 6.86 mm of its target. The six failures still had 112–114 steps left. All six had an opening below 0.03 of the 80 mm finger span after lift. None of the 51 successes did. Across all 735 Spatial lifts in the archive, including these 57, that cutoff flagged eight failures and zero successes but missed **58 of 66 failures**. Sixteen additional starts ended before lifting. We chose the cutoff retrospectively. The readings cannot establish whether the bowl moved with the hand.
+
+**Would position error alone suffice?** The 36-step grasp limit flags 16 failures and 25 successes among 113 cabinet transfers. With the same task-level quotas, the smallest openings after lift capture 12 failures. All four extra detections come from Position 9. Across 735 lifts, the 41 largest grasp errors capture **17 failures**, including all 16 flagged on the cabinet. These retrospective rankings measure coverage. They do not measure recovery.
+
+[![How grasp error, finger opening and the support relate to outcomes in 735 lifts.](docs/figures/support.png)](https://modaxiansheng.github.io/AirDive/#sourceReview)
 
 **Check the external logs.** RoboFoundry can revise skills between scored trials. K9D-v2 rechecks a grasp during execution. On the ten S0 indices solved only by Joint, K9D-v2 reported six completed plans without goal attainment, three exhausted budgets and one unsuccessful grasp. Two other indices favored K9D-v2. The records cannot identify the first bowl touched. On the upper drawer, all 35 K9D-v2 failures exhausted the budget. Joint solved 24 of these indices and failed on 13 that K9D-v2 solved. The two systems ran separately under their own sensing and control protocols.
 
@@ -275,7 +314,7 @@ python3 -IBS AirDive-Evidence/report/lid/check.py
 
 The decision check reports the smallest worst-case distance for a fixed target and counts the events that preceded the ranking. The transition check examines the packing and timing records. The last two scripts check the original 24 runs and reconstruct the eight laptop approaches, respectively. The `report/waiting` and `report/packing` directories contain the underlying tables and protocol notes.
 
-In a separate pickup study all four runs responded within five seconds and failed. The first C and B responses took 1.776 and 1.747 seconds. C reached its lift target within 0.6 mm. At step 101, with 99 steps left, three wrist queries returned no detection. The reset images differed.
+In a separate pickup study all four runs responded within five seconds and failed. The first C and B responses took 1.776 and 1.747 seconds. C reached its lift target within 0.6 mm. At step 101, with 99 steps left, three wrist queries returned no detection. The reset images differed. A later pickup retained an earlier hold flag through five unsuccessful searches and three empty closures. In a separate toolbox study all four attempts responded within two seconds and all failed. Neither development block contributes to the full evaluation.
 
 ## How soon does the robot move?
 
