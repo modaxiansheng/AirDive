@@ -155,6 +155,58 @@
   }
   showBrush(0);
 
+  // Original laptop blocks. Offsets are high waypoint minus returned hand, in mm.
+  const lidTrials = [
+    {"block":"laptop","period":1,"arm":"A","score":20,"high_miss_mm":195.1,"dx_mm":13.670159,"dy_mm":189.772671,"dz_mm":-43.030738,"guard_logged":0,"home_call":14,"before_home_steps":48,"reset_joint_code":1,"grip_joint_code":1,"high_joint_code":1,"steps":675,"success":0,"feedback_us":803871},
+    {"block":"laptop","period":2,"arm":"B","score":0,"high_miss_mm":195.1,"dx_mm":13.670159,"dy_mm":189.772671,"dz_mm":-43.030738,"guard_logged":1,"home_call":9,"before_home_steps":5,"reset_joint_code":1,"grip_joint_code":1,"high_joint_code":1,"steps":640,"success":0,"feedback_us":808703},
+    {"block":"laptop","period":3,"arm":"B","score":0,"high_miss_mm":194.5,"dx_mm":13.459583,"dy_mm":189.084243,"dz_mm":-43.730738,"guard_logged":1,"home_call":9,"before_home_steps":5,"reset_joint_code":1,"grip_joint_code":1,"high_joint_code":2,"steps":639,"success":0,"feedback_us":807675},
+    {"block":"laptop","period":4,"arm":"A","score":20,"high_miss_mm":195.1,"dx_mm":13.670159,"dy_mm":189.772671,"dz_mm":-43.030738,"guard_logged":0,"home_call":14,"before_home_steps":48,"reset_joint_code":1,"grip_joint_code":1,"high_joint_code":1,"steps":783,"success":0,"feedback_us":798341},
+    {"block":"laptop_random","period":1,"arm":"B","score":20,"high_miss_mm":147.8,"dx_mm":6.869691,"dy_mm":145.578865,"dz_mm":-24.730738,"guard_logged":1,"home_call":9,"before_home_steps":5,"reset_joint_code":1,"grip_joint_code":1,"high_joint_code":1,"steps":800,"success":0,"feedback_us":866714},
+    {"block":"laptop_random","period":2,"arm":"A","score":0,"high_miss_mm":131.7,"dx_mm":8.520326,"dy_mm":130.584443,"dz_mm":-14.430738,"guard_logged":0,"home_call":14,"before_home_steps":47,"reset_joint_code":2,"grip_joint_code":2,"high_joint_code":2,"steps":698,"success":0,"feedback_us":844549},
+    {"block":"laptop_random","period":3,"arm":"A","score":20,"high_miss_mm":131.7,"dx_mm":8.520326,"dy_mm":130.584443,"dz_mm":-14.430738,"guard_logged":0,"home_call":14,"before_home_steps":47,"reset_joint_code":2,"grip_joint_code":2,"high_joint_code":2,"steps":795,"success":0,"feedback_us":880186},
+    {"block":"laptop_random","period":4,"arm":"B","score":0,"high_miss_mm":131.7,"dx_mm":8.520326,"dy_mm":130.584443,"dz_mm":-14.430738,"guard_logged":1,"home_call":9,"before_home_steps":5,"reset_joint_code":2,"grip_joint_code":2,"high_joint_code":2,"steps":752,"success":0,"feedback_us":840705}
+  ];
+  const lidButtons = lidTrials.map((trial, i) => {
+    const standard = trial.block === 'laptop';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = trial.arm + trial.period;
+    button.setAttribute('aria-label', (standard ? 'Standard' : 'Randomized') +
+      ' layout, program ' + trial.arm + ', period ' + trial.period);
+    button.setAttribute('aria-controls', 'lidReading lidGeometry');
+    button.addEventListener('click', () => showLid(i));
+    byId(standard ? 'lidStandard' : 'lidRandom').appendChild(button);
+    return button;
+  });
+
+  function showLid(i) {
+    const t = lidTrials[i];
+    lidButtons.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
+    const side = Math.hypot(t.dx_mm, t.dy_mm);
+    const down = 30 - t.dz_mm;
+    const angle = Math.atan2(side, down) * 180 / Math.PI;
+    // Shared scale along both axes. The planned vertical segment spans 39 SVG units.
+    const x = 25 + 1.3 * side;
+    const y = 49 + 1.3 * down;
+    byId('lidSide').setAttribute('d', 'M25 49 H' + x);
+    byId('lidDown').setAttribute('d', 'M' + x + ' 49 V' + y);
+    byId('lidDirect').setAttribute('d', 'M25 49 L' + x + ' ' + y);
+    byId('lidPlan').setAttribute('transform', 'translate(' + x + ' ' + (y - 39) + ')');
+    byId('lidSideText').setAttribute('x', (25 + x) / 2);
+    byId('lidSideText').textContent = side.toFixed(3) + ' mm sideways';
+    byId('lidDownText').textContent = down.toFixed(3) + ' mm down';
+    byId('lidAngle').textContent = angle.toFixed(1) + '° from vertical';
+    byId('lidGeometry').textContent = [byId('lidSideText'), byId('lidDownText'), byId('lidAngle')]
+      .map(label => label.textContent).join(', ');
+    byId('lidBranch').textContent = t.arm + t.period + (t.guard_logged ?
+      ' · Exited, opened and requested home' : ' · Tried descent, blocked, closed without a hold');
+    byId('lidMiss').textContent = t.high_miss_mm.toFixed(1) + ' mm';
+    byId('lidLocal').textContent = t.before_home_steps;
+    byId('lidEpisode').textContent = t.steps + ' steps';
+    byId('lidOutcome').textContent = t.score + ' points · ' + (t.success ? 'Success' : 'Failure');
+  }
+  showLid(0);
+
   // This example uses tenths so that equality with the incumbent is exact.
   function scoreBound() {
     const edge = Math.round(10 * Number(byId('edgeScore').value));

@@ -84,8 +84,19 @@ def test_current_evidence_matches_both_drafts():
             assert sha256(evidence.read(root + name)).hexdigest() == digest
         for name in report.namelist():
             assert evidence.read(root + "report/" + name) == report.read(name)
-        for name in ("packing.png", "plus09.png", "plus12.png", "releaseplot.tex", "pack2.png"):
-            assert paper.read(name) == report.read(name)
+        assert paper.read("plus12.png") == report.read("plus12.png")
+        for line in paper.read("SHA256SUMS").decode().splitlines():
+            digest, name = line.split("  ", 1)
+            assert sha256(paper.read(name)).hexdigest() == digest
+        article = paper.read("AirDive_ICML2027.tex").decode()
+        assert "AirDive: When Can a Robot Act?" in article
+        for figure in ("decision", "reply", "sites"):
+            assert rf"\input{{{figure}}}" in article
+            assert b"tikzpicture" in paper.read(figure + ".tex")
+        for name in ("repeats/runs.csv", "lid/laptop.csv", "lid/runs.csv", "lid/requests.csv"):
+            assert paper.read("evidence/" + name) == report.read(name)
+        for name in ("packing.png", "plus09.png", "releaseplot.tex", "pack2.png", "segment.tex"):
+            assert report.read(name)
 
         def rows(name):
             return list(csv.DictReader(report.read(name).decode().splitlines()))
@@ -154,3 +165,29 @@ def test_current_evidence_matches_both_drafts():
             assert len(holds) == count
             t = sum(float(r["feedback_ms"]) - float(r["command_ms"]) for r in holds)
             assert round(t / 1000, 3) == seconds
+
+        repeats = rows("repeats/runs.csv")
+        assert len(repeats) == 24
+        assert all(0 < int(r["feedback_us"]) < 5_000_000 for r in repeats)
+        assert [sum(int(r["success"]) for r in repeats if r["arm"] == a) for a in "AB"] == [4, 3]
+        assert Counter(r["evidence"] for r in repeats) == {"receipt": 16, "audit": 8}
+        for start in range(0, 24, 4):
+            block = repeats[start:start+4]
+            assert len({r["rgb"] for r in block}) == 4
+            assert "".join(r["arm"] for r in block) == ("ABBA" if start % 8 == 0 else "BAAB")
+        lid, _ = json.JSONDecoder().raw_decode(script.split("const lidTrials = ", 1)[1])
+        geometry = rows("lid/laptop.csv")
+        assert len(lid) == len(geometry) == 8
+        for view, raw, run in zip(lid, geometry, repeats[8:16]):
+            for key, value in raw.items():
+                assert view[key] == (value if key in ("block", "arm") else float(value))
+            for key in ("steps", "success", "feedback_us", "score"):
+                assert view[key] == int(run[key])
+            assert view["arm"] == run["arm"]
+            assert dist((view["dx_mm"], view["dy_mm"]), (0, 0)) > 30 - view["dz_mm"] > 0
+        assert [r["before_home_steps"] for r in lid] == [48, 5, 5, 48, 5, 47, 47, 5]
+        assert [sum(r["steps"] for r in lid[4:] if r["arm"] == a)/2 for a in "AB"] == [746.5, 776]
+        followup = rows("captures/runs.csv")
+        assert [r["variant"] for r in followup] == list("CBWR")
+        assert [int(r["score"]) for r in followup] == [50, 100, 50, 50]
+        assert [int(r["success"]) for r in followup] == [0, 1, 0, 0]

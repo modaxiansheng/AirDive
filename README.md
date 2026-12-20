@@ -1,7 +1,6 @@
 <div align="center">
   <img src="docs/mark.svg" width="54" alt="">
-  <h1>AirDive</h1>
-  <strong>AirDive: Matching Visual Evidence to the Next Action in Training-Free Robot Manipulation</strong>
+  <h1>AirDive: When Can a Robot Act?</h1>
   <p>Research draft · ICML 2027 target · LIBERO-Plus and RoboDojo</p>
   <p>
     <a href="https://modaxiansheng.github.io/AirDive/">Project page</a> ·
@@ -27,7 +26,7 @@ In all six recoveries the first 15 commands, step-15 RGB-D image and calibration
 
 **Could one fixed point reproduce the approach commands?** The three butter recoveries shared the same planar target, which also matched an earlier estimate. The two most distant tomato sauce targets were 85.152 mm apart. By the triangle inequality, any fixed point on the table must lie at least **42.576 mm** from one of them. Their midpoint attains this bound across all three can targets. This comparison concerns recorded commands alone. It cannot establish grasp accuracy or predict whether a fixed grasp would succeed.
 
-The project page pairs recorded simulator images with measured hand trajectories. The preprint and technical report come with [preprint sources](https://modaxiansheng.github.io/AirDive/paper/AirDive-sources.zip), [report sources](https://modaxiansheng.github.io/AirDive/paper/AirDive-TR-sources.zip) and [code and data](https://modaxiansheng.github.io/AirDive/paper/AirDive-study.zip). The [archived source](reproduction/AirDive_ICML2027.tex) and checks below preserve an earlier response study. The historical 280-start Plus benchmark uses different controllers and layouts. Its scores stay separate from this 12-pair comparison.
+The four-page preprint includes three figures and two tables. The project page pairs recorded simulator images with measured hand trajectories. The preprint and technical report come with [preprint sources](https://modaxiansheng.github.io/AirDive/paper/AirDive-sources.zip), [report sources](https://modaxiansheng.github.io/AirDive/paper/AirDive-TR-sources.zip) and [code and data](https://modaxiansheng.github.io/AirDive/paper/AirDive-study.zip). The [archived source](reproduction/AirDive_ICML2027.tex) and checks below preserve an earlier response study. The historical 280-start Plus benchmark uses different controllers and layouts. Its scores stay separate from this 12-pair comparison.
 
 ## When can the controller decide before the ranker replies?
 
@@ -41,15 +40,39 @@ In a [separate LIBERO Goal timing study](results/first-action-abba.csv), we sele
 
 [Explore the timing records](https://modaxiansheng.github.io/AirDive/dispatch.html) or [check the counts](scripts/verify_action_abba.py). Progress means the hand moved at least 1 mm closer to an active waypoint, timed from policy entry. Matching targets were observed after the runs. They cannot guarantee the same choice on a new input.
 
-**Does a fixed reset identify the effect of a change?** We tested two familiar RoboDojo packing layouts, using ABBA on the standard one and BAAB on the randomized one. All eight runs moved within five seconds and failed. Within each layout the head camera produced four distinct RGB digests at reset. The other reset fields matched. On the first layout each version scored 25 and 50 once apiece. The first six state-changing requests matched. The seventh, a hover over the shoe, already differed before the edited retreat. Neither block isolates the effect of that edit.
+## What happens when the hand stops short?
 
-**Can a blocked move still reach the target?** On the randomized layout, 27 moves with the gripper commanded closed had an opening command as the next state-changing request on the same arm. Of 12 moves marked blocked, four reached the target and eight fell short. All 15 unblocked moves reached it. With steps remaining, the controller flags a move as blocked when the hand ends more than 5 mm from the planned endpoint. Arrival allows up to 10 mm and 5° of error relative to the requested pose. Both conditions can hold.
+[Inspect the eight laptop approaches](https://modaxiansheng.github.io/AirDive/#descent). The intended next move was 30 mm straight down. The left hand missed the high waypoint on every attempt. In standard runs **A1 and B2**, reaching the next target from the recorded endpoint required exactly the same displacement at the recorded precision, **190.264 mm sideways and 73.031 mm down**.
+
+A tried the descent, met another block and closed without a hold. B checked the direction, opened the gripper and requested home. We counted **48 vs 5 steps** after the high move and before the first left-arm home request. Both failed, with scores of 20 and 0. On the randomized layout this interval was 47 vs 5 steps, yet the mean full episode took **746.5 steps for A and 776 for B**.
+
+When an unreached approach reports a block or an inverse kinematics error, B checks the displacement from the returned hand position to the next target. It exits the lid routine if forward travel is nonpositive or sideways travel exceeds forward travel. All four B runs logged this exit. The same geometric test would reject all four A approaches offline.
+
+### Six familiar RoboDojo inputs
+
+The original 24 runs used four fresh resets per input in alternating ABBA and BAAB orders. A ran the original program. B changed one behavior specific to the task. These counts exclude the separate 12-run follow-up. All 24 showed measured feedback within five seconds (P95 2.090 s).
+
+| Native success | A | B | Total |
+| --- | ---: | ---: | ---: |
+| Packing | 0/4 | 0/4 | 0/8 |
+| Laptop storage | 0/4 | 0/4 | 0/8 |
+| Language sorting | 2/2 | 2/2 | 4/4 |
+| Equation solving | 2/2 | 1/2 | 3/4 |
+| All inputs | 4/12 | 3/12 | 7/24 |
+
+**Zero of six blocks passed the strict reset check.** Each had four different head-camera RGB digests and nine matching reset fields. The counts are descriptive. They cannot identify a causal effect. The first 16 runs have original receipts. Only audit records were available for the last eight.
+
+### What does a blocked move mean in packing?
+
+On the standard packing layout each version scored 25 and 50 once apiece. The first six state-changing requests matched. The seventh, a hover over the shoe, already differed before the edited retreat.
+
+On the randomized packing layout, 27 moves with the gripper commanded closed had an opening command as the next state-changing request on the same arm. Of 12 moves marked blocked, four reached the target and eight fell short. All 15 unblocked moves reached it. With steps remaining, the controller flags a move as blocked when the hand ends more than 5 mm from the planned endpoint. Arrival allows up to 10 mm and 5° of error relative to the requested pose. Both conditions can hold.
 
 [Inspect the four brush placements](https://modaxiansheng.github.io/AirDive/#brush). The controller used hand position to choose the opening width after each descent. It sent the open command without requiring arrival. The first three stopped 17.81, 16.78 and 16.48 mm from the target. The fourth reached it with 0.87 mm of position error and still scored zero. Only run 1 met both conditions after reclosure. The controller reported a hold and the measured width exceeded 6 mm. These observations cannot identify why the tasks failed.
 
 The controller’s initial RGB images differed at 15.60% of pixels between the two A runs and 17.33% between the two B runs. The reset records contain only image digests. These percentages compare the later controller frames across runs.
 
-The six Plus gains above followed matching images and commands. The timing and packing studies tested different changes. We report them separately and did not evaluate a combined controller.
+The six Plus gains above followed matching images and commands. The timing and RoboDojo studies tested different changes. We report them separately and did not evaluate a combined controller.
 
 ### What can the program know before a result arrives?
 
@@ -66,9 +89,11 @@ python3 -m zipfile -e docs/paper/AirDive-evidence.zip .
 python3 -IBS AirDive-Evidence/check.py
 python3 -IBS AirDive-Evidence/report/decisions.py
 python3 -IBS AirDive-Evidence/report/transitions.py
+python3 -IBS AirDive-Evidence/report/repeats/check.py
+python3 -IBS AirDive-Evidence/report/lid/check.py
 ~~~
 
-The decision check reports the smallest worst-case distance for a fixed target and counts the events that preceded the ranking. The transition check examines the packing and timing records. The `report/waiting` and `report/packing` directories contain the underlying tables and protocol notes.
+The decision check reports the smallest worst-case distance for a fixed target and counts the events that preceded the ranking. The transition check examines the packing and timing records. The last two scripts check the original 24 runs and reconstruct the eight laptop approaches, respectively. The `report/waiting` and `report/packing` directories contain the underlying tables and protocol notes.
 
 ## How soon does the robot move?
 

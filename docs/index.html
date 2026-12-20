@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="description" content="Explore 12 paired LIBERO-Plus layouts and trace robot decisions from recorded camera frames and measured simulator feedback.">
-<title>AirDive: Matching Visual Evidence to the Next Action in Training-Free Robot Manipulation</title>
+<meta name="description" content="Explore how a robot recovers a missing target in LIBERO-Plus and checks whether to descend after a blocked approach in RoboDojo.">
+<title>AirDive: When Can a Robot Act?</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="project.css?v=release4">
+<link rel="stylesheet" href="project.css?v=descent5">
 <link rel="stylesheet" href="study.css">
-<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=release4"></script><script defer src="study.js"></script>
+<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=descent5"></script><script defer src="study.js"></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to study</a>
@@ -24,8 +24,8 @@
 <div class="introtext">
 <div class="kicker"><i></i> Robot manipulation <span> / </span> Research draft</div>
 <h1>Air<span>Dive</span></h1>
-<h2>Matching Visual Evidence to the Next Action in Training-Free Robot Manipulation</h2>
-<p>After 15 shared commands, one controller stopped. The other located a missing target in the same camera frame and reached for it. Explore the six layouts where this changed the outcome.</p>
+<h2>When Can a Robot Act?</h2>
+<p>After 15 shared commands, one controller stopped. The other located a missing target in the same camera frame and reached for it. See when the robot can act and when a <a href="#descent">blocked approach</a> calls for a stop.</p>
 <div class="actions"><a href="paper/AirDive.pdf" class="cta dark"><svg viewBox="0 0 20 20"><path d="M4 2h8l4 4v12H4zM11 2v5h5M7 11h6m-6 3h4"/></svg>Read paper</a><a href="paper/AirDive-TR.pdf" class="cta">Technical report <span>↗</span></a><a href="#vision" class="actionlink">Explore pairs ↓</a></div>
 </div>
 <figure class="cameraHero">
@@ -91,7 +91,7 @@
 </div>
 <section id="brush" aria-labelledby="brushTitle">
 <h3 id="brushTitle">Can a blocked move still reach its target?</h3>
-<p>On the randomized layout, we counted 27 moves with the gripper commanded closed where the next state-changing request opened the same gripper. Of 12 blocked moves, <strong>four reached the target</strong> and eight fell short. All 15 unblocked moves reached it.</p>
+<p>On the randomized packing layout, we counted 27 moves with the gripper commanded closed where the next state-changing request opened the same gripper. Of 12 blocked moves, <strong>four reached the target</strong> and eight fell short. All 15 unblocked moves reached it.</p>
 <div class="brushGrid">
 <div>
 <div class="brushLabel">Brush placement · Select a run</div>
@@ -109,6 +109,56 @@
 </div>
 </div>
 <p class="note">All four descents led to an open command. Only run 1 passed the carry check. Run 4 reached the target yet scored zero. The controller used hand position to choose the opening width. It never required arrival before opening. These runs cannot tell us whether adding that check helps.</p>
+</section>
+<section id="descent" aria-labelledby="descentTitle">
+<h3 id="descentTitle">Is the next move still a 30 mm descent?</h3>
+<p>The left hand missed the high waypoint in all eight laptop trials. Each time, the next target lay farther sideways than down. Select a trial to see the displacement needed from the measured hand position.</p>
+<div class="lidGrid">
+<figure>
+<svg viewBox="0 0 410 184" role="img" aria-labelledby="lidGeometry">
+<title id="lidGeometry">Required motion to the next target</title>
+<path id="lidSide" stroke="var(--blue)" stroke-width="2.5"/>
+<path id="lidDown" stroke="var(--ember)" stroke-width="2.5"/>
+<path id="lidDirect" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 5"/>
+<circle cx="25" cy="49" r="5" fill="var(--ink)"/>
+<text x="9" y="80">Hand</text>
+<text id="lidSideText" y="31" text-anchor="middle" fill="var(--blue)"></text>
+<g id="lidPlan">
+<rect x="-4" y="-4" width="8" height="8" fill="white" stroke="var(--ember)" stroke-width="2"/>
+<text x="12" y="4">High waypoint</text>
+<text x="12" y="24" fill="var(--muted)">30 mm</text>
+<circle cx="0" cy="39" r="5" fill="var(--ember)"/>
+<text x="12" y="44">Target</text>
+</g>
+<text id="lidDownText" x="15" y="136" fill="var(--ember)"></text>
+<text id="lidAngle" x="15" y="159"></text>
+</svg>
+<figcaption>Required displacement from the recorded endpoint. The dashed line connects the hand to the target. It does not trace an executed path.</figcaption>
+</figure>
+<div>
+<div class="lidPicker" role="group" aria-label="Select a laptop trial by layout, program and period">
+<div id="lidStandard"><span>Standard</span></div>
+<div id="lidRandom"><span>Randomized</span></div>
+</div>
+<div id="lidReading" aria-live="polite" aria-atomic="true">
+<strong id="lidBranch"></strong>
+<dl>
+<div><dt>High waypoint miss</dt><dd id="lidMiss"></dd></div>
+<div><dt>Steps before home request</dt><dd id="lidLocal"></dd></div>
+<div><dt>Full episode</dt><dd id="lidEpisode"></dd></div>
+<div><dt>Native score and verdict</dt><dd id="lidOutcome"></dd></div>
+</dl>
+</div>
+</div>
+</div>
+<p><strong>Standard A1 and B2</strong> both needed 190.264 mm sideways and 73.031 mm down. From the end of the high move to the first left-arm home request, A took <strong>48 steps</strong> and B took <strong>5</strong>. Both failed. On the randomized layout, the interval fell from 47 to 5 steps, yet mean episode length rose from 746.5 to 776 steps.</p>
+<p class="note"><strong>When does B exit?</strong> If the hand misses the waypoint and the move reports a block or an inverse kinematics error, B checks the remaining displacement. It exits the lid routine if forward travel is nonpositive or sideways travel exceeds forward travel. All four B runs logged this exit. The same test would reject all four A approaches offline.</p>
+<aside aria-label="RoboDojo development sample">
+<strong>Original 24 RoboDojo runs · 7 successes</strong>
+<p>Six familiar inputs each ran four times in ABBA or BAAB order. A used the original program. B changed one task-specific behavior. All 24 moved within five seconds. A succeeded in 4/12 and B in 3/12. These counts exclude the separate 12-run follow-up.</p>
+<ul><li>Packing <b>0/8</b></li><li>Laptop storage <b>0/8</b></li><li>Language sorting <b>4/4</b></li><li>Equation solving <b>3/4</b></li></ul>
+<p><strong>No block passed the strict reset check.</strong> Within each block, four reset RGB digests differed while the other nine fields matched. The first 16 runs have original receipts. Only audit records were available for the last eight. These counts cannot establish a causal effect.</p>
+</aside>
 </section>
 <div class="scoreDemo" id="score-example">
 <div>
@@ -186,12 +236,12 @@
 <section class="part end" id="cite">
 <div class="tag">06 &nbsp; / &nbsp; Reproduce &amp; cite</div>
 <h2 class="sectionhead">Check the numbers.</h2>
-<p class="lead">The preprint presents the method. The technical report includes the camera evidence. RoboDojo, LIBERO-Plus and LIBERO Base use separate protocols.</p>
+<p class="lead">The four-page preprint includes three figures and two tables. The technical report includes the camera evidence. RoboDojo, LIBERO-Plus and LIBERO Base use separate protocols.</p>
 <div class="actions"><a class="cta dark" href="paper/AirDive-study.zip" download>Download code &amp; data ↓</a><a class="cta" href="paper/AirDive-sources.zip" download>ICML sources ↓</a><a class="cta" href="paper/AirDive-TR-sources.zip" download>TR sources ↓</a><a class="cta" href="paper/AirDive-evidence.zip" download>Evidence ↓</a></div>
-<p class="note">Extract the evidence archive. From its parent directory, check the recorded targets, ranking times and packing trials with Python 3.10 or later.</p>
+<p class="note">Extract the evidence archive. From its parent directory, check the recorded targets, ranking times and RoboDojo trials with Python 3.10 or later.</p>
 <pre class="shell"><code>python3 -IBS AirDive-Evidence/check.py</code></pre>
 <div class="bib"><div class="topline"><h3>Software citation</h3><button id="copy" class="tracebtn">Copy BibTeX</button></div><pre id="citation">@software{airdive,
-  title  = {AirDive: Matching Visual Evidence to the Next Action in Training-Free Robot Manipulation},
+  title  = {AirDive: When Can a Robot Act?},
   author = {{AirDive contributors}},
   url    = {https://github.com/modaxiansheng/AirDive},
   note   = {Research software, development snapshot}
