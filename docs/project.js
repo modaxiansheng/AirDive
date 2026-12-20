@@ -744,3 +744,89 @@
   draw(buttons[0]);
   controls.hidden = false;
 })();
+
+// Within each group, the two strips follow the same layouts in trial order.
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const table = byId('stopTable');
+  const controls = byId('stopControls');
+  const metric = byId('stopMetric');
+  if (!table || !controls || !metric) return;
+
+  // Each pair encodes the original and depth-masked inputs, one bit per layout.
+  const stopTrials = {
+    "natural": {
+      "height": {"success": ["1111111111011111111011", "0000000000000000000111"], "predicate_held": ["1111111111011111111011", "0000000000000000000110"], "stable": ["1111111111011111111011", "0000000000000000000110"], "extra_reads": ["0000000000000000000000", "0000000000000000000000"], "refit_called": ["0000000000000000000000", "0000000000000000000000"]},
+      "wait": {"success": ["1111111111011111111011", "0000000000000000000111"], "predicate_held": ["1111111111011111111011", "0000000000000000000110"], "stable": ["1111111111011111111011", "0000000000000000000110"], "extra_reads": ["0000000000000000000000", "0000000000000000000000"], "refit_called": ["0000000000000000000000", "0000000000000000000000"]},
+      "refit": {"success": ["1111111111111111111011", "0000000000000000000111"], "predicate_held": ["1111111111011111111011", "0000000000000000000110"], "stable": ["1111111111011111111011", "0000000000000000000110"], "extra_reads": ["0000000000000000000000", "0000000000000000000000"], "refit_called": ["1111111111111111111111", "1111111111111111111111"]},
+      "add": {"success": ["1111111111111111111011", "1111111111111111111111"], "predicate_held": ["1111111111011111111011", "1111111101011110111110"], "stable": ["1111111111011111111011", "1111111101011110111110"], "extra_reads": ["1111111111111111111111", "1111111111111111111111"], "refit_called": ["0000000000000000000000", "0000000000000000000000"]},
+      "A": {"success": ["1111111111111111111011", "1111111111101111111111"], "predicate_held": ["1111111111011111111011", "1111111101001110111110"], "stable": ["1111111111011111111011", "1111111101001110111110"], "extra_reads": ["0000000000000000000000", "1111111111101111111000"], "refit_called": ["0000000000100000000000", "1111111111101111111000"]},
+      "B": {"success": ["1111111111111111111011", "1111111111101111111111"], "predicate_held": ["1111111111011111111011", "1111111101001110111110"], "stable": ["1111111111011111111011", "1111111101001110111110"], "extra_reads": ["0000000000000000000000", "1111111111101111111000"], "refit_called": ["0000000000100000000000", "0000000000000000000000"]}
+    },
+    "support": {
+      "height": {"success": ["111111", "000000"], "predicate_held": ["111111", "000000"], "stable": ["111111", "000000"], "extra_reads": ["000000", "000000"], "refit_called": ["000000", "000000"]},
+      "wait": {"success": ["111111", "000000"], "predicate_held": ["111111", "000000"], "stable": ["111111", "000000"], "extra_reads": ["000000", "000000"], "refit_called": ["000000", "000000"]},
+      "refit": {"success": ["111111", "000000"], "predicate_held": ["111111", "000000"], "stable": ["111111", "000000"], "extra_reads": ["000000", "000000"], "refit_called": ["111111", "111111"]},
+      "add": {"success": ["111111", "111000"], "predicate_held": ["111111", "111000"], "stable": ["111111", "111000"], "extra_reads": ["111111", "111111"], "refit_called": ["000000", "000000"]},
+      "A": {"success": ["111111", "000000"], "predicate_held": ["111111", "000000"], "stable": ["111111", "000000"], "extra_reads": ["000000", "000000"], "refit_called": ["000000", "000000"]},
+      "B": {"success": ["111111", "000000"], "predicate_held": ["111111", "000000"], "stable": ["111111", "000000"], "extra_reads": ["000000", "000000"], "refit_called": ["000000", "000000"]}
+    },
+    "transfer": {
+      "height": {"success": ["11111111", "00001111"], "predicate_held": ["11110111", "00000111"], "stable": ["11110111", "00000111"], "extra_reads": ["00000000", "00000000"], "refit_called": ["00000000", "00000000"]},
+      "wait": {"success": ["11111111", "00001111"], "predicate_held": ["11110111", "00000111"], "stable": ["11110111", "00000111"], "extra_reads": ["00000000", "00000000"], "refit_called": ["00000000", "00000000"]},
+      "refit": {"success": ["11111111", "00001111"], "predicate_held": ["11110111", "00000111"], "stable": ["11110111", "00000111"], "extra_reads": ["00000000", "00000000"], "refit_called": ["11111111", "11111111"]},
+      "add": {"success": ["11111111", "11111111"], "predicate_held": ["11110111", "11110111"], "stable": ["11110111", "11110111"], "extra_reads": ["11111111", "11111111"], "refit_called": ["00000000", "00000000"]},
+      "A": {"success": ["11111111", "11111111"], "predicate_held": ["11110111", "11110111"], "stable": ["11110111", "11110111"], "extra_reads": ["00000000", "11110000"], "refit_called": ["00000000", "11110000"]},
+      "B": {"success": ["11111111", "11111111"], "predicate_held": ["11110111", "11110111"], "stable": ["11110111", "11110111"], "extra_reads": ["00000000", "11110000"], "refit_called": ["00000000", "00000000"]}
+    }
+  };
+  const answer = byId('stopAnswer');
+  const scale = byId('stopScale');
+  const notes = {
+    success: scale.textContent,
+    predicate_held: 'Success must hold at the native endpoint and at every step of the 32-step withdrawal.',
+    stable: 'Stable placements also require hand separation and limited object drift. All continuous successes passed those checks here.',
+    extra_reads: 'Each policy could request one overhead image per input. The overhead view retained all depth values.',
+    refit_called: 'A refit searches the original image again without reading a new image.'
+  };
+  const outcomes = {
+    natural: answer.textContent,
+    support: 'Removing depth left no candidates on all six layouts. Taking an overhead view unconditionally recovered three stable placements.',
+    transfer: 'With depth removed, both rules recovered four placements over always refitting. All four held through withdrawal on the same task.'
+  };
+  const costs = {
+    natural: 'Both rules refit one original image. On 18 masked inputs, A refit before looking overhead. B went directly overhead.',
+    support: 'Neither rule requested an overhead view or a refit. Both stopped on every masked input.',
+    transfer: 'Both rules looked overhead on four masked inputs. A first refit all four. B skipped all four refits.'
+  };
+  const buttons = controls.querySelectorAll('button[data-layer]');
+  function draw(button) {
+    for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
+    const layer = button.dataset.layer;
+    const label = metric.selectedOptions[0].textContent;
+    table.setAttribute('aria-label', button.textContent + ' · ' + label);
+    for (const row of table.tBodies[0].rows) {
+      const pair = stopTrials[layer][row.dataset.policy][metric.value];
+      pair.forEach((bits, index) => {
+        const strip = document.createElement('span');
+        strip.setAttribute('aria-hidden', 'true');
+        for (const bit of bits) {
+          const tile = document.createElement('i');
+          if (bit === '1') tile.className = 'marked';
+          strip.append(tile);
+        }
+        const cell = row.cells[index + 1];
+        const count = bits.replaceAll('0', '').length;
+        cell.replaceChildren(strip, count + '/' + bits.length);
+      });
+    }
+    scale.textContent = 'Each strip shows the same layouts in order. Dark tiles count toward the total. ' + notes[metric.value];
+    const showCost = metric.value === 'extra_reads' || metric.value === 'refit_called';
+    answer.textContent = (showCost ? costs : outcomes)[layer];
+  }
+  for (const button of buttons) button.addEventListener('click', () => draw(button));
+  metric.addEventListener('change', () => draw(controls.querySelector('[aria-pressed="true"]')));
+  draw(buttons[0]);
+  controls.hidden = false;
+})();

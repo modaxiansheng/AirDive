@@ -81,7 +81,7 @@ These 162 development trials contribute no benchmark scores. Each pair shares a 
 
 ### Can the robot find the missing bowl in the first image?
 
-[Compare five policies on 41 new layouts](https://modaxiansheng.github.io/AirDive/#refitChoice). The earlier 27-layout study allowed the overhead camera to choose only among existing candidates. Here we also let it add a missing candidate and tested the same rim fitter on the original image. Both bowl studies number tasks from one. The cross-system tables start at zero, so drawer S5 maps to S4. Each entry gives **native successes / stable withdrawals**. The three groups use separate layouts.
+[Compare five policies on 41 new layouts](https://modaxiansheng.github.io/AirDive/#refitChoice). The earlier 27-layout study allowed the overhead camera to choose only among existing candidates. Here we also let it add a missing candidate and tested the same rim fitter on the original image. The bowl studies number tasks from one. The cross-system tables start at zero, so drawer S5 maps to S4. Each entry gives **native successes / stable withdrawals**. The three groups use separate layouts.
 
 | Development group | Layouts | Height | Matched wait | Overhead rerank | Overhead add | Same-frame refit |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -93,7 +93,26 @@ Both natural selection errors involved a missing drawer bowl on Object S5. Refit
 
 The near-level test produced no wrong choices. Only after we deliberately removed depth 40–240 mm above the table from the first view did overhead addition beat refitting. It recovered six targets while the overhead depth stayed intact. This stress test cannot estimate natural failure rates. None of the 205 runs contributes to benchmark scores. The [report archive](docs/paper/AirDive-TR-sources.zip) includes `refit/trials.csv`.
 
-**How many extra views are needed in replay?** To match the overhead policy on every natural layout, the recorded branches need two views for the exact commands and zero for the success verdicts. The masked layouts require six for either goal. A post hoc rule based only on initial height error selects exactly the same branches as one that checks whether refitting adds a point. Neither rule was run online. Use `python3 -IBS refit/floor.py` in the archive to verify.
+**How many extra views are needed in replay?** To match the overhead policy on every natural layout, the recorded branches need two views for the exact commands and zero for the success verdicts. The masked layouts require six for either goal. A post hoc rule based only on initial height error selects exactly the same branches as one that checks whether refitting adds a point. We compared the two rules only in replay on those 41 layouts. Use `python3 -IBS refit/floor.py` in the archive to verify.
+
+### Does refitting first change when the robot looks overhead?
+
+[Compare six policies on 36 new layouts](https://modaxiansheng.github.io/AirDive/#stopChoice). We fixed both rules before screening and executed each policy twice per layout, once with the original image and once with depth removed 40–240 mm above the table. The feedback rule (A) refit the original image **23 times**. The initial error rule (B) refit it **once**. Both requested the same 22 overhead views and produced identical complete command sequences on all 72 inputs, including seven with no commands.
+
+Each cell shows **native successes / continuous successes**. Continuous success must hold through 32 additional withdrawal steps. The stricter check for hand separation and object drift gave the same counts here.
+
+| Layouts | Main image | Height | Matched wait | Always refit | Always add | A · Feedback | B · Initial error |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Natural · 22 | Original | 20 / 20 | 20 / 20 | 21 / 20 | 21 / 20 | 21 / 20 | 21 / 20 |
+| Natural · 22 | Depth removed | 3 / 2 | 3 / 2 | 3 / 2 | 22 / 18 | 21 / 17 | 21 / 17 |
+| Nearly level · 6 | Original | 6 / 6 | 6 / 6 | 6 / 6 | 6 / 6 | 6 / 6 | 6 / 6 |
+| Nearly level · 6 | Depth removed | 0 / 0 | 0 / 0 | 0 / 0 | 3 / 3 | 0 / 0 | 0 / 0 |
+| Transfer · 8 | Original | 8 / 7 | 8 / 7 | 8 / 7 | 8 / 7 | 8 / 7 | 8 / 7 |
+| Transfer · 8 | Depth removed | 4 / 3 | 4 / 3 | 4 / 3 | 8 / 7 | 8 / 7 | 8 / 7 |
+
+On 22 masked inputs A refit before looking overhead while B went straight overhead. Both stopped on all seven masked inputs with no feasible candidate. Always adding an overhead view recovered **4/7**, all stable. Only one drawer layout had one feasible candidate under both inputs, and its error crossed B’s 67.5 mm cutoff. These data cannot isolate a benefit from refit feedback or establish that the rules are equivalent. The 432 development runs add no benchmark scores. The [report archive](docs/paper/AirDive-TR-sources.zip) includes `stopping/trials.csv`.
+
+**Why did the other three stop?** The extra view supplied both bowls on each masked cookie-box layout. The target was within 0.85 mm of the expected rim height but lacked the support cue. The other bowl had the cue, with height error above 12 mm. Increasing the tolerance to 13 mm in a replay would select that distractor in all three. Using support only to break close ties and using height alone both selected the correct proposal on all 36 overhead images. These are offline checks before insertion. Extract the [report source](docs/paper/AirDive-TR-sources.zip) and run `python3 -IBS stopping/binding.py` to reproduce them.
 
 ### Two cameras agree. Why keep going empty?
 

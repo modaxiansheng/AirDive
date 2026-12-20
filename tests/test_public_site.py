@@ -1421,3 +1421,55 @@ def test_refit_choice_chart():
             if layer == 'natural':
                 fallback = section.split(f'data-policy="{mode}"', 1)[1].split('</tr>', 1)[0]
                 assert f'<td>{native}/24</td><td>{stable}/24</td>' in fallback
+
+
+def test_stop_choice_chart():
+    """Check both input strips against the same layouts and compare full command classes."""
+    import json
+
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as report:
+        trials = _rows(report, 'stopping/trials.csv')
+    script = (DOCS / 'project.js').read_text(encoding='utf8')
+    chart, _ = json.JSONDecoder().raw_decode(script.split('const stopTrials = ', 1)[1])
+    html = (DOCS / 'index.html').read_text(encoding='utf8')
+    assert html.count('id="stopChoice"') == 1 and 'href="#stopChoice"' in html
+    section = html.split('id="stopChoice"', 1)[1].split('</section>', 1)[0]
+    modes = re.findall(r'<tr data-policy="(\w+)">', section)
+    assert modes == ['height', 'wait', 'refit', 'add', 'A', 'B']
+    groups = {'natural': 22, 'support': 6, 'transfer': 8}
+    assert re.findall(r'data-layer="(\w+)"', section) == list(chart) == list(groups)
+    fields = re.findall(r'<option value="(\w+)"', section)
+    assert fields == ['success', 'predicate_held', 'stable', 'extra_reads', 'refit_called']
+    by_key = {(int(r['layout']), r['condition'], r['mode']): r for r in trials}
+    assert len(trials) == len(by_key) == 432
+    assert len({r['layout'] for r in trials}) == 36
+    for layer, size in groups.items():
+        layouts = sorted({int(r['layout']) for r in trials if r['layer'] == layer})
+        assert len(layouts) == size
+        for mode in modes:
+            data = chart[layer][mode]
+            for field in fields:
+                assert data[field] == [
+                    ''.join(by_key[i, condition, mode][field] for i in layouts)
+                    for condition in ('clean', 'drop')
+                ]
+            if layer == 'natural':
+                fallback = section.split(f'data-policy="{mode}"', 1)[1].split('</tr>', 1)[0]
+                assert ''.join(f'<td>{bits.count("1")}/{size}</td>' for bits in data['success']) in fallback
+
+    pairs = [(a, by_key[i, c, 'B'], by_key[i, c, 'add'])
+             for (i, c, mode), a in by_key.items() if mode == 'A']
+    assert len(pairs) == 72
+    for a, b, _ in pairs:
+        for field in ('command_class', 'route', 'extra_reads', 'success', 'predicate_held', 'stable'):
+            assert a[field] == b[field]
+    assert [sum(int(pair[k]['refit_called']) for pair in pairs) for k in (0, 1)] == [23, 1]
+    assert sum(int(a['extra_reads']) for a, _, _ in pairs) == 22
+    assert [(a['sequence'], b['sequence']) for a, b, _ in pairs
+            if a['sequence'] != b['sequence']] == [('refit+add', 'add')] * 22
+    empty = [(a, b, add) for a, b, add in pairs if a['n_feasible'] == '0']
+    assert len(empty) == 7
+    assert all(a['condition'] == 'drop' and a['no_action'] == b['no_action'] == '1'
+               for a, b, _ in empty)
+    assert sum(add['success'] == add['predicate_held'] == add['stable'] == '1'
+               for _, _, add in empty) == 4
