@@ -1689,3 +1689,78 @@ def test_support_swap_refit_trigger():
         for phrase in ('288 paired inputs', 'all 50 changes', '13 of 39', 'outside the trigger',
                        'no simulation runs', 'overlap/check.py'):
             assert phrase in text
+
+
+def test_support_union_preserves_refit_choices():
+    """Replay every point and winner using separate flags, one shared flag and no flag."""
+    from collections import Counter, defaultdict
+
+    html = (DOCS / 'index.html').read_text(encoding='utf8')
+    assert html.count('id="supportUnion"') == 1 and 'href="#supportUnion"' in html
+    panel = html.split('id="supportUnion"', 1)[1].split('</section>', 1)[0]
+    readme = (DOCS.parent / 'README.md').read_text(encoding='utf8').split('#supportUnion)', 1)[1].split('\n### ', 1)[0]
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as report:
+        pairs = _rows(report, 'overlap/pairs.csv')
+        candidates = _rows(report, 'overlap/candidates.csv')
+        assert {'overlap/factor.py', 'overlap/union.py'} <= set(report.namelist())
+
+    heights = dict(drawer=210, cabinet=270, stove=80, cookie=68, ramekin=85)
+    sides = ('original', 'swap')
+    assert [int(p['pair']) for p in pairs] == list(range(1, 289))
+    points = defaultdict(list)
+    for c in candidates:
+        assert int(c['index']) == len(points[c['pair']])
+        points[c['pair']].append(c)
+
+    def replay(bank, side, target, flags):
+        errors = [abs(float(c['height_mm']) - target) for c in bank]
+        eligible = [e <= 12 and c[side + '_feasible'] == '1' and flag
+                    for e, c, flag in zip(errors, bank, flags)]
+        ranked = sorted((e, i) for i, e in enumerate(errors) if eligible[i])
+        winner = None
+        if ranked and (len(ranked) == 1 or ranked[1][0] - ranked[0][0] > 3):
+            i = ranked[0][1]
+            if bank[i]['new'] == '1':
+                winner = i
+        return eligible, winner
+
+    overlap = Counter()
+    checks = decisions = empty = flips = removed = 0
+    for p in pairs:
+        bank = points[p['pair']]
+        assert len(bank) == int(p['refit_n'])
+        targets = {s: heights[p[s + '_support']] for s in sides}
+        shared = [any(c[s + '_support_ok'] == '1' for s in sides) for c in bank]
+        for c in bank:
+            if all(abs(float(c['height_mm']) - h) <= 12 for h in targets.values()):
+                overlap[c['original_support_ok'], c['swap_support_ok']] += 1
+        winners = []
+        for side, target in targets.items():
+            flags = [c[side + '_support_ok'] == '1' for c in bank]
+            eligible, winner = replay(bank, side, target, flags)
+            assert replay(bank, side, target, shared) == (eligible, winner), (p['pair'], side)
+            checks += len(eligible)
+            decisions += 1
+            winners.append(winner)
+            _, without = replay(bank, side, target, [True] * len(bank))
+            if without != winner:
+                assert p['first_n'] == '0'
+                removed += 1
+        if p['first_n'] == '0':
+            empty += 1
+            flips += (winners[0] is None) != (winners[1] is None)
+        if p['pair'] == '121':
+            assert winners == [None, 1] and shared == [False, True]
+            for c, flag in zip(bank, shared):
+                height = float(c['height_mm'])
+                assert f'{height:.2f} mm' in panel
+                assert f"{c['original_support_ok']} OR {c['swap_support_ok']} → {int(flag)}" in panel
+                for target in targets.values():
+                    assert f'{abs(height - target):.2f} mm<br>' in panel
+
+    assert len(candidates) == 495 and overlap == {('0', '0'): 38, ('1', '1'): 19}
+    assert (checks, decisions, empty, flips, removed) == (990, 576, 39, 13, 30)
+    for text in (panel, readme):
+        for phrase in ('57/495', '990/990', '576/576', '13 of 39', '30/78',
+                       'overlap/factor.py', 'overlap/union.py'):
+            assert phrase in text

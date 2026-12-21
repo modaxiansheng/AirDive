@@ -206,9 +206,26 @@ Both policies issued no commands on the eight masked inputs with changed support
 
 **With the fitted count fixed, the initial trigger explains all 50 changes.** Both rules require a second fit. A requests a view when it cannot add a unique candidate. Count requests one when the refit yields fewer than two proposals before filtering. They agreed in both directions on every pair. These inputs cannot isolate a separate effect of the later support check on requests.
 
-A stopped on all 39 inputs with no initial candidates. When we forced a refit, changing the instruction changed whether A could add a candidate in **13 of 39** cases, all outside the trigger. Removing just the visual support requirement changed no insertion at the 139 triggers. Forcing a refit on the 39 empty lists instead changed 30 of 78 instruction decisions. Nine correct insertions appeared, eight correct and thirteen incorrect insertions disappeared.
+The only bowl left on single detections was always on the cabinet. In hindsight, requesting a view if both lists contain one point and the source phrase omits the cabinet reproduces all 288 original decisions and 288 reversed replays. This rule still requires the second fit.
 
-The only bowl left on single detections was always on the cabinet. In hindsight, requesting a view if both lists contain one point and the source phrase omits the cabinet reproduces all 288 original decisions and 288 reversed replays. This rule still requires the second fit. Run overlap/remove.py for both checks. This offline replay adds no simulation runs or success scores. Run `python3 -IBS overlap/check.py` in the [report archive](docs/paper/AirDive-TR-sources.zip).
+#### Can both instructions share one visual support flag?
+
+[Inspect pair 121](https://modaxiansheng.github.io/AirDive/#supportUnion). For each refit point, take the **OR** of its two visual support checks. Use that flag for both instructions, keeping each instruction’s height and feasibility tests. The winner must still be new and beat any runner-up by more than 3 mm.
+
+| Offline replay | Result |
+|---|---:|
+| Within 12 mm of both target heights | 57/495 records |
+| Different visual flags among those 57 | 0/57 |
+| Eligibility checks reproduced with OR | 990/990 |
+| Insertion decisions reproduced with OR | 576/576 |
+
+Whenever the visual flags differed, the point already failed the height test for the instruction with no visual support. The 495 records reuse fitted points across conditions and cannot be counted as independent samples.
+
+A stopped on all 39 inputs with no initial candidates. Forcing a refit outside the trigger revealed **13 of 39** pairs where changing the instruction flipped insertion. Sharing the flag preserved all 13 flips. On pair 121 the supported point missed the cookie box height by 13.41 mm and the stove height by just 1.41 mm. Only the stove instruction admitted it.
+
+**Removing the visual check** changed 0 of 139 insertion decisions at the trigger and **30/78** on the forced refits of empty lists. Nine correct insertions appeared. Eight correct and thirteen incorrect insertions disappeared. Separate flags were unnecessary on these records. The shared rule still uses the instruction and both visual checks.
+
+This offline replay adds no simulation runs, robot trials or success scores. Run `python3 -IBS overlap/check.py` in the [report archive](docs/paper/AirDive-TR-sources.zip), then `overlap/remove.py`, `overlap/factor.py` and `overlap/union.py` with the same options.
 
 ### Two cameras agree. Why keep going empty?
 

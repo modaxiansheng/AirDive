@@ -9,6 +9,14 @@
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="project.css?v=swap21">
 <link rel="stylesheet" href="study.css">
+<style>
+#supportUnion table{width:min(100%,76ch);table-layout:fixed;text-align:center;font-size:clamp(13px,3.6vw,16px);font-variant-numeric:tabular-nums;line-height:1.4}
+#supportUnion caption{text-align:left;padding-bottom:8px}
+#supportUnion :is(th,td){padding:8px 3px;border-radius:6px}
+#supportUnion tr th:first-child{text-align:left}
+#supportUnion td{background:var(--mist);color:var(--muted)}
+#supportUnion td.pass{background:#d3ede7;color:#075852}
+</style>
 <script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=swap21"></script><script defer src="study.js"></script>
 </head>
 <body>
@@ -350,7 +358,29 @@
 <p>Neither instruction triggered a refit on <b>149 pairs</b>. Both triggered on <b>0 pairs</b>.</p>
 <p><b>With the fitted count fixed, the initial trigger explains all 50 changes.</b> Both rules require a second fit. A requests a view if it cannot add a unique candidate. Count requests one if the refit yields fewer than two proposals before filtering. They agreed on every input in both directions, so these pairs cannot isolate a contribution from the later support check.</p>
 <p>On every single detection the bowl was on the cabinet. A rule found in hindsight reproduces every request. Look overhead if both lists have one point and the instruction omits the cabinet. This still requires fitting.</p>
-<p class="note">A stopped on all 39 inputs with no initial candidates. When we forced a refit, the two instructions differed on whether A could add a candidate in <b>13 of 39</b> cases, all outside the trigger. Removing the visual support test changed 0 of 139 insertion decisions at entry and 30 of 78 on forced refits. This replay adds no simulation runs or success scores. <a href="paper/AirDive-TR-sources.zip" download>Download the records ↓</a> and run <code>python3 -IBS overlap/check.py</code>.</p>
+<p>A stopped on all 39 inputs with no initial candidates. Forcing a refit outside the trigger let us compare <a href="#supportUnion">which points each instruction could add ↓</a></p>
+<div id="supportUnion" class="newResults">
+<div class="tag">Offline replay &nbsp; / &nbsp; 495 refit records · Two instructions</div>
+<h3>Can both instructions share one visual support flag?</h3>
+<p>For each point, set a shared flag if either visual support check passes (<b>OR</b>). Keep each instruction’s height and feasibility tests. The winner must still be new and beat any runner-up by more than 3 mm.</p>
+<div class="swapPaths">
+<div><b>990/990 eligibility checks match</b><span>495 records × 2 instructions</span></div>
+<div><b>576/576 insertion decisions match</b><span>288 pairs × 2 instructions</span></div>
+</div>
+<p>Only <b>57/495</b> records fall within 12 mm of both target heights. Of these, 19 passed both visual checks and 38 failed both. Where the flags differed, the point already failed the height test for the instruction with no visual support.</p>
+<table>
+<caption><b>Pair 121 · Forced refit after an empty first list.</b> Both points are new and feasible. The last two rows show height errors.</caption>
+<thead><tr><th scope="col">Point height</th><th scope="col">69.19 mm</th><th scope="col">81.41 mm</th></tr></thead>
+<tbody>
+<tr><th scope="row">Shared flag</th><td>0 OR 0 → 0</td><td>1 OR 1 → 1</td></tr>
+<tr><th scope="row">Cookie box<br>68 mm</th><td>1.19 mm<br>No support</td><td>13.41 mm<br>Too high</td></tr>
+<tr><th scope="row">Stove<br>80 mm</th><td>10.81 mm<br>No support</td><td class="pass">1.41 mm<br><b>Insert</b></td></tr>
+</tbody>
+</table>
+<p>Changing the instruction flipped insertion in <b>13 of 39</b> pairs with an empty first list. Sharing the flag preserved all 13 flips. <b>Removing the visual check</b> changed 30/78 decisions on these forced refits and 0 of 139 at the trigger.</p>
+<p>Separate flags were unnecessary here. The shared rule still uses the instruction and visual evidence from both checks.</p>
+<p class="note">The records reuse fitted points and cannot be counted as independent samples. This replay adds no simulation runs, robot trials or success scores. <a href="paper/AirDive-TR-sources.zip" download>Download the records ↓</a> and run <code>python3 -IBS overlap/check.py</code>, then <code>overlap/remove.py</code>, <code>overlap/factor.py</code> and <code>overlap/union.py</code> with the same options.</p>
+</div>
 </section></details>
 <details class="labFold"><summary><strong>When does another look help?</strong><span>62 → 36 visual queries · 11/16 solved</span></summary>
 <section id="queryResults" class="newResults" aria-labelledby="queryTitle">
