@@ -119,15 +119,32 @@
 <p>Each film starts at reset and follows the recorded commands at 20 simulator steps per second. We checked the initial state and calibrated view, then matched hand position, finger positions and the terminal flag on all 4,350 steps. The re-rendered camera shows simulation time. Videos stop at the recorded endpoint.</p>
 <p>These selected examples use development controllers with a frozen Qwen3-VL-4B ranker. Each pair shares an initial state, instruction and step budget. Multiple controller changes and reply times vary together. We exclude these examples from the benchmark scores. <a href="videos/records.csv" download>Download the replay index ↓</a></p></details>
 </section>
-<div id="evidence" class="movieEvidence"><div class="filmHeading"><h2>Which grasps need another view?</h2><span>105 controlled drawer inputs</span></div>
+<div id="evidence" class="movieEvidence"><div class="filmHeading"><h2>Where does an extra view help?</h2><span>105 drawer inputs · 28 basket inputs</span></div>
 <figure id="taskChanges">
-<a class="canImage" href="figures/panorama.png" target="_blank" rel="noopener" aria-label="Enlarge the camera budgets and the view exchange"><img src="figures/panorama.png" width="2888" height="1366" loading="lazy" alt="An equal-budget comparison on 16 held-out layouts. Switching one view from layout 3 to 10 corrects a wrong lift. On one drawer task, AirDive and direct switching both solve 105/105 inputs. AirDive uses 20 overhead images versus 105 and keeps 92 placements stable versus 91."></a>
-<figcaption class="note"><strong>20 overhead images, 105 successful transfers.</strong> AirDive refits the bowl rim in the same capture before switching cameras. Recombining executed branches gives 105/105 successes for both AirDive and direct switching. Placements stay stable through withdrawal on 92 inputs with AirDive and 91 with direct switching. In a separate two-view comparison, moving one request changes the lifted bowl on layout 10. <a href="figures/panorama.png">Full size ↗</a></figcaption>
+<a class="canImage" href="figures/panorama.png" target="_blank" rel="noopener" aria-label="Enlarge the drawer and basket results"><img src="figures/panorama.png" width="2888" height="1366" loading="lazy" alt="On 105 drawer inputs, AirDive uses 20 extra views to reach 105 successes. At that budget, the first image alone allows 95 and uniform selection averages 88.81. On 28 basket inputs, 13 benefit from a view. Pooling 14 views across tasks raises the attainable total from 22 to 28."></a>
+<figcaption class="note"><strong>20 overhead images for 105 drawer transfers.</strong> Replaying recorded branches under controlled depth loss, AirDive and direct switching both solve 105/105. AirDive first refits the bowl rim in the same image. Placements remain stable through withdrawal on 92 inputs with AirDive and 91 with direct switching.</figcaption>
 </figure>
-<details><summary>Read the three budget curves</summary>
+<details><summary>How the drawer policies compare</summary>
 <p>At 20 views, uniform allocation gives 88.81 expected successes. The best selector using only the primary image reaches 95. Each critical input shares its primary image with one that succeeds without another view. The second fit distinguishes the two, so AirDive reaches the full-information bound of 105. The star marks this result across 53 layouts with controlled depth changes.</p>
 <p>Across 88 triggered drawer inputs in the first three controlled tests (Full/Local, Matched and Rim), AirDive uses 19 overhead views versus 88 for direct switching. Both policies solve 88/88 inputs and each keeps 76 placements stable through withdrawal. <strong>AirDive cuts cumulative CPU time from image availability to the first simulator response by 16.6% (37.30 s versus 44.74 s).</strong> It is faster on 31/44 layouts, saving a median 146 ms per two-input layout.</p>
 <p>On Full/Local alone, AirDive uses 16 overhead views versus 32 and takes 0.55 s longer in total because half the inputs still need an overhead view after refitting. Refitting saves a median 174 ms with restored depth and adds 204 ms when the mask persists. <a href="paper/AirDive.pdf#nameddest=appendix.W">Budget proof ↗</a> · <a href="#twoViews">Allocate two views ↗</a></p>
+</details>
+<p class="note"><strong>14 views for 28 basket transfers.</strong> With unmodified depth, 13 starts benefit from looking. Reserving two views per task caps success at 22/28. Pooling the same 14 views across tasks lets two rules reach 28/28 in replay. <a href="paper/AirDive-TR.pdf" data-paper-page="106">Allocation rules ↗</a></p>
+<div class="filmHeading"><h2>Can the first image resolve the grasp?</h2><span>One soup can · One sauce can</span></div>
+<figure id="pipeline">
+<a class="canImage" href="figures/pipeline.png" target="_blank" rel="noopener" aria-label="Enlarge the AirDive control flow"><img src="figures/pipeline.png" width="3260" height="1030" loading="lazy" alt="The front RGB-D view yields two soup labels. Reassigning one label to sauce moves the grasp from the ring to the cross. A separate branch requests an overhead view. The hand path and finger gap track the lift and placement."></a>
+<figcaption class="note">AirDive checks whether it can grasp the requested object. If the target remains unclear and a view is available, it can look overhead. <a href="paper/AirDive-TR.pdf" data-paper-page="3">Follow the motion ↗</a></figcaption>
+</figure>
+<figure id="canExchange">
+<a class="canImage" href="figures/cans.png" target="_blank" rel="noopener" aria-label="Enlarge the two can positions"><img src="figures/cans.png" width="2357" height="748" loading="lazy" alt="Soup and sauce exchange positions. The larger region stays on the left. Assigning the two names jointly moves the soup grasp 108.2 mm in the first scene and leaves it unchanged in the second."></a>
+<figcaption class="note"><strong>Same instruction, cans swapped.</strong> Across 48 inputs, the original projection (N) solved 12, joint reassignment on the same image (K) solved 40 and an overhead view on every input (D) solved 44. Two controls chosen after inspecting results used the same first image. A green threshold solved 42/48. Ordering the lids by green intensity matched all 44 overhead successes.</figcaption>
+</figure>
+<details><summary>How we tested the 48 inputs</summary>
+<p>Twelve resets × two positions × two instructions gave 48 inputs. Reassignment recovered 29 of the 32 gains from looking overhead and lost one original success. With 24 extra views pooled across inputs, even choosing between N and D in hindsight gives at most 36 successes. The difference of four for K has a 95% bootstrap interval of −3 to 10 successes, resampling resets within each scene. <a href="paper/AirDive-TR.pdf" data-paper-page="107">Paired outcomes ↗</a></p>
+<p>We calibrated the green threshold on eight development images. We reused 45 recorded trajectories where the threshold matched K and ran the three changed decisions. For green ordering we reused 44 matching K decisions and two threshold decisions, then ran the two remaining grasps. Both comparisons cover two scenes. <a href="paper/AirDive-TR.pdf" data-paper-page="108">Color controls and tray transfer ↗</a></p>
+</details>
+<details><summary>From the right bowl to a feasible grasp</summary>
+<p>In a separate LIBERO-90 development run, the controller solved 266 of 450 starts. With the same language scores and first images, fixing the front-to-back order changed 19 of 20 motions and recovered 15 failures. Moving the fingers to the inner rim recovered two more on ten stacking starts. These diagnostic changes are separate from the 266.</p>
 </details>
 <details><summary>Compare task lists and controller changes</summary>
 <p>On EmboDive’s published lists, Joint solves 73/80 Base and 127/160 PRO starts against 58/80 and 108/160. Settled states agree on 58/80 and 116/160. On PRO Goal 03, an upper-drawer task, Joint solves 176/200 against K9D-v2’s 165/200. On all PRO starts, K9D-v2 leads 7,511 to 6,483. Conditions differ across systems. The frames show development runs in simulation.</p>
@@ -152,7 +169,7 @@
 <div class="tag">Coverage &nbsp; / &nbsp; Scoring protocols</div>
 <h3 id="allBenchTitle">Where does AirDive succeed?</h3>
 <p>Four LIBERO evaluations, RoboTwin, RoboCasa365 and RoboDojo make seven. Three small pilots check individual behaviors. Joint runs on Base, PRO and the Plus development panel.</p>
-<p class="note"><a href="paper/AirDive.pdf" data-paper-page="7">Table 6 · Camera budget ↗</a> · <a href="paper/AirDive-TR.pdf" data-paper-page="8">Full inventory · p. 8 ↗</a> · <a href="paper/AirDive-TR.pdf" data-paper-page="9">Failure analysis · p. 9 ↗</a></p>
+<p class="note"><a href="paper/AirDive.pdf" data-paper-page="7">Table 6 · Natural depth ↗</a> · <a href="paper/AirDive.pdf" data-paper-page="83">Table 15 · Drawer policies ↗</a> · <a href="paper/AirDive-TR.pdf" data-paper-page="9">Full inventory · p. 9 ↗</a> · <a href="paper/AirDive-TR.pdf" data-paper-page="10">Failure analysis · p. 10 ↗</a></p>
 <div class="pickView" id="benchControls" hidden><label for="benchScope">Show</label><select id="benchScope"><option value="all">All evaluations</option><option>Full</option><option>Subset</option><option>Incomplete</option><option>Pilot</option></select><span role="status" id="benchCount">18 rows</span></div>
 <div class="benchScroll" tabindex="0" role="region" aria-label="Benchmark results"><table id="benchMatrix"><thead><tr><th scope="col">Benchmark</th><th scope="col">Controller and coverage</th><th scope="col">Result</th></tr></thead>
 <tbody>
@@ -451,7 +468,7 @@
 <p class="note">Green passes both tests. Amber passes only the simulator verdict. Red marks a wrong lift. The replay rearranges recorded branches in hindsight.</p>
 <p><strong>What did the check miss?</strong> Across four panels, 21 requests prevented wrong lifts. On the 20 with a direct overhead run, refitting before looking overhead left all 20 command sequences unchanged. On the other 85 inputs AirDive declined the view. Going overhead instead changed all 85 sequences and no native verdicts. Five placements gained stability and six lost it.</p>
 <p><strong>After lift.</strong> On 34 starts with two different command sequences, eight succeeded either way, 20 only by continuing and six neither way. A retry alone never won. Six more starts had no alternative sequence.</p>
-<p class="note"><a href="paper/AirDive.pdf#nameddest=appendix.V">Appendix V ↗</a> · <a href="paper/AirDive-TR.pdf#page=100">Report, Appendix J ↗</a> · <code>information/check.py</code> in the <a href="paper/AirDive-TR-sources.zip">report source</a></p>
+<p class="note"><a href="paper/AirDive.pdf#nameddest=appendix.V">Appendix V ↗</a> · <a href="paper/AirDive-TR.pdf#page=110">Report, Appendix J ↗</a> · <code>information/check.py</code> in the <a href="paper/AirDive-TR-sources.zip">report source</a></p>
 </section></details>
 <details class="labFold"><summary><strong>Spend two extra views</strong><span>496 choices · 26 to 30 stable placements</span></summary>
 <section id="twoViews" class="newResults" aria-labelledby="twoViewsTitle">
@@ -891,7 +908,7 @@
 <a href="paper/AirDive.pdf" data-dest="section.4"><span>4</span>Which grasps need another view?</a>
 <a href="paper/AirDive.pdf" data-dest="section.5"><span>5</span>When does feedback recover a lift?</a>
 <a href="paper/AirDive.pdf" data-dest="section.6"><span>6</span>Which object does the robot approach?</a>
-<a href="paper/AirDive.pdf" data-dest="section.7"><span>7</span>From decisions to whole tasks</a>
+<a href="paper/AirDive.pdf" data-dest="section.7"><span>7</span>When can the first image suffice?</a>
 <a href="paper/AirDive.pdf" data-dest="section.8"><span>8</span>A camera budget for tray transfers</a>
 <a href="paper/AirDive.pdf" data-dest="section.9"><span>9</span>Conclusion</a>
 </div>

@@ -1873,7 +1873,7 @@ def test_seven_evaluations_and_three_pilots():
             ZipFile(PAPER / "AirDive-sources.zip") as main, \
             ZipFile(PAPER / "AirDive-evidence.zip") as evidence:
         text, appendix = main.read("AirDive_ICML2027.tex").decode().split(r"\appendix")
-        camera = text.split(r"\label{tab:models}")[1].split(r"\end{table*}")[0]
+        camera = appendix.split(r"\label{tab:models}")[1].split(r"\end{table}")[0]
         camera = re.sub(r"\\textbf\{([^{}]+)\}", r"\1", camera)
         for policy, views, wins, stable in (("Refit", 0, 85, 76), ("Direct", 105, 105, 91),
                                              ("AirDive", 20, 105, 92)):
@@ -1897,9 +1897,14 @@ def test_seven_evaluations_and_three_pilots():
             assert sum(int(r[f"wins{i}"]) for r in cases) == wins
             assert sum(int(r[f"scored{i}"]) for r in cases) == 2100 - missing
     home = (DOCS / "index.html").read_text(encoding="utf8")
-    for filename, page, heading in (("AirDive.pdf", 7, "Drawer policy"),
-                                    ("AirDive-TR.pdf", 8, "Benchmark coverage and pilot studies"),
-                                    ("AirDive-TR.pdf", 9, "Failures before and after the first task command")):
+    for filename, page, heading in (("AirDive.pdf", 7, "Two views per four starts"),
+                                    ("AirDive.pdf", 83, "Drawer policy"),
+                                    ("AirDive-TR.pdf", 3, "AirDive links sensing to the next executable grasp"),
+                                    ("AirDive-TR.pdf", 9, "Benchmark coverage and pilot studies"),
+                                    ("AirDive-TR.pdf", 10, "Failures before and after the first task command"),
+                                    ("AirDive-TR.pdf", 106, "Moving a fixed camera budget between tasks"),
+                                    ("AirDive-TR.pdf", 107, "An intervention on the available action"),
+                                    ("AirDive-TR.pdf", 108, "Which mistakes require a new camera image?")):
         assert f'href="paper/{filename}" data-paper-page="{page}"' in home
         if shutil.which("pdftotext"):
             output = subprocess.check_output(["pdftotext", "-f", str(page), "-l", str(page),
@@ -1940,13 +1945,34 @@ def test_one_view_exchange_matches_recorded_branches():
 
 
 def test_panorama_task_changes_and_external_lists():
-    from scripts.first_figure import drawer_outcomes, outcomes
+    from scripts.first_figure import basket_outcomes, drawer_outcomes, outcomes
 
     chart = (DOCS / 'figures/panorama.png').read_bytes()
     assert 'figures/panorama.png' in Page('index.html').targets
     assert 'docs/figures/panorama.png' in (DOCS.parent / 'README.md').read_text()
     with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr, \
             ZipFile(PAPER / 'AirDive-sources.zip') as main:
+        for figure in ('cans.png', 'pipeline.png'):
+            assert tr.read(figure) == main.read(figure) == (DOCS / 'figures' / figure).read_bytes()
+            assert 'figures/' + figure in Page('index.html').targets
+            assert 'docs/figures/' + figure in (DOCS.parent / 'README.md').read_text()
+        for dataset, count in [('natural', 64), ('transfer', 176), ('crossover', 144), ('coverage90', 90), ('other_support', 36), ('green', 48), ('rankgreen', 48), ('online90', 450), ('bowls90', 30)]:
+            values = _rows(tr, f'information/{dataset}.csv')
+            assert len(values) == count
+            assert tr.read(f'information/{dataset}.csv') == main.read(f'evidence/information/{dataset}.csv')
+        for filename in ('initial.png', 'exchanged.png', 'look.png', 'basket.png', 'cloud0.csv', 'cloud1.csv', 'motion.csv'):
+            assert tr.read('information/' + filename) == main.read('evidence/information/' + filename)
+        green = _rows(tr, 'information/green.csv')
+        assert [sum(r['source'] == key for r in green) for key in ('reuse_K', 'executed')] == [45, 3]
+        assert sum(int(r['native']) for r in green) == 42
+        ranked = _rows(tr, 'information/rankgreen.csv')
+        assert [sum(r['source'] == key for r in ranked) for key in ('reuse_K', 'reuse_fixed', 'executed')] == [44, 2, 2]
+        assert sum(int(r['native']) for r in ranked) == 44
+        assert sum(int(r['success']) for r in _rows(tr, 'information/online90.csv')) == 266
+        crossover = _rows(tr, 'information/crossover.csv')
+        assert [sum(int(r['end_native']) for r in crossover if r['arm'] == a) for a in 'NKD'] == [12, 40, 44]
+        _, _, base, gains, budget, totals = basket_outcomes(tr.read)
+        assert (base, sum(gains.values()), budget, totals) == (15, 13, 14, [22, 28, 28])
         assert tr.read('panorama.png') == main.read('panorama.png') == chart
         assert b'{panorama.png}' in tr.read('cover.tex')
         assert b'{panorama.png}' in main.read('AirDive_ICML2027.tex')

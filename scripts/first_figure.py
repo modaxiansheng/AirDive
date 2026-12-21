@@ -89,115 +89,197 @@ def drawer_outcomes(read):
     return len(pairs), len(forced), stable
 
 
+def basket_outcomes(read):
+    """Recombine the measured N/D branches using the published L and J ranks."""
+    from fractions import Fraction as F
+    tasks = (46, 47, 48, 49, 50, 51, 54)
+    layouts = (5, 6, 7, 8)
+    keys = [(t, i) for t in tasks for i in layouts]
+    def rows(name):
+        return csv.DictReader(io.StringIO(read('information/'+name+'.csv').decode('utf-8-sig')))
+    def key(r):
+        return int(r['task']), int(r['layout'])
+    pairs = {k: {} for k in keys}
+    regions = {k: [] for k in keys}
+    for r in rows('transfer'):
+        k = key(r)
+        if k in pairs:
+            assert r['arm'] not in pairs[k]
+            pairs[k][r['arm']] = r
+    for r in rows('pooled'):
+        if key(r) in regions:
+            regions[key(r)].append(r)
+    base, delta, low, joint = 0, {}, {}, {}
+    for k in keys:
+        a,b = (pairs[k][arm] for arm in 'ND')
+        assert all(a[s] == b[s] for s in ('start_sha256','camera_sha256','preview_sha256','prefix_sha256'))
+        assert a['extra']=='0' and b['extra']=='1' and b['end_native']=='1'
+        base += int(a['end_native'])
+        delta[k] = int(b['end_native'])-int(a['end_native'])
+        empty = not int(a['candidates'])
+        ratio = F(int(a['top_points']),int(a['points'])) if not empty else F(0)
+        dup = int(a['duplicate'])
+        tier = 0 if empty else 1 if dup or int(a['unstable']) else 3 if int(a['blocked']) else 2
+        conflict = False
+        if dup and k[0] in (46,50):
+            assert len(regions[k]) == int(a['candidates'])
+            assert all(r['preview_sha256']==a['preview_sha256'] for r in regions[k])
+            pick = min(regions[k],key=lambda r: sum((F(r['pick_'+x])-F(r[x]))**2 for x in ('x_mm','y_mm')))
+            contrast = max(regions[k],key=lambda r:F(r['red'])-F(r['blue']))
+            conflict = pick != contrast
+        tie = int(a['tie']),k[0]
+        low[k] = not empty,ratio,tie
+        joint[k] = not empty,not conflict,tier,-ratio,tie
+    budget = len(keys)//2
+    reserved = base + sum(sum(sorted((delta[t,i] for i in layouts),reverse=True)[:2]) for t in tasks)
+    pooled = [base+sum(delta[k] for k in sorted(keys,key=rank.get)[:budget]) for rank in (joint,low)]
+    assert (base,budget,reserved,pooled)==(15,14,22,[28,28])
+    return tasks,layouts,base,delta,budget,[reserved]+pooled
+
+
 def draw(read, output):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     from matplotlib.patches import Rectangle
-
-    rosters, caps, ext = outcomes(read)
-    w, h = 2888, 1366
-    fig = plt.figure(figsize=(w / 72, h / 72), dpi=72, facecolor='white')
-    ax = fig.add_axes([0, 0, 1, 1], xlim=(0, w), ylim=(h, 0))
+    matplotlib.rcParams.update({'font.family':'sans-serif','font.sans-serif':['Liberation Sans','DejaVu Sans']})
+    outcomes(read)
+    n,q,(direct,selective) = drawer_outcomes(read)
+    m = n-q
+    tasks,layouts,base,delta,budget,totals = basket_outcomes(read)
+    w,h = 2888,1366
+    fig = plt.figure(figsize=(w/72,h/72),dpi=72,facecolor='white')
+    ax = fig.add_axes([0,0,1,1],xlim=(0,w),ylim=(h,0))
     ax.set_axis_off()
-    ink, muted, rule = '#102d40', '#42586b', '#dbe4eb'
-    green, rust, blue = '#00746c', '#b4461d', '#405e9a'
-    font = 'DejaVu Sans'
-    texts = []
-
-    def text(x, y, label, size=40, color=ink, bold=False, align='left', limit=690):
-        artist = ax.text(x, y, label, fontsize=size, fontfamily=font, color=color,
-                         va='center', ha=align, weight='bold' if bold else 'normal')
-        texts.append((artist, limit))
-
-    def rect(x, y, width, height, color):
-        ax.add_patch(Rectangle((x, y), width, height, linewidth=0, color=color))
-
-    from matplotlib.patches import FancyBboxPatch
-    n, q, (ds, a_s) = drawer_outcomes(read)
-    m = n - q
-    def pill(x, y, width, height, color):
-        ax.add_patch(FancyBboxPatch((x, y), width, height,
-                     boxstyle="round,pad=0,rounding_size=16", fc=color, ec='none'))
-    def label(x,y,s,size=46,c=ink,b=True):
-        text(x,y,s,size,c,b,limit=2850)
-    def mid(x,y,s,size=44,c=ink,b=False):
-        text(x,y,s,size,c,b,'center',1040)
-    teal, pale, amber = '#e0f2ee','#ebf0f6','#fff0e6'
-    label(14,51,'a    Which inputs need another view?',57)
-    label(14,132,'105 matched inputs with controlled depth loss',44,muted,False)
-    label(1510,51,'b    What can each policy see?',57)
-    label(1510,132,'Expected successes at a given view budget',44,muted,False)
-    rect(1440,10,3,664,rule)
-    for idx, (key, v, a, stable, c) in enumerate([
-        ('Refit only',0,m,76,muted),('Always look',n,n,ds,blue),('AirDive',q,n,a_s,green)]):
-        y=342+idx*130
-        if idx==2:
-            pill(6,y-58,1394,116,teal)
-        label(32,y,key,47,c)
-        rect(475,y-17,336,34,'#d5e1e7')
-        if v:
-            rect(475,y-17,336*v/n,34,c)
-        mid(886,y,str(v),49,c,True)
-        mid(1086,y,str(a),49,c,True)
-        mid(1301,y,str(stable),49,c,True)
-    for x,s in [(695,'Extra views'),(1086,'Native'),(1301,'Stable')]:
-        mid(x,235,s,44,ink,True)
-    rect(10,278,1388,3,rule)
-    chart = fig.add_axes([1634/w, (h-588)/h, 904/w, 366/h])
-    for side in ('top','right','bottom','left'):
-        chart.spines[side].set_visible(False)
-    chart.set_axisbelow(True)
-    chart.grid(axis='y',linewidth=3,color=rule)
-    chart.set(xlim=(0,50), ylim=(84,106), xticks=[0,q,2*q], yticks=[85,95,105])
-    chart.tick_params(length=0,labelsize=42,pad=12,colors=muted)
-    chart.plot([q,q],[84,105],color=muted,linestyle=(0,(4,5)),lw=3)
-    for group, slope, color, y in [('List size',1,green,105),('First image',.5,blue,99),('Uniform',q/n,muted,94)]:
-        stop=min(50,q/slope)
-        chart.plot([0,stop,50],[m,m+stop*slope,m+stop*slope],color=color,lw=10,solid_capstyle='round')
-        chart.plot(q,m+q*slope,'o',ms=23,mec='white',mew=3,mfc=color,clip_on=False)
-        chart.text(51,y,group,fontsize=43,ha='left',va='center',color=color,weight='bold')
-    chart.annotate('95',(q,95),xytext=(22,-52),textcoords='offset points',fontsize=42,color=blue,weight='bold')
-    mid(2680,625,'Extra views',40,muted)
-    rect(10,706,w-20,4,ink)
-    label(14,776,'c    Both policies spend two views. Moving one view corrects a wrong lift.',55)
-    data = list(csv.DictReader(io.StringIO(read('heldout/inputs.csv').decode())))
-    runs = list(csv.DictReader(io.StringIO(read('heldout/trials.csv').decode())))
-    cols = [r for r in data if int(r['A_views'])+int(r['V460_views'])]
-    assert [(r['layout'],r['condition']) for r in cols]==[(str(k),'band') for k in (3,5,10)]
-    for x,s in [(14,'Held-out layouts'),(2200,'Solved pairs'),(2560,'Stable pairs')]:
-        label(x,900,s,43)
-    for j,r in enumerate(cols):
-        x=771+j*558
-        mid(x,900,'Layout '+r['layout'],45,ink,True)
-        mid(x,1290,f"{float(r['shift_mm']):.2f} mm",45,ink,True)
-    label(16,1290,'Target spacing',45,ink,True)
-    for k,(mode,name,color) in enumerate([('V460','V460',blue),('A','AirDive',green)]):
-        y=1028+127*k
-        label(16,y,name,51,color)
-        outcomes_by_layout={}
-        for r in runs:
-            if r['mode']==mode and r['condition'] in ('band','off'):
-                outcomes_by_layout.setdefault(r['layout'],[]).append(r)
-        assert len(outcomes_by_layout)==16 and all(len(pair)==2 for pair in outcomes_by_layout.values())
-        for j,field in enumerate(('success','stable')):
-            solved=sum(all(int(r[field]) for r in pair) for pair in outcomes_by_layout.values())
-            assert solved==10+k-j
-            mid(2351+345*j,y,f'{solved}/16',47,color,True)
-        for j,r in enumerate(cols):
-            x=771+j*558
-            call=int(r[mode+'_views'])
-            run,=[v for v in outcomes_by_layout[r['layout']] if v['condition']=='band']
-            bad=int(run['wrong_lift'])
-            msg='wrong bowl' if bad else ('stable' if int(run['stable']) else 'brief lapse')
-            pill(x-266,y-53,532,106,amber if bad else (teal if call else pale))
-            mid(x,y,('Look' if call else 'Refit')+'  ·  '+msg,42,rust if bad else (green if call else ink),True)
-    mid(2512,1290,'Both variants must pass',40,muted)
+    navy,red,blue = '#181C62','#D71440','#0054A6'
+    grey,pale,guide = '#49586A','#E6EBF2','#BEC9D9'
+    labels=[]
+    def txt(x,y,s,size=46,c=navy,b=False,a='left',limit=None):
+        t=ax.text(x,y,str(s),fontsize=size,color=c,ha=a,va='center',
+                  weight='bold' if b else 'normal',zorder=10)
+        if limit:
+            width=t.get_window_extent(renderer).width
+            if width>limit: t.set_fontsize(size*limit/width)
+        labels.append(t)
+        return t
+    renderer=fig.canvas.get_renderer()
+    def mid(x,y,s,size=46,c=navy,b=False,limit=None):
+        return txt(x,y,s,size,c,b,'center',limit)
+    def line(x,y,u,v,c=guide,lw=3,ls='-'):
+        ax.plot([x,u],[y,v],color=c,lw=lw,solid_capstyle='butt',linestyle=ls,zorder=4)
+    def rect(x,y,w,h,c):
+        ax.add_patch(Rectangle((x,y),w,h,fc=c,ec='none',zorder=2))
+    def heading(x,y,letter,s,subtitle):
+        txt(x,y,letter,62,red,True)
+        txt(x+72,y,s,60,navy,True,limit=903)
+        txt(x,y+82,subtitle,46,grey,limit=965)
+    # Drawer study. Both estimates of placement retention are measured.
+    heading(12,46,'a','105 drawer inputs','Matched inputs with controlled depth loss')
+    mid(483,219,'Extra views',45,grey,True)
+    mid(701,219,'Native',45,grey,True)
+    mid(902,195,'After',43,grey,True)
+    mid(902,243,'withdrawal',43,grey,True,205)
+    line(12,283,1007,283)
+    for j,(method,views,passed,held,c) in enumerate([
+            ('Refit only',0,m,76,grey),('Always look',n,n,direct,blue),('AirDive',q,n,selective,red)]):
+        y=350+j*119
+        txt(12,y,method,49,c,True,limit=276)
+        rect(325,y-18,188,36,pale)
+        rect(325,y-18,188*views/n,36,c)
+        mid(576,y,views,52,c,True)
+        mid(701,y,passed,52,c,True)
+        mid(902,y,held,52,c,True)
+    heading(12,735,'b','Information and budget','Maximum expected native successes')
+    def X(v): return 107+v*13.8
+    def Y(s): return 1262-(s-m)*17.15
+    for v in (85,95,105):
+        txt(88,Y(v),v,44,grey,False,'right')
+        line(X(0),Y(v),X(40),Y(v),pale,3)
+    for v in (0,10,20,30,40):
+        mid(X(v),1321,v,44,red if v==q else grey,v==q)
+    line(X(q),Y(n)-18,X(q),Y(m)+10,grey,3,(0,(5,5)))
+    for j,(title,slope,c,marker) in enumerate([
+            ('Refit list size',1,red,'o'),('First image',.5,blue,'s'),('Uniform',q/n,grey,'^')]):
+        stop=min(40,q/slope)
+        value=m+q*slope
+        line(X(0),Y(m),X(stop),Y(m+stop*slope),c,10)
+        if stop<40: line(X(stop),Y(n),X(40),Y(n),c,10)
+        ax.plot(X(q),Y(value),marker=marker,ms=29,mec='white',mew=4,mfc=c,zorder=6)
+        y=961+119*j
+        ax.plot(719,y,marker=marker,ms=25,mec=c,mfc=c)
+        txt(751,y,title,44,c,True,limit=258)
+        txt(751,y+51,'%.2f'%value if j==2 else '%d'%value,49,c,True)
+    txt(705,1321,'Extra views (Q)',44,grey,limit=308)
+    txt(701,883,'At Q = 20',44,navy,True)
+    # Central scene and detail are one and the same measured front image.
+    frame=plt.imread(io.BytesIO(read('information/basket.png')),format='png')
+    assert frame.shape[:2]==(384,384) and delta[46,5]==1
+    cx=1445
+    left,right=1061,1829
+    logo=mid(cx,89,'AirDive',147,navy,True)
+    box=logo.get_window_extent(renderer)
+    logo.set_visible(False)
+    labels.pop()
+    txt(box.x0-1,89,'Air',147,navy,True)
+    txt(box.x1+1,89,'Dive',147,red,True,'right')
+    mid(cx,204,'Basket task 46, layout 5',48,navy,True,758)
+    y0=258
+    ax.imshow(frame,extent=(left,right,y0+768,y0),interpolation='lanczos')
+    # Pixel bounds around the two observed cans, with a 1.5x detail.
+    x0,x1,v0,v1=17,149,230,335
+    u=left+2*x0; v=y0+2*v0
+    end=left+2*x1; foot=y0+2*v1
+    for x,y,s,t in [(u,v,1,1),(u,foot,1,-1),(end,v,-1,1),(end,foot,-1,-1)]:
+        line(x,y,x+42*s,y,'white',6)
+        line(x,y,x,y+t*42,'white',6)
+    zoom=2.81
+    zx,zy=left,1052
+    zw,zh=(x1-x0)*zoom,(v1-v0)*zoom
+    ax.imshow(frame[v0:v1,x0:x1],extent=(zx,zx+zw,zy+zh,zy),interpolation='lanczos')
+    for x,xx in ((u,zx),(end,zx+zw)):
+        line(x,foot,xx,zy,'white',7)
+        line(x,foot,xx,zy,guide,3)
+    mid(1641,1101,'Two candidates',46,navy,True,364)
+    line(1460,1151,1829,1151)
+    for j,(name,score,c) in enumerate([('Front','Fail',grey),('Overhead','Pass',red)]):
+        y=1208+j*98
+        txt(1460,y,name,45,grey,limit=208)
+        txt(1827,y,score,49,c,True,'right')
+    # Basket study, kept separate from the controlled drawer experiment.
+    right0=1889
+    heading(right0,46,'c','28 basket inputs','Unmodified depth across seven tasks')
+    txt(right0,218,'Task',44,grey,True)
+    for col,t in enumerate(tasks):
+        mid(2131+115*col,218,t,46,navy,True)
+    for row,i in enumerate(layouts):
+        y=307+78*row
+        txt(right0,y,'Layout '+str(i),44,grey,limit=172)
+        for col,t in enumerate(tasks):
+            gain=delta[t,i]
+            x=2131+115*col
+            rect(x-53,y-35,106,70,red if gain else '#E4EEF8')
+            mid(x,y-1,'+' if gain else '=',56,'white' if gain else blue,True)
+    for x,mark,name,c in [(1910,'+','View helps (13)',red),(2437,'=','Both pass (15)',blue)]:
+        mid(x,621,mark,56,c,True)
+        txt(x+43,621,name,45,c,True,limit=392)
+    heading(right0,735,'d',f'Pooling the same {budget} views','Offline selection from paired executions')
+    for j,(label,total) in enumerate(zip(('2/task ceiling','Pooled J','Pooled L'),totals)):
+        y=943+j*129
+        txt(right0,y,label,47,navy,True,limit=297)
+        for k in range(28):
+            c=blue if k<base else red if k<total else pale
+            rect(2204+k*18.1,y-35,15.5,70,c)
+        txt(2876,y,f'{total}/28',53,red if j else navy,True,'right')
+    for x,c,key in [(1889,blue,'Both pass'),(2231,red,'View helps'),(2590,pale,'Unsolved')]:
+        rect(x,1299,42,42,c)
+        txt(x+54,1320,key,43,grey,limit=233)
     fig.canvas.draw()
-    for obj, limit in texts:
-        box = obj.get_window_extent(fig.canvas.get_renderer())
-        assert box.width <= limit and box.xmin >= 0 and box.xmax <= w, (obj.get_text(), box.width, limit)
-    fig.savefig(output, dpi=72, metadata={'Software': 'AirDive'})
+    boxes=[(s.get_window_extent(fig.canvas.get_renderer()),s.get_text()) for s in labels]
+    for j,(box,label) in enumerate(boxes):
+        assert box.x0>=0 and box.x1<=w and box.y0>=0 and box.y1<=h, (label,box)
+        for b,t in boxes[:j]:
+            assert not box.overlaps(b), (t,label)
+    fig.savefig(output,dpi=72,metadata={'Software':'AirDive'})
     plt.close(fig)
 
 
