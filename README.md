@@ -173,7 +173,25 @@ Against Area, paired exact p = 0.25 for native success and 0.50 for stability. O
 
 **What if the quota is unknown?** Order all 24 drawer inputs by visible point count. The three that need a different view rank 7th, 9th and 10th. A threshold that buys views for the smallest counts needs ten views to cover all three. At a budget of three, it solves at most **9/12 pairs**. Even choosing a single interval after seeing the outcomes solves at most **11/12**. A solved **12/12**. This compares specific rules on these recorded branches.
 
-**A two-count counterexample.** Keep A’s first trigger and choose Add when at least 75% of the missing edge depths return and there are at most 460 visible points near rim height. Otherwise use Refit on triggered inputs. The edge test reverses Edge’s inequality. In hindsight this rule matches A on **48/48 command sequences**, including controls. No paired image or quota is needed. The cutoffs were selected with access to the outcomes. We still need an independent comparison. Run `python3 -IBS rim/allocation.py` to reproduce the bounds.
+**A two-count counterexample.** Keep A’s first trigger and choose Add when at least 75% of the missing edge depths return and there are at most 460 visible points near rim height. Otherwise use Refit on triggered inputs. The edge test reverses Edge’s inequality. In hindsight this rule matches A on **48/48 command sequences**, including controls. No paired image or quota is needed. The cutoffs were selected with access to the outcomes. We then froze the rule for the independent comparison below. Run `python3 -IBS rim/allocation.py` to reproduce the bounds.
+
+### Where did each policy spend its two extra views?
+
+[Explore 16 independent layouts](https://modaxiansheng.github.io/AirDive/#viewSwap). We fixed the two-count rule before screening these layouts. The earlier 16 helped design the rule and contribute no scores here. Layout numbers restart at 1. We ran both policies independently on the original image and two matched depth masks per layout. Their commands matched on **46/48** inputs. Each requested **two overhead views**, all with the band masked.
+
+| New layout | Refit feedback (A) | Fixed rule | What changed |
+|---|---|---|---|
+| 3 · Object S5 | Refit | Overhead | Both placements held. Refitting alone found the target. |
+| 5 · Object S5 | Refit → overhead | Overhead | Both placed the target, lost placement on withdrawal step 2 and recovered by the final frame. |
+| 10 · Language S5 | Refit → overhead | Refit | A found the drawer target and stayed stable. The fixed rule lifted the wrong bowl. |
+
+**Only layout 10 changed either outcome.** Requiring success under both masks gives **11/16 vs. 10/16** (A vs. fixed). Requiring stability throughout withdrawal gives **10/16 vs. 9/16**. For each endpoint the paired difference is +6.25 percentage points (conservative 95% interval −23.93 to +37.93, exact two-sided *p* = 1.00). One reversal cannot establish a general advantage.
+
+Both policies issued no commands on the eight masked inputs with changed supports. Those four layouts remain in the denominator. On unmodified images both placed 16/16 and held 13/16. These development runs add no benchmark credit. Run `python3 -IBS heldout/check.py` in the [report archive](docs/paper/AirDive-TR-sources.zip) to reproduce the comparison.
+
+**Which goal sets the budget?** Fix the trigger and allow any monotone decision on the two counts, with either direction for each. On these recorded branches avoiding both wrong lifts requires at least six views. Matching the ten stable pairs alone takes three views without truncation. Choosing a nonmonotone interval in hindsight can match the two requests. The replay for layout 10 uses the observed overhead outcome after a failed refit. We did not independently execute a direct overhead request there.
+
+**What does the second fit add?** In five studies, counting the proposed points before checking support reproduces the camera choices on 23/23, 34/34, 32/32, 24/24 and 19/19 triggered inputs. This leaves open whether the support check has an independent effect on requesting an image. Run `python3 -IBS heldout/frontier.py` from the full report archive.
 
 ### Two cameras agree. Why keep going empty?
 

@@ -1078,3 +1078,68 @@
   inspect(1);
   panel.hidden = false;
 })();
+
+// Independent view choices. Each row describes one layout in the new comparison.
+(() => {
+  const get = id => document.getElementById(id);
+  const panel = get('swapPanel');
+  if (!panel) return;
+  // Band mask: recovered edge depths, missing edge depths, visible points, initial trigger.
+  const swapCounts = [
+    [1851,2472,283,1], [1923,2567,310,1], [1949,2558,342,1], [1826,2447,306,1],
+    [1861,2445,358,1], [1874,2507,583,1], [1615,2219,438,1], [1563,2071,472,0],
+    [1580,2096,478,0], [1657,2248,486,1], [1584,2118,394,0], [1528,2129,351,1],
+    [1483,2308,289,0], [1526,2382,287,0], [1542,2362,133,0], [1586,2401,141,0]
+  ];
+  // Band, outside first, original. Uppercase indicates an overhead view.
+  const swapRuns = {
+    "A":["ssssWssssSdsnnnn","ssssssssssdsnnnn","wsssssswsssssssw"],
+    "V460":["ssSsWssssxdsnnnn","ssssssssssdsnnnn","wsssssswsssssssw"]
+  };
+  const outcomes = {s:'stable', w:'brief loss on withdrawal', x:'wrong bowl', d:'stopped before grasp', n:'no command'};
+  const stories = {
+    3: ['No gain', 'Refitting recovered the drawer bowl. The extra view shifted the initial approach target by 9.88 mm. Both placements held.'],
+    5: ['Brief loss for both', 'Both lifted the correct bowl and issued identical commands. Placement failed on withdrawal step 2 and recovered by the final frame.'],
+    10: ['Wrong lift avoided', 'Refitting left only the rival bowl on top of the cabinet. An overhead view revealed the drawer target. The two approach targets differed by 153.91 mm before the gripper closed.']
+  };
+  const pick = get('swapPick');
+  const cases = get('swapCases');
+  const describe = (row, i) => outcomes[row[i].toLowerCase()];
+  function inspect(i) {
+    pick.selectedIndex = i;
+    const [valid, total, visible, active] = swapCounts[i];
+    get('swapCounts').textContent = (100 * valid / total).toFixed(2) + '% edge recovery · ' + visible + ' visible points';
+    for (const button of cases.children) button.setAttribute('aria-pressed', String(Number(button.value) === i + 1));
+    function path(row, add) {
+      const route = !active ? 'Height' : /[A-Z]/.test(row[i]) ? add : 'Refit';
+      return route + ' · ' + describe(row, i);
+    }
+    const [band, off, original] = swapRuns.A;
+    get('swapA').textContent = path(band, 'Refit → overhead');
+    get('swapFixed').textContent = path(swapRuns.V460[0], 'Overhead');
+    get('swapStory').textContent = stories[i+1]?.[1] || (active ? 'Both refitted and found the target without another view.' :
+      band[i] === 'n' ? 'Neither mask left a candidate. Both policies stopped without issuing a command.' :
+      band[i] === 'd' ? 'Both stopped on descent at step 72, before closing the gripper.' :
+      'The first test did not trigger. Both policies kept the original height rule.');
+    get('swapOther').textContent = 'Both policies · Outside first · ' + describe(off,i) + '   /   Original · ' + describe(original,i);
+  }
+  swapCounts.forEach((_, i) => {
+    const option = document.createElement('option');
+    option.textContent = (i + 1) + ' · ' + (i < 6 ? 'Object S5' : i < 12 ? 'Language S5' : i < 14 ? 'Object S8' : 'Object S4');
+    pick.append(option);
+    if (!stories[i+1]) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.value = String(i + 1);
+    button.textContent = 'Layout ' + (i + 1) + ' · ' + stories[i+1][0];
+    const label = document.createElement('b');
+    const viewed = row => /[A-Z]/.test(row[i]);
+    label.textContent = viewed(swapRuns.A[0]) ? (viewed(swapRuns.V460[0]) ? 'Both looked overhead' : 'Only A looked overhead') : 'Only the fixed rule looked overhead';
+    button.append(label);
+    button.addEventListener('click', () => inspect(i));
+    cases.append(button);
+  });
+  pick.addEventListener('change', () => inspect(pick.selectedIndex));
+  inspect(9);
+  panel.hidden = false;
+})();

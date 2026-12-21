@@ -1604,3 +1604,50 @@ def test_rim_choice_and_quota_replay():
     assert choices == [1, 2, 10] and '32/32' in section
     assert [i for i in choices if runs[i, 'band', 'A']['stable'] == '1'] == [1, 10]
     assert all(runs[i, 'band', m]['held'] == 'wrong' for i in choices for m in ('area', 'edge'))
+
+
+def test_view_swap_heldout_choices():
+    """Compare every displayed outcome and overhead request with the independent runs."""
+    import json
+
+    html = (DOCS / 'index.html').read_text(encoding='utf8')
+    assert html.count('id="viewSwap"') == 1 and 'href="#viewSwap"' in html
+    section = html.split('id="viewSwap"', 1)[1].split('</section>', 1)[0]
+    js = (DOCS / 'project.js').read_text(encoding='utf8')
+    chart, _ = json.JSONDecoder().raw_decode(js.split('const swapRuns = ', 1)[1])
+    counts, _ = json.JSONDecoder().raw_decode(js.split('const swapCounts = ', 1)[1])
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as report:
+        inputs = _rows(report, 'heldout/inputs.csv')
+        trials = _rows(report, 'heldout/trials.csv')
+        contents = report.namelist()
+    runs = {(int(r['layout']), r['condition'], r['mode']): r for r in trials}
+    assert len(trials) == len(runs) == 113 and len(inputs) == 48 and len(counts) == 16
+    assert sum(r['A_command'] == r['V460_command'] for r in inputs) == 46 and '46/48' in section
+    for r in inputs:
+        if r['condition'] == 'band':
+            assert counts[int(r['layout']) - 1] == [
+                int(r[k]) for k in ('edge_valid', 'edge_count', 'visible', 'active')]
+    for mode, views in [('A', [5, 10]), ('V460', [3, 5])]:
+        band, off, original = chart[mode]
+        assert [n for n, mark in enumerate(band, 1) if mark.isupper()] == views
+        assert off.islower() and original.islower()
+        for condition, row in zip(('band', 'off', 'natural'), chart[mode]):
+            assert len(row) == 16
+            for n, mark in enumerate(row, 1):
+                run = runs[n, condition, mode]
+                assert mark.isupper() == (run['views'] == '1')
+                assert (mark.lower() in 'sw') == (run['success'] == '1')
+                assert (mark.lower() == 's') == (run['stable'] == '1')
+                assert (mark == 'x') == (run['wrong_lift'] == '1')
+                assert (mark == 'n') == (run['commandless'] == '1')
+                if mark == 'd':
+                    assert run['steps'] == '72' and run['never_grasped'] == '1'
+        assert original.count('s') == 13
+        assert off == chart['A'][1] and original == chart['A'][2]
+    for passed, totals in [('sw', [11, 10]), ('s', [10, 9])]:
+        pairs = [[a.lower() in passed and b in passed for a, b in zip(*chart[m][:2])]
+                 for m in ('A', 'V460')]
+        assert [sum(row) for row in pairs] == totals
+        assert [i for i, (a, b) in enumerate(zip(*pairs), 1) if a != b] == [10]
+        assert f'{totals[0]}/16 vs. {totals[1]}/16' in section
+    assert 'heldout/check.py' in contents and 'heldout/check.py' in section

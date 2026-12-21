@@ -855,3 +855,24 @@ h1{font-size:clamp(78px,8.3vw,122px);font-weight:760;line-height:1.05;letter-spa
  #rimRescues{grid-template-columns:1fr;gap:5px}
  #rimRescues button{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;font-size:12px}
 }
+
+/* Prospective test. Show the three layouts where either policy used a view. */
+#swapPanel{padding:18px;background:var(--mist);border-radius:14px;font-size:14px;font-variant-numeric:tabular-nums}
+#swapCases,.swapPaths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+#swapCases button{text-align:left;padding:12px 14px;border-radius:9px;background:white;box-shadow:inset 0 0 0 1px var(--rule);color:var(--muted)}
+#swapCases button:hover{box-shadow:inset 0 0 0 2px var(--blue)}
+#swapCases button[aria-pressed=true]{color:white;background:#144d83}
+#swapCases b{display:block;font-size:16px}
+#swapPick{margin-left:5px}
+#swapRead{display:grid;gap:7px;border-top:1px solid #cedceb;margin-top:13px;padding-top:13px}
+.swapPaths{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:2px}
+.swapPaths div{padding:10px 14px;background:#d3ede7;color:#075852;border-radius:8px}
+.swapPaths div+div{background:#e1e9f6;color:#25436c}
+.swapPaths span{display:block}
+#swapOther{color:var(--muted)}
+@media(max-width:680px){
+ #swapPanel{padding:12px}
+ #swapCases,.swapPaths{grid-template-columns:1fr;gap:6px}
+ #swapCases button,.swapPaths div{display:flex;flex-wrap:wrap;gap:4px;justify-content:space-between;padding:9px 10px}
+ #swapCases b,#swapCases button{font-size:13px}
+}

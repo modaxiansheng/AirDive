@@ -7,9 +7,9 @@
 <meta name="description" content="AirDive Joint reaches 95.25% native success on LIBERO Base and 81.04% on LIBERO-PRO. Explore results across 40 tasks, paired robot trajectories and failure cases.">
 <title>AirDive: When Does a Robot-Use Agent Need Another Look?</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="project.css?v=rim21">
+<link rel="stylesheet" href="project.css?v=swap21">
 <link rel="stylesheet" href="study.css">
-<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=rim21"></script><script defer src="study.js"></script>
+<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=swap21"></script><script defer src="study.js"></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to study</a>
@@ -98,7 +98,7 @@
 <span class="successRate">76.03% <span>→</span> <strong>81.04%</strong> <em>+5.01 pp</em></span>
 </a>
 </figure>
-<p class="shortResults">On changed spatial instructions AirDive scores <b>96.6%</b>, RoboFoundry 91.5% and K9D-v2 97.0%. Both systems lead AirDive on the six-condition mean. <a href="#spatialProfile">Compare tasks ↗</a> · <a href="#allBenchmarks">All benchmarks ↗</a> · <a href="#queryResults">Review policies ↗</a> · <a href="#targetChoice">Bowl choice ↗</a> · <a href="#refitChoice">Missing targets ↗</a> · <a href="#stopChoice">When to look overhead ↗</a> · <a href="#pairedView">Paired rescues ↗</a> · <a href="#matchedDepth">Matched masks ↗</a> · <a href="#rimChoice">Rim visibility ↗</a></p></div>
+<p class="shortResults">On changed spatial instructions AirDive scores <b>96.6%</b>, RoboFoundry 91.5% and K9D-v2 97.0%. Both systems lead AirDive on the six-condition mean. <a href="#spatialProfile">Compare tasks ↗</a> · <a href="#allBenchmarks">All benchmarks ↗</a> · <a href="#queryResults">Review policies ↗</a> · <a href="#targetChoice">Bowl choice ↗</a> · <a href="#refitChoice">Missing targets ↗</a> · <a href="#stopChoice">When to look overhead ↗</a> · <a href="#pairedView">Paired rescues ↗</a> · <a href="#matchedDepth">Matched masks ↗</a> · <a href="#rimChoice">Rim visibility ↗</a> · <a href="#viewSwap">Two views each ↗</a></p></div>
 <details class="labFold"><summary><strong>All benchmarks and pilots</strong><span>7 evaluations · 3 small pilots</span></summary>
 <section id="allBenchmarks" class="newResults" aria-labelledby="allBenchTitle">
 <div class="tag">Coverage &nbsp; / &nbsp; Scoring protocols</div>
@@ -315,6 +315,27 @@
 <p><b>Two counts match all 48 command sequences in replay.</b> Keep A’s first trigger, then switch only when at least 75% of missing edge depths return and at most 460 points remain near rim height. This reverses the Edge test. It needs one image and no quota, but we designed it after seeing these results. Recompute them with <code>python3 -IBS rim/allocation.py</code>.</p>
 </details>
 <p class="note">On unmodified images A used no extra views, placed 16/16 and held 11/16. These 336 development runs add no benchmark credit. <a href="paper/AirDive-TR-sources.zip" download>Download the records ↓</a> and run <code>python3 -IBS rim/check.py</code>.</p>
+</section></details>
+<details class="labFold"><summary><strong>Two extra views each, one different outcome</strong><span>16 independent layouts · 46/48 command sequences matched</span></summary>
+<section id="viewSwap" class="newResults" aria-labelledby="swapTitle">
+<div class="tag">LIBERO-PRO &nbsp; / &nbsp; Prospective comparison · 16 new layouts</div>
+<h3 id="swapTitle">Where did each policy spend its two views?</h3>
+<p>We froze the <a href="#rimChoice">two-count rule</a> before screening a fresh set of layouts. The earlier layouts only informed the design. Numbering starts over here. Both policies ran independently on two matched depth masks and one original image per layout. Commands matched on <b>46/48</b> inputs.</p>
+<p>With one feasible candidate and a height error above 12 mm, <b>A</b> looks overhead if refitting fails to add a unique candidate. The <b>fixed rule</b> goes straight overhead if at least 75% of missing edge depths return and at most 460 points remain near rim height. Otherwise it refits. All four requests came with the band masked.</p>
+<div id="swapPanel" hidden>
+<div id="swapCases" role="group" aria-label="Layouts with overhead views"></div>
+<div class="depthKey"><label>Inspect layout <select id="swapPick"></select></label><span>Band masked · <span id="swapCounts"></span></span></div>
+<div id="swapRead" role="status" aria-atomic="true">
+<div class="swapPaths"><div><b>Refit feedback · A</b><span id="swapA"></span></div><div><b>Fixed rule</b><span id="swapFixed"></span></div></div>
+<span id="swapStory"></span><span id="swapOther"></span>
+</div>
+</div>
+<p>A looked overhead on layouts <b>5 and 10</b>. The fixed rule chose <b>3 and 5</b>. Refitting alone sufficed on 3. Both briefly lost placement on 5. Only on 10 did the choice change success. A avoided a wrong lift.</p>
+<p>Requiring placement under both masks gives <b>11/16 vs. 10/16</b> for A and the fixed rule. Requiring stability throughout withdrawal gives <b>10/16 vs. 9/16</b>. Both differences come from <b>one layout</b> (+6.25 percentage points, conservative 95% interval −23.93 to +37.93, paired exact two-sided <i>p</i> = 1.00). This leaves the general benefit of feedback uncertain.</p>
+<details class="studyFold"><summary>How can matching the stable score still leave a wrong lift?</summary>
+<p>Looking overhead on layout 5 prevents a wrong lift but the placement slips out of the goal for a step. A rule can therefore tie the stable score and still lift the wrong bowl. On the recorded branches, a monotone rule on the two counts needs at least six views to avoid both wrong lifts, versus three for ten stable pairs without truncation. The replay uses the overhead outcome after a failed fit on 10. A nonmonotone rule chosen in hindsight can match both requests.</p>
+<p>After fitting, simply counting proposals before checking support matched all 19 camera choices that reached this decision, including one on an original image. Run <code>python3 -IBS heldout/frontier.py</code> in the full report archive for the bounds and the five-study check.</p></details>
+<p class="note">Both issued no commands on all eight masked inputs with changed supports. Those four layouts count as failures. On original images both placed 16/16 and held 13/16. These development runs add no benchmark credit. <a href="paper/AirDive-TR-sources.zip" download>Download the records ↓</a> and run <code>python3 -IBS heldout/check.py</code>.</p>
 </section></details>
 <details class="labFold"><summary><strong>When does another look help?</strong><span>62 → 36 visual queries · 11/16 solved</span></summary>
 <section id="queryResults" class="newResults" aria-labelledby="queryTitle">
