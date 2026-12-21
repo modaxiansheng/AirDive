@@ -95,6 +95,9 @@
   for (const link of document.querySelectorAll('a[data-dest]')) {
     link.hash = 'nameddest=' + link.dataset.dest;
   }
+  for (const link of document.querySelectorAll('a[data-paper-page]')) {
+    link.hash = 'page=' + link.dataset.paperPage;
+  }
   function revealPaperGuide() {
     if (location.hash === '#paper-guide') byId('paper-guide').open = true;
   }

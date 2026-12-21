@@ -1859,3 +1859,38 @@ def test_original_depth_and_incomplete_roster():
     for path in (DOCS.parent / "README.md", DOCS / "index.html"):
         text = path.read_text(encoding="utf8")
         assert all(x in text for x in ("62.29–64.32%", "5,839", "5,985", "incomplete/check.py", "unmodified/check.py"))
+
+
+def test_seven_evaluations_and_three_pilots():
+    """Check the two inventories, the linked pages and the new aggregate tables."""
+    with ZipFile(PAPER / "AirDive-TR-sources.zip") as report, \
+            ZipFile(PAPER / "AirDive-sources.zip") as main, \
+            ZipFile(PAPER / "AirDive-evidence.zip") as evidence:
+        text = main.read("AirDive_ICML2027.tex").decode().split(r"\appendix")[0]
+        overview = text.split(r"\label{tab:models}")[1].split(r"\end{table*}")[0]
+        section = report.read("benchmark.tex").decode().split(r"\label{alltests}")[1].split(r"\clearpage")[0]
+        for name in ("LIBERO Base", "LIBERO-PRO", "LIBERO-Plus", "LIBERO-90", "RoboTwin 2.0",
+                     "RoboCasa365", "RoboDojo", "robosuite", "Gym ALOHA", r"dm\_control"):
+            assert name in overview and name in section
+        for item in ("roster/check.py", "roster/libero90.csv", "roster/twin_clean.csv",
+                     "roster/twin_random.csv", "roster/plus.csv", "roster/target50.csv",
+                     "dojogroups/groups.csv", "dojogroups/check.py"):
+            assert report.read(item) == main.read("evidence/" + item)
+            assert report.read(item) == evidence.read("AirDive-Evidence/report/" + item)
+        plus = _rows(report, "roster/plus.csv")
+        keys = ["loss_no_command", "loss_command_no_progress", "loss_progress"]
+        assert [sum(int(r[k]) for r in plus) for k in keys] == [22, 16, 27]
+        cases = _rows(report, "dojogroups/groups.csv")
+        assert len({r["configuration"] for r in cases}) == len(cases) == 54
+        for i, (wins, missing) in enumerate(((1288, 35), (1269, 33), (1287, 50))):
+            assert sum(int(r[f"wins{i}"]) for r in cases) == wins
+            assert sum(int(r[f"scored{i}"]) for r in cases) == 2100 - missing
+    home = (DOCS / "index.html").read_text(encoding="utf8")
+    for filename, page, heading in (("AirDive.pdf", 4, "RoboCasa365"),
+                                    ("AirDive-TR.pdf", 8, "Seven evaluations and three pilots"),
+                                    ("AirDive-TR.pdf", 9, "Where do successful runs disappear?")):
+        assert f'href="paper/{filename}" data-paper-page="{page}"' in home
+        if shutil.which("pdftotext"):
+            output = subprocess.check_output(["pdftotext", "-f", str(page), "-l", str(page),
+                                              PAPER / filename, "-"]).decode()
+            assert heading in output

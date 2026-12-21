@@ -55,7 +55,9 @@ For the new experiments, see the [observation policies](experiments/observation/
 
 ## Which benchmarks have we tested?
 
-The same Joint controller runs on Base and PRO. Historical systems, task subsets and development panels answer different questions. [Filter by coverage on the project page](https://modaxiansheng.github.io/AirDive/#allBenchmarks).
+**Seven evaluations and three small pilots.** [Main paper, Table 1](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#page=4) · [Report, full inventory](https://modaxiansheng.github.io/AirDive/paper/AirDive-TR.pdf#page=8) · [Failure analysis](https://modaxiansheng.github.io/AirDive/paper/AirDive-TR.pdf#page=9)
+
+Base, PRO, LIBERO-90 and Plus are four separate LIBERO evaluations. RoboTwin, RoboCasa365 and RoboDojo make seven. The remaining three are small pilots. Repeated runs and changes of controller do not increase this count. Joint runs on Base, PRO and a Plus development panel. [Filter by coverage on the project page](https://modaxiansheng.github.io/AirDive/#allBenchmarks).
 
 | Benchmark | Protocol | Result |
 |---|---|---:|
@@ -81,6 +83,10 @@ The same Joint controller runs on Base and PRO. Historical systems, task subsets
 The [clean trials](docs/robotwin.md) used custom instructions and no expert screening. The randomized protocol excluded 50 expert rejections and 54 technical exceptions. The two kitchen pilots do not alter Target50. RoboDojo development and supplemental attempts are separate from the original run. The full five-capability score remains unavailable. [Earlier checkpoint](docs/checkpoint.md) · [Base and Replay](results/base-replay.csv) · [Plus completion](results/plus-completion.csv) · [Historical pilots](results/episodes.csv).
 
 **What can the gaps change?** The original run has 3,844 wins among 6,182 verified slots. Giving each capability equal weight over the planned roster bounds the mean at **62.29–64.32%**. The measured first-motion P95 is 17.776 s on 6,143 observations. At most 5,839 starts could have moved before five seconds, even counting the 39 missing times and all 118 unresolved slots as early. A nearest-rank P95 below five seconds needs 5,985. Run `python3 -IBS incomplete/check.py` in the [report archive](docs/paper/AirDive-TR-sources.zip).
+
+**Where do the 65 lost successes go?** On the same 280 Plus starts, Joint gains two and loses 65 relative to Q4. In those 65 losses, 22 have no task command, 16 have a command without a recorded progress time and 27 show progress before failure. In RoboTwin's earlier two-seed evaluation the first 16 tasks yield 22/32. The other 34 yield 0/61, with seven setup errors. The controller shifts from specialized routines on all 32 initial starts to generic control on 53 of 61 later starts. On Target50, all 180 trials with measured motion fail and the other 70 take no step.
+
+In the [report archive](docs/paper/AirDive-TR-sources.zip), run `python3 -IBS roster/check.py` to check these counts and `python3 -IBS dojogroups/check.py` for all 54 configurations and three seeds of the frozen RoboDojo run.
 
 ## Which long tasks separate the systems?
 

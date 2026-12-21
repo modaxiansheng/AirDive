@@ -122,7 +122,8 @@
 <section id="allBenchmarks" class="newResults" aria-labelledby="allBenchTitle">
 <div class="tag">Coverage &nbsp; / &nbsp; Scoring protocols</div>
 <h3 id="allBenchTitle">Where does AirDive succeed?</h3>
-<p>Joint uses one controller on Base and PRO. Other rows cover separate systems, subsets or development runs. The scores have different denominators.</p>
+<p>Four LIBERO evaluations, RoboTwin, RoboCasa365 and RoboDojo make seven. Three small pilots check individual behaviors. Joint runs on Base, PRO and the Plus development panel.</p>
+<p class="note"><a href="paper/AirDive.pdf" data-paper-page="4">Main paper · Table 1 ↗</a> · <a href="paper/AirDive-TR.pdf" data-paper-page="8">Full inventory · p. 8 ↗</a> · <a href="paper/AirDive-TR.pdf" data-paper-page="9">Failure analysis · p. 9 ↗</a></p>
 <div class="pickView" id="benchControls" hidden><label for="benchScope">Show</label><select id="benchScope"><option value="all">All evaluations</option><option>Full</option><option>Subset</option><option>Incomplete</option><option>Pilot</option></select><span role="status" id="benchCount">18 rows</span></div>
 <div class="benchScroll" tabindex="0" role="region" aria-label="Benchmark results"><table id="benchMatrix"><thead><tr><th scope="col">Benchmark</th><th scope="col">Controller and coverage</th><th scope="col">Result</th></tr></thead>
 <tbody>
@@ -146,9 +147,12 @@
 <tr data-scope="Pilot"><th scope="row">dm_control</th><td>Three episodes · mean reward</td><td>0.28 reward</td></tr>
 </tbody></table></div>
 <p class="note">Clean RoboTwin trials use custom instructions without expert screening. The randomized run excludes 50 expert rejections and 54 technical exceptions. The Target50 pilots have their own inputs. The full RoboDojo score is unavailable. Development and supplemental attempts stay separate. <a href="archive.html">Earlier protocols ↗</a></p>
+<details class="studyFold"><summary>Where did the 65 lost Plus successes go?</summary>
+<p>On the same 280 starts, Joint gained two and lost 65 relative to Q4. Of the losses, <b>22</b> had no task command, <b>16</b> had a command without a progress timestamp and <b>27</b> showed progress before failing. Lighting changes accounted for 12 of the 22 cases without a task command.</p>
+<p class="note">Run <code>python3 -IBS roster/check.py</code> in the report archive to verify the breakdown.</p></details>
 <details class="studyFold"><summary>What can the 118 missing outcomes change?</summary>
 <p>Pooling gives 3,844/6,182. Weighting the five capabilities equally gives a possible range of <b>62.29–64.32%</b> over all 6,300 slots. Even if every missing time and outcome were early, only <b>5,839</b> could have moved before five seconds. A P95 below five seconds requires <b>5,985</b>.</p>
-<p class="note">Recompute the bounds with <code>python3 -IBS incomplete/check.py</code> in the <a href="paper/AirDive-TR-sources.zip" download>report archive ↓</a>.</p></details>
+<p class="note">Recompute the bounds with <code>python3 -IBS incomplete/check.py</code> and the 54 configuration totals with <code>python3 -IBS dojogroups/check.py</code> in the <a href="paper/AirDive-TR-sources.zip" download>report archive ↓</a>.</p></details>
 </section></details>
 <details class="labFold"><summary><strong>AirDive and six large models</strong><span>10 long tasks · 100 starts per system</span></summary>
 <section id="longModels" class="newResults" aria-labelledby="longModelsTitle">
