@@ -107,6 +107,20 @@ The [clean trials](docs/robotwin.md) used custom instructions and no expert scre
 
 On 60 starts where neither version takes an extra view, success rises from 11 to 25. On trays, the new routine and camera use change together. Seven expanded runs meet the native goal during placement with the gripper still closed. The CSV marks these endpoints, the initial 29 pairs, and counts of extra images. The remaining pairs were added to cover all 90 tasks.
 
+**Which tray transfers need another observation?** We held the skill fixed and varied when it could ask for overhead RGB-D. Ten tasks contributed one familiar start and two newly sampled layouts each. Within a triplet the policies share the initial state, instruction, calibration, image and clearing commands.
+
+| Policy | Familiar starts, success / extra images | New layouts, success / extra images | New layouts, uninterrupted goal over 50 withdrawal steps |
+| --- | --- | --- | --- |
+| Project the first image | 7 of 10 / 0 | 12 of 20 / 0 | 11 of 20 |
+| Acquire every requested view | 9 of 10 / 12 | 20 of 20 / 24 | 16 of 20 |
+| Selective acquisition | 10 of 10 / 3 | 17 of 20 / 6 | 14 of 20 |
+
+On the 20 new layouts, two selective requests locate tomato sauce. Four follow a stacking attempt, enabling three transfers. In two misses the program merged two regions carrying the same predicted name. The fingers contacted tomato sauce instead of the requested soup. In the third miss, the refreshed image yielded no bowl rim after stacking. Each policy has as many stable placements over the final 20 withdrawal steps as native successes. The uninterrupted goal check is separate.
+
+Copying the initial and post-stack requests from one familiar start per task predicts all 20 new request patterns. Task 59 requests an initial view and tasks 63 and 64 request one after stacking. This simple schedule matches the decisions on these layouts.
+
+The report archive includes information/tray.csv and information/check.py. They reproduce the paired counts and enumerate 59,049 choices of one policy per task. With a six-image cap the best such choice in hindsight solves 18 layouts. The frozen selective policy solves 17. See ICML Appendix Y and Technical Report Appendix M.
+
 **What can the gaps change?** The original run has 3,844 wins among 6,182 verified slots. Giving each capability equal weight over the planned roster bounds the mean at **62.29–64.32%**. The measured first-motion P95 is 17.776 s on 6,143 observations. At most 5,839 starts could have moved before five seconds, even counting the 39 missing times and all 118 unresolved slots as early. With 6,300 times the original audit interpolates between ranks 5,985 and 5,986. The necessary count below five seconds is at least 5,985, the same lower bound obtained by nearest rank. Even the optimistic count falls short by 146. Run `python3 -IBS incomplete/check.py` in the [report archive](docs/paper/AirDive-TR-sources.zip).
 
 **Where do the 65 lost successes go?** On the same 280 Plus starts, Joint gains two and loses 65 relative to Q4. In those 65 losses, 22 have no task command, 16 have a command without a recorded progress time and 27 show progress before failure. In RoboTwin's earlier two-seed evaluation the first 16 tasks yield 22/32. The other 34 yield 0/61, with seven setup errors. The controller shifts from specialized routines on all 32 initial starts to generic control on 53 of 61 later starts. On Target50, all 180 trials with measured motion fail and the other 70 take no step.
@@ -571,6 +585,7 @@ The paper derives the value of extra views from the actions they enable. The tec
 | [Appendix V](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.V) | Camera budgets, crossed instructions and distinct retry commands |
 | [Appendix W](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.W) | Exact success curves and placement stability at a fixed observation budget |
 | [Appendix X](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.X) | Bounds for randomized monotone camera selection using two visibility statistics |
+| [Appendix Y](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.Y) | Tray manipulation with the skill fixed, on ten familiar and twenty new layouts |
 
 The [four-page summary](https://github.com/modaxiansheng/AirDive/blob/171202d10383ad1a0b21bcd45999bbae59728682/docs/paper/AirDive.pdf) is an archived draft.
 
