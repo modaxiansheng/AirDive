@@ -2,6 +2,7 @@
 import csv
 import re
 import zlib
+import unicodedata
 import shutil
 import subprocess
 from html.parser import HTMLParser
@@ -1892,13 +1893,13 @@ def test_seven_evaluations_and_three_pilots():
             assert sum(int(r[f"scored{i}"]) for r in cases) == 2100 - missing
     home = (DOCS / "index.html").read_text(encoding="utf8")
     for filename, page, heading in (("AirDive.pdf", 4, "RoboCasa365"),
-                                    ("AirDive-TR.pdf", 8, "Seven evaluations and three pilots"),
-                                    ("AirDive-TR.pdf", 9, "Where do successful runs disappear?")):
+                                    ("AirDive-TR.pdf", 8, "Benchmark coverage and pilot studies"),
+                                    ("AirDive-TR.pdf", 9, "Failures before and after the first task command")):
         assert f'href="paper/{filename}" data-paper-page="{page}"' in home
         if shutil.which("pdftotext"):
             output = subprocess.check_output(["pdftotext", "-f", str(page), "-l", str(page),
                                               PAPER / filename, "-"]).decode()
-            assert heading in output
+            assert heading in unicodedata.normalize("NFKC", output)
 
 
 def test_one_view_exchange_matches_recorded_branches():
@@ -1931,3 +1932,22 @@ def test_one_view_exchange_matches_recorded_branches():
             assert re.findall(r'<li class="(\w+)"', markup) == kinds
             assert Counter(kinds)["stable"] == 13 + moved
             assert Counter(kinds)["wrong"] == moved
+
+
+def test_panorama_task_changes_and_external_lists():
+    from scripts.first_figure import outcomes
+
+    chart = (DOCS / 'figures/panorama.png').read_bytes()
+    assert 'figures/panorama.png' in Page('index.html').targets
+    assert 'docs/figures/panorama.png' in (DOCS.parent / 'README.md').read_text()
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr, \
+            ZipFile(PAPER / 'AirDive-sources.zip') as main:
+        assert tr.read('panorama.png') == main.read('panorama.png') == chart
+        assert b'{panorama.png}' in tr.read('cover.tex')
+        assert b'{panorama.png}' in main.read('AirDive_ICML2027.tex')
+        rows, caps, ext = outcomes(tr.read)
+        assert [sum(d > 0 for d in row[-1].values()) for row in rows] == [3, 7, 0]
+        assert [sum(d for (suite, _), d in rows[1][-1].items() if suite == name)
+                for name in ('Goal', 'Long', 'Object', 'Spatial')] == [229, 122, 50, 0]
+        assert sum(n - a - b for n, a, b in caps) == 2338
+        assert ext[-2][0] > ext[-2][1] and ext[-1][0] < ext[-1][1]

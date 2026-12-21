@@ -23,6 +23,12 @@ The videos replay 4,350 archived actions from selected development runs at 20 Hz
 
 **AirDive Joint reaches 95.25% on LIBERO Base and 81.04% on LIBERO-PRO.** We use the same controller on both suites. It combines a frozen skill ranker with RGB-D checks that guide approaches, verify targets and recover from failed attempts. No model weights were updated.
 
+[![Task changes on LIBERO Base, PRO and Plus, RoboDojo completion bounds and published comparisons](docs/figures/panorama.png)](https://modaxiansheng.github.io/AirDive/#taskChanges)
+
+**Where do the gains come from?** Joint gains 404 PRO starts and loses 3 against Original. Seven of 40 tasks improve. Goal contributes 229 net successes, Long 122 and Object 50. All 2,500 Spatial verdicts across Base and PRO stay the same. Each square shows the sign of a task's net change. Plus compares against Q4 on a development set. RoboDojo uses separate programs, with wins in blue and unresolved outcomes in gold.
+
+On the upper-drawer task Joint solves 176/200 versus K9D-v2’s 165/200. Over all of PRO, K9D-v2 leads 7,511 to 6,483. The lower bars also show the two largest EmboDive lists. Protocols differ and the simulation frames illustrate separate development runs. To redraw Figure 1 from the archived records and frames, run `python3 scripts/first_figure.py figure1.png` with Matplotlib installed.
+
 ## Reproduce AirDive on another server
 
 **[换机快速复现指南](https://modaxiansheng.github.io/AirDive/quickstart.html) · [中文 Markdown](docs/quickstart.zh-CN.md) · [Launcher source](portable/)**
