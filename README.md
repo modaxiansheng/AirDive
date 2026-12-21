@@ -267,13 +267,17 @@ On the later 16 original images only one reached the decision. Both rules lost p
 
 | Decision | What could the alternative change? |
 |---|---|
-| 21 requests on one drawer task | Refitting alone lifted the wrong bowl on all 21 inputs. Refitting followed by an overhead view solved all 21. Seventeen placements remained stable. |
-| 85 other inputs that triggered a fit | Both Refit and direct overhead passed all native tests. Stability favored Refit on six, overhead on five and tied on 74. |
+| 21 requests on one drawer task | Refitting alone lifted the wrong bowl on all 21 inputs. Refitting followed by an overhead view solved all 21. Seventeen placements remained stable. On the 20 with a direct overhead run, skipping the refit left the commands unchanged. |
+| 85 other inputs that triggered a fit | Direct overhead changed all 85 command sequences relative to Refit. Both passed every native test. Stability favored Refit on six, overhead on five and tied on 74. |
 | 34 natural disagreements with a distinct retry | Eight succeeded either way, 20 only by continuing and six neither way. The other six disagreements had no observed alternative. |
 
 The first two rows describe individual inputs across four controlled panels. On 72 layouts, only 21 had a request in any of the four phrase-by-depth configurations. Only the original instructions were executed. On those inputs, two singleton lists reproduced all requests. Against a rule that also sees the second depth array, one of 16 held-out layouts favored AirDive at two views each. Neither requested a view on the unmodified inputs there.
 
 Run `python3 -IBS information/check.py` in the [report sources](https://modaxiansheng.github.io/AirDive/paper/AirDive-TR-sources.zip) to check both comparisons and the equal-budget exchange.
+
+### Where would two extra views help?
+
+[Try all 496 allocations](https://modaxiansheng.github.io/AirDive/#twoViews) on the 16 drawer layouts in the matched depth study. AirDive used no extra views, with stable placement on **28/32 inputs** and under both masks on **12/16 layouts**. Looking overhead on 9 Off and 11 Off raises those counts to **30 and 14**. Choosing 6 Off and 13 Band lowers the input count to **26** but leaves **12** stable layouts. The other mask already failed on those two layouts. Every allocation scores **32/32** on both the native test and the final frame. This replay recombines recorded branches from `matcheddepth/trials.csv` in hindsight.
 
 ### Why did 50 overhead requests change?
 

@@ -7,7 +7,7 @@
 <meta name="description" content="AirDive Joint reaches 95.25% native success on LIBERO Base and 81.04% on LIBERO-PRO. Explore results across 40 tasks, paired robot trajectories and failure cases.">
 <title>AirDive: When Does a Robot-Use Agent Need Another Look?</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="project.css?v=swap21">
+<link rel="stylesheet" href="project.css?v=withdraw32">
 <link rel="stylesheet" href="study.css">
 <style>
 #viewTrade fieldset{border:0;margin:1.3rem 0;padding:0;min-width:0}
@@ -42,7 +42,7 @@
 #longModels td.many{background:#08665e;color:white}
 #longModels tfoot{font-weight:650}
 </style>
-<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=swap21"></script><script defer src="study.js"></script>
+<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=withdraw32"></script><script defer src="study.js"></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to study</a>
@@ -424,9 +424,29 @@
 <ol><li class="stable" aria-label="Layout 1, stable" title="Layout 1, stable">1</li><li class="stable" aria-label="Layout 2, stable" title="Layout 2, stable">2</li><li class="stable" aria-label="Layout 3, stable" title="Layout 3, stable">3</li><li class="wrong" aria-label="Layout 4, wrong lift" title="Layout 4, wrong lift">4</li><li class="stable" aria-label="Layout 5, stable" title="Layout 5, stable">5</li><li class="stable" aria-label="Layout 6, stable" title="Layout 6, stable">6</li><li class="stable" aria-label="Layout 7, stable" title="Layout 7, stable">7</li><li class="stable" aria-label="Layout 8, stable" title="Layout 8, stable">8</li><li class="stable" aria-label="Layout 9, stable" title="Layout 9, stable">9</li><li class="stable" aria-label="Layout 10, stable" title="Layout 10, stable">10</li><li class="stable" aria-label="Layout 11, stable" title="Layout 11, stable">11</li><li class="passing" aria-label="Layout 12, native only" title="Layout 12, native only">12</li><li class="stable" aria-label="Layout 13, stable" title="Layout 13, stable">13</li><li class="stable" aria-label="Layout 14, stable" title="Layout 14, stable">14</li><li class="stable" aria-label="Layout 15, stable" title="Layout 15, stable">15</li><li class="stable" aria-label="Layout 16, stable" title="Layout 16, stable">16</li></ol><p>At 9 the camera keeps the placement stable. At 4 the robot now lifts the wrong bowl.</p></div>
 </fieldset>
 <p class="note">Green passes both tests. Amber passes only the simulator verdict. Red marks a wrong lift. The replay rearranges recorded branches in hindsight.</p>
-<p><strong>What did the check miss?</strong> Across four controlled panels, 21 views prevented 21 wrong lifts. Of the other 85 triggered inputs, both branches passed the native test. Going overhead improved stability on five and impaired it on six.</p>
+<p><strong>What did the check miss?</strong> Across four panels, 21 requests prevented wrong lifts. On the 20 with a direct overhead run, refitting before looking overhead left all 20 command sequences unchanged. On the other 85 inputs AirDive declined the view. Going overhead instead changed all 85 sequences and no native verdicts. Five placements gained stability and six lost it.</p>
 <p><strong>After lift.</strong> On 34 starts with two different command sequences, eight succeeded either way, 20 only by continuing and six neither way. A retry alone never won. Six more starts had no alternative sequence.</p>
 <p class="note"><a href="paper/AirDive.pdf#nameddest=appendix.V">Appendix V ↗</a> · <a href="paper/AirDive-TR.pdf#page=100">Report, Appendix J ↗</a> · <code>information/check.py</code> in the <a href="paper/AirDive-TR-sources.zip">report source</a></p>
+</section></details>
+<details class="labFold"><summary><strong>Spend two extra views</strong><span>496 choices · 26 to 30 stable placements</span></summary>
+<section id="twoViews" class="newResults" aria-labelledby="twoViewsTitle">
+<div class="tag">Matched depth · 16 drawer layouts · Offline replay</div>
+<h3 id="twoViewsTitle">Which placements last as the hand moves away?</h3>
+<p>Each layout has two <a href="#matchedDepth">depth masks</a>. Band removes a narrow height range. Off removes the same number of samples outside that range first. AirDive refitted all 32 inputs with no extra views. Placement held on 28 inputs and under both masks on 12 layouts.</p>
+<div id="budgetPanel" hidden>
+<div id="budgetPresets" role="group" aria-label="Example allocations">
+<button type="button" data-views="">AirDive · 0 views</button>
+<button type="button" data-views="9 Off,11 Off">Best</button>
+<button type="button" data-views="9 Off,13 Band">Mixed</button>
+<button type="button" data-views="6 Off,13 Band">Worst</button>
+</div>
+<div class="budgetPicks"><label>View 1 <select id="budgetFirst"></select></label><label>View 2 <select id="budgetSecond"></select></label></div>
+<div id="budgetStatus" role="status" aria-atomic="true"><strong id="budgetScore"></strong><span id="budgetStory"></span></div>
+<div id="budgetMap"></div>
+<div class="note">✓ Stable &nbsp; ~ Brief loss &nbsp; Outlined cells use a direct overhead view.</div>
+</div>
+<p>All 496 ways to assign two views score 32/32 on both the native test and the final frame. Through withdrawal, the best keeps 30 placements stable and the worst keeps 26. A layout counts only when both inputs stay stable.</p>
+<p class="note">These choices recombine recorded actions in hindsight. They add no benchmark trials. <a href="paper/AirDive-TR-sources.zip" download>Get <code>matcheddepth/trials.csv</code> in the report archive ↓</a></p>
 </section></details>
 <details class="labFold"><summary><strong>Same image, different support</strong><span>50 request changes · 0 shared triggers</span></summary>
 <section id="supportSwap" class="newResults" aria-labelledby="supportSwapTitle">

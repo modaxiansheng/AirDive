@@ -876,3 +876,36 @@ h1{font-size:clamp(78px,8.3vw,122px);font-weight:760;line-height:1.05;letter-spa
  #swapCases button,.swapPaths div{display:flex;flex-wrap:wrap;gap:4px;justify-content:space-between;padding:9px 10px}
  #swapCases b,#swapCases button{font-size:13px}
 }
+
+#budgetPanel{max-width:880px;background:var(--mist);padding:clamp(12px,2vw,22px);border-radius:14px;font-variant-numeric:tabular-nums}
+#budgetPresets,.budgetPicks{display:flex;flex-wrap:wrap;gap:8px;font-size:15px}
+#budgetPresets button{background:#fff;border:1px solid #bacde1;border-radius:7px;padding:8px 12px;min-height:42px;color:var(--ink);font-weight:550}
+#budgetPresets button:hover{border-color:var(--blue)}
+#budgetPresets [aria-pressed=true]{background:#174f87;color:white;border-color:#174f87}
+#budgetPanel :focus-visible{outline:3px solid #468bc5;outline-offset:2px}
+.budgetPicks{margin:14px 0;gap:10px 20px}
+.budgetPicks label{display:flex;align-items:center;gap:8px}
+.budgetPicks select{font-size:16px;min-height:42px}
+#budgetStatus{display:grid;line-height:1.4;gap:4px;color:#1d3250}
+#budgetStatus strong{font-size:clamp(18px,3.8vw,24px);letter-spacing:-.02em}
+#budgetStory{font-size:15px}
+#budgetMap{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));padding-left:42px;gap:6px;margin:14px 0}
+#budgetMap div{display:grid;gap:6px;text-align:center;position:relative}
+#budgetMap b{color:var(--muted);font:13px var(--mono)}
+#budgetMap span{font-weight:650;line-height:32px;border-radius:4px;background:#b6e0d8;color:#075852}
+#budgetMap .w{background:#ffe1ac;color:#734008}
+#budgetMap .viewed{outline:2px solid #172e4f;outline-offset:1px}
+#budgetMap div:first-child span:before{content:"Band";position:absolute;left:-42px;color:var(--muted);font:13px/32px var(--mono)}
+#budgetMap div:first-child span:last-child:before{content:"Off"}
+@media(max-width:700px){
+  #budgetMap{grid-template-columns:repeat(8,minmax(0,1fr));row-gap:14px}
+  #budgetMap div:nth-child(9) span:before{content:"Band";position:absolute;left:-42px;color:var(--muted);font:13px/32px var(--mono)}
+  #budgetMap div:nth-child(9) span:last-child:before{content:"Off"}
+  .budgetPicks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .budgetPicks label{display:grid;gap:4px;min-width:0}
+  .budgetPicks select{min-width:0;width:100%;padding:6px}
+}
+@media(max-width:460px){
+  #budgetPresets{display:grid;grid-template-columns:1.4fr 1fr}
+  #budgetPresets button{padding:6px 4px;font-size:14px}
+}

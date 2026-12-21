@@ -987,6 +987,63 @@
   });
   inspect(8);
   panel.hidden = false;
+
+  // Recombine the recorded A and direct Add branches on the 16 drawer layouts.
+  function twoViews() {
+    const controls = [byId('budgetFirst'), byId('budgetSecond')];
+    const buttons = [...byId('budgetPresets').children];
+    const cells = [];
+    const masks = ['Band', 'Off'];
+    for (const select of controls) select.append(textNode('option', 'None'));
+    for (let i = 0; i < 16; i++) {
+      const column = document.createElement('div');
+      column.append(textNode('b', String(i + 1)));
+      masks.forEach((mask, k) => {
+        const name = (i + 1) + ' ' + mask;
+        const tile = document.createElement('span');
+        column.append(tile);
+        cells.push({name, tile, base: matchedMasks.A[k][i], add: matchedMasks.add[k][i].toLowerCase()});
+        for (const select of controls) select.append(textNode('option', name));
+      });
+      byId('budgetMap').append(column);
+    }
+    function update() {
+      const chosen = controls.filter(el => el.selectedIndex > 0).map(el => el.value);
+      controls.forEach((select, i) => {
+        for (const opt of select.options) opt.disabled = opt.index > 0 && opt.value === controls[1-i].value;
+      });
+      for (const button of buttons) {
+        const preset = button.dataset.views.split(',').filter(Boolean);
+        button.setAttribute('aria-pressed', String(preset.length === chosen.length && preset.every(v => chosen.includes(v))));
+      }
+      const notes = [];
+      const stable = cells.map(({name, tile, base, add}) => {
+        const use = chosen.includes(name);
+        const state = use ? add : base;
+        tile.textContent = marks[state][0];
+        tile.className = state + (use ? ' viewed' : '');
+        tile.title = name + ' · ' + (use ? 'Overhead' : 'Refit') + ' · ' + marks[state][1];
+        tile.setAttribute('aria-label', tile.title);
+        tile.setAttribute('role', 'img');
+        if (use) notes.push(name + (base === add ? ' stays ' + (add === 's' ? 'stable' : 'unstable') :
+          add === 's' ? ' gains stability' : ' loses stability'));
+        return state === 's';
+      });
+      const pairs = stable.filter((s, i) => i % 2 && s && stable[i-1]).length;
+      byId('budgetScore').textContent = stable.filter(Boolean).length + '/32 stable inputs · ' + pairs + '/16 stable layouts';
+      byId('budgetStory').textContent = chosen.length ? notes.join(' · ') : 'Observed AirDive runs · No overhead views';
+    }
+    function applyPreset(button) {
+      const chosen = button.dataset.views.split(',');
+      controls.forEach((select, i) => { select.value = chosen[i] || 'None'; });
+      update();
+    }
+    for (const select of controls) select.addEventListener('change', update);
+    for (const button of buttons) button.addEventListener('click', () => applyPreset(button));
+    applyPreset(buttons[1]);
+    byId('budgetPanel').hidden = false;
+  }
+  if (byId('budgetPanel')) twoViews();
 })();
 
 // Rim choices. Each row holds band then outside-first runs. Uppercase marks an overhead view.
