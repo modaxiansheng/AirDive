@@ -9,6 +9,8 @@ runtime/
 configs/smoke/table32.jsonl
 configs/smoke/twin*.jsonl
 .env
+/weights/
+*.part
 *.safetensors
 *.pt
 *.pth

@@ -97,7 +97,7 @@ def environment(device):
     paths = [str(HERE / "sim"), str(ROOT), env.get("PYTHONPATH", "")]
     env.update(PYTHONPATH=os.pathsep.join(p for p in paths if p), CUDA_VISIBLE_DEVICES="",
                AIRDIVE_DEVICE=device, HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1",
-               PYTHONDONTWRITEBYTECODE="1", MUJOCO_GL="egl", MUJOCO_EGL_DEVICE_ID="0",
+               PYTHONDONTWRITEBYTECODE="1", MUJOCO_GL="egl", MUJOCO_EGL_DEVICE_ID=env.get("AIRDIVE_MESA_DEVICE", "0"),
                PYOPENGL_PLATFORM="egl", EGL_PLATFORM="device", GALLIUM_DRIVER="llvmpipe",
                LP_NUM_THREADS="2", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1",
                OPENBLAS_NUM_THREADS="1", TOKENIZERS_PARALLELISM="false")

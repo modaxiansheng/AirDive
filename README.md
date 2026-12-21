@@ -7,6 +7,9 @@
     <a href="https://modaxiansheng.github.io/AirDive/">Project page</a> ·
     <a href="https://modaxiansheng.github.io/AirDive/paper/AirDive-sources.zip">Paper source</a> ·
     <a href="#run-on-cpu">Reproduce the tables</a> ·
+    <a href="docs/transfer.md">New server</a> ·
+    <a href="docs/models.md">Models</a> ·
+    <a href="results/README.md">Evaluation logs</a> ·
     <a href="docs/benchmark-history.md">Earlier benchmarks</a>
   </p>
 </div>
@@ -18,6 +21,20 @@
 The videos replay 4,350 archived actions from selected development runs at 20 Hz. We matched every measured hand position, finger reading and terminal flag. These examples use separate controllers and contribute no benchmark scores.
 
 **AirDive Joint reaches 95.25% on LIBERO Base and 81.04% on LIBERO-PRO.** We use the same controller on both suites. It combines a frozen skill ranker with RGB-D checks that guide approaches, verify targets and recover from failed attempts. No model weights were updated.
+
+## Reproduce AirDive on another server
+
+Run the first command offline from a clean checkout with Python 3.10+ and GNU coreutils. The next two commands provision the [Linux simulator](docs/transfer.md) and run new diagnostics with real RGB-D observations. The CPU run downloads the frozen Qwen3.5-4B checkpoint and executes three complete episodes. Read the system requirements and upstream terms before downloading.
+
+```bash
+bash reproduce.sh
+bash env/rebuild.sh physics
+bash env/rebuild.sh cpu
+```
+
+[Rebuild 28 GPU shards](docs/joint-rerun.md) · [Simulator checks](docs/simulator-transfer.md) · [Model revisions and digests](docs/models.md) · [Recompute scores](docs/reproduce-scores.md) · [2,293 development records](results/development-logs/) · [RoboDojo coverage](results/robodojo-snapshot/)
+
+For the new experiments, see the [observation policies](experiments/observation/), [perception cache design](experiments/perception_cache/) and [RGB controls](experiments/rgb_controls/). The public records exclude private machine logs, raw prompts and restricted assets.
 
 ## Which benchmarks have we tested?
 
@@ -37,14 +54,14 @@ The same Joint controller runs on Base and PRO. Historical systems, task subsets
 | RoboTwin 2.0 | Subset · Randomized · 329 candidates, 225 valid | 39/225 · 17.33% |
 | RoboCasa365 | Subset · Target50 · 50 tasks, five seeds | 0/250 · 0.00% |
 | RoboDojo | Subset · Development P · raw count, five-capability mean 63.33% | 35/54 · 64.81% |
-| RoboDojo | Ongoing · Full run · five-capability score pending | 6,300 planned |
+| RoboDojo | [Stopped · 6,300 planned](results/robodojo-snapshot/) | 6,182 verified · 118 unresolved |
 | RoboCasa365 | Pilot · Feedback pilot | 3/9 |
 | RoboCasa365 | Pilot · Extra pilot | 0/4 |
 | robosuite | Pilot · Lift and Stack | 6/6 |
 | Gym ALOHA | Pilot · Two episodes | 1/2 |
 | dm_control | Pilot · Three episodes · mean reward | 0.28 reward |
 
-The [clean trials](docs/robotwin.md) used custom instructions and no expert screening. The randomized protocol excluded 50 expert rejections and 54 technical exceptions. The two kitchen pilots do not alter Target50. The RoboDojo development score is separate from the ongoing evaluation. [Earlier checkpoint](docs/checkpoint.md) · [Base and Replay](results/base-replay.csv) · [Plus completion](results/plus-completion.csv) · [Historical pilots](results/episodes.csv).
+The [clean trials](docs/robotwin.md) used custom instructions and no expert screening. The randomized protocol excluded 50 expert rejections and 54 technical exceptions. The two kitchen pilots do not alter Target50. RoboDojo development and supplemental attempts are separate from the original run. The full five-capability score remains unavailable. [Earlier checkpoint](docs/checkpoint.md) · [Base and Replay](results/base-replay.csv) · [Plus completion](results/plus-completion.csv) · [Historical pilots](results/episodes.csv).
 
 ## Which long tasks separate the systems?
 

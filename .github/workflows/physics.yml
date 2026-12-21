@@ -1,0 +1,43 @@
+name: LIBERO transfer smoke test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/physics.yml'
+      - 'scripts/live_cpu.py'
+      - 'scripts/prepare_libero.py'
+      - 'scripts/mesa_device.py'
+      - 'resources/libero-pro.json'
+      - 'env/linux312-sim.lock'
+      - 'env/rebuild.sh'
+permissions:
+  contents: read
+jobs:
+  physics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Mesa and the environment builder
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri
+          python -m pip install uv==0.14.0
+      - name: Reset Base and PRO and check the first native step
+        run: bash env/rebuild.sh physics "$RUNNER_TEMP/airdive"
+      - name: Independently verify both diagnostics
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import os, json
+          files = list((Path(os.environ['RUNNER_TEMP'])/'airdive').glob('physics.*/records/*.json'))
+          rows = [json.loads(p.read_text()) for p in files]
+          assert len(rows) == 2 and {r["job"]["variant"] for r in rows} == {"base","pro"}
+          assert all(r["physics_only"] and r["formal_credit"] == 0 and r["steps"] == 1
+                     and r["rgb"] == [384,384,3] for r in rows)
+          PY

@@ -117,12 +117,13 @@
 </a>
 </figure>
 <p class="shortResults">On changed spatial instructions AirDive scores <b>96.6%</b>, RoboFoundry 91.5% and K9D-v2 97.0%. Both systems lead AirDive on the six-condition mean. <a href="#spatialProfile">Compare tasks ↗</a> · <a href="#allBenchmarks">All benchmarks ↗</a> · <a href="#queryResults">Review policies ↗</a> · <a href="#targetChoice">Bowl choice ↗</a> · <a href="#refitChoice">Missing targets ↗</a> · <a href="#stopChoice">When to look overhead ↗</a> · <a href="#pairedView">Paired rescues ↗</a> · <a href="#matchedDepth">Matched masks ↗</a> · <a href="#rimChoice">Rim visibility ↗</a> · <a href="#viewSwap">Two views each ↗</a></p></div>
+<p class="note"><a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/transfer.md">Reproduce on a new server ↗</a> · <a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/models.md">Model downloads ↗</a> · <a href="https://github.com/modaxiansheng/AirDive/tree/main/results">Evaluation logs ↗</a></p>
 <details class="labFold"><summary><strong>All benchmarks and pilots</strong><span>7 evaluations · 3 small pilots</span></summary>
 <section id="allBenchmarks" class="newResults" aria-labelledby="allBenchTitle">
 <div class="tag">Coverage &nbsp; / &nbsp; Scoring protocols</div>
 <h3 id="allBenchTitle">Where does AirDive succeed?</h3>
 <p>Joint uses one controller on Base and PRO. Other rows cover separate systems, subsets or development runs. The scores have different denominators.</p>
-<div class="pickView" id="benchControls" hidden><label for="benchScope">Show</label><select id="benchScope"><option value="all">All evaluations</option><option>Full</option><option>Subset</option><option>Ongoing</option><option>Pilot</option></select><span role="status" id="benchCount">18 rows</span></div>
+<div class="pickView" id="benchControls" hidden><label for="benchScope">Show</label><select id="benchScope"><option value="all">All evaluations</option><option>Full</option><option>Subset</option><option>Incomplete</option><option>Pilot</option></select><span role="status" id="benchCount">18 rows</span></div>
 <div class="benchScroll" tabindex="0" role="region" aria-label="Benchmark results"><table id="benchMatrix"><thead><tr><th scope="col">Benchmark</th><th scope="col">Controller and coverage</th><th scope="col">Result</th></tr></thead>
 <tbody>
 <tr data-scope="Full"><th scope="row">LIBERO Base</th><td>Joint · 40 tasks</td><td>1,905/2,000 · 95.25%</td></tr>
@@ -137,14 +138,14 @@
 <tr data-scope="Subset"><th scope="row">RoboTwin 2.0</th><td>Randomized · 329 candidates, 225 valid</td><td>39/225 · 17.33%</td></tr>
 <tr data-scope="Subset"><th scope="row">RoboCasa365</th><td>Target50 · 50 tasks, five seeds</td><td>0/250 · 0.00%</td></tr>
 <tr data-scope="Subset"><th scope="row">RoboDojo</th><td>Development P · raw count, five-capability mean 63.33%</td><td>35/54 · 64.81%</td></tr>
-<tr data-scope="Ongoing"><th scope="row">RoboDojo</th><td>Full run · five-capability score pending</td><td>6,300 planned</td></tr>
+<tr data-scope="Incomplete"><th scope="row">RoboDojo</th><td><a href="https://github.com/modaxiansheng/AirDive/tree/main/results/robodojo-snapshot">Stopped · 6,300 planned</a></td><td>6,182 verified · 118 unresolved</td></tr>
 <tr data-scope="Pilot"><th scope="row">RoboCasa365</th><td>Feedback pilot</td><td>3/9</td></tr>
 <tr data-scope="Pilot"><th scope="row">RoboCasa365</th><td>Extra pilot</td><td>0/4</td></tr>
 <tr data-scope="Pilot"><th scope="row">robosuite</th><td>Lift and Stack</td><td>6/6</td></tr>
 <tr data-scope="Pilot"><th scope="row">Gym ALOHA</th><td>Two episodes</td><td>1/2</td></tr>
 <tr data-scope="Pilot"><th scope="row">dm_control</th><td>Three episodes · mean reward</td><td>0.28 reward</td></tr>
 </tbody></table></div>
-<p class="note">Clean RoboTwin trials use custom instructions without expert screening. The randomized run excludes 50 expert rejections and 54 technical exceptions. The Target50 pilots have their own inputs. RoboDojo development outcomes never enter the full score. <a href="archive.html">Earlier protocols ↗</a></p>
+<p class="note">Clean RoboTwin trials use custom instructions without expert screening. The randomized run excludes 50 expert rejections and 54 technical exceptions. The Target50 pilots have their own inputs. The full RoboDojo score is unavailable. Development and supplemental attempts stay separate. <a href="archive.html">Earlier protocols ↗</a></p>
 </section></details>
 <details class="labFold"><summary><strong>AirDive and six large models</strong><span>10 long tasks · 100 starts per system</span></summary>
 <section id="longModels" class="newResults" aria-labelledby="longModelsTitle">

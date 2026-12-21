@@ -1,0 +1,16 @@
+{
+  "original_audit_utc": "2026-12-21T04:35:29+00:00",
+  "supplement_snapshot_utc": "2026-12-21T04:36:44+00:00",
+  "completed": false,
+  "original_macro_success_percent": null,
+  "original_bounds_percent": [
+    62.294444,
+    64.322222
+  ],
+  "original_verified_motion_under_5s": 5682,
+  "original_wins_motion_under_5s": 3532,
+  "supplement_verified": 32,
+  "supplement_wins": 6,
+  "supplement_unscored": 17,
+  "supplement_pending": 69
+}

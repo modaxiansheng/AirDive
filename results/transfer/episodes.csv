@@ -1,0 +1,4 @@
+case,suite,task,episode,seed,steps,model_ms,rank_used,native_success,reference_success,formal_credit,commands_sha256
+base,libero_10,0,8,2026,291,2786.512,0,1,1,0,9d9862213511b39a8a70518864dadb311a12c79bf86f166b53022e06c89e37cb
+pro,libero_goal_lan,9,8,2026,110,2801.797,0,1,1,0,b54a09e8bb7f827ff8dfec19a627c6927fcc2086017791983dce0332bfec2bc1
+dispatch,libero_10,1,6,2026,58,2989.438,1,0,0,0,0594a8f805452a057c7aef2a599ed68c314971f52f252f9718bc1b096d001084

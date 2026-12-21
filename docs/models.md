@@ -11,6 +11,21 @@ AirDive uses three public checkpoints across four inference profiles. The code i
 
 The pins provide reproducible inputs for new runs. The recorded Plus weight SHA-256 matches this GGUF. The earlier vision trials retained the checkpoint name without a complete per-trial hash list. Treat the vision revision as the reference for reproduction.
 
+## Download the pinned files
+
+The downloader uses Python 3.10+ and the standard library. Start in the project root. The preview prints the upstream revisions, byte counts and destinations without writing files or opening a connection.
+
+```bash
+python3 -m scripts.fetch_models ranker dojo vision plus --output ./weights --plan
+python3 -m scripts.fetch_models ranker --output ./weights --download
+```
+
+Choose the profiles you need. To download all three checkpoints, use the first command with `--download` in place of `--plan`. The 23 pinned files total 19,360,990,790 bytes. The ranker and Dojo share `weights/Qwen3.5-4B`. Vision uses `weights/vision`. Plus uses `weights/plus/Qwen3VL-4B-Instruct-Q4_K_M.gguf`. Use a trusted local directory on a filesystem with hard-link support. A second run verifies existing files and resumes incomplete `.part` files where the host supports byte ranges. The downloader checks each digest before making a file available and runs the full offline verifier at the end. If a digest differs, inspect the named file and move it aside before retrying.
+
+The upstream [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) and [Qwen3-VL GGUF](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF) model cards list Apache 2.0. The vision profile uses the [Qwen Research License](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct/blob/66285546d2b821cf421d4f5eb2576359d3770cd3/LICENSE), which requires a separate license for commercial use.
+
+The [fixed-program RoboDojo study](lean-fixed.md) uses an external segmentation provider. For [Meta SAM 3](https://huggingface.co/facebook/sam3), review the [SAM License](https://huggingface.co/facebook/sam3/blob/main/LICENSE) and request access through Meta's model page. The four Qwen profiles do not download SAM 3. See the fixed-program instructions for the local checkpoint interface.
+
 ## Verify files offline
 
 Use a trusted checkpoint directory with the listed configuration, tokenizer, processor and safetensors files for each Transformers model. For Plus, pass the single GGUF file. The checker uses Python's standard library and makes no network requests. It can run before installing a simulator.

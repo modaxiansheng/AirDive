@@ -1,0 +1,1282 @@
+{
+ "bddl_files/libero_10_lan/KITCHEN_SCENE3_turn_on_the_stove_and_put_the_moka_pot_on_it.bddl": [
+  1479,
+  "bc98b73728e305f7052babe1972541f17b5967ac"
+ ],
+ "bddl_files/libero_10_lan/KITCHEN_SCENE4_put_the_black_bowl_in_the_bottom_drawer_of_the_cabinet_and_close_it.bddl": [
+  2214,
+  "65a88081a1694f2dc54b82b4dbff6a6cafebd47d"
+ ],
+ "bddl_files/libero_10_lan/KITCHEN_SCENE6_put_the_yellow_and_white_mug_in_the_microwave_and_close_it.bddl": [
+  1832,
+  "f310c485fd5ccdbb123029408ce5c3c2dbe507da"
+ ],
+ "bddl_files/libero_10_lan/KITCHEN_SCENE8_put_both_moka_pots_on_the_stove.bddl": [
+  1549,
+  "4423809eaa23b7fb1ed8ae40aaac5f042483bc58"
+ ],
+ "bddl_files/libero_10_lan/LIVING_ROOM_SCENE1_put_both_the_alphabet_soup_and_the_cream_cheese_box_in_the_basket.bddl": [
+  2278,
+  "683287be8aaf8ab7ffeb2395432f20ee263b4e2c"
+ ],
+ "bddl_files/libero_10_lan/LIVING_ROOM_SCENE2_put_both_the_alphabet_soup_and_the_tomato_sauce_in_the_basket.bddl": [
+  3271,
+  "855544d273171cd897836a50f76ad26ba8520b47"
+ ],
+ "bddl_files/libero_10_lan/LIVING_ROOM_SCENE2_put_both_the_cream_cheese_box_and_the_butter_in_the_basket.bddl": [
+  3254,
+  "ff5e8015a99d62efb7aa928396da7760f6f754f3"
+ ],
+ "bddl_files/libero_10_lan/LIVING_ROOM_SCENE5_put_the_white_mug_on_the_left_plate_and_put_the_yellow_and_white_mug_on_the_right_plate.bddl": [
+  2219,
+  "e084a5ac4581e9e3881468f5362c6ff28814bd45"
+ ],
+ "bddl_files/libero_10_lan/LIVING_ROOM_SCENE6_put_the_white_mug_on_the_plate_and_put_the_chocolate_pudding_to_the_right_of_the_plate.bddl": [
+  2427,
+  "7a151a5e7e665f1432c5ea160f9ed60670a5a4e4"
+ ],
+ "bddl_files/libero_10_lan/STUDY_SCENE1_pick_up_the_book_and_place_it_in_the_back_compartment_of_the_caddy.bddl": [
+  2035,
+  "9308f52588d9dfdadcbe8e8e3a40e66d81adf7db"
+ ],
+ "bddl_files/libero_10_object/KITCHEN_SCENE3_turn_on_the_stove_and_put_the_moka_pot_on_it.bddl": [
+  1552,
+  "1c4e1376a070dad1ab2d8e00220446786b0cdfda"
+ ],
+ "bddl_files/libero_10_object/KITCHEN_SCENE4_put_the_black_bowl_in_the_bottom_drawer_of_the_cabinet_and_close_it.bddl": [
+  2204,
+  "2da950d3192463bdc38fa1ebf4c00c02d2bc4eee"
+ ],
+ "bddl_files/libero_10_object/KITCHEN_SCENE6_put_the_yellow_and_white_mug_in_the_microwave_and_close_it.bddl": [
+  1822,
+  "cc4f734e633973e1a9805acef2dcd104a28f61ca"
+ ],
+ "bddl_files/libero_10_object/KITCHEN_SCENE8_put_both_moka_pots_on_the_stove.bddl": [
+  1642,
+  "e1198fc84a743f9ba6b8c2c38442f67d2fcd1f30"
+ ],
+ "bddl_files/libero_10_object/LIVING_ROOM_SCENE1_put_both_the_alphabet_soup_and_the_cream_cheese_box_in_the_basket.bddl": [
+  2408,
+  "425db14fb06d865c832e8b7ea4d326330241ff63"
+ ],
+ "bddl_files/libero_10_object/LIVING_ROOM_SCENE2_put_both_the_alphabet_soup_and_the_tomato_sauce_in_the_basket.bddl": [
+  3418,
+  "7ae6accbd42bd3dad6a67649c0e527503a9086ce"
+ ],
+ "bddl_files/libero_10_object/LIVING_ROOM_SCENE2_put_both_the_cream_cheese_box_and_the_butter_in_the_basket.bddl": [
+  3373,
+  "91a5d2fc3af1a0efda388eb20dac12587b2bfeba"
+ ],
+ "bddl_files/libero_10_object/LIVING_ROOM_SCENE5_put_the_white_mug_on_the_left_plate_and_put_the_yellow_and_white_mug_on_the_right_plate.bddl": [
+  2332,
+  "70c594ac079c70aa17514e8ed5c813ba36d10d01"
+ ],
+ "bddl_files/libero_10_object/LIVING_ROOM_SCENE6_put_the_white_mug_on_the_plate_and_put_the_chocolate_pudding_to_the_right_of_the_plate.bddl": [
+  2591,
+  "49313a48a14d05e9c45e113450dde22947e0fd62"
+ ],
+ "bddl_files/libero_10_object/STUDY_SCENE1_pick_up_the_book_and_place_it_in_the_back_compartment_of_the_caddy.bddl": [
+  2055,
+  "8dff219ea8dee87262bf1339780d09387fbfd884"
+ ],
+ "bddl_files/libero_10_swap/KITCHEN_SCENE3_turn_on_the_stove_and_put_the_moka_pot_on_it.bddl": [
+  1485,
+  "150534df073cdabfc4266e02c3476fb0e37801c6"
+ ],
+ "bddl_files/libero_10_swap/KITCHEN_SCENE4_put_the_black_bowl_in_the_bottom_drawer_of_the_cabinet_and_close_it.bddl": [
+  2233,
+  "1b7cb889ba6ebc854f20edbeae529bd2931e8878"
+ ],
+ "bddl_files/libero_10_swap/KITCHEN_SCENE6_put_the_yellow_and_white_mug_in_the_microwave_and_close_it.bddl": [
+  1836,
+  "5a91615be6b8c74767b1dbbbb51acd6b6b46d45c"
+ ],
+ "bddl_files/libero_10_swap/KITCHEN_SCENE8_put_both_moka_pots_on_the_stove.bddl": [
+  1551,
+  "fe1509977d2f0cc24b9eb489f972a8d97a412204"
+ ],
+ "bddl_files/libero_10_swap/LIVING_ROOM_SCENE1_put_both_the_alphabet_soup_and_the_cream_cheese_box_in_the_basket.bddl": [
+  2295,
+  "54ded8e93655c080a51efa397572e51fec955691"
+ ],
+ "bddl_files/libero_10_swap/LIVING_ROOM_SCENE2_put_both_the_alphabet_soup_and_the_tomato_sauce_in_the_basket.bddl": [
+  3284,
+  "5ad64112650a16d764fe91b99b3f5b140fe99731"
+ ],
+ "bddl_files/libero_10_swap/LIVING_ROOM_SCENE2_put_both_the_cream_cheese_box_and_the_butter_in_the_basket.bddl": [
+  3267,
+  "fbb20dab50293d409a41a95115b660ae92635d9c"
+ ],
+ "bddl_files/libero_10_swap/LIVING_ROOM_SCENE5_put_the_white_mug_on_the_left_plate_and_put_the_yellow_and_white_mug_on_the_right_plate.bddl": [
+  2241,
+  "c5d2c531e28c2822dc46b1059b2c5f69e4c73d95"
+ ],
+ "bddl_files/libero_10_swap/LIVING_ROOM_SCENE6_put_the_white_mug_on_the_plate_and_put_the_chocolate_pudding_to_the_right_of_the_plate.bddl": [
+  2458,
+  "b1dd3ce3383a6de6c6c1c6a700d9cb88f879ce20"
+ ],
+ "bddl_files/libero_10_swap/STUDY_SCENE1_pick_up_the_book_and_place_it_in_the_back_compartment_of_the_caddy.bddl": [
+  2055,
+  "34b5bfb96464e9823c6b7247435954b436f7a191"
+ ],
+ "bddl_files/libero_10_task/KITCHEN_SCENE3_turn_on_the_stove_and_put_the_moka_pot_on_it.bddl": [
+  1515,
+  "c34bb93195ca4bb0e540b11248d45a37ddb34771"
+ ],
+ "bddl_files/libero_10_task/KITCHEN_SCENE4_put_the_black_bowl_in_the_bottom_drawer_of_the_cabinet_and_close_it.bddl": [
+  2255,
+  "ba85a29987905970665174e6eccf9e73edb8c610"
+ ],
+ "bddl_files/libero_10_task/KITCHEN_SCENE6_put_the_yellow_and_white_mug_in_the_microwave_and_close_it.bddl": [
+  1838,
+  "613daa799e3545ab1943845a64e002706602ccf6"
+ ],
+ "bddl_files/libero_10_task/KITCHEN_SCENE8_put_both_moka_pots_on_the_stove.bddl": [
+  1515,
+  "579f694d21ccf1fb438fe2b7e203788b55c419cb"
+ ],
+ "bddl_files/libero_10_task/LIVING_ROOM_SCENE1_put_both_the_alphabet_soup_and_the_cream_cheese_box_in_the_basket.bddl": [
+  2280,
+  "deb471aac568882b793b412d5064fb1883a4d150"
+ ],
+ "bddl_files/libero_10_task/LIVING_ROOM_SCENE2_put_both_the_alphabet_soup_and_the_tomato_sauce_in_the_basket.bddl": [
+  3284,
+  "a9515977ce9debf175831a2531ef0605a0727680"
+ ],
+ "bddl_files/libero_10_task/LIVING_ROOM_SCENE2_put_both_the_cream_cheese_box_and_the_butter_in_the_basket.bddl": [
+  3269,
+  "681e703ab4bd4907b20453d8e48031eda67c4b52"
+ ],
+ "bddl_files/libero_10_task/LIVING_ROOM_SCENE5_put_the_white_mug_on_the_left_plate_and_put_the_yellow_and_white_mug_on_the_right_plate.bddl": [
+  2227,
+  "75f971ce496a6e4400986e255d09bcb9536f9756"
+ ],
+ "bddl_files/libero_10_task/LIVING_ROOM_SCENE6_put_the_white_mug_on_the_plate_and_put_the_chocolate_pudding_to_the_right_of_the_plate.bddl": [
+  2485,
+  "4ff4f6e0a0ba5a62b4c5572131ced7839fa216b0"
+ ],
+ "bddl_files/libero_10_task/STUDY_SCENE1_pick_up_the_book_and_place_it_in_the_back_compartment_of_the_caddy.bddl": [
+  2076,
+  "5f40b7ea50e5c0bb7e9fe46c223ddcc5dc76e4d8"
+ ],
+ "bddl_files/libero_goal_lan/open_the_middle_drawer_of_the_cabinet.bddl": [
+  2942,
+  "5a03be87c4f597eee80db7cf5f38ed5c7ea6413c"
+ ],
+ "bddl_files/libero_goal_lan/open_the_top_drawer_and_put_the_bowl_inside.bddl": [
+  2992,
+  "db3c328a68bde561069b2a9c7c00938f76249e8a"
+ ],
+ "bddl_files/libero_goal_lan/push_the_plate_to_the_front_of_the_stove.bddl": [
+  2961,
+  "05a801e13fb034cf2dbd18ace02d05d199230546"
+ ],
+ "bddl_files/libero_goal_lan/put_the_bowl_on_the_plate.bddl": [
+  2936,
+  "819c600f43558fd442c699fb44671f6f35b2448b"
+ ],
+ "bddl_files/libero_goal_lan/put_the_bowl_on_the_stove.bddl": [
+  2963,
+  "ddf81a9732c79cebdd45bd91909cb6519d825abb"
+ ],
+ "bddl_files/libero_goal_lan/put_the_bowl_on_top_of_the_cabinet.bddl": [
+  2974,
+  "db5112188ef859a1cb93c733551f19618883dbfa"
+ ],
+ "bddl_files/libero_goal_lan/put_the_cream_cheese_in_the_bowl.bddl": [
+  2954,
+  "93c161c4b28cde5ef7f62ef6a28bf4a5a24ec2e5"
+ ],
+ "bddl_files/libero_goal_lan/put_the_wine_bottle_on_the_rack.bddl": [
+  2955,
+  "9efa1d43836b8ee665863e16210e4ce782dbbc86"
+ ],
+ "bddl_files/libero_goal_lan/put_the_wine_bottle_on_top_of_the_cabinet.bddl": [
+  2971,
+  "a124f1e815b798ea4b951bb7b0596a254b9d9579"
+ ],
+ "bddl_files/libero_goal_lan/turn_on_the_stove.bddl": [
+  2893,
+  "c519b349a0aaacb35dbc959f7e334d4070bac140"
+ ],
+ "bddl_files/libero_goal_object/open_the_middle_drawer_of_the_cabinet.bddl": [
+  2943,
+  "2f57858136ad6c38fe96d2ff905016622909f4bb"
+ ],
+ "bddl_files/libero_goal_object/open_the_top_drawer_and_put_the_bowl_inside.bddl": [
+  3047,
+  "d3a9d05045f8e7d8d479e2f5656bab289d99ea5c"
+ ],
+ "bddl_files/libero_goal_object/push_the_plate_to_the_front_of_the_stove.bddl": [
+  3013,
+  "1a4d32bc26cc96c37a15e05e2c8ffb5c51ca0a68"
+ ],
+ "bddl_files/libero_goal_object/put_the_bowl_on_the_plate.bddl": [
+  3025,
+  "0ec18770d2ea97c78655be7ed85936c68ae8c606"
+ ],
+ "bddl_files/libero_goal_object/put_the_bowl_on_the_stove.bddl": [
+  3022,
+  "ec5e6cd245605df1945ff331df23ff3acd65435c"
+ ],
+ "bddl_files/libero_goal_object/put_the_bowl_on_top_of_the_cabinet.bddl": [
+  3024,
+  "37d1cd91d044a71fdf02ff10593511c0b4f71012"
+ ],
+ "bddl_files/libero_goal_object/put_the_cream_cheese_in_the_bowl.bddl": [
+  3025,
+  "85b183c61cd762bbc88b2033b8bd2c7c53bbae1a"
+ ],
+ "bddl_files/libero_goal_object/put_the_wine_bottle_on_the_rack.bddl": [
+  2968,
+  "36571a8603a9203ed1528eeea8459e6712c61848"
+ ],
+ "bddl_files/libero_goal_object/put_the_wine_bottle_on_top_of_the_cabinet.bddl": [
+  2979,
+  "2955b44e9331e045c17213b7d69398ac8a5bbf79"
+ ],
+ "bddl_files/libero_goal_object/turn_on_the_stove.bddl": [
+  2903,
+  "cae8853582b0dcd89d0580ec0761706ff7e6438a"
+ ],
+ "bddl_files/libero_goal_swap/open_the_middle_drawer_of_the_cabinet.bddl": [
+  2943,
+  "fcdaacb430613d11466afbeda7d913929e148648"
+ ],
+ "bddl_files/libero_goal_swap/open_the_top_drawer_and_put_the_bowl_inside.bddl": [
+  2998,
+  "0fd156b6749fa1e12ba22783ddb98e7f3a7520b7"
+ ],
+ "bddl_files/libero_goal_swap/push_the_plate_to_the_front_of_the_stove.bddl": [
+  2964,
+  "f87137c39681d3952dc91025d7b219eaa8902aa4"
+ ],
+ "bddl_files/libero_goal_swap/put_the_bowl_on_the_plate.bddl": [
+  2927,
+  "d2cfbcc21e71a1432f3d246fa40ee2b3ad1a0499"
+ ],
+ "bddl_files/libero_goal_swap/put_the_bowl_on_the_stove.bddl": [
+  2961,
+  "1e3bba685965cf232d83f941ec0b6952e4ac4f1d"
+ ],
+ "bddl_files/libero_goal_swap/put_the_bowl_on_top_of_the_cabinet.bddl": [
+  2975,
+  "4c143ba78fab53e0ffae295eb8afd521bbfdb433"
+ ],
+ "bddl_files/libero_goal_swap/put_the_cream_cheese_in_the_bowl.bddl": [
+  2948,
+  "7fbaba43432e93772a8c8c573dd536fcf6f8c141"
+ ],
+ "bddl_files/libero_goal_swap/put_the_wine_bottle_on_the_rack.bddl": [
+  2953,
+  "eedb71771be43692ab23c27259ff6d028adf01ce"
+ ],
+ "bddl_files/libero_goal_swap/put_the_wine_bottle_on_top_of_the_cabinet.bddl": [
+  2972,
+  "45b46dce815de28533a6499caa2c4fd1646bf2a7"
+ ],
+ "bddl_files/libero_goal_swap/turn_on_the_stove.bddl": [
+  2891,
+  "71bfe0e7f49ab2e2f108193a7f27391d84cb3d79"
+ ],
+ "bddl_files/libero_goal_task/open_the_middle_drawer_of_the_cabinet.bddl": [
+  2937,
+  "7122871ea272ccb2c069f0fa30bb87d9d606044c"
+ ],
+ "bddl_files/libero_goal_task/open_the_top_drawer_and_put_the_bowl_inside.bddl": [
+  2988,
+  "77e20a90e06da4babed86990351ed3f6eeeefba1"
+ ],
+ "bddl_files/libero_goal_task/push_the_plate_to_the_front_of_the_stove.bddl": [
+  2975,
+  "a3e1345511ceaf1529d37915f24a4745e70ebb48"
+ ],
+ "bddl_files/libero_goal_task/put_the_bowl_on_the_plate.bddl": [
+  2914,
+  "ee2cd2b3454984e9cda389929e1d1bd79a5180af"
+ ],
+ "bddl_files/libero_goal_task/put_the_bowl_on_the_stove.bddl": [
+  2930,
+  "a0bc4c88b7969e7076dd5ca1703f9101cadb5842"
+ ],
+ "bddl_files/libero_goal_task/put_the_bowl_on_top_of_the_cabinet.bddl": [
+  2944,
+  "28e2e081aa4153fe89b5c52a2ad579eb1f1eda56"
+ ],
+ "bddl_files/libero_goal_task/put_the_cream_cheese_in_the_bowl.bddl": [
+  2935,
+  "85dfd8c36f03323a407b59269933b9584e839210"
+ ],
+ "bddl_files/libero_goal_task/put_the_wine_bottle_on_the_rack.bddl": [
+  2946,
+  "ecf785151e124f74cb878e0b08aa0b5fa68d0a4a"
+ ],
+ "bddl_files/libero_goal_task/put_the_wine_bottle_on_top_of_the_cabinet.bddl": [
+  2935,
+  "85dfd8c36f03323a407b59269933b9584e839210"
+ ],
+ "bddl_files/libero_goal_task/turn_on_the_stove.bddl": [
+  2885,
+  "5d81fc250ffd5d307a6d3ad5de338e78c60a9ee6"
+ ],
+ "bddl_files/libero_object_lan/pick_up_the_alphabet_soup_and_place_it_in_the_basket.bddl": [
+  2115,
+  "df85b81cf35b1180c3e5b29142c16fa0bb2a41a2"
+ ],
+ "bddl_files/libero_object_lan/pick_up_the_bbq_sauce_and_place_it_in_the_basket.bddl": [
+  2139,
+  "851b8223de9ceedb556e12c4f1100c8e22cc6127"
+ ],
+ "bddl_files/libero_object_lan/pick_up_the_butter_and_place_it_in_the_basket.bddl": [
+  2100,
+  "9a57ec89eb24b19752d0130ca40359516e76a088"
+ ],
+ "bddl_files/libero_object_lan/pick_up_the_chocolate_pudding_and_place_it_in_the_basket.bddl": [
+  2158,
+  "ca81734d2303776b1f4462c7752bbe1199c477eb"
+ ],
+ "bddl_files/libero_object_lan/pick_up_the_cream_cheese_and_place_it_in_the_basket.bddl": [
+  2103,
+  "aa194ee55c339255c784ffb278234786f4bb2dba"
+ ],
+ "bddl_files/libero_object_lan/pick_up_the_ketchup_and_place_it_in_the_basket.bddl": [
+  2089,
+  "c569c924af506815e6e031d416e02e5cd39e6380"
+ ],
+ "bddl_files/libero_object_lan/pick_up_the_milk_and_place_it_in_the_basket.bddl": [
+  2091,
+  "095cf267e76282242e322c71a6f76cf67ddbdb13"
+ ],
+ "bddl_files/libero_object_lan/pick_up_the_orange_juice_and_place_it_in_the_basket.bddl": [
+  2121,
+  "dd18ba1c6ff176f16e134f1959b9ee432a058b42"
+ ],
+ "bddl_files/libero_object_lan/pick_up_the_salad_dressing_and_place_it_in_the_basket.bddl": [
+  2118,
+  "75547eadd79d55599774d88be00c166f188395ac"
+ ],
+ "bddl_files/libero_object_lan/pick_up_the_tomato_sauce_and_place_it_in_the_basket.bddl": [
+  2107,
+  "5ed7b6910e581ef9ec69a1e024f98bdbecbfb975"
+ ],
+ "bddl_files/libero_object_object/pick_up_the_alphabet_soup_and_place_it_in_the_basket.bddl": [
+  2182,
+  "74a3a9f08a857595f569387e267a1af5fcef8a70"
+ ],
+ "bddl_files/libero_object_object/pick_up_the_bbq_sauce_and_place_it_in_the_basket.bddl": [
+  2198,
+  "e7e57944dedb881bc11af6010c0bdf993369d9eb"
+ ],
+ "bddl_files/libero_object_object/pick_up_the_butter_and_place_it_in_the_basket.bddl": [
+  2162,
+  "b4e10d1014700bf240ce404f5ea59b3d2dfb16f5"
+ ],
+ "bddl_files/libero_object_object/pick_up_the_chocolate_pudding_and_place_it_in_the_basket.bddl": [
+  2222,
+  "b5d987ba582b5007e4f0ca0e0e24cd5f1a389d3e"
+ ],
+ "bddl_files/libero_object_object/pick_up_the_cream_cheese_and_place_it_in_the_basket.bddl": [
+  2158,
+  "0276686954896d8b97a89578dae9937d11bf90f9"
+ ],
+ "bddl_files/libero_object_object/pick_up_the_ketchup_and_place_it_in_the_basket.bddl": [
+  2148,
+  "ba344d0d6940b9a80b3c2c5322ae6ef5cf59db2d"
+ ],
+ "bddl_files/libero_object_object/pick_up_the_milk_and_place_it_in_the_basket.bddl": [
+  2161,
+  "b95e6a730a8323d98944964c5fbb989b405d5a7b"
+ ],
+ "bddl_files/libero_object_object/pick_up_the_orange_juice_and_place_it_in_the_basket.bddl": [
+  2156,
+  "3410cbf70ded111572f0e902ebd68737a56d896b"
+ ],
+ "bddl_files/libero_object_object/pick_up_the_salad_dressing_and_place_it_in_the_basket.bddl": [
+  2173,
+  "64968fadd8bd4c16da7b20372d89edb8db9adef1"
+ ],
+ "bddl_files/libero_object_object/pick_up_the_tomato_sauce_and_place_it_in_the_basket.bddl": [
+  2176,
+  "c419b07c243d0fd245dfe8479bc3fec20b5d443c"
+ ],
+ "bddl_files/libero_object_swap/pick_up_the_alphabet_soup_and_place_it_in_the_basket.bddl": [
+  2123,
+  "92212c984c44050e7849315ca35e77ab0a1f711c"
+ ],
+ "bddl_files/libero_object_swap/pick_up_the_bbq_sauce_and_place_it_in_the_basket.bddl": [
+  2144,
+  "a172c54c6061672d98d629575936a9d7353b415d"
+ ],
+ "bddl_files/libero_object_swap/pick_up_the_butter_and_place_it_in_the_basket.bddl": [
+  2108,
+  "6da532f2e4f05b6f6bb74048f0757b46d81b3350"
+ ],
+ "bddl_files/libero_object_swap/pick_up_the_chocolate_pudding_and_place_it_in_the_basket.bddl": [
+  2168,
+  "fc9bdf1419e2ebc6484e0be4304444c0a8b6cf2b"
+ ],
+ "bddl_files/libero_object_swap/pick_up_the_cream_cheese_and_place_it_in_the_basket.bddl": [
+  2114,
+  "1ce086baf55f8955038b3c3dade16aa719c775c9"
+ ],
+ "bddl_files/libero_object_swap/pick_up_the_ketchup_and_place_it_in_the_basket.bddl": [
+  2099,
+  "d9c918d16c3dabc3fea68e2a8e58237478ecf6f1"
+ ],
+ "bddl_files/libero_object_swap/pick_up_the_milk_and_place_it_in_the_basket.bddl": [
+  2102,
+  "4c5a91ef002802c92bc4e930401d865604de6025"
+ ],
+ "bddl_files/libero_object_swap/pick_up_the_orange_juice_and_place_it_in_the_basket.bddl": [
+  2132,
+  "b1fd3fbd60e648221c10be3ba07b4253713c87f9"
+ ],
+ "bddl_files/libero_object_swap/pick_up_the_salad_dressing_and_place_it_in_the_basket.bddl": [
+  2129,
+  "e06d70e723965333e354fca6a755e5bfb99bce45"
+ ],
+ "bddl_files/libero_object_swap/pick_up_the_tomato_sauce_and_place_it_in_the_basket.bddl": [
+  2117,
+  "93414cc1687273be714478bb7d64cf253dd62cec"
+ ],
+ "bddl_files/libero_object_task/pick_up_the_alphabet_soup_and_place_it_in_the_basket.bddl": [
+  2125,
+  "94d03472e473e4707ef9c78a2fc7a5abc9273732"
+ ],
+ "bddl_files/libero_object_task/pick_up_the_bbq_sauce_and_place_it_in_the_basket.bddl": [
+  2143,
+  "abc31f85c7f2674a6c2ab211cbf73b79920e88b1"
+ ],
+ "bddl_files/libero_object_task/pick_up_the_butter_and_place_it_in_the_basket.bddl": [
+  2131,
+  "a530e47448bd99fbdf300781d1fc4112e69ad8ce"
+ ],
+ "bddl_files/libero_object_task/pick_up_the_chocolate_pudding_and_place_it_in_the_basket.bddl": [
+  2164,
+  "0635f2adfc21542ba87d60678901b4dc1a4eb877"
+ ],
+ "bddl_files/libero_object_task/pick_up_the_cream_cheese_and_place_it_in_the_basket.bddl": [
+  2122,
+  "9570e90dacc734d685cc1992270ba6db8705a717"
+ ],
+ "bddl_files/libero_object_task/pick_up_the_ketchup_and_place_it_in_the_basket.bddl": [
+  2095,
+  "1c1b7a79b961c53698b8e1de0c788635772090d2"
+ ],
+ "bddl_files/libero_object_task/pick_up_the_milk_and_place_it_in_the_basket.bddl": [
+  2113,
+  "4185f8eb4bf38e7869407a7445aaaec0d76a6b14"
+ ],
+ "bddl_files/libero_object_task/pick_up_the_orange_juice_and_place_it_in_the_basket.bddl": [
+  2152,
+  "d72f663fcdd6ff4641f6a82ae9700e0a02957f6a"
+ ],
+ "bddl_files/libero_object_task/pick_up_the_salad_dressing_and_place_it_in_the_basket.bddl": [
+  2128,
+  "4fe277f74b5808df0c47681bd20359156bc98f89"
+ ],
+ "bddl_files/libero_object_task/pick_up_the_tomato_sauce_and_place_it_in_the_basket.bddl": [
+  2113,
+  "c1a5b6de1efba414466eacbe9645d02efa89ee83"
+ ],
+ "bddl_files/libero_spatial_lan/pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate.bddl": [
+  3023,
+  "547d07eec48961d7d176a1c8484de53ff5808112"
+ ],
+ "bddl_files/libero_spatial_lan/pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate.bddl": [
+  2997,
+  "ac9eddb37ef4a31f3e783b00baf9e643e6b3b309"
+ ],
+ "bddl_files/libero_spatial_lan/pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabinet_and_place_it_on_the_plate.bddl": [
+  3028,
+  "59bae066bf34894120bcf6063de37fc5b5e43f88"
+ ],
+ "bddl_files/libero_spatial_lan/pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate.bddl": [
+  2992,
+  "7bf6d24974443200ea93e50d62de481ee28c5bf9"
+ ],
+ "bddl_files/libero_spatial_lan/pick_up_the_black_bowl_next_to_the_plate_and_place_it_on_the_plate.bddl": [
+  2992,
+  "823045024fd8827e146b3536c1b350e9161aedf2"
+ ],
+ "bddl_files/libero_spatial_lan/pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate.bddl": [
+  2990,
+  "02e15cf514096b76974d6c834badafef8ff0f4d8"
+ ],
+ "bddl_files/libero_spatial_lan/pick_up_the_black_bowl_on_the_cookie_box_and_place_it_on_the_plate.bddl": [
+  2963,
+  "c00cf6281011ef1c662514e8ce7237c8ffc78ff8"
+ ],
+ "bddl_files/libero_spatial_lan/pick_up_the_black_bowl_on_the_ramekin_and_place_it_on_the_plate.bddl": [
+  2963,
+  "4ce07b11dc7cf4597340c73dcd108bead418d0f8"
+ ],
+ "bddl_files/libero_spatial_lan/pick_up_the_black_bowl_on_the_stove_and_place_it_on_the_plate.bddl": [
+  2964,
+  "7b037d59b02dd69e64e104c86b2b72f8e31acf3c"
+ ],
+ "bddl_files/libero_spatial_lan/pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate.bddl": [
+  2966,
+  "c05c5cb798a348d4bd29eedef6ea4642dba900c9"
+ ],
+ "bddl_files/libero_spatial_object/pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate.bddl": [
+  3063,
+  "e3a4d017f66cc196b21d81d3b8e80ec933e3af6c"
+ ],
+ "bddl_files/libero_spatial_object/pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate.bddl": [
+  3029,
+  "6fa068380cc38ebe1bb02f3342c9020022621a07"
+ ],
+ "bddl_files/libero_spatial_object/pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabinet_and_place_it_on_the_plate.bddl": [
+  3080,
+  "3634bb858da3fbb913e27723c19d27ae229659dc"
+ ],
+ "bddl_files/libero_spatial_object/pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate.bddl": [
+  3027,
+  "7bde32bdd93a19e33f2b8f78af3619df6b19079d"
+ ],
+ "bddl_files/libero_spatial_object/pick_up_the_black_bowl_next_to_the_plate_and_place_it_on_the_plate.bddl": [
+  3039,
+  "b638e2455a38a6cb983ec0f81a1c165f4b171927"
+ ],
+ "bddl_files/libero_spatial_object/pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate.bddl": [
+  3032,
+  "993cab6f02b5d738522580864d8615be89188874"
+ ],
+ "bddl_files/libero_spatial_object/pick_up_the_black_bowl_on_the_cookie_box_and_place_it_on_the_plate.bddl": [
+  3003,
+  "9e06b0b1834cb1ea4f4c753f0d082cd623429316"
+ ],
+ "bddl_files/libero_spatial_object/pick_up_the_black_bowl_on_the_ramekin_and_place_it_on_the_plate.bddl": [
+  3004,
+  "582a6c37a7f9f23b867cf40f572bf479bc240870"
+ ],
+ "bddl_files/libero_spatial_object/pick_up_the_black_bowl_on_the_stove_and_place_it_on_the_plate.bddl": [
+  3012,
+  "c2b71ab5e3c01cee1ec87fdc650fe5bfbc1eda83"
+ ],
+ "bddl_files/libero_spatial_object/pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate.bddl": [
+  3021,
+  "18d5b862d0f7b946f49a018c60e9740285f68732"
+ ],
+ "bddl_files/libero_spatial_swap/pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate.bddl": [
+  3035,
+  "68b1ef54f627dc57035e93c6fc9190f59fa22213"
+ ],
+ "bddl_files/libero_spatial_swap/pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate.bddl": [
+  3001,
+  "f5be98bd33b1e2fbc01d6c095bd12fa033810dc3"
+ ],
+ "bddl_files/libero_spatial_swap/pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabinet_and_place_it_on_the_plate.bddl": [
+  3059,
+  "abd57fd8fb8e19d68af00e667011c8ffc60049a6"
+ ],
+ "bddl_files/libero_spatial_swap/pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate.bddl": [
+  3006,
+  "a566890359b4a978dcd49fec4c755acb6a165dcb"
+ ],
+ "bddl_files/libero_spatial_swap/pick_up_the_black_bowl_next_to_the_plate_and_place_it_on_the_plate.bddl": [
+  3011,
+  "31bae3370e5b0a6f1198717fffb58ffd76cda9d7"
+ ],
+ "bddl_files/libero_spatial_swap/pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate.bddl": [
+  3011,
+  "248e9f9f51ed755aa88b4b85f62230e9f343c9e8"
+ ],
+ "bddl_files/libero_spatial_swap/pick_up_the_black_bowl_on_the_cookie_box_and_place_it_on_the_plate.bddl": [
+  2982,
+  "1b3c0d60a75e6d3da32440068c418b90298965cb"
+ ],
+ "bddl_files/libero_spatial_swap/pick_up_the_black_bowl_on_the_ramekin_and_place_it_on_the_plate.bddl": [
+  2983,
+  "37afebb17de1ede3cd1342856b51507f0dae3a5d"
+ ],
+ "bddl_files/libero_spatial_swap/pick_up_the_black_bowl_on_the_stove_and_place_it_on_the_plate.bddl": [
+  2991,
+  "380fbdfe64ff2dc6cc7471fbaa6b3b2b436be910"
+ ],
+ "bddl_files/libero_spatial_swap/pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate.bddl": [
+  3000,
+  "0fb013156ee4cae44d16a5c7b3f110994296dd5c"
+ ],
+ "bddl_files/libero_spatial_task/pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate.bddl": [
+  3019,
+  "939f79ed7bcafa09ce130d5d718505bea9e33c4d"
+ ],
+ "bddl_files/libero_spatial_task/pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate.bddl": [
+  2991,
+  "30f40ed6bbca0de706fd5ab52abb8d8a3877b766"
+ ],
+ "bddl_files/libero_spatial_task/pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabinet_and_place_it_on_the_plate.bddl": [
+  3043,
+  "d8822edb2a5b9e8b5158d907b4be7804fd845348"
+ ],
+ "bddl_files/libero_spatial_task/pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate.bddl": [
+  2985,
+  "da34452fabd478264e138edfb5db5d84e0e25ea7"
+ ],
+ "bddl_files/libero_spatial_task/pick_up_the_black_bowl_next_to_the_plate_and_place_it_on_the_plate.bddl": [
+  3003,
+  "9a29744821d05652f4c70e5b80df16488a1bab82"
+ ],
+ "bddl_files/libero_spatial_task/pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate.bddl": [
+  3004,
+  "095c0baa721f52dc1b25b00b32aaf7c11fa308ce"
+ ],
+ "bddl_files/libero_spatial_task/pick_up_the_black_bowl_on_the_cookie_box_and_place_it_on_the_plate.bddl": [
+  2979,
+  "95e6b799ba8e6b668a808995a6dcf22d7c7dc52f"
+ ],
+ "bddl_files/libero_spatial_task/pick_up_the_black_bowl_on_the_ramekin_and_place_it_on_the_plate.bddl": [
+  2976,
+  "c6afa99effc9f517eefff01a33fe2d793acb15a0"
+ ],
+ "bddl_files/libero_spatial_task/pick_up_the_black_bowl_on_the_stove_and_place_it_on_the_plate.bddl": [
+  2994,
+  "f95797936349bfa5dda7ae3887a39607de0b4692"
+ ],
+ "bddl_files/libero_spatial_task/pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate.bddl": [
+  2981,
+  "7a8f549f4b77a0682012d898fe817564dad16040"
+ ],
+ "init_files/libero_10_lan/KITCHEN_SCENE3_turn_on_the_stove_and_put_the_moka_pot_on_it.pruned_init": [
+  2312,
+  "7739c7dcd9bcffeff771b55fbc4bbf03af2337ad"
+ ],
+ "init_files/libero_10_lan/KITCHEN_SCENE4_put_the_black_bowl_in_the_bottom_drawer_of_the_cabinet_and_close_it.pruned_init": [
+  2738,
+  "a101ab5f9ae3e872e3e2a017a625d859052654f2"
+ ],
+ "init_files/libero_10_lan/KITCHEN_SCENE6_put_the_yellow_and_white_mug_in_the_microwave_and_close_it.pruned_init": [
+  2643,
+  "3414a82df272b9ab1917e0516c31bdbea3e28a95"
+ ],
+ "init_files/libero_10_lan/KITCHEN_SCENE8_put_both_moka_pots_on_the_stove.pruned_init": [
+  2642,
+  "510a987c2f3b0d4e7ef9a3f0e34f23ac8290c33d"
+ ],
+ "init_files/libero_10_lan/LIVING_ROOM_SCENE1_put_both_the_alphabet_soup_and_the_cream_cheese_box_in_the_basket.pruned_init": [
+  4916,
+  "7d542a2dacaf4a88e5e8fe8221e4e5115bad1c30"
+ ],
+ "init_files/libero_10_lan/LIVING_ROOM_SCENE2_put_both_the_alphabet_soup_and_the_tomato_sauce_in_the_basket.pruned_init": [
+  7440,
+  "4970805c485aff757bb2467a30207c3fc7a90f72"
+ ],
+ "init_files/libero_10_lan/LIVING_ROOM_SCENE2_put_both_the_cream_cheese_box_and_the_butter_in_the_basket.pruned_init": [
+  7442,
+  "7eb30549aed8f9c9a63dfce25cf1268d9b383d32"
+ ],
+ "init_files/libero_10_lan/LIVING_ROOM_SCENE5_put_the_white_mug_on_the_left_plate_and_put_the_yellow_and_white_mug_on_the_right_plate.pruned_init": [
+  4895,
+  "a4eefb1718b321b8c9a893ba4c9430bf2e269949"
+ ],
+ "init_files/libero_10_lan/LIVING_ROOM_SCENE6_put_the_white_mug_on_the_plate_and_put_the_chocolate_pudding_to_the_right_of_the_plate.pruned_init": [
+  4144,
+  "d00775c63e11ca6eb31eac2bebf8b83ba425a151"
+ ],
+ "init_files/libero_10_lan/STUDY_SCENE1_pick_up_the_book_and_place_it_in_the_back_compartment_of_the_caddy.pruned_init": [
+  3113,
+  "a64c611e45c6a6c62221cee0a160e23ff19a3902"
+ ],
+ "init_files/libero_10_object/KITCHEN_SCENE3_turn_on_the_stove_and_put_the_moka_pot_on_it.pruned_init": [
+  2313,
+  "e42d229c4b5f3f31b9d7cc6797643440820ceb16"
+ ],
+ "init_files/libero_10_object/KITCHEN_SCENE4_put_the_black_bowl_in_the_bottom_drawer_of_the_cabinet_and_close_it.pruned_init": [
+  2741,
+  "4978e000d27d347214da1f54bf2908206011e892"
+ ],
+ "init_files/libero_10_object/KITCHEN_SCENE6_put_the_yellow_and_white_mug_in_the_microwave_and_close_it.pruned_init": [
+  2640,
+  "2a469b15cce036c62c84ef130a82e2f1db19eadb"
+ ],
+ "init_files/libero_10_object/KITCHEN_SCENE8_put_both_moka_pots_on_the_stove.pruned_init": [
+  2655,
+  "58805351ec6d736b7d8aa18f57d4fc5c9194f271"
+ ],
+ "init_files/libero_10_object/LIVING_ROOM_SCENE1_put_both_the_alphabet_soup_and_the_cream_cheese_box_in_the_basket.pruned_init": [
+  4919,
+  "c4a650f1c5570b05bbf9159d7a457d0cadb5eed6"
+ ],
+ "init_files/libero_10_object/LIVING_ROOM_SCENE2_put_both_the_alphabet_soup_and_the_tomato_sauce_in_the_basket.pruned_init": [
+  7474,
+  "12e1282e1ef3d80717d7c9859663174ada7c2790"
+ ],
+ "init_files/libero_10_object/LIVING_ROOM_SCENE2_put_both_the_cream_cheese_box_and_the_butter_in_the_basket.pruned_init": [
+  7444,
+  "11b96064f27a0d3dfef783887c52f8f2bebde486"
+ ],
+ "init_files/libero_10_object/LIVING_ROOM_SCENE5_put_the_white_mug_on_the_left_plate_and_put_the_yellow_and_white_mug_on_the_right_plate.pruned_init": [
+  4891,
+  "39acb0920178e79e75dfeb403eff453376dbbfcb"
+ ],
+ "init_files/libero_10_object/LIVING_ROOM_SCENE6_put_the_white_mug_on_the_plate_and_put_the_chocolate_pudding_to_the_right_of_the_plate.pruned_init": [
+  4126,
+  "5592079c1ed2ce5d2abcaec17f1e9cd82d0ea443"
+ ],
+ "init_files/libero_10_object/STUDY_SCENE1_pick_up_the_book_and_place_it_in_the_back_compartment_of_the_caddy.pruned_init": [
+  2293,
+  "4813de86337010e7e25032a2de310f47f40ac6b1"
+ ],
+ "init_files/libero_10_swap/KITCHEN_SCENE3_turn_on_the_stove_and_put_the_moka_pot_on_it.pruned_init": [
+  2312,
+  "810cbf3bab35f8fe9c9e6ba8a350492d76e055a5"
+ ],
+ "init_files/libero_10_swap/KITCHEN_SCENE4_put_the_black_bowl_in_the_bottom_drawer_of_the_cabinet_and_close_it.pruned_init": [
+  2740,
+  "02d8bff0d0011615f6fe591e6c2c37f3b186f1ef"
+ ],
+ "init_files/libero_10_swap/KITCHEN_SCENE6_put_the_yellow_and_white_mug_in_the_microwave_and_close_it.pruned_init": [
+  2636,
+  "4a2dc842bc333dda6227d7be8780f962a17f1ed9"
+ ],
+ "init_files/libero_10_swap/KITCHEN_SCENE8_put_both_moka_pots_on_the_stove.pruned_init": [
+  2625,
+  "5e9c60a962a2d5354868dfbf1316b8c7493d83e5"
+ ],
+ "init_files/libero_10_swap/LIVING_ROOM_SCENE1_put_both_the_alphabet_soup_and_the_cream_cheese_box_in_the_basket.pruned_init": [
+  4919,
+  "54e64215705da22773519a6456b45f11bee2ca14"
+ ],
+ "init_files/libero_10_swap/LIVING_ROOM_SCENE2_put_both_the_alphabet_soup_and_the_tomato_sauce_in_the_basket.pruned_init": [
+  7448,
+  "6a6c9b6dd9a1ec7a447a301bce953a77645fe580"
+ ],
+ "init_files/libero_10_swap/LIVING_ROOM_SCENE2_put_both_the_cream_cheese_box_and_the_butter_in_the_basket.pruned_init": [
+  7431,
+  "0ecafc2fdc678ea1b18905f34b3e124896349816"
+ ],
+ "init_files/libero_10_swap/LIVING_ROOM_SCENE5_put_the_white_mug_on_the_left_plate_and_put_the_yellow_and_white_mug_on_the_right_plate.pruned_init": [
+  4893,
+  "04847a7babddd25ae43c8a3756b94e776414ea8f"
+ ],
+ "init_files/libero_10_swap/LIVING_ROOM_SCENE6_put_the_white_mug_on_the_plate_and_put_the_chocolate_pudding_to_the_right_of_the_plate.pruned_init": [
+  4104,
+  "79a9e5514d9d82b8eeb481d141f161245702ceb6"
+ ],
+ "init_files/libero_10_swap/STUDY_SCENE1_pick_up_the_book_and_place_it_in_the_back_compartment_of_the_caddy.pruned_init": [
+  3103,
+  "423c2378c04c066d916ad7aef09c7f66b331870b"
+ ],
+ "init_files/libero_10_task/KITCHEN_SCENE3_turn_on_the_stove_and_put_the_moka_pot_on_it.pruned_init": [
+  2310,
+  "91ec637f04d3b9cddfc3918723c2f8cfd4a9f371"
+ ],
+ "init_files/libero_10_task/KITCHEN_SCENE4_put_the_black_bowl_in_the_bottom_drawer_of_the_cabinet_and_close_it.pruned_init": [
+  2733,
+  "521729c209d205d5bb04c016f79e513feeeb1cd4"
+ ],
+ "init_files/libero_10_task/KITCHEN_SCENE6_put_the_yellow_and_white_mug_in_the_microwave_and_close_it.pruned_init": [
+  2653,
+  "611e7c0468ba58d0cec6732fd9c7407d34f65ff9"
+ ],
+ "init_files/libero_10_task/KITCHEN_SCENE8_put_both_moka_pots_on_the_stove.pruned_init": [
+  2650,
+  "c79f1999779db96c9167822d1258fb01ca428ebe"
+ ],
+ "init_files/libero_10_task/LIVING_ROOM_SCENE1_put_both_the_alphabet_soup_and_the_cream_cheese_box_in_the_basket.pruned_init": [
+  4915,
+  "9ba5ba3add696d348a6d0dbc62a221c2ffbb1913"
+ ],
+ "init_files/libero_10_task/LIVING_ROOM_SCENE2_put_both_the_alphabet_soup_and_the_tomato_sauce_in_the_basket.pruned_init": [
+  7442,
+  "ed8b4f4e899ae5b620326273cb8c56a3bbb32b19"
+ ],
+ "init_files/libero_10_task/LIVING_ROOM_SCENE2_put_both_the_cream_cheese_box_and_the_butter_in_the_basket.pruned_init": [
+  7444,
+  "9f05ae0de46aa31c5c553fedaa286e535b58f3b8"
+ ],
+ "init_files/libero_10_task/LIVING_ROOM_SCENE5_put_the_white_mug_on_the_left_plate_and_put_the_yellow_and_white_mug_on_the_right_plate.pruned_init": [
+  4901,
+  "2f897769e5547edaad584240362fae9238964a7e"
+ ],
+ "init_files/libero_10_task/LIVING_ROOM_SCENE6_put_the_white_mug_on_the_plate_and_put_the_chocolate_pudding_to_the_right_of_the_plate.pruned_init": [
+  4113,
+  "11d22cc14fca4bf4bc52703204f468b0f11b8637"
+ ],
+ "init_files/libero_10_task/STUDY_SCENE1_pick_up_the_book_and_place_it_in_the_back_compartment_of_the_caddy.pruned_init": [
+  3117,
+  "066d3aba29a5823ff8b1f47f72260c8b68a3eba9"
+ ],
+ "init_files/libero_goal_lan/open_the_middle_drawer_of_the_cabinet.pruned_init": [
+  4131,
+  "f2ceedcd97badc2fe8d45d4f388a0ebb8731c900"
+ ],
+ "init_files/libero_goal_lan/open_the_top_drawer_and_put_the_bowl_inside.pruned_init": [
+  4134,
+  "de6e1237e19d0c2f8d7b945af52852734882f194"
+ ],
+ "init_files/libero_goal_lan/push_the_plate_to_the_front_of_the_stove.pruned_init": [
+  4124,
+  "b51cf1662e33a554756f422a8d5402f02bec30df"
+ ],
+ "init_files/libero_goal_lan/put_the_bowl_on_the_plate.pruned_init": [
+  4139,
+  "0cfe67a3de38a65cc284c1f0849fab52a4f025ad"
+ ],
+ "init_files/libero_goal_lan/put_the_bowl_on_the_stove.pruned_init": [
+  4144,
+  "f3c0a9535ec6c73baba6910bb744b15168da3fd2"
+ ],
+ "init_files/libero_goal_lan/put_the_bowl_on_top_of_the_cabinet.pruned_init": [
+  4131,
+  "66198fb9ec48b79ad3dc2af849af1315cb56fd57"
+ ],
+ "init_files/libero_goal_lan/put_the_cream_cheese_in_the_bowl.pruned_init": [
+  4137,
+  "058b28fa539250e009ff7869bc5e6568ceaeb24a"
+ ],
+ "init_files/libero_goal_lan/put_the_wine_bottle_on_the_rack.pruned_init": [
+  4130,
+  "7ec67eb71fff72e27e17b06da4e87d400968ba30"
+ ],
+ "init_files/libero_goal_lan/put_the_wine_bottle_on_top_of_the_cabinet.pruned_init": [
+  4131,
+  "0761db82c141ea94d9a6940f0e01ca5ef0913f5e"
+ ],
+ "init_files/libero_goal_lan/turn_on_the_stove.pruned_init": [
+  4132,
+  "05ca54c123d54fd1dfdcd89957b73ec7533694e8"
+ ],
+ "init_files/libero_goal_object/open_the_middle_drawer_of_the_cabinet.pruned_init": [
+  4120,
+  "39a804b2ca89c0cf51977fc4348f134287d288bc"
+ ],
+ "init_files/libero_goal_object/open_the_top_drawer_and_put_the_bowl_inside.pruned_init": [
+  4130,
+  "5ee179867f79ea41b6636384bff1b502c4335441"
+ ],
+ "init_files/libero_goal_object/push_the_plate_to_the_front_of_the_stove.pruned_init": [
+  4125,
+  "e52b8a8fd8385cfbd76ce4a50f7d3e2908fa339a"
+ ],
+ "init_files/libero_goal_object/put_the_bowl_on_the_plate.pruned_init": [
+  4120,
+  "11de070eb434d5a1097b277f59dc55853627a832"
+ ],
+ "init_files/libero_goal_object/put_the_bowl_on_the_stove.pruned_init": [
+  4118,
+  "701e70f993e917307042ef9dcff4f343bae2236e"
+ ],
+ "init_files/libero_goal_object/put_the_bowl_on_top_of_the_cabinet.pruned_init": [
+  4126,
+  "ee8b6130bf5acfca885ef94c94ba4fda9ab8b625"
+ ],
+ "init_files/libero_goal_object/put_the_cream_cheese_in_the_bowl.pruned_init": [
+  4128,
+  "ee19a893b12b0f91b501129441c13b61d89986c0"
+ ],
+ "init_files/libero_goal_object/put_the_wine_bottle_on_the_rack.pruned_init": [
+  4118,
+  "13d72a90d1d2ddd06631c542bfdc69c1e4a38521"
+ ],
+ "init_files/libero_goal_object/put_the_wine_bottle_on_top_of_the_cabinet.pruned_init": [
+  4138,
+  "4a25721dd379d807fcb971b960b51db4f77c56a3"
+ ],
+ "init_files/libero_goal_object/turn_on_the_stove.pruned_init": [
+  4140,
+  "6c2b038008e74565bda70c4170a64b67132fe60b"
+ ],
+ "init_files/libero_goal_swap/open_the_middle_drawer_of_the_cabinet.pruned_init": [
+  4122,
+  "b504c8031c0cbc1a8fc33740689251a0d92438d3"
+ ],
+ "init_files/libero_goal_swap/open_the_top_drawer_and_put_the_bowl_inside.pruned_init": [
+  4113,
+  "7ecf49fb28082a52bf38b2c135dde20634651251"
+ ],
+ "init_files/libero_goal_swap/push_the_plate_to_the_front_of_the_stove.pruned_init": [
+  4116,
+  "d0cfa22855d383d07a6edbb7aebf6da04117099a"
+ ],
+ "init_files/libero_goal_swap/put_the_bowl_on_the_plate.pruned_init": [
+  4114,
+  "1af3d248ebb06120082d42289f9d7ba234112476"
+ ],
+ "init_files/libero_goal_swap/put_the_bowl_on_the_stove.pruned_init": [
+  4124,
+  "cb59cf22839cd25b1de5724f5261d6b50855be5b"
+ ],
+ "init_files/libero_goal_swap/put_the_bowl_on_top_of_the_cabinet.pruned_init": [
+  4117,
+  "42ad1d3d591964169915a4eff1ec5dde2c2d09e2"
+ ],
+ "init_files/libero_goal_swap/put_the_cream_cheese_in_the_bowl.pruned_init": [
+  4122,
+  "6cb221d4c74e9996c9c0e1af177b4ef20610295e"
+ ],
+ "init_files/libero_goal_swap/put_the_wine_bottle_on_the_rack.pruned_init": [
+  4120,
+  "1ceab45d9bb4e47786a1de7d4a337d0aebb8c63e"
+ ],
+ "init_files/libero_goal_swap/put_the_wine_bottle_on_top_of_the_cabinet.pruned_init": [
+  4123,
+  "85d68dec9d091ef6ca5eca2b8953dc0bc0a13d50"
+ ],
+ "init_files/libero_goal_swap/turn_on_the_stove.pruned_init": [
+  4128,
+  "24d0e2c573c913ce652937f001772edcf6e31838"
+ ],
+ "init_files/libero_goal_task/open_the_middle_drawer_of_the_cabinet.pruned_init": [
+  4111,
+  "6c3591026076819a993faf47a3ac30e1f95df9ea"
+ ],
+ "init_files/libero_goal_task/open_the_top_drawer_and_put_the_bowl_inside.pruned_init": [
+  4139,
+  "975b2440a20e328e65a81070216b226ca7d999a3"
+ ],
+ "init_files/libero_goal_task/push_the_plate_to_the_front_of_the_stove.pruned_init": [
+  4133,
+  "aac0f910e5714ec2cfccda5d2db892947fc4a9d9"
+ ],
+ "init_files/libero_goal_task/put_the_bowl_on_the_plate.pruned_init": [
+  4124,
+  "03479f61afdb56c19fcd65813574d33291911c57"
+ ],
+ "init_files/libero_goal_task/put_the_bowl_on_the_stove.pruned_init": [
+  4126,
+  "e53dc7e233eeb61cd75cc3dbcc2f86e0bb1bb043"
+ ],
+ "init_files/libero_goal_task/put_the_bowl_on_top_of_the_cabinet.pruned_init": [
+  4133,
+  "958b1346cc397e9919fd859fe361f15427c50ecc"
+ ],
+ "init_files/libero_goal_task/put_the_cream_cheese_in_the_bowl.pruned_init": [
+  4137,
+  "fb1627445e0d001fd92e0e5c35b8ed0eaca3024d"
+ ],
+ "init_files/libero_goal_task/put_the_wine_bottle_on_the_rack.pruned_init": [
+  4135,
+  "1f17f7aff5ce1fc400b8d758287c495e9f81c3a0"
+ ],
+ "init_files/libero_goal_task/put_the_wine_bottle_on_top_of_the_cabinet.pruned_init": [
+  4145,
+  "d2def5a5ca7b3067d91dfdee1344cf7f1c56e5db"
+ ],
+ "init_files/libero_goal_task/turn_on_the_stove.pruned_init": [
+  4136,
+  "b58020a052e1ed78b7063e2d216ec65994815a48"
+ ],
+ "init_files/libero_object_lan/pick_up_the_alphabet_soup_and_place_it_in_the_basket.pruned_init": [
+  4156,
+  "f504475ab5f7f7f5166f8f86d45aeccf2500084b"
+ ],
+ "init_files/libero_object_lan/pick_up_the_bbq_sauce_and_place_it_in_the_basket.pruned_init": [
+  3394,
+  "ded8e2f7fcd77a25fa93ec6dc222275239972657"
+ ],
+ "init_files/libero_object_lan/pick_up_the_butter_and_place_it_in_the_basket.pruned_init": [
+  3398,
+  "867c7ab4849018d974cbefcc14be80602107dc10"
+ ],
+ "init_files/libero_object_lan/pick_up_the_chocolate_pudding_and_place_it_in_the_basket.pruned_init": [
+  2579,
+  "27f7b96719822f7a19a1d549e0a2ecab3ba9230c"
+ ],
+ "init_files/libero_object_lan/pick_up_the_cream_cheese_and_place_it_in_the_basket.pruned_init": [
+  4185,
+  "c8aad4b6cad1a71cd67e4097872d68d7ab634ffa"
+ ],
+ "init_files/libero_object_lan/pick_up_the_ketchup_and_place_it_in_the_basket.pruned_init": [
+  4159,
+  "ec8636c30c3b55f45f2eeac94aec9e8b43359f5e"
+ ],
+ "init_files/libero_object_lan/pick_up_the_milk_and_place_it_in_the_basket.pruned_init": [
+  4138,
+  "3ebd6f0ef50424a2bbfa89ab53402a3d6d4f0184"
+ ],
+ "init_files/libero_object_lan/pick_up_the_orange_juice_and_place_it_in_the_basket.pruned_init": [
+  3358,
+  "8a96a7cf488c52afed0cd15bba50508eaab7ec46"
+ ],
+ "init_files/libero_object_lan/pick_up_the_salad_dressing_and_place_it_in_the_basket.pruned_init": [
+  3389,
+  "6d9dc6fa11bfc365177831fc177dd85f6b8645e2"
+ ],
+ "init_files/libero_object_lan/pick_up_the_tomato_sauce_and_place_it_in_the_basket.pruned_init": [
+  4110,
+  "ca0027889811b39001b5bbdb4521094b7d19bb22"
+ ],
+ "init_files/libero_object_object/pick_up_the_alphabet_soup_and_place_it_in_the_basket.pruned_init": [
+  4955,
+  "85343065cd8888f7caf7e61ae4f0c37093dcc44a"
+ ],
+ "init_files/libero_object_object/pick_up_the_bbq_sauce_and_place_it_in_the_basket.pruned_init": [
+  3398,
+  "bad5520d4c8e4ed354b075528e52d1d80de4fd4f"
+ ],
+ "init_files/libero_object_object/pick_up_the_butter_and_place_it_in_the_basket.pruned_init": [
+  3400,
+  "4cdf00922d3309974eda2bd5ea3a4151c6ea9751"
+ ],
+ "init_files/libero_object_object/pick_up_the_chocolate_pudding_and_place_it_in_the_basket.pruned_init": [
+  2600,
+  "089fcf504a7917d4b22ffeff1802a20a8706e11e"
+ ],
+ "init_files/libero_object_object/pick_up_the_cream_cheese_and_place_it_in_the_basket.pruned_init": [
+  4195,
+  "00e398faadd16e98082cced897431e7d98cbe7cf"
+ ],
+ "init_files/libero_object_object/pick_up_the_ketchup_and_place_it_in_the_basket.pruned_init": [
+  4163,
+  "648a9ea6539c7250ee4e81b42c3b6dc2267c6bcc"
+ ],
+ "init_files/libero_object_object/pick_up_the_milk_and_place_it_in_the_basket.pruned_init": [
+  4151,
+  "c0605691c6b5f6b223678980ad2351401b59a6d4"
+ ],
+ "init_files/libero_object_object/pick_up_the_orange_juice_and_place_it_in_the_basket.pruned_init": [
+  3346,
+  "441d22f89a3ea508353ed4b6562c4dc98ea8a161"
+ ],
+ "init_files/libero_object_object/pick_up_the_salad_dressing_and_place_it_in_the_basket.pruned_init": [
+  3388,
+  "8ebb77ebf99de90ebe57a96de11897ef93129cf5"
+ ],
+ "init_files/libero_object_object/pick_up_the_tomato_sauce_and_place_it_in_the_basket.pruned_init": [
+  4112,
+  "52c621b0637add866cd279122eb598d62b203a7e"
+ ],
+ "init_files/libero_object_swap/pick_up_the_alphabet_soup_and_place_it_in_the_basket.pruned_init": [
+  4131,
+  "fdf021b0f878cfa89ddde5a821750baabe7b6a97"
+ ],
+ "init_files/libero_object_swap/pick_up_the_bbq_sauce_and_place_it_in_the_basket.pruned_init": [
+  3365,
+  "678576286b8893d6fbb244c25701ff2c44a6b0a0"
+ ],
+ "init_files/libero_object_swap/pick_up_the_butter_and_place_it_in_the_basket.pruned_init": [
+  3408,
+  "26f88a4388be273813cc6846b4a13556785b4bde"
+ ],
+ "init_files/libero_object_swap/pick_up_the_chocolate_pudding_and_place_it_in_the_basket.pruned_init": [
+  2596,
+  "6087f5a8c45d1ca4d67af64ed97a903a01cb1031"
+ ],
+ "init_files/libero_object_swap/pick_up_the_cream_cheese_and_place_it_in_the_basket.pruned_init": [
+  4171,
+  "0a1983c79ea2a0acfa2b1efb3394b05fe7b1e932"
+ ],
+ "init_files/libero_object_swap/pick_up_the_ketchup_and_place_it_in_the_basket.pruned_init": [
+  4127,
+  "ad888b3ac19c0eb8606be2e05e40d9b2541dcde8"
+ ],
+ "init_files/libero_object_swap/pick_up_the_milk_and_place_it_in_the_basket.pruned_init": [
+  4149,
+  "50a2eaae9e0ab34a6aa214a998890daa467a7aef"
+ ],
+ "init_files/libero_object_swap/pick_up_the_orange_juice_and_place_it_in_the_basket.pruned_init": [
+  3352,
+  "2ad4240ee5579cc21f3e5167164ee0141fe38ff5"
+ ],
+ "init_files/libero_object_swap/pick_up_the_salad_dressing_and_place_it_in_the_basket.pruned_init": [
+  3398,
+  "b53e76c9465b2e24fb0136d500364327044c296f"
+ ],
+ "init_files/libero_object_swap/pick_up_the_tomato_sauce_and_place_it_in_the_basket.pruned_init": [
+  4140,
+  "1687d7f45edfffe49b3b8746d2e0cb10397eb304"
+ ],
+ "init_files/libero_object_task/pick_up_the_alphabet_soup_and_place_it_in_the_basket.pruned_init": [
+  4144,
+  "a49b1bf8318ce6e6db8bd83bceb8e263ff4f1044"
+ ],
+ "init_files/libero_object_task/pick_up_the_bbq_sauce_and_place_it_in_the_basket.pruned_init": [
+  3389,
+  "43ec9e7d54dfc187b87156e48e56fdaee9df875b"
+ ],
+ "init_files/libero_object_task/pick_up_the_butter_and_place_it_in_the_basket.pruned_init": [
+  3393,
+  "1406a853815c37f0ff202a61e635dae7b9bd4248"
+ ],
+ "init_files/libero_object_task/pick_up_the_chocolate_pudding_and_place_it_in_the_basket.pruned_init": [
+  2594,
+  "e3b4be30dcdd5ca387a2d4a69b1ec31bb562a594"
+ ],
+ "init_files/libero_object_task/pick_up_the_cream_cheese_and_place_it_in_the_basket.pruned_init": [
+  4201,
+  "d8494d4043789e70c51cb848e57eb4ffd1f269b5"
+ ],
+ "init_files/libero_object_task/pick_up_the_ketchup_and_place_it_in_the_basket.pruned_init": [
+  4161,
+  "ca0233e9e38733e2013feb228d39240a7c4f29d0"
+ ],
+ "init_files/libero_object_task/pick_up_the_milk_and_place_it_in_the_basket.pruned_init": [
+  4150,
+  "356b3649c1aa1a53ea78331107d804cd9fc7f495"
+ ],
+ "init_files/libero_object_task/pick_up_the_orange_juice_and_place_it_in_the_basket.pruned_init": [
+  3353,
+  "3643ad277868835af084c4bc5c66152f3173f47d"
+ ],
+ "init_files/libero_object_task/pick_up_the_salad_dressing_and_place_it_in_the_basket.pruned_init": [
+  3407,
+  "a2f7f709958c9853be61611922a63c338386c749"
+ ],
+ "init_files/libero_object_task/pick_up_the_tomato_sauce_and_place_it_in_the_basket.pruned_init": [
+  4111,
+  "6fec4c091a48bb347d8f3c1cecb85bd08360130c"
+ ],
+ "init_files/libero_spatial_lan/pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate.pruned_init": [
+  4888,
+  "49d7fff54922f6014ee2e536b146f905c4226298"
+ ],
+ "init_files/libero_spatial_lan/pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate.pruned_init": [
+  4521,
+  "832c7d1b5744d44aa7ad79b46ed5d7eaf6b7b836"
+ ],
+ "init_files/libero_spatial_lan/pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabinet_and_place_it_on_the_plate.pruned_init": [
+  5302,
+  "d8a5906f76e561d38c842a9faeb7650178f30e79"
+ ],
+ "init_files/libero_spatial_lan/pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate.pruned_init": [
+  4909,
+  "f31c58e175eef7f4d5e68e46133f4d546a0bb9d5"
+ ],
+ "init_files/libero_spatial_lan/pick_up_the_black_bowl_next_to_the_plate_and_place_it_on_the_plate.pruned_init": [
+  4858,
+  "dc390a40d93a195a69f8efb50a211c9f8914b238"
+ ],
+ "init_files/libero_spatial_lan/pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate.pruned_init": [
+  4882,
+  "f98af22eaf16d01c00cd05d5d2f7e781c0cfeb5d"
+ ],
+ "init_files/libero_spatial_lan/pick_up_the_black_bowl_on_the_cookie_box_and_place_it_on_the_plate.pruned_init": [
+  4281,
+  "cfca7db143d1b3d89a1d842e85c4f3f21b295538"
+ ],
+ "init_files/libero_spatial_lan/pick_up_the_black_bowl_on_the_ramekin_and_place_it_on_the_plate.pruned_init": [
+  3618,
+  "ca9cae2bf6946edaaeac232d88e72decd9a2a4d5"
+ ],
+ "init_files/libero_spatial_lan/pick_up_the_black_bowl_on_the_stove_and_place_it_on_the_plate.pruned_init": [
+  4910,
+  "fef3fcc1b655ef64ec11025db5c5c53275480cd0"
+ ],
+ "init_files/libero_spatial_lan/pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate.pruned_init": [
+  4910,
+  "0edd45ccc561459480831f6819d9177ab723ddd2"
+ ],
+ "init_files/libero_spatial_object/pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate.pruned_init": [
+  4883,
+  "ba3a3ecf1d54fd5c8ecb1253fdea6d155cfe065a"
+ ],
+ "init_files/libero_spatial_object/pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate.pruned_init": [
+  4533,
+  "dc14b58395bd1ba5aa790e5bd22355e85ad5724f"
+ ],
+ "init_files/libero_spatial_object/pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabinet_and_place_it_on_the_plate.pruned_init": [
+  5302,
+  "1c2c935fba50d7cb0777f860973f201dc30042ad"
+ ],
+ "init_files/libero_spatial_object/pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate.pruned_init": [
+  4905,
+  "aaeffd6be8330d184d76b0d62d39edf63fab6521"
+ ],
+ "init_files/libero_spatial_object/pick_up_the_black_bowl_next_to_the_plate_and_place_it_on_the_plate.pruned_init": [
+  4855,
+  "77eb3c46bf08929991221fcef16a7863ee4ec1da"
+ ],
+ "init_files/libero_spatial_object/pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate.pruned_init": [
+  4892,
+  "88191ced668bc52839a4d5b0833c476305b89fe9"
+ ],
+ "init_files/libero_spatial_object/pick_up_the_black_bowl_on_the_cookie_box_and_place_it_on_the_plate.pruned_init": [
+  4298,
+  "e4d0d43fc96da16cc72709b402871bb8ebe87ec9"
+ ],
+ "init_files/libero_spatial_object/pick_up_the_black_bowl_on_the_ramekin_and_place_it_on_the_plate.pruned_init": [
+  3619,
+  "e374aba6a8fb1c3d457d862884a3928fafe1bf74"
+ ],
+ "init_files/libero_spatial_object/pick_up_the_black_bowl_on_the_stove_and_place_it_on_the_plate.pruned_init": [
+  4898,
+  "ea0d2c7466977463f2f564dcdfd5d324ea2d9c58"
+ ],
+ "init_files/libero_spatial_object/pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate.pruned_init": [
+  4905,
+  "e8fade354f38caaff0114db9c85cdb931c3f0707"
+ ],
+ "init_files/libero_spatial_swap/pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate.pruned_init": [
+  4834,
+  "7bc57e3d1a12f59336fd4d11c4b71090d7ab5860"
+ ],
+ "init_files/libero_spatial_swap/pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate.pruned_init": [
+  4520,
+  "b091b7275a5d8f9fd0dc52df4eee97fca4da7758"
+ ],
+ "init_files/libero_spatial_swap/pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabinet_and_place_it_on_the_plate.pruned_init": [
+  5293,
+  "5661a21eb6cc6dd737d7d543fb0c68198d3f83c3"
+ ],
+ "init_files/libero_spatial_swap/pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate.pruned_init": [
+  4892,
+  "3788031442b1f5c3172fbd122f6555a14079f799"
+ ],
+ "init_files/libero_spatial_swap/pick_up_the_black_bowl_next_to_the_plate_and_place_it_on_the_plate.pruned_init": [
+  4827,
+  "9dcca7d6956c19e4cfdb15f12ad1ef8a0d556a85"
+ ],
+ "init_files/libero_spatial_swap/pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate.pruned_init": [
+  4873,
+  "6934f13c4f81f0642431c0205846ae0dfaa40d12"
+ ],
+ "init_files/libero_spatial_swap/pick_up_the_black_bowl_on_the_cookie_box_and_place_it_on_the_plate.pruned_init": [
+  4279,
+  "e64a29008cc03499f59d8f48148e67b9895a243b"
+ ],
+ "init_files/libero_spatial_swap/pick_up_the_black_bowl_on_the_ramekin_and_place_it_on_the_plate.pruned_init": [
+  3562,
+  "00838ad79b9742c2964a499e856a6b088abf3204"
+ ],
+ "init_files/libero_spatial_swap/pick_up_the_black_bowl_on_the_stove_and_place_it_on_the_plate.pruned_init": [
+  4919,
+  "60cda4d3fd743e9473a15b8f0755b9074e57b381"
+ ],
+ "init_files/libero_spatial_swap/pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate.pruned_init": [
+  4910,
+  "03aacfedbb62f8b70423b6e20b1f25311767d2fb"
+ ],
+ "init_files/libero_spatial_task/pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate.pruned_init": [
+  4871,
+  "30f52e048bf6aeb0fdbf18077c347ff2e3ffd964"
+ ],
+ "init_files/libero_spatial_task/pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate.pruned_init": [
+  4522,
+  "ae3d4a79baeba6b72802a837642c8bcd1c950b49"
+ ],
+ "init_files/libero_spatial_task/pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabinet_and_place_it_on_the_plate.pruned_init": [
+  5300,
+  "bee51ecd1cc04b493909493a789c0d36392db043"
+ ],
+ "init_files/libero_spatial_task/pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate.pruned_init": [
+  4919,
+  "cb78be72e21ad6ed791138d6960f4b85dc347356"
+ ],
+ "init_files/libero_spatial_task/pick_up_the_black_bowl_next_to_the_plate_and_place_it_on_the_plate.pruned_init": [
+  4870,
+  "cff70f3686c0e8b9d9b188b5221d58c250a65468"
+ ],
+ "init_files/libero_spatial_task/pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate.pruned_init": [
+  4901,
+  "ac50d096b4349c1a32fc3a0f2893d9c2a3ba61d4"
+ ],
+ "init_files/libero_spatial_task/pick_up_the_black_bowl_on_the_cookie_box_and_place_it_on_the_plate.pruned_init": [
+  4279,
+  "423d96a15d73e0c0381dc9cf7f801c098e0ec75c"
+ ],
+ "init_files/libero_spatial_task/pick_up_the_black_bowl_on_the_ramekin_and_place_it_on_the_plate.pruned_init": [
+  3622,
+  "8542809ade05c571030505e5778aa4c103adacfc"
+ ],
+ "init_files/libero_spatial_task/pick_up_the_black_bowl_on_the_stove_and_place_it_on_the_plate.pruned_init": [
+  4911,
+  "9d4337b56bf64c5f7f46f9cc8d8c07ce8ef22965"
+ ],
+ "init_files/libero_spatial_task/pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate.pruned_init": [
+  4909,
+  "54f383170176db59bdd8736efcf04a308f817989"
+ ]
+}
