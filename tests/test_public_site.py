@@ -69,12 +69,12 @@ def test_full_paper_navigation():
     home = Page("index.html")
     assert {"paper-guide", "brush", "descent", "follow-up"} <= home.anchors
     destinations = [f"section.{n}" for n in range(1, 10)]
-    destinations += [f"appendix.{letter}" for letter in "ABCDEFGHIJKLMNOPQRS"]
+    destinations += [f"appendix.{letter}" for letter in "ABCDEFGHIJKLMNOPQRSTU"]
     assert home.destinations[:len(destinations)] == destinations
     assert set(home.destinations) == set(destinations)
     readme = (DOCS.parent / "README.md").read_text(encoding="utf8")
     links = set(re.findall(r"AirDive\.pdf#nameddest=([\w.]+)", readme))
-    assert {"appendix.Q", "appendix.R", "appendix.S"} <= links <= set(destinations)
+    assert {"appendix.Q", "appendix.R", "appendix.S", "appendix.T", "appendix.U"} <= links <= set(destinations)
     assert "nameddest=" in (DOCS / "project.js").read_text(encoding="utf8")
     for filename in ("AirDive.pdf", "AirDive-TR.pdf"):
         names = _pdf_destinations(PAPER / filename)
@@ -164,7 +164,8 @@ def test_publication_assets():
         assert {"controls.tex", "releaseplot.tex", "segment.tex", "gripcurve.tex"} <= (
             _source_dependencies(z, "AirDive_ICML2027.tex"))
         main, appendix = article.split(r"\appendix")
-        assert main.count(r"\section{") == 9 and appendix.count(r"\section{") == 16
+        assert main.count(r"\section{") == 9 and appendix.count(r"\section{") == 18
+        assert all(r"\label{app:" + k + "}" in appendix for k in ("rawchecks", "stopped"))
         controls = z.read("controls.tex").decode()
         assert re.findall(r"\\section\{[^}]+\}\s*\\label\{app:([^}]+)\}", controls) == [
             "direction", "followup", "scope"]
@@ -1806,3 +1807,55 @@ def test_support_union_preserves_refit_choices():
         for phrase in ('57/495', '990/990', '576/576', '13 of 39', '30/78',
                        'overlap/factor.py', 'overlap/union.py'):
             assert phrase in text
+
+
+def test_original_depth_and_incomplete_roster():
+    """Compare all three paper bundles against each other and the frozen program audit."""
+    import json
+
+    audit = DOCS.parent / "results" / "robodojo-snapshot"
+    with ZipFile(PAPER / "AirDive-TR-sources.zip") as report, \
+            ZipFile(PAPER / "AirDive-sources.zip") as main, \
+            ZipFile(PAPER / "AirDive-evidence.zip") as evidence:
+        for item in ("unmodified/check.py", "incomplete/check.py", "incomplete/motion.csv",
+                     "incomplete/outcomes.csv", "stopping/trials.csv", "pairedview/trials.csv",
+                     "matcheddepth/trials.csv", "rim/trials.csv", "heldout/inputs.csv", "heldout/trials.csv"):
+            assert report.read(item) == main.read("evidence/" + item)
+            assert report.read(item) == evidence.read("AirDive-Evidence/report/" + item)
+        outcomes = list(csv.DictReader(report.read("incomplete/outcomes.csv").decode().splitlines()))
+        motion, = csv.DictReader(report.read("incomplete/motion.csv").decode().splitlines())
+        changed = []
+        for panel, condition in (("stopping", "clean"), ("pairedview", "natural"),
+                                 ("matcheddepth", "natural"), ("rim", "natural")):
+            rows = csv.DictReader(report.read(panel + "/trials.csv").decode().splitlines())
+            data = {(r["layout"], r["mode"]): r for r in rows if r["condition"] == condition}
+            for (layout, mode), active in data.items():
+                if mode != "A":
+                    continue
+                height, refit, add = (data[layout, m] for m in ("height", "refit", "add"))
+                assert active["command_class"] == refit["command_class"]
+                assert active["extra_reads"] == "0" and add["extra_reads"] == "1"
+                for key in ("success", "held", "stable"):
+                    assert active[key] == refit[key] == add[key]
+                if active["command_class"] != height["command_class"]:
+                    assert height["held"] == "wrong" and active["held"] == "correct"
+                    changed.append((panel, int(layout), int(active["stable"])))
+        assert sorted(changed) == [("pairedview", 1, 1), ("pairedview", 4, 0), ("stopping", 11, 0)]
+
+    summary = json.loads((audit / "summary.json").read_text())
+    groups = {row["capability"]: row for row in csv.DictReader((audit / "capabilities.csv").read_text().splitlines())}
+    assert set(groups) == {r["capability"] for r in outcomes} and len(outcomes) == 5
+    for row in outcomes:
+        assert all(groups[row["capability"]][key] == row[key] for key in ("scheduled", "wins", "unresolved"))
+    bounds = [sum((int(r["wins"]) + x * int(r["unresolved"])) / int(r["scheduled"]) for r in outcomes) * 20
+              for x in (0, 1)]
+    assert [round(x, 6) for x in bounds] == summary["original_bounds_percent"]
+    assert summary["completed"] is False and summary["original_macro_success_percent"] is None
+    early = int(motion["under_5s"])
+    assert early == summary["original_verified_motion_under_5s"]
+    total = sum(int(r["scheduled"]) for r in outcomes)
+    optimistic = early + total - int(motion["measured"])
+    assert optimistic == 5839 < (95 * total + 99) // 100 == 5985
+    for path in (DOCS.parent / "README.md", DOCS / "index.html"):
+        text = path.read_text(encoding="utf8")
+        assert all(x in text for x in ("62.29–64.32%", "5,839", "5,985", "incomplete/check.py", "unmodified/check.py"))

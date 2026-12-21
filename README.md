@@ -80,6 +80,8 @@ The same Joint controller runs on Base and PRO. Historical systems, task subsets
 
 The [clean trials](docs/robotwin.md) used custom instructions and no expert screening. The randomized protocol excluded 50 expert rejections and 54 technical exceptions. The two kitchen pilots do not alter Target50. RoboDojo development and supplemental attempts are separate from the original run. The full five-capability score remains unavailable. [Earlier checkpoint](docs/checkpoint.md) · [Base and Replay](results/base-replay.csv) · [Plus completion](results/plus-completion.csv) · [Historical pilots](results/episodes.csv).
 
+**What can the gaps change?** The original run has 3,844 wins among 6,182 verified slots. Giving each capability equal weight over the planned roster bounds the mean at **62.29–64.32%**. The measured first-motion P95 is 17.776 s on 6,143 observations. At most 5,839 starts could have moved before five seconds, even counting the 39 missing times and all 118 unresolved slots as early. A nearest-rank P95 below five seconds needs 5,985. Run `python3 -IBS incomplete/check.py` in the [report archive](docs/paper/AirDive-TR-sources.zip).
+
 ## Which long tasks separate the systems?
 
 On LIBERO Base Long, AirDive solved **85/100** starts. Two tasks account for 20 of the 41 extra successes over GPT-6 Astra. AirDive solved all ten starts on the book task and all ten on the mug and pudding task. Astra solved neither. Astra led by one each on the cheese and butter task and the two-pot task (1 and 8). The systems tied on tasks 2 and 7.
@@ -244,6 +246,10 @@ Against Area, paired exact p = 0.25 for native success and 0.50 for stability. O
 **Only layout 10 changed either outcome.** Requiring success under both masks gives **11/16 vs. 10/16** (A vs. fixed). Requiring stability throughout withdrawal gives **10/16 vs. 9/16**. For each endpoint the paired difference is +6.25 percentage points (conservative 95% interval −23.93 to +37.93, exact two-sided *p* = 1.00). One reversal cannot establish a general advantage.
 
 Both policies issued no commands on the eight masked inputs with changed supports. Those four layouts remain in the denominator. On unmodified images both placed 16/16 and held 13/16. These development runs add no benchmark credit. Run `python3 -IBS heldout/check.py` in the [report archive](docs/paper/AirDive-TR-sources.zip) to reproduce the comparison.
+
+**Did the right bowl stay in place?** On original depth maps from four earlier panels the controller refit 1/36, 2/20, 0/20 and 0/16 times. It reproduced every command stream of always refitting. All three changes from choosing by height corrected a wrong lift on the same drawer task. Only one placement survived withdrawal. Always looking overhead changed the commands on those three inputs but left all verdicts unchanged.
+
+On the later 16 original images only one reached the decision. Both rules lost placement at the first withdrawal step and passed again on the final frame. A separate overhead run remained stable. With only one trigger, a fixed number of requests leaves no choice of where to spend them. Run `python3 -IBS unmodified/check.py` in the report archive for both checks.
 
 **Which goal sets the budget?** Fix the trigger and allow any monotone decision on the two counts, with either direction for each. On these recorded branches avoiding both wrong lifts requires at least six views. Matching the ten stable pairs alone takes three views without truncation. Choosing a nonmonotone interval in hindsight can match the two requests. The replay for layout 10 uses the observed overhead outcome after a failed refit. We did not independently execute a direct overhead request there.
 
@@ -511,6 +517,8 @@ The paper reports paired task outcomes, then traces how visual evidence changes 
 | [Appendix Q](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.Q) | The original 24 runs and the direction check after a blocked approach |
 | [Appendix R](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.R) | A separate 12-run follow-up on packing and mug hanging |
 | [Appendix S](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.S) | Action criteria across controllers and limits on attributing outcomes to a mechanism |
+| [Appendix T](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.T) | When can equal numbers of views distinguish two policies? |
+| [Appendix U](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.U) | Five-capability bounds and first motion on the stopped RoboDojo run |
 
 The [four-page summary](https://github.com/modaxiansheng/AirDive/blob/171202d10383ad1a0b21bcd45999bbae59728682/docs/paper/AirDive.pdf) is an archived draft.
 
