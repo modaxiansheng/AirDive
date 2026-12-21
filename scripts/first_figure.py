@@ -1,13 +1,18 @@
-"""Draw Figure 1 from the paper's CSV extracts and paired action records.
+"""Regenerate Figures 1 and 2 from recorded data without running archive code.
 
-Run from the project root with matplotlib installed:
-    python3 scripts/first_figure.py figure1.png
-The default input is docs/paper/AirDive-TR-sources.zip. To use its extracted
-contents instead, append --source <directory>. Files are read locally.
+Install NumPy and Matplotlib, then run from the project root:
+    python3 scripts/first_figure.py figure1.png --pipeline figure2.png
+
+The default input is docs/paper/AirDive-TR-sources.zip. Pass --source with
+an alternate report archive or an unpacked report directory to use it instead.
+The separate drawer, basket and benchmark checks remain available below.
 """
 import argparse
 import csv
 import io
+import subprocess
+import sys
+import tempfile
 from collections import Counter
 from pathlib import Path
 from zipfile import ZipFile
@@ -137,159 +142,33 @@ def basket_outcomes(read):
     return tasks,layouts,base,delta,budget,[reserved]+pooled
 
 
-def draw(read, output):
-    import matplotlib
-    matplotlib.use('Agg')
-    import matplotlib.pyplot as plt
-    from matplotlib.patches import Rectangle
-    matplotlib.rcParams.update({'font.family':'sans-serif','font.sans-serif':['Liberation Sans','DejaVu Sans']})
-    outcomes(read)
-    n,q,(direct,selective) = drawer_outcomes(read)
-    m = n-q
-    tasks,layouts,base,delta,budget,totals = basket_outcomes(read)
-    w,h = 2888,1366
-    fig = plt.figure(figsize=(w/72,h/72),dpi=72,facecolor='white')
-    ax = fig.add_axes([0,0,1,1],xlim=(0,w),ylim=(h,0))
-    ax.set_axis_off()
-    navy,red,blue = '#181C62','#D71440','#0054A6'
-    grey,pale,guide = '#49586A','#E6EBF2','#BEC9D9'
-    labels=[]
-    def txt(x,y,s,size=46,c=navy,b=False,a='left',limit=None):
-        t=ax.text(x,y,str(s),fontsize=size,color=c,ha=a,va='center',
-                  weight='bold' if b else 'normal',zorder=10)
-        if limit:
-            width=t.get_window_extent(renderer).width
-            if width>limit: t.set_fontsize(size*limit/width)
-        labels.append(t)
-        return t
-    renderer=fig.canvas.get_renderer()
-    def mid(x,y,s,size=46,c=navy,b=False,limit=None):
-        return txt(x,y,s,size,c,b,'center',limit)
-    def line(x,y,u,v,c=guide,lw=3,ls='-'):
-        ax.plot([x,u],[y,v],color=c,lw=lw,solid_capstyle='butt',linestyle=ls,zorder=4)
-    def rect(x,y,w,h,c):
-        ax.add_patch(Rectangle((x,y),w,h,fc=c,ec='none',zorder=2))
-    def heading(x,y,letter,s,subtitle):
-        txt(x,y,letter,62,red,True)
-        txt(x+72,y,s,60,navy,True,limit=903)
-        txt(x,y+82,subtitle,46,grey,limit=965)
-    # Drawer study. Both estimates of placement retention are measured.
-    heading(12,46,'a','105 drawer inputs','Matched inputs with controlled depth loss')
-    mid(483,219,'Extra views',45,grey,True)
-    mid(701,219,'Native',45,grey,True)
-    mid(902,195,'After',43,grey,True)
-    mid(902,243,'withdrawal',43,grey,True,205)
-    line(12,283,1007,283)
-    for j,(method,views,passed,held,c) in enumerate([
-            ('Refit only',0,m,76,grey),('Always look',n,n,direct,blue),('AirDive',q,n,selective,red)]):
-        y=350+j*119
-        txt(12,y,method,49,c,True,limit=276)
-        rect(325,y-18,188,36,pale)
-        rect(325,y-18,188*views/n,36,c)
-        mid(576,y,views,52,c,True)
-        mid(701,y,passed,52,c,True)
-        mid(902,y,held,52,c,True)
-    heading(12,735,'b','Information and budget','Maximum expected native successes')
-    def X(v): return 107+v*13.8
-    def Y(s): return 1262-(s-m)*17.15
-    for v in (85,95,105):
-        txt(88,Y(v),v,44,grey,False,'right')
-        line(X(0),Y(v),X(40),Y(v),pale,3)
-    for v in (0,10,20,30,40):
-        mid(X(v),1321,v,44,red if v==q else grey,v==q)
-    line(X(q),Y(n)-18,X(q),Y(m)+10,grey,3,(0,(5,5)))
-    for j,(title,slope,c,marker) in enumerate([
-            ('Refit list size',1,red,'o'),('First image',.5,blue,'s'),('Uniform',q/n,grey,'^')]):
-        stop=min(40,q/slope)
-        value=m+q*slope
-        line(X(0),Y(m),X(stop),Y(m+stop*slope),c,10)
-        if stop<40: line(X(stop),Y(n),X(40),Y(n),c,10)
-        ax.plot(X(q),Y(value),marker=marker,ms=29,mec='white',mew=4,mfc=c,zorder=6)
-        y=961+119*j
-        ax.plot(719,y,marker=marker,ms=25,mec=c,mfc=c)
-        txt(751,y,title,44,c,True,limit=258)
-        txt(751,y+51,'%.2f'%value if j==2 else '%d'%value,49,c,True)
-    txt(705,1321,'Extra views (Q)',44,grey,limit=308)
-    txt(701,883,'At Q = 20',44,navy,True)
-    # Central scene and detail are one and the same measured front image.
-    frame=plt.imread(io.BytesIO(read('information/basket.png')),format='png')
-    assert frame.shape[:2]==(384,384) and delta[46,5]==1
-    cx=1445
-    left,right=1061,1829
-    logo=mid(cx,89,'AirDive',147,navy,True)
-    box=logo.get_window_extent(renderer)
-    logo.set_visible(False)
-    labels.pop()
-    txt(box.x0-1,89,'Air',147,navy,True)
-    txt(box.x1+1,89,'Dive',147,red,True,'right')
-    mid(cx,204,'Basket task 46, layout 5',48,navy,True,758)
-    y0=258
-    ax.imshow(frame,extent=(left,right,y0+768,y0),interpolation='lanczos')
-    # Pixel bounds around the two observed cans, with a 1.5x detail.
-    x0,x1,v0,v1=17,149,230,335
-    u=left+2*x0; v=y0+2*v0
-    end=left+2*x1; foot=y0+2*v1
-    for x,y,s,t in [(u,v,1,1),(u,foot,1,-1),(end,v,-1,1),(end,foot,-1,-1)]:
-        line(x,y,x+42*s,y,'white',6)
-        line(x,y,x,y+t*42,'white',6)
-    zoom=2.81
-    zx,zy=left,1052
-    zw,zh=(x1-x0)*zoom,(v1-v0)*zoom
-    ax.imshow(frame[v0:v1,x0:x1],extent=(zx,zx+zw,zy+zh,zy),interpolation='lanczos')
-    for x,xx in ((u,zx),(end,zx+zw)):
-        line(x,foot,xx,zy,'white',7)
-        line(x,foot,xx,zy,guide,3)
-    mid(1641,1101,'Two candidates',46,navy,True,364)
-    line(1460,1151,1829,1151)
-    for j,(name,score,c) in enumerate([('Front','Fail',grey),('Overhead','Pass',red)]):
-        y=1208+j*98
-        txt(1460,y,name,45,grey,limit=208)
-        txt(1827,y,score,49,c,True,'right')
-    # Basket study, kept separate from the controlled drawer experiment.
-    right0=1889
-    heading(right0,46,'c','28 basket inputs','Unmodified depth across seven tasks')
-    txt(right0,218,'Task',44,grey,True)
-    for col,t in enumerate(tasks):
-        mid(2131+115*col,218,t,46,navy,True)
-    for row,i in enumerate(layouts):
-        y=307+78*row
-        txt(right0,y,'Layout '+str(i),44,grey,limit=172)
-        for col,t in enumerate(tasks):
-            gain=delta[t,i]
-            x=2131+115*col
-            rect(x-53,y-35,106,70,red if gain else '#E4EEF8')
-            mid(x,y-1,'+' if gain else '=',56,'white' if gain else blue,True)
-    for x,mark,name,c in [(1910,'+','View helps (13)',red),(2437,'=','Both pass (15)',blue)]:
-        mid(x,621,mark,56,c,True)
-        txt(x+43,621,name,45,c,True,limit=392)
-    heading(right0,735,'d',f'Pooling the same {budget} views','Offline selection from paired executions')
-    for j,(label,total) in enumerate(zip(('2/task ceiling','Pooled J','Pooled L'),totals)):
-        y=943+j*129
-        txt(right0,y,label,47,navy,True,limit=297)
-        for k in range(28):
-            c=blue if k<base else red if k<total else pale
-            rect(2204+k*18.1,y-35,15.5,70,c)
-        txt(2876,y,f'{total}/28',53,red if j else navy,True,'right')
-    for x,c,key in [(1889,blue,'Both pass'),(2231,red,'View helps'),(2590,pale,'Unsolved')]:
-        rect(x,1299,42,42,c)
-        txt(x+54,1320,key,43,grey,limit=233)
-    fig.canvas.draw()
-    boxes=[(s.get_window_extent(fig.canvas.get_renderer()),s.get_text()) for s in labels]
-    for j,(box,label) in enumerate(boxes):
-        assert box.x0>=0 and box.x1<=w and box.y0>=0 and box.y1<=h, (label,box)
-        for b,t in boxes[:j]:
-            assert not box.overlaps(b), (t,label)
-    fig.savefig(output,dpi=72,metadata={'Software':'AirDive'})
-    plt.close(fig)
+def draw(read, output, pipeline=None):
+    """Pass only the required CSVs and frames to the local rendering scripts."""
+    if not __debug__:
+        raise SystemExit('Enable assertions for data checks.')
+    if pipeline is not None and Path(output).resolve() == Path(pipeline).resolve():
+        raise ValueError('Use different output files for the two figures.')
+    inputs = ['crossover.csv', 'cloud0.csv']
+    plots = [('first.py', output)]
+    if pipeline is not None:
+        inputs.extend(['initial.png', 'look.png', 'motion.csv'])
+        plots.append(('pipeline.py', pipeline))
+    with tempfile.TemporaryDirectory() as temp:
+        for name in inputs:
+            (Path(temp) / name).write_bytes(read('information/' + name))
+        for script, target in plots:
+            program = Path(__file__).with_name('figures') / script
+            subprocess.run([sys.executable, '-B', program, target, temp], check=True)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--pipeline', type=Path, help='Also render Figure 2 to this file')
     parser.add_argument('--source', type=Path, default=ROOT / 'docs/paper/AirDive-TR-sources.zip')
     args = parser.parse_args()
     if args.source.is_dir():
-        draw(lambda name: (args.source / name).read_bytes(), args.output)
+        draw(lambda name: (args.source / name).read_bytes(), args.output, args.pipeline)
     else:
         with ZipFile(args.source) as archive:
-            draw(archive.read, args.output)
+            draw(archive.read, args.output, args.pipeline)

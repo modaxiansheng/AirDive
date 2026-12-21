@@ -98,7 +98,7 @@ def test_full_paper_navigation():
             counts = [int(n) for data in chunks for obj in re.findall(rb"<<([^<>]*?/Type\s*/Pages\b[^<>]*?)>>", data)
                       for n in re.findall(rb"/Count\s*(\d+)", obj)]
             assert counts and max(counts) == count
-        assert count >= 19 and pages == {f"page.{n}" for n in range(1, count + 1)}, filename
+        assert count == (116 if filename == "AirDive.pdf" else 119) and pages == {f"page.{n}" for n in range(1, count + 1)}, filename
         if filename == "AirDive.pdf":
             assert names - pages == set(destinations)
 
@@ -171,7 +171,8 @@ def test_publication_assets():
             _source_dependencies(z, "AirDive_ICML2027.tex"))
         main, appendix = article.split(r"\appendix")
         assert main.count(r"\section{") == 9 and appendix.count(r"\section{") == 23
-        assert all(r"\label{app:" + k + "}" in appendix for k in ("rawchecks", "stopped", "information", "envelope", "randomized", "trays", "schedules", "landing"))
+        assert all(r"\label{app:" + k + "}" in appendix for k in ("rawchecks", "stopped", "information", "envelope", "randomized", "trays", "schedules", "landing",
+                                                                 "five", "conflict", "predict", "arrival", "liftoutcomes"))
         controls = z.read("controls.tex").decode()
         assert re.findall(r"\\section\{[^}]+\}\s*\\label\{app:([^}]+)\}", controls) == [
             "direction", "followup", "scope"]
@@ -1899,17 +1900,29 @@ def test_seven_evaluations_and_three_pilots():
     home = (DOCS / "index.html").read_text(encoding="utf8")
     for filename, page, heading in (("AirDive.pdf", 7, "Two views per four starts"),
                                     ("AirDive.pdf", 83, "Drawer policy"),
-                                    ("AirDive-TR.pdf", 3, "AirDive links sensing to the next executable grasp"),
+                                    ("AirDive-TR.pdf", 3, "AirDive tests the proposed action before and after contact"),
                                     ("AirDive-TR.pdf", 9, "Benchmark coverage and pilot studies"),
                                     ("AirDive-TR.pdf", 10, "Failures before and after the first task command"),
                                     ("AirDive-TR.pdf", 106, "Moving a fixed camera budget between tasks"),
                                     ("AirDive-TR.pdf", 107, "An intervention on the available action"),
-                                    ("AirDive-TR.pdf", 108, "Which mistakes require a new camera image?")):
+                                    ("AirDive-TR.pdf", 108, "Which mistakes require a new camera image?"),
+                                    ("AirDive.pdf", 114, "Allocating the next five views"),
+                                    ("AirDive.pdf", 115, "Predicting camera requests across panels"),
+                                    ("AirDive.pdf", 116, "Which outcomes does a second grasp change?"),
+                                    ("AirDive-TR.pdf", 116, "Allocating the next five views"),
+                                    ("AirDive-TR.pdf", 117, "What changes when requests stop in arrival order?"),
+                                    ("AirDive-TR.pdf", 118, "Predicting camera requests across panels"),
+                                    ("AirDive-TR.pdf", 119, "Which outcomes does a second grasp change?")):
         assert f'href="paper/{filename}" data-paper-page="{page}"' in home
         if shutil.which("pdftotext"):
             output = subprocess.check_output(["pdftotext", "-f", str(page), "-l", str(page),
                                               PAPER / filename, "-"]).decode()
-            assert heading in unicodedata.normalize("NFKC", output)
+            normalized = " ".join(unicodedata.normalize("NFKC", output).split())
+            assert heading in normalized
+            if filename == "AirDive.pdf" and page in (7, 83):
+                table = 6 if page == 7 else 16
+                assert f"Table {table}." in normalized
+                assert f'data-paper-page="{page}">Table {table} ' in home
 
 
 def test_one_view_exchange_matches_recorded_branches():
@@ -1956,7 +1969,7 @@ def test_panorama_task_changes_and_external_lists():
             assert tr.read(figure) == main.read(figure) == (DOCS / 'figures' / figure).read_bytes()
             assert 'figures/' + figure in Page('index.html').targets
             assert 'docs/figures/' + figure in (DOCS.parent / 'README.md').read_text()
-        for dataset, count in [('natural', 64), ('transfer', 176), ('crossover', 144), ('coverage90', 90), ('other_support', 36), ('green', 48), ('rankgreen', 48), ('online90', 450), ('bowls90', 30)]:
+        for dataset, count in [('natural', 64), ('transfer', 176), ('crossover', 144), ('coverage90', 90), ('other_support', 36), ('green', 48), ('rankgreen', 48), ('online90', 450), ('bowls90', 30), ('disjoint', 4050), ('ordered', 270), ('skydive', 10)]:
             values = _rows(tr, f'information/{dataset}.csv')
             assert len(values) == count
             assert tr.read(f'information/{dataset}.csv') == main.read(f'evidence/information/{dataset}.csv')
@@ -1969,6 +1982,16 @@ def test_panorama_task_changes_and_external_lists():
         assert [sum(r['source'] == key for r in ranked) for key in ('reuse_K', 'reuse_fixed', 'executed')] == [44, 2, 2]
         assert sum(int(r['native']) for r in ranked) == 44
         assert sum(int(r['success']) for r in _rows(tr, 'information/online90.csv')) == 266
+        for name, expected in [('disjoint', 2564), ('ordered', 221)]:
+            scored = _rows(tr, f'information/{name}.csv')
+            assert sum(int(r['success']) for r in scored) == expected
+            assert all(int(r['episode']) not in range(10, 15) for r in scored)
+        common = [r for r in _rows(tr, 'information/skydive.csv') if r['airdive_original']]
+        assert len(common) == 9
+        assert [sum(int(r[k]) for r in common) for k in
+                ('airdive_original', 'skydive_first', 'skydive_retest')] == [7, 2, 7]
+        assert {r['task'] for r in common if r['airdive_original'] != r['skydive_retest']} == {
+            'hang_mugs', 'stack_bowls'}
         crossover = _rows(tr, 'information/crossover.csv')
         assert [sum(int(r['end_native']) for r in crossover if r['arm'] == a) for a in 'NKD'] == [12, 40, 44]
         _, _, base, gains, budget, totals = basket_outcomes(tr.read)
@@ -1978,6 +2001,10 @@ def test_panorama_task_changes_and_external_lists():
         assert b'{panorama.png}' in main.read('AirDive_ICML2027.tex')
         assert drawer_outcomes(tr.read) == (105, 20, (91, 92))
         panel = (DOCS / 'index.html').read_text(encoding='utf8').split('id="taskChanges"', 1)[1].split('</figure>', 1)[0]
+        for metric in ('108.2 mm', '48 starts', '12 times', '40 times', '44 times', '29 failures',
+                       'one original success', '32 successes to four'):
+            assert metric in panel
+        panel = (DOCS / 'index.html').read_text(encoding='utf8').split('id="drawerViews"', 1)[1].split('</p>', 1)[0]
         for metric in ('20 overhead images', '105/105', '92 inputs with AirDive', '91 with direct switching'):
             assert metric in panel
         rows, caps, ext = outcomes(tr.read)
@@ -2005,3 +2032,177 @@ def test_libero90_skill_expansion():
     for name, expected in (("tray", (10, 0, 9, 0, 12, 0)), ("drawer", (6, 0, 6, 0, 0, 0)),
                            ("book", (10, 1, 9, 0, 0, 2)), ("fallback", (64, 27, 27, 20, 20, 64))):
         assert result([r for r in rows if r["routine"] == name]) == expected
+
+
+def test_can_figures_from_matched_executions():
+    """Independently match every Figure 1 column and the execution in Figure 2."""
+    import json
+    import struct
+    from collections import Counter, defaultdict
+    from math import dist
+
+    home = (DOCS / 'index.html').read_text(encoding='utf8')
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as report, \
+            ZipFile(PAPER / 'AirDive-sources.zip') as paper, \
+            ZipFile(PAPER / 'AirDive-evidence.zip') as evidence:
+        for source, image, size in [('first.py', 'panorama.png', (3024, 887)),
+                                    ('pipeline.py', 'pipeline.png', (3024, 780))]:
+            path = 'information/' + source
+            assert report.read(path) == paper.read('evidence/' + path) == evidence.read('AirDive-Evidence/report/' + path)
+            assert report.read(path) == (DOCS.parent / 'scripts/figures' / source).read_bytes()
+            blob = (DOCS / 'figures' / image).read_bytes()
+            assert blob == report.read(image) == paper.read(image) == evidence.read('AirDive-Evidence/report/' + image)
+            assert struct.unpack('>II', blob[16:24]) == size
+            assert f'src="figures/{image}" width="{size[0]}" height="{size[1]}"' in home
+        for source in (paper.read('AirDive_ICML2027.tex'), report.read('cover.tex') + report.read('AirDive_TR.tex')):
+            assert source.index(b'{panorama.png}') < source.index(b'{pipeline.png}')
+        assert b'Comparing both lids moves the grasp by 108.2' in report.read('cover.tex')
+        assert b'Comparing the two lids shifts the grasp to soup by 108.2' in paper.read('AirDive_ICML2027.tex')
+        assert '<details class="labFold" open><summary><strong>All benchmarks and pilots</strong>' in home
+        matrix = home.split('id="benchMatrix"', 1)[1].split('</table>', 1)[0]
+        for benchmark in ('LIBERO Base', 'LIBERO-PRO', 'LIBERO-Plus', 'LIBERO-90',
+                          'RoboTwin 2.0', 'RoboCasa365', 'RoboDojo'):
+            assert f'<th scope="row">{benchmark}</th>' in matrix
+        manuscript = paper.read('AirDive_ICML2027.tex').decode().split(r'\appendix')[0]
+        sections = re.findall(r'\\section\{([^{}]+)\}', manuscript)
+        assert len(sections) == 9
+        for i, title in enumerate(sections, 1):
+            assert f'data-dest="section.{i}"><span>{i}</span>{title.capitalize()}</a>' in home
+        records = _rows(report, 'information/crossover.csv')
+        motion = _rows(report, 'information/motion.csv')
+        calibrate = _rows(report, 'information/calibrate.csv')
+    groups = defaultdict(dict)
+    for row in records:
+        key = tuple(int(row[k]) for k in ('scene', 'seed', 'swap', 'task'))
+        assert row['arm'] not in groups[key]
+        groups[key][row['arm']] = row
+    assert len(groups) == 48 and len({k[1] for k in groups}) == 12
+    cameras = Counter(r['camera_sha256'] for r in records)
+    assert len(cameras) == 24 and set(cameras.values()) == {6}
+    limits = (max(float(r['green']) for r in calibrate if r['label'] == 'soup'),
+              min(float(r['green']) for r in calibrate if r['label'] == 'sauce'))
+    assert limits == (42.524, 47.163)
+    threshold = sum(limits) / 2
+    outcomes, gains = Counter(), Counter()
+    for group in groups.values():
+        assert set(group) == set('NKD')
+        for field in ('start_sha256', 'camera_sha256', 'prefix_sha256', 'cans'):
+            assert len({r[field] for r in group.values()}) == 1
+        assert [int(group[a]['extra']) for a in 'NKD'] == [0, 0, 1]
+        n, k, d = (int(group[a]['end_native']) for a in 'NKD')
+        outcomes[n, k, d] += 1
+        lids = sorted((c['rgb'] for c in json.loads(group['K']['cans'])), key=lambda c: c[2] - c[0])
+        conflict = len(lids) == 2 and not (lids[0][1] < threshold <= lids[1][1])
+        assert conflict == (d > k)
+        if d > k:
+            gains[int(group['K']['task'])] += 1
+    assert gains == {46: 1, 49: 1, 50: 1, 54: 1}
+    assert outcomes == {(1, 1, 1): 11, (1, 0, 1): 1, (0, 1, 1): 29, (0, 0, 1): 3, (0, 0, 0): 4}
+    sample = groups[1, 1, 0, 46]
+    assert [json.loads(sample[a]['contacts']) for a in 'NK'] == [['tomato_sauce_1'], ['alphabet_soup_1']]
+    grasps = [[float(sample[a][f'selected_{axis}_mm']) for axis in 'xy'] for a in 'NK']
+    assert round(dist(*grasps), 1) == 108.2
+    assert len(motion) == int(sample['K']['steps']) == 160
+    assert [int(r['step']) for r in motion] == list(range(1, 161))
+    assert motion[-1]['native'] == sample['K']['end_native'] == '1'
+    grip = [r for r in motion if r['phase'] == 'grasp']
+    assert dist([sum(float(r[axis + '_mm']) for r in grip) / len(grip) for axis in 'xy'], grasps[1]) < 1
+    assert len([r for r in motion if r['phase'] == 'test lift']) == 6
+
+
+def test_camera_switches_and_panel_transfer():
+    """Recover the extra-view distribution from the complete pairs, skipping one missing branch."""
+    from collections import Counter, defaultdict
+    from math import comb
+
+    pairs, missing = {}, []
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as report, \
+            ZipFile(PAPER / 'AirDive-sources.zip') as paper, \
+            ZipFile(PAPER / 'AirDive-evidence.zip') as evidence:
+        for name in ('budget.py', 'transferfit.py', 'liftflow.py', 'cellcost.py'):
+            path = 'information/' + name
+            assert report.read(path) == paper.read('evidence/' + path) == evidence.read('AirDive-Evidence/report/' + path)
+            assert f"run('report/{path}')".encode() in evidence.read('AirDive-Evidence/check.py')
+        from fractions import Fraction
+        from itertools import product
+        visible = {int(r['position']): (int(r['visible']), Fraction(int(r['edge_valid']), int(r['edge_count'])))
+                   for r in _rows(report, 'heldout/inputs.csv')
+                   if r['condition'] != 'natural' and r['active'] == '1'}
+        assert len(visible) == 18
+        assert sorted(i for i, (v, e) in visible.items() if v <= 486 and e >= Fraction(1657, 2248)) == [6, 19, 25, 29, 30, 31]
+        # Enumerate all four orientations of the two visibility cues. For each
+        # target, monotonicity also admits every point above it in this ordering.
+        costs = [dict(), dict()]
+        for a, b in product((-1, 1), repeat=2):
+            for targets in ((), (31,), (6,), (31, 6)):
+                hits = sorted(i for i, (v, e) in visible.items() if any(
+                    a * (v - visible[t][0]) >= 0 and b * (e - visible[t][1]) >= 0 for t in targets))
+                for mode, lengths in enumerate(([len(hits)], range(len(hits) + 1))):
+                    for n in lengths:
+                        served = (31 in hits[:n], 6 in hits[:n])
+                        costs[mode][served] = min(n, costs[mode].get(served, len(visible)))
+        patterns = [(False, False), (True, False), (False, True), (True, True)]
+        assert [[rule[p] for p in patterns] for rule in costs] == [[0, 2, 3, 6], [0, 2, 1, 6]]
+        for panel in ('pairedview', 'matcheddepth', 'rim', 'heldout'):
+            groups = defaultdict(list)
+            for row in _rows(report, panel + '/trials.csv'):
+                groups[row['layout'], row['condition']].append(row)
+            for stage in _rows(report, panel + '/stages.csv'):
+                if stage['mode'] != 'A' or stage['operator'] != 'refit' or stage['condition'] == 'natural':
+                    continue
+                key = panel, stage['layout'], stage['condition']
+                group = groups[key[1:]]
+                def branch(action):
+                    return {(int(r['success']), int(r['stable'])) for r in group if r['sequence'] == action}
+                refit, = branch('refit')
+                if not branch('add'):
+                    missing.append(key)
+                    continue
+                direct, = branch('add')
+                assert key not in pairs and direct[0] == 1
+                pairs[key] = int(stage['candidates']), refit, direct
+    assert missing == [('heldout', '10', 'band')] and len(pairs) == 105
+    train = [v for k, v in pairs.items() if k[0] == 'pairedview']
+    later = [v for k, v in pairs.items() if k[0] != 'pairedview']
+    assert (len(train), len(later)) == (32, 73)
+    assert {(count, d[0] - r[0]) for count, r, d in train} == {(1, 1), (2, 0)}
+    assert sum(count == 1 for count, _, _ in later) == 4
+    assert tuple(map(sum, zip(*(d if count == 1 else r for count, r, d in later)))) == (73, 65)
+    changes = Counter(d[1] - r[1] for count, r, d in pairs.values() if count == 2)
+    assert changes == {1: 5, -1: 6, 0: 74}
+    law = Counter()
+    for gain in range(6):
+        for loss in range(6 - gain):
+            law[92 + gain - loss] += comb(changes[1], gain) * comb(changes[-1], loss) * comb(changes[0], 5 - gain - loss)
+    assert sum(law.values()) == comb(85, 5) == 32801517
+    assert law[97] == 1 and law[92] == 18064584
+    assert round(sum(n * w for n, w in law.items()) / sum(law.values()), 2) == 91.94
+    for page in (DOCS.parent / 'README.md', DOCS / 'index.html'):
+        text = page.read_text(encoding='utf8')
+        assert all(metric in text for metric in ('32,801,517', '91.94', 'remaining 73', '34 starts'))
+
+
+def test_distinct_lift_retries():
+    """Count each distinct retry once, keeping the short retries and the final-frame endpoint."""
+    from collections import Counter, defaultdict
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as report:
+        ids = {r['layout'] for r in _rows(report, 'replay/layouts.csv') if r['group'] == 'diff'}
+        trials = defaultdict(dict)
+        for row in _rows(report, 'replay/trials.csv'):
+            if row['layout'] in ids:
+                assert row['arm'] not in trials[row['layout']]
+                trials[row['layout']][row['arm']] = row
+    assert len(trials) == 40
+    keys = ('native', 'all_predicates', 'last_predicate')
+    counts = {key: Counter() for key in keys}
+    for group in trials.values():
+        keep = group['original']
+        assert keep['command_class'] == group['visual']['command_class']
+        assert group['proprio']['command_class'] == group['sham']['command_class']
+        alternatives = {r['command_class']: r for r in group.values() if r['command_class'] != keep['command_class']}
+        if alternatives:
+            retry, = alternatives.values()
+            for key in keys:
+                counts[key][keep[key] + retry[key]] += 1
+    assert [tuple(counts[k][b] for b in ('11', '10', '01', '00')) for k in keys] == [
+        (8, 20, 0, 6), (4, 19, 0, 11), (9, 19, 0, 6)]
