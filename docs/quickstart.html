@@ -20,7 +20,7 @@
 <h2 id="offline">01　核对论文结果</h2>
 <p>在 Linux 的个人工作目录打开终端，准备好 Python 3.10 以上版本、Bash、curl 和 GNU coreutils。首次运行会下载约 201 MB 的代码与记录，预留 1 GB 磁盘空间即可。无需 GPU、模型权重或登录凭据。</p>
 <div class="command"><div class="bar"><span>BASH</span><button aria-label="复制此段命令" type="button">复制命令</button></div><pre><code class="language-bash">curl -fL --retry 3 https://modaxiansheng.github.io/AirDive/AirDive-start.zip -o AirDive-start.zip &amp;&amp;
-echo 'cc7a5400a6b40daf724d383e43815f60875c8f61db1db3ecb419dd86e12a6e3b  AirDive-start.zip' | sha256sum -c - &amp;&amp;
+echo 'f894aeefba60d8a8a618e60544e188981abe93d13b6eb48d67b58faa36a9909c  AirDive-start.zip' | sha256sum -c - &amp;&amp;
 python3 -IB AirDive-start.zip offline
 </code></pre></div>
 <p>看到 <code>Verified 707 files</code> 和结尾的 <code>Offline checks passed</code>，再核对下面两行。脚本读取公开记录，重新计算分数并生成 28 份评测计划。</p>
@@ -45,10 +45,10 @@ python3 -IB AirDive-start.zip offline
 </tr>
 </tbody>
 </table>
-<p>如果 GitHub Pages 访问慢，改用下面的镜像命令。已在其他机器下载好 <a href="https://www.modelscope.ai/models/songziying/AirDive/resolve/master/AirDive-policy.zip">AirDive-policy.zip</a> 时，把它和启动包放在当前目录即可离线核对，无需解压。</p>
+<p>默认优先从 GitHub 获取代码和仿真资源，下载失败时自动尝试 ModelScope。若 GitHub 访问慢，在命令末尾加 <code>--mirror-first</code>，或直接执行下面的镜像命令。已在其他机器下载好 <a href="https://www.modelscope.ai/models/songziying/AirDive/resolve/master/AirDive-policy.zip">AirDive-policy.zip</a> 时，把它和启动包放在当前目录即可离线核对，无需解压。</p>
 <div class="command"><div class="bar"><span>BASH</span><button aria-label="复制此段命令" type="button">复制命令</button></div><pre><code class="language-bash">curl -fL --retry 3 https://www.modelscope.ai/models/songziying/AirDive/resolve/master/AirDive-start.zip -o AirDive-start.zip &amp;&amp;
-echo 'cc7a5400a6b40daf724d383e43815f60875c8f61db1db3ecb419dd86e12a6e3b  AirDive-start.zip' | sha256sum -c - &amp;&amp;
-python3 -IB AirDive-start.zip offline
+echo 'f894aeefba60d8a8a618e60544e188981abe93d13b6eb48d67b58faa36a9909c  AirDive-start.zip' | sha256sum -c - &amp;&amp;
+python3 -IB AirDive-start.zip offline --mirror-first
 </code></pre></div>
 <h2 id="physics">02　验证真实仿真</h2>
 <p>以下两步需要能访问依赖源的 Linux x86_64 主机、glibc 2.28 或更新版、Mesa EGL 和 uv。请在支持执行程序和硬链接的个人目录运行。已有依赖可跳过安装。Ubuntu 24.04 缺少系统包时，由管理员运行下面两行。</p>

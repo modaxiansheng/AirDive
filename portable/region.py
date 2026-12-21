@@ -122,7 +122,10 @@ def fetch(key, dst, root, urls):
 def assets(code, cache):
     lib = cache / "lib"
     key = "assets/LIBERO-PRO.tar.gz"
-    fetch(key, lib / "LIBERO-PRO.tar.gz", cache.parent, [MIRROR + key, UPSTREAM])
+    sources = [UPSTREAM, MIRROR + key]
+    if os.environ.get("AIRDIVE_MIRROR_FIRST") == "1":
+        sources.reverse()
+    fetch(key, lib / "LIBERO-PRO.tar.gz", cache.parent, sources)
     key = "assets/libero-pro-tasks.zip"
     archive = fetch(key, cache / "libero-pro-tasks.zip", cache.parent, [MIRROR + key])
     base = lib / "LIBERO-PRO/libero/libero"

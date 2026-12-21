@@ -31,11 +31,11 @@ From an empty Linux directory with Python 3.10+, curl, Bash and GNU coreutils, r
 
 ```bash
 curl -fL --retry 3 https://modaxiansheng.github.io/AirDive/AirDive-start.zip -o AirDive-start.zip &&
-echo 'cc7a5400a6b40daf724d383e43815f60875c8f61db1db3ecb419dd86e12a6e3b  AirDive-start.zip' | sha256sum -c - &&
+echo 'f894aeefba60d8a8a618e60544e188981abe93d13b6eb48d67b58faa36a9909c  AirDive-start.zip' | sha256sum -c - &&
 python3 -IB AirDive-start.zip offline
 ```
 
-Expect **95.25% Base**, **81.04% PRO** and `Offline checks passed`. To run fresh simulations after [installing uv and Mesa](docs/transfer.md#prepare-a-clean-linux-host), use `python3 -IB AirDive-start.zip physics` or `python3 -IB AirDive-start.zip cpu`. The CPU check runs three diagnostic episodes and fetches only the 4B ranker. For the full benchmark, see the [GPU protocol](docs/transfer.md#launch-the-original-gpu-protocol).
+The launcher tries GitHub first. Append `--mirror-first` to prefer ModelScope for code and simulator inputs. Expect **95.25% Base**, **81.04% PRO** and `Offline checks passed`. To run fresh simulations after [installing uv and Mesa](docs/transfer.md#prepare-a-clean-linux-host), use `python3 -IB AirDive-start.zip physics` or `python3 -IB AirDive-start.zip cpu`. The CPU check runs three diagnostic episodes and fetches only the 4B ranker. For the full benchmark, see the [GPU protocol](docs/transfer.md#launch-the-original-gpu-protocol).
 
 ### From a Git checkout
 

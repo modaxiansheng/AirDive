@@ -1,6 +1,6 @@
 """Verify AirDive and reproduce published results or run new diagnostics on Linux.
 
-python3 -IB quickstart.py [offline|physics|cpu] [--root DIR]
+python3 -IB quickstart.py [offline|physics|cpu] [--root DIR] [--mirror-first]
 For a disconnected first run, place AirDive-policy.zip next to this script,
 in the working directory or inside DIR. Offline scoring itself needs no network.
 """
@@ -108,7 +108,7 @@ def fetch_git(work, archive):
     git("archive", "--format=zip", "--prefix=AirDive/", "-o", str(archive), COMMIT)
 
 
-def checkout(root):
+def checkout(root, mirror_first=False):
     source = root / "AirDive"
     if os.path.lexists(source):
         try:
@@ -118,8 +118,10 @@ def checkout(root):
         return source
     local = next((p for p in (root / POLICY, Path.cwd() / POLICY, HERE / POLICY)
                   if p.is_file()), None)
-    options = [(str(local), None)] if local else [
-        ("ModelScope", HUB), ("GitHub codeload", GITHUB), ("GitHub git fetch", REMOTE)]
+    sources = [("GitHub codeload", GITHUB), ("ModelScope", HUB)]
+    if mirror_first:
+        sources.reverse()
+    options = [(str(local), None)] if local else sources + [("GitHub git fetch", REMOTE)]
     for name, url in options:
         print(f"Loading AirDive from {name}", flush=True)
         with tempfile.TemporaryDirectory(prefix=".airdive-", dir=root) as temp:
@@ -145,11 +147,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("offline", "physics", "cpu"), nargs="?", default="offline")
     parser.add_argument("--root", type=Path, default=Path.cwd() / "AirDive-run")
+    parser.add_argument("--mirror-first", action="store_true",
+                        help="Try ModelScope before GitHub for the source and simulator archives.")
     args = parser.parse_args()
     require(sys.version_info >= (3, 10), "Python 3.10 or later required")
     root = args.root.expanduser().resolve()
     root.mkdir(parents=True, exist_ok=True)
-    source = checkout(root)
+    source = checkout(root, args.mirror_first)
     print(f"Verified 707 files at {COMMIT} in {source}", flush=True)
     env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME", "BASH_ENV")}
     env.update(PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1")
@@ -158,6 +162,7 @@ def main():
         cache = root / "transfer"
         require(not cache.is_symlink(), f"Refusing linked cache: {cache}")
         cache.mkdir(exist_ok=True)
+        env["AIRDIVE_MIRROR_FIRST"] = "1" if args.mirror_first else "0"
         helper = HERE / "region.py"
         cmd = ([sys.executable, "-IB", helper, args.mode, source, cache] if helper.is_file()
                else ["bash", "env/rebuild.sh", args.mode, cache])

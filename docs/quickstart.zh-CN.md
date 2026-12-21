@@ -10,7 +10,7 @@
 
 ```bash
 curl -fL --retry 3 https://modaxiansheng.github.io/AirDive/AirDive-start.zip -o AirDive-start.zip &&
-echo 'cc7a5400a6b40daf724d383e43815f60875c8f61db1db3ecb419dd86e12a6e3b  AirDive-start.zip' | sha256sum -c - &&
+echo 'f894aeefba60d8a8a618e60544e188981abe93d13b6eb48d67b58faa36a9909c  AirDive-start.zip' | sha256sum -c - &&
 python3 -IB AirDive-start.zip offline
 ```
 
@@ -21,12 +21,12 @@ python3 -IB AirDive-start.zip offline
 | LIBERO Base | 1,905 / 2,000 | **95.25%** |
 | LIBERO-PRO | 6,483 / 8,000 | **81.04%** |
 
-如果 GitHub Pages 访问慢，改用下面的镜像命令。已在其他机器下载好 [AirDive-policy.zip](https://www.modelscope.ai/models/songziying/AirDive/resolve/master/AirDive-policy.zip) 时，把它和启动包放在当前目录即可离线核对，无需解压。
+默认优先从 GitHub 获取代码和仿真资源，下载失败时自动尝试 ModelScope。若 GitHub 访问慢，在命令末尾加 `--mirror-first`，或直接执行下面的镜像命令。已在其他机器下载好 [AirDive-policy.zip](https://www.modelscope.ai/models/songziying/AirDive/resolve/master/AirDive-policy.zip) 时，把它和启动包放在当前目录即可离线核对，无需解压。
 
 ```bash
 curl -fL --retry 3 https://www.modelscope.ai/models/songziying/AirDive/resolve/master/AirDive-start.zip -o AirDive-start.zip &&
-echo 'cc7a5400a6b40daf724d383e43815f60875c8f61db1db3ecb419dd86e12a6e3b  AirDive-start.zip' | sha256sum -c - &&
-python3 -IB AirDive-start.zip offline
+echo 'f894aeefba60d8a8a618e60544e188981abe93d13b6eb48d67b58faa36a9909c  AirDive-start.zip' | sha256sum -c - &&
+python3 -IB AirDive-start.zip offline --mirror-first
 ```
 
 ## 02　验证真实仿真
