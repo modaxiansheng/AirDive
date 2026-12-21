@@ -9,6 +9,8 @@ Start from a complete Git checkout or the full AirDive-policy.zip archive. Run f
 | `bash env/rebuild.sh cpu` | Three full simulator episodes with the live FP32 Qwen3.5-4B worker | Vision, model responses, dispatch, closed-loop feedback and native verdicts |
 | `bash env/rebuild.sh prepare-gpu` | Simulator installation and model download | Inputs for the GPU workflow below. It schedules no episodes. |
 
+To provision from [ModelScope](models.md#modelscope-downloads) first, run `python3 -IBS get_weights.py ranker --download` from the current checkout. The standalone downloader can also be copied beside the frozen release. The CPU launcher verifies and reuses the downloaded files.
+
 ## Prepare a clean Linux host
 
 The offline audit needs Bash, GNU coreutils and Python 3.10 or newer. Simulation uses Linux x86_64, CPython 3.12, glibc 2.28 or newer, Mesa EGL and a writable cache. This is the tested software-rendering path. On Ubuntu 24.04 install the following packages if missing. Use an existing uv installation or put it in a dedicated environment.

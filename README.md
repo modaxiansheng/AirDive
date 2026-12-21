@@ -9,6 +9,7 @@
     <a href="#run-on-cpu">Reproduce the tables</a> ·
     <a href="docs/transfer.md">New server</a> ·
     <a href="docs/models.md">Models</a> ·
+    <a href="https://modelscope.ai/models/songziying/AirDive">ModelScope weights</a> ·
     <a href="results/README.md">Evaluation logs</a> ·
     <a href="docs/benchmark-history.md">Earlier benchmarks</a>
   </p>
@@ -31,6 +32,8 @@ bash reproduce.sh
 bash env/rebuild.sh physics
 bash env/rebuild.sh cpu
 ```
+
+**ModelScope.** Use `python3 -IBS get_weights.py ranker --download` before the CPU run to populate its checkpoint cache from [the public mirror](https://modelscope.ai/models/songziying/AirDive). Choose `all` to fetch all model profiles, licenses and the optional Plus projection file. See [the frozen release](docs/models.md#modelscope-downloads) for the file list and integrity checks.
 
 [Rebuild 28 GPU shards](docs/joint-rerun.md) · [Simulator checks](docs/simulator-transfer.md) · [Model revisions and digests](docs/models.md) · [Recompute scores](docs/reproduce-scores.md) · [2,293 development records](results/development-logs/) · [RoboDojo coverage](results/robodojo-snapshot/)
 

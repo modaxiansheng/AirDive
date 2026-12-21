@@ -11,6 +11,23 @@ AirDive uses three public checkpoints across four inference profiles. The code i
 
 The pins provide reproducible inputs for new runs. The recorded Plus weight SHA-256 matches this GGUF. The earlier vision trials retained the checkpoint name without a complete per-trial hash list. Treat the vision revision as the reference for reproduction.
 
+## ModelScope downloads
+
+The [AirDive mirror](https://modelscope.ai/models/songziying/AirDive) includes all 23 files in the registry, three license and notice pairs, and one optional vision projector for Plus. The full 30-file snapshot is 20,197,202,185 bytes. The evaluated Plus path uses text only. Keep the upstream terms with their weights, including the research-only conditions on the vision profile.
+
+From a fresh checkout, use the standalone [ModelScope downloader](../get_weights.py). It works with Python 3.10+ and a filesystem with hard-link support. The default preview makes no network requests. All files have independent SHA-256 checks. Pass the same cache root to env/rebuild.sh and the downloader when using a custom location.
+
+```bash
+python3 -IBS get_weights.py all
+python3 -IBS get_weights.py ranker --download
+python3 -IBS get_weights.py ranker --verify
+bash env/rebuild.sh cpu
+```
+
+Replace ranker with all to retrieve or verify the entire snapshot. The default output is runtime/transfer/weights. The two Qwen3.5 profiles share one copy. The script will reuse matching files and refuse to replace an existing mismatched file.
+
+[Source snapshot 1fd6babc](https://github.com/modaxiansheng/AirDive/tree/1fd6babc7661ca0da70062eea1940bc1ed7bcd6b) is the exact source of AirDive-policy.zip. The ZIP contains the policies and full results. The standalone mirror downloader is available alongside it. [Clean Ubuntu simulation check](https://github.com/modaxiansheng/AirDive/actions/runs/50731304521) · [Offline score audit](https://github.com/modaxiansheng/AirDive/actions/runs/50731304561).
+
 ## Download the pinned files
 
 The downloader uses Python 3.10+ and the standard library. Start in the project root. The preview prints the upstream revisions, byte counts and destinations without writing files or opening a connection.
