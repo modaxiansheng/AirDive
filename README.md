@@ -25,6 +25,20 @@ The videos replay 4,350 archived actions from selected development runs at 20 Hz
 
 ## Reproduce AirDive on another server
 
+**[换机快速复现指南](https://modaxiansheng.github.io/AirDive/quickstart.html) · [中文 Markdown](docs/quickstart.zh-CN.md) · [Launcher source](portable/)**
+
+From an empty Linux directory with Python 3.10+, curl, Bash and GNU coreutils, run this to verify 707 files and recalculate the released scores. The first run fetches about 201 MB unless you already have `AirDive-policy.zip`. No GPU or account is required.
+
+```bash
+curl -fL --retry 3 https://modaxiansheng.github.io/AirDive/AirDive-start.zip -o AirDive-start.zip &&
+echo 'cc7a5400a6b40daf724d383e43815f60875c8f61db1db3ecb419dd86e12a6e3b  AirDive-start.zip' | sha256sum -c - &&
+python3 -IB AirDive-start.zip offline
+```
+
+Expect **95.25% Base**, **81.04% PRO** and `Offline checks passed`. To run fresh simulations after [installing uv and Mesa](docs/transfer.md#prepare-a-clean-linux-host), use `python3 -IB AirDive-start.zip physics` or `python3 -IB AirDive-start.zip cpu`. The CPU check runs three diagnostic episodes and fetches only the 4B ranker. For the full benchmark, see the [GPU protocol](docs/transfer.md#launch-the-original-gpu-protocol).
+
+### From a Git checkout
+
 Run the first command offline from a clean checkout with Python 3.10+ and GNU coreutils. The next two commands provision the [Linux simulator](docs/transfer.md) and run new diagnostics with real RGB-D observations. The CPU run downloads the frozen Qwen3.5-4B checkpoint and executes three complete episodes. Read the system requirements and upstream terms before downloading.
 
 ```bash

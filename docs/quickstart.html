@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="在 Linux 上复现 AirDive。用公开记录核对结果，用 LIBERO 和 Qwen3.5-4B 运行新回合，再启动完整 GPU 评测。">
+<title>换机复现指南 · AirDive</title>
+<link rel="icon" href="mark.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#111d31;font:16px/1.85 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}header{border-bottom:1px solid #dbe4ef}header div,main,footer{max-width:860px;width:90%;margin:auto}header div{display:flex;align-items:center;gap:20px;min-height:72px;font-size:14px}a{color:#045eba;text-underline-offset:4px}header a{text-decoration:none}a:hover{text-decoration:underline}.word{font-size:25px;color:#111d31;letter-spacing:-1.3px;font-weight:750;margin-right:auto;display:flex;align-items:center}.word b{color:#056acb}.word img{margin-right:8px}main{padding:44px 0 56px}nav{font-size:14px;display:flex;flex-wrap:wrap;gap:8px 20px}nav a{text-decoration:none}h1,h2{line-height:1.35}h1{font-size:clamp(28px,5vw,43px);letter-spacing:-.04em;margin:25px 0 16px}h1+p{font-size:18px;color:#415570;max-width:42em}h2{font-size:clamp(22px,3.3vw,28px);margin-top:42px;padding-top:26px;border-top:1px solid #dbe4ef;scroll-margin-top:12px}p,ul{margin:16px 0}ul{padding-left:1.35em}li+li{margin-top:.75em}table{border-collapse:collapse;text-align:left;width:100%;line-height:1.5;font-size:clamp(13px,2.3vw,16px);font-variant-numeric:tabular-nums}th,td{padding:12px 9px;border-bottom:1px solid #dbe4ef}th{background:#eef5fc}td strong{color:#08665e}code{font:14px/1.6 ui-monospace,Consolas,monospace}p code,li code{background:#edf3fb;border-radius:4px;padding:2px 4px}.command{background:#142138;border-radius:12px;color:#f5faff;margin:18px 0;overflow:hidden}.bar{padding:9px 17px;display:flex;justify-content:space-between;align-items:center;color:#acc3e2;border-bottom:1px solid #33445e;font:12px monospace;letter-spacing:.08em}.bar button{background:#233956;color:white;border:1px solid #547398;padding:6px 12px;cursor:pointer;border-radius:6px}.bar button:hover{background:#095fba}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:16px 18px}footer{border-top:1px solid #dbe4ef;padding:25px 0 50px;font-size:14px;color:#52637b}@media(max-width:500px){header div{gap:12px;min-height:60px;font-size:13px}main{padding-top:24px}h1+p{font-size:16px}.word{font-size:22px}pre code{font-size:13px}th,td{padding:11px 5px}}
+</style>
+</head>
+<body>
+<header><div><a class="word" href="./"><img alt="" src="mark.svg" width="28">Air<b>Dive</b></a><a href="https://github.com/modaxiansheng/AirDive">GitHub</a><a href="https://www.modelscope.ai/models/songziying/AirDive">ModelScope</a></div></header>
+<main>
+<nav aria-label="本页目录"><a href="#offline">核对分数</a><a href="#physics">仿真</a><a href="#cpu">CPU 诊断</a><a href="#gpu">GPU 评测</a><a href="#transfer">搬迁缓存</a></nav>
+<h1>在新服务器上复现 AirDive</h1>
+<p>先用 CPU 核对论文中的两个主结果。想看机器人实际执行动作，再运行仿真。完整的 10,000 回合评测需要另行启动 GPU 任务。</p>
+<p><a href="AirDive-start.zip">下载启动包</a> · <a href="https://www.modelscope.ai/models/songziying/AirDive">ModelScope 镜像</a> · <a href="https://github.com/modaxiansheng/AirDive/tree/main/portable">检查启动脚本</a> · <a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/transfer.md">English guide</a></p>
+<h2 id="offline">01　核对论文结果</h2>
+<p>在 Linux 的个人工作目录打开终端，准备好 Python 3.10 以上版本、Bash、curl 和 GNU coreutils。首次运行会下载约 201 MB 的代码与记录，预留 1 GB 磁盘空间即可。无需 GPU、模型权重或登录凭据。</p>
+<div class="command"><div class="bar"><span>BASH</span><button aria-label="复制此段命令" type="button">复制命令</button></div><pre><code class="language-bash">curl -fL --retry 3 https://modaxiansheng.github.io/AirDive/AirDive-start.zip -o AirDive-start.zip &amp;&amp;
+echo 'cc7a5400a6b40daf724d383e43815f60875c8f61db1db3ecb419dd86e12a6e3b  AirDive-start.zip' | sha256sum -c - &amp;&amp;
+python3 -IB AirDive-start.zip offline
+</code></pre></div>
+<p>看到 <code>Verified 707 files</code> 和结尾的 <code>Offline checks passed</code>，再核对下面两行。脚本读取公开记录，重新计算分数并生成 28 份评测计划。</p>
+<table>
+<thead>
+<tr>
+<th>Joint 任务集</th>
+<th>成功回合 / 总回合</th>
+<th>成功率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LIBERO Base</td>
+<td>1,905 / 2,000</td>
+<td><strong>95.25%</strong></td>
+</tr>
+<tr>
+<td>LIBERO-PRO</td>
+<td>6,483 / 8,000</td>
+<td><strong>81.04%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>如果 GitHub Pages 访问慢，改用下面的镜像命令。已在其他机器下载好 <a href="https://www.modelscope.ai/models/songziying/AirDive/resolve/master/AirDive-policy.zip">AirDive-policy.zip</a> 时，把它和启动包放在当前目录即可离线核对，无需解压。</p>
+<div class="command"><div class="bar"><span>BASH</span><button aria-label="复制此段命令" type="button">复制命令</button></div><pre><code class="language-bash">curl -fL --retry 3 https://www.modelscope.ai/models/songziying/AirDive/resolve/master/AirDive-start.zip -o AirDive-start.zip &amp;&amp;
+echo 'cc7a5400a6b40daf724d383e43815f60875c8f61db1db3ecb419dd86e12a6e3b  AirDive-start.zip' | sha256sum -c - &amp;&amp;
+python3 -IB AirDive-start.zip offline
+</code></pre></div>
+<h2 id="physics">02　验证真实仿真</h2>
+<p>以下两步需要能访问依赖源的 Linux x86_64 主机、glibc 2.28 或更新版、Mesa EGL 和 uv。请在支持执行程序和硬链接的个人目录运行。已有依赖可跳过安装。Ubuntu 24.04 缺少系统包时，由管理员运行下面两行。</p>
+<div class="command"><div class="bar"><span>BASH</span><button aria-label="复制此段命令" type="button">复制命令</button></div><pre><code class="language-bash">sudo apt-get update
+sudo apt-get install -y python3-venv libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri
+</code></pre></div>
+<p>回到普通用户终端，在第一步的目录下安装 uv 并检查仿真器。uv 会按需准备 Python 3.12 和独立环境。已安装 uv 时只需运行最后一行。</p>
+<div class="command"><div class="bar"><span>BASH</span><button aria-label="复制此段命令" type="button">复制命令</button></div><pre><code class="language-bash">python3 -m venv .airdive-tools
+.airdive-tools/bin/python -m pip install uv==0.14.0
+export PATH="$PWD/.airdive-tools/bin:$PATH"
+python3 -IB AirDive-start.zip physics
+</code></pre></div>
+<p>脚本校验 LIBERO-PRO 资源并分别重置 Base 和 PRO 场景，渲染 RGB-D 图像，各执行一步。看到 <code>Verified diagnostic</code> 后，在 <code>AirDive-run/transfer/physics.*/records/</code> 中核对两份 JSON，应该都包含 <code>"physics_only": true</code> 和 <code>"steps": 1</code>。</p>
+<h2 id="cpu">03　让模型实际控制机器人</h2>
+<p>建议留出至少 32 GB 可用内存和 30 GB 磁盘空间。首次运行需要约 9.34 GB 的 Qwen3.5-4B 文件及 CPU 依赖。只运行主实验的三个诊断样例时，无需下载另外两组权重。</p>
+<div class="command"><div class="bar"><span>BASH</span><button aria-label="复制此段命令" type="button">复制命令</button></div><pre><code class="language-bash">python3 -IB AirDive-start.zip cpu
+</code></pre></div>
+<p>终端会打印本次输出目录。打开其中的 <code>comparison/episodes.csv</code> 查看每个回合的成功判定和步数，<code>comparison/feedback.csv</code> 记录逐步反馈。<code>records/</code> 是本次原始记录，分享前请检查本地信息。</p>
+<table>
+<thead>
+<tr>
+<th>样例</th>
+<th>历史判定</th>
+<th>本次参考运行的步数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base Long 0，初态 8</td>
+<td>成功</td>
+<td>291</td>
+</tr>
+<tr>
+<td>PRO Goal language 9，初态 8</td>
+<td>成功</td>
+<td>110</td>
+</tr>
+<tr>
+<td>Base Long 1，初态 6</td>
+<td>失败</td>
+<td>52</td>
+</tr>
+</tbody>
+</table>
+<p>参考运行显示 <code>Native verdicts agreeing with the historical run 3 of 3</code>，表示三次判定都与历史相符，其中包含一次任务失败。渲染速度和模型延迟可能改变步数和结果。三个样例的 <code>formal_credit</code> 均为 0，不计入论文分数。</p>
+<h2 id="gpu">04　启动完整 GPU 评测</h2>
+<p>先在独立工作目录里预览 28 个分片。下面的命令只生成计划。完整运行需要支持 BF16 的独占 GPU、至少 11 GiB 显存、兼容 CUDA 13 的驱动、仿真环境和独立模型环境。</p>
+<div class="command"><div class="bar"><span>BASH</span><button aria-label="复制此段命令" type="button">复制命令</button></div><pre><code class="language-bash">cd AirDive-run/AirDive
+python3 -B -m scripts.joint_rerun
+</code></pre></div>
+<p>按 <a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/transfer.md#launch-the-original-gpu-protocol">GPU 环境与首个分片</a> 中的命令准备环境并启动 <code>base200</code> 的第 0 个分片。先用 <code>--audit</code> 验收，再依次完成 <code>base200</code>、<code>base1800</code>、<code>pro800</code> 和 <code>pro7200</code>。参见 <a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/joint-rerun.md">完整运行、断点恢复与核对</a>。在专用副本进行开发和 GPU 运行，保留启动包验证过的源码目录不变。</p>
+<h2 id="transfer">换机时怎样少下载</h2>
+<ul>
+<li><strong>沿用已下载的文件。</strong> 在目标机复制启动包和原始 <code>AirDive-policy.zip</code>。把 <code>AirDive-run/transfer/weights/Qwen3.5-4B/</code> 整个目录放到新机器的相同位置。把 <code>AirDive-run/transfer/lib/LIBERO-PRO.tar.gz</code> 放到新机器的 <code>AirDive-run/assets/LIBERO-PRO.tar.gz</code>。任务定义已在启动包中。</li>
+<li><strong>重建环境。</strong> 只带数据和模型，虚拟环境与仿真器配置留在原机器。新服务器上重新执行第 2、3 步。全离线仿真还需事先准备 Python 和依赖缓存。</li>
+<li><strong>空间不足或有本地修改。</strong> 给每条启动命令追加相同的 <code>--root /data/my-airdive</code>，换成自己的可写路径。发现源码改动会停止，原文件保留。校验失败时换新目录重新下载。脚本复用已校验的完整文件，中断的单个文件需要重新下载。</li>
+<li><strong>只看记录。</strong> 下载 <a href="https://www.modelscope.ai/models/songziying/AirDive/resolve/master/AirDive-logs.zip">脱敏日志包</a> 和 <a href="https://www.modelscope.ai/models/songziying/AirDive/resolve/master/SHA256SUMS">SHA-256 清单</a>。已有完整代码包时不必重复下载日志。</li>
+</ul>
+<p>启动包固定使用 <a href="https://github.com/modaxiansheng/AirDive/tree/1fd6babc7661ca0da70062eea1940bc1ed7bcd6b">1fd6bab 版本</a>。AirDive 使用冻结模型。项目代码与各上游权重、仿真资源分别适用各自的许可。历史视觉模型受 <a href="https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct/blob/66285546d2b821cf421d4f5eb2576359d3770cd3/LICENSE">Qwen 研究许可</a> 约束，涉及 <a href="https://huggingface.co/facebook/sam3">SAM 3</a> 的扩展研究需单独申请访问。这些附加模型不影响上面的三回合诊断。</p>
+</main>
+<footer><a href="./">← 返回 AirDive 项目主页</a>　·　<a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/quickstart.zh-CN.md">查看 Markdown 版</a></footer>
+<script>
+for(const button of document.querySelectorAll('.bar button')){
+ button.addEventListener('click',async()=>{
+  const block=button.closest('.command').querySelector('pre')
+  try{await navigator.clipboard.writeText(block.textContent.trimEnd());button.textContent='已复制'}
+  catch{const r=document.createRange();r.selectNodeContents(block);const s=getSelection();s.removeAllRanges();s.addRange(r);button.textContent='已选中，请手动复制'}
+  setTimeout(()=>{button.textContent='复制命令'},2100)
+ })
+}
+</script>
+</body></html>
