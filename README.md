@@ -1,7 +1,7 @@
 <div align="center">
   <img src="docs/mark.svg" width="54" alt="">
-  <h1>AirDive: When Does a Robot-Use Agent Need Another Look?</h1>
-  <p>ICML 2027 research draft · Benchmark results and paired robot experiments</p>
+  <h1>Fewer Views, Same Success: AirDive Selects 20 of 105 Overhead Views for Drawer Grasps</h1>
+  <p>ICML 2027 research draft · Spatial grounding, selective observation and execution feedback</p>
   <p>
     <a href="https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf">Full paper</a> ·
     <a href="https://modaxiansheng.github.io/AirDive/">Project page</a> ·
@@ -15,17 +15,25 @@
   </p>
 </div>
 
+**AirDive selects 20 overhead images for 105 drawer inputs.** The robot fits a bowl rim in the current view and checks its height against the surface named in the instruction. It asks for another view only when a second fit leaves the grasp unresolved.
+
 [**Watch 22 robot replays**](https://modaxiansheng.github.io/AirDive/#films) · [Compare four matched starts](https://modaxiansheng.github.io/AirDive/#pairs) · [Replay index](docs/videos/records.csv)
 
 <a href="https://modaxiansheng.github.io/AirDive/#films"><img src="docs/videos/between.jpg" width="32%" alt="Select a bowl between two dishes"> <img src="docs/videos/stove.jpg" width="32%" alt="Turn on the stove and place a moka pot"> <img src="docs/videos/fill.jpg" width="32%" alt="Open the drawer and place the bowl"></a>
 
 The videos replay 4,350 archived actions from selected development runs at 20 Hz. We matched every measured hand position, finger reading and terminal flag. These examples use separate controllers and contribute no benchmark scores.
 
-**AirDive Joint reaches 95.25% on LIBERO Base and 81.04% on LIBERO-PRO.** We use the same controller on both suites. It combines a frozen skill ranker with RGB-D checks that guide approaches, verify targets and recover from failed attempts. No model weights were updated.
+[![Camera budgets and task success on 105 drawer inputs, four simulation benchmarks and published comparisons](docs/figures/panorama.png)](https://modaxiansheng.github.io/AirDive/#taskChanges)
 
-[![Task changes on LIBERO Base, PRO and Plus, RoboDojo completion bounds and published comparisons](docs/figures/panorama.png)](https://modaxiansheng.github.io/AirDive/#taskChanges)
+**Which views matter?** We reconstruct both policies from executed branches on one drawer task across 53 layouts with controlled depth changes. Both solve 105/105 inputs. AirDive uses 20 overhead images and keeps 92 placements stable through withdrawal. Direct switching uses 105 images and keeps 91 stable.
 
-**Where do the gains come from?** Joint gains 404 PRO starts and loses 3 against Original. Seven of 40 tasks improve. Goal contributes 229 net successes, Long 122 and Object 50. All 2,500 Spatial verdicts across Base and PRO stay the same. Each square shows the sign of a task's net change. Plus compares against Q4 on a development set. RoboDojo uses separate programs, with wins in blue and unresolved outcomes in gold.
+At a budget of 20 views, uniform allocation gives 88.81 expected successes. The best policy using the primary image alone reaches 95. The second fit separates inputs that look identical initially, allowing AirDive to attain the full-information bound of 105.
+
+Across 88 triggered drawer inputs in the first three controlled tests (Full/Local, Matched and Rim), AirDive uses 19 overhead views versus 88 for direct switching. Both policies solve 88/88 inputs and each keeps 76 placements stable through withdrawal. **AirDive cuts cumulative CPU time from image availability to the first simulator response by 16.6% (37.30 s versus 44.74 s).** It is faster on 31/44 layouts, saving a median 146 ms per two-input layout.
+
+On Full/Local alone, AirDive uses 16 overhead views versus 32 and takes 0.55 s longer in total because half the inputs still need an overhead view after refitting. [Read the derivation](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.W).
+
+**AirDive Joint reaches 95.25% on LIBERO Base and 81.04% on LIBERO-PRO.** Across the full PRO evaluation, Joint gains 404 starts and loses 3 against Original. Seven of 40 tasks improve. Goal contributes 229 net successes, Long 122 and Object 50. All 2,500 Spatial verdicts across Base and PRO stay the same. Plus compares against Q4 on a development set. RoboDojo reports completion bounds for separate programs.
 
 On the upper-drawer task Joint solves 176/200 versus K9D-v2’s 165/200. Over all of PRO, K9D-v2 leads 7,511 to 6,483. The lower bars also show the two largest EmboDive lists. Protocols differ and the simulation frames illustrate separate development runs. To redraw Figure 1 from the archived records and frames, run `python3 scripts/first_figure.py figure1.png` with Matplotlib installed.
 
@@ -87,6 +95,17 @@ Base, PRO, LIBERO-90 and Plus are four separate LIBERO evaluations. RoboTwin, Ro
 | dm_control | Pilot · Three episodes · mean reward | 0.28 reward |
 
 The [clean trials](docs/robotwin.md) used custom instructions and no expert screening. The randomized protocol excluded 50 expert rejections and 54 technical exceptions. The two kitchen pilots do not alter Target50. RoboDojo development and supplemental attempts are separate from the original run. The full five-capability score remains unavailable. [Earlier checkpoint](docs/checkpoint.md) · [Base and Replay](results/base-replay.csv) · [Plus completion](results/plus-completion.csv) · [Historical pilots](results/episodes.csv).
+
+**Where do 23 additional successes come from?** We ran two rule-based controllers on [one previously seen start per LIBERO-90 task](docs/libero90-pairs.csv). Both see the same image and initial state. Adding drawer, book and tray routines to four skills raises success from **28/90 to 51/90** without any losses. Neither version uses an online ranker. The initial 29 pairs account for all 23 gains. Commands agree on the remaining 61 pairs. This development comparison uses a different controller from the 4,500-start benchmark.
+
+| Routine | Four skills | Expanded | Extra images, before / after |
+| --- | ---: | ---: | ---: |
+| Drawers | 0/6 | 6/6 | 0 / 0 |
+| Books | 1/10 | 9/10 | 0 / 0 |
+| Trays | 0/10 | 9/10 | 0 / 12 |
+| Original path | 27/64 | 27/64 | 20 / 20 |
+
+On 60 starts where neither version takes an extra view, success rises from 11 to 25. On trays, the new routine and camera use change together. Seven expanded runs meet the native goal during placement with the gripper still closed. The CSV marks these endpoints, the initial 29 pairs, and counts of extra images. The remaining pairs were added to cover all 90 tasks.
 
 **What can the gaps change?** The original run has 3,844 wins among 6,182 verified slots. Giving each capability equal weight over the planned roster bounds the mean at **62.29–64.32%**. The measured first-motion P95 is 17.776 s on 6,143 observations. At most 5,839 starts could have moved before five seconds, even counting the 39 missing times and all 118 unresolved slots as early. With 6,300 times the original audit interpolates between ranks 5,985 and 5,986. The necessary count below five seconds is at least 5,985, the same lower bound obtained by nearest rank. Even the optimistic count falls short by 146. Run `python3 -IBS incomplete/check.py` in the [report archive](docs/paper/AirDive-TR-sources.zip).
 
@@ -534,13 +553,13 @@ Each comparison pairs the simulator’s verdicts by input. A gain is a failure u
 
 ## Reading guide
 
-The paper reports paired task outcomes, then traces how visual evidence changes an action. The technical report shows recorded views and control traces.
+The paper derives the value of extra views from the actions they enable. The technical report traces grasp selection, camera calls and feedback through withdrawal.
 
 [Browse all sections and appendices](https://modaxiansheng.github.io/AirDive/#paper-guide) · [Technical report](https://modaxiansheng.github.io/AirDive/paper/AirDive-TR.pdf) · [Evidence](https://modaxiansheng.github.io/AirDive/paper/AirDive-evidence.zip)
 
 | Where to start | What to look for |
 | --- | --- |
-| [Main text](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.1) | [AirDive](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.3), [40 tasks](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.4), [target recovery](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.5), [motion timing](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.6), [RoboDojo](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.7) |
+| [Main text](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.1) | [AirDive](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.3), [experimental results](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.4), [target identification](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.5), [selective observation](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.6), [execution feedback and recovery](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.7), [discussion](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=section.8) |
 | [Appendices A–F](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.A) | Timing protocol, camera checks, development inputs, reproduction and repairs |
 | [Appendices G–L](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.G) | Wrist pose, decisions, execution conditions, deadlines and progress |
 | [Appendices M–P](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.M) | Visual evidence, isolated edits, action matching and release |
@@ -550,6 +569,8 @@ The paper reports paired task outcomes, then traces how visual evidence changes 
 | [Appendix T](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.T) | When can equal numbers of views distinguish two policies? |
 | [Appendix U](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.U) | Five-capability bounds and first motion on the stopped RoboDojo run |
 | [Appendix V](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.V) | Camera budgets, crossed instructions and distinct retry commands |
+| [Appendix W](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.W) | Exact success curves and placement stability at a fixed observation budget |
+| [Appendix X](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.X) | Bounds for randomized monotone camera selection using two visibility statistics |
 
 The [four-page summary](https://github.com/modaxiansheng/AirDive/blob/171202d10383ad1a0b21bcd45999bbae59728682/docs/paper/AirDive.pdf) is an archived draft.
 
@@ -566,6 +587,8 @@ AirDive checks what the camera supports before choosing the next robot action. I
 | Total | 2/12 | 8/12 |
 
 In all six recoveries the first 15 commands, step-15 RGB-D image and calibration, and four ranking scores matched within each pair. A stopped without a usable skill. B approached at step 16 and eventually succeeded. On the other six layouts the full command sequences matched, including four failures. No recovered can required a different grasp angle.
+
+**Which perturbations benefit?** On the 280-start development panel, 13 entries pass the text filter and share four source states. With the same saved ranks for both runs, adding recovery raises success from 3/13 to 7/13. Only the four gains change commands. They come from three source states. Seven separate controls, one per perturbation, keep all commands and both policies solve 5/7. The report archive includes the pairs in `information/plus.csv` and a standard-library check in `information/check.py`.
 
 **Could one fixed point reproduce the approach commands?** The three butter recoveries shared the same planar target, which also matched an earlier estimate. The two most distant tomato sauce targets were 85.152 mm apart. By the triangle inequality, any fixed point on the table must lie at least **42.576 mm** from one of them. Their midpoint attains this bound across all three can targets. This comparison concerns recorded commands alone. It cannot establish grasp accuracy or predict whether a fixed grasp would succeed.
 

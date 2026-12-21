@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="description" content="AirDive Joint reaches 95.25% native success on LIBERO Base and 81.04% on LIBERO-PRO. Explore results across 40 tasks, paired robot trajectories and failure cases.">
-<title>AirDive: When Does a Robot-Use Agent Need Another Look?</title>
+<meta name="description" content="AirDive uses a second fit to select 20 overhead images on 105 controlled drawer inputs. Explore the camera budget, paired actions and seven simulation benchmarks.">
+<title>Fewer Views, Same Success: AirDive Selects 20 of 105 Overhead Views for Drawer Grasps</title>
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="project.css?v=withdraw32">
 <link rel="stylesheet" href="study.css">
@@ -54,7 +54,7 @@
 </div></header>
 <main id="main">
 <div class="wrap">
-<div id="overview" class="movieIntro"><div><h1>Air<span>Dive</span></h1><h2>When Does a Robot-Use Agent Need Another Look?</h2></div><div class="actions"><a href="paper/AirDive.pdf" class="cta dark"><svg viewBox="0 0 20 20"><path d="M4 2h8l4 4v12H4zM11 2v5h5M7 11h6m-6 3h4"/></svg>ICML draft</a><a href="paper/AirDive-TR.pdf" class="cta">Technical report <span>↗</span></a><a href="#evidence" class="actionlink">Results ↓</a><a href="quickstart.html" class="actionlink" lang="zh-CN">换机复现 ↗</a></div></div>
+<div id="overview" class="movieIntro"><div><h1>Air<span>Dive</span></h1><h2>Fewer Views, Same Success: AirDive Selects 20 of 105 Overhead Views for Drawer Grasps</h2></div><div class="actions"><a href="paper/AirDive.pdf" class="cta dark"><svg viewBox="0 0 20 20"><path d="M4 2h8l4 4v12H4zM11 2v5h5M7 11h6m-6 3h4"/></svg>ICML draft</a><a href="paper/AirDive-TR.pdf" class="cta">Technical report <span>↗</span></a><a href="#evidence" class="actionlink">Results ↓</a><a href="quickstart.html" class="actionlink" lang="zh-CN">换机复现 ↗</a></div></div>
 <section id="films" class="cinema" aria-label="LIBERO robot manipulation videos">
 <div class="stripShots"><figure class="take" data-status="success">
 <video muted playsinline controls preload="none" loop width="512" height="512" data-steps="88" aria-label="Between two dishes. Pick up the black bowl between the plate and the ramekin and place it on the plate. Success at step 88." src="videos/between.mp4" poster="videos/between.jpg"><a href="videos/between.mp4">Watch Between two dishes</a></video>
@@ -119,7 +119,21 @@
 <p>Each film starts at reset and follows the recorded commands at 20 simulator steps per second. We checked the initial state and calibrated view, then matched hand position, finger positions and the terminal flag on all 4,350 steps. The re-rendered camera shows simulation time. Videos stop at the recorded endpoint.</p>
 <p>These selected examples use development controllers with a frozen Qwen3-VL-4B ranker. Each pair shares an initial state, instruction and step budget. Multiple controller changes and reply times vary together. We exclude these examples from the benchmark scores. <a href="videos/records.csv" download>Download the replay index ↓</a></p></details>
 </section>
-<div id="evidence" class="movieEvidence"><div class="filmHeading"><h2>Benchmark results</h2><span>AirDive Joint · 40 tasks</span></div>
+<div id="evidence" class="movieEvidence"><div class="filmHeading"><h2>Which grasps need another view?</h2><span>105 controlled drawer inputs</span></div>
+<figure id="taskChanges">
+<a class="canImage" href="figures/panorama.png" target="_blank" rel="noopener" aria-label="Enlarge the camera budget and benchmark comparison"><img src="figures/panorama.png" width="2888" height="1366" loading="lazy" alt="Four simulation benchmarks, three camera budget curves and comparisons with EmboDive and K9D-v2. On one drawer task, AirDive and direct switching both solve 105/105 inputs. AirDive uses 20 overhead images versus 105 and keeps 92 placements stable versus 91."></a>
+<figcaption class="note"><strong>20 overhead images, 105 successful transfers.</strong> AirDive refits the bowl rim in the same capture before switching cameras. Replaying executed branches gives 105/105 successes for both AirDive and direct switching. Placements stay stable through withdrawal on 92 inputs with AirDive and 91 with direct switching. <a href="figures/panorama.png">Full size ↗</a></figcaption>
+</figure>
+<details><summary>Read the three budget curves</summary>
+<p>At 20 views, uniform allocation gives 88.81 expected successes. The best selector using only the primary image reaches 95. Each critical input shares its primary image with one that succeeds without another view. The second fit distinguishes the two, so AirDive reaches the full-information bound of 105. The star marks this result across 53 layouts with controlled depth changes.</p>
+<p>Across 88 triggered drawer inputs in the first three controlled tests (Full/Local, Matched and Rim), AirDive uses 19 overhead views versus 88 for direct switching. Both policies solve 88/88 inputs and each keeps 76 placements stable through withdrawal. <strong>AirDive cuts cumulative CPU time from image availability to the first simulator response by 16.6% (37.30 s versus 44.74 s).</strong> It is faster on 31/44 layouts, saving a median 146 ms per two-input layout.</p>
+<p>On Full/Local alone, AirDive uses 16 overhead views versus 32 and takes 0.55 s longer in total because half the inputs still need an overhead view after refitting. Refitting saves a median 174 ms with restored depth and adds 204 ms when the mask persists. <a href="paper/AirDive.pdf#nameddest=appendix.W">Budget proof ↗</a> · <a href="#twoViews">Allocate two views ↗</a></p>
+</details>
+<details><summary>Compare task lists and controller changes</summary>
+<p>On EmboDive’s published lists, Joint solves 73/80 Base and 127/160 PRO starts against 58/80 and 108/160. Settled states agree on 58/80 and 116/160. On PRO Goal 03, an upper-drawer task, Joint solves 176/200 against K9D-v2’s 165/200. On all PRO starts, K9D-v2 leads 7,511 to 6,483. Conditions differ across systems. The frames show development runs in simulation.</p>
+<p>Joint improves on 3 of 40 Base tasks and 7 of 40 PRO tasks against Original. Of 401 net gains on PRO, 229 come from Goal, 122 from Long and 50 from Object. The two controllers agree on every Spatial outcome across 2,500 starts. Plus uses a development panel and RoboDojo shows the range of scores across possible completions.</p>
+</details>
+<div class="filmHeading"><h2>Benchmark results</h2><span>AirDive Joint · 40 tasks</span></div>
 <figure class="scoreHero" aria-labelledby="scoreTitle">
 <figcaption id="scoreTitle">Native task success <span>Original → AirDive Joint</span></figcaption>
 <a href="archive.html#base-compare">
@@ -131,14 +145,6 @@
 <span class="successRate">76.03% <span>→</span> <strong>81.04%</strong> <em>+5.01 pp</em></span>
 </a>
 </figure>
-<figure id="taskChanges">
-<a class="canImage" href="figures/panorama.png" target="_blank" rel="noopener" aria-label="Enlarge the task comparison across four benchmarks"><img src="figures/panorama.png" width="2888" height="1366" loading="lazy" alt="Joint gains 65 and loses 3 starts on Base against Original. It gains 404 and loses 3 on PRO. On the Plus development panel, it gains 2 and loses 65 against Q4. RoboDojo has 118 unresolved slots and a five-capability mean bounded by 62.29% and 64.32%."></a>
-<figcaption class="note"><strong>Which tasks changed?</strong> Each square marks a task. Joint improves on 3 of 40 Base tasks and 7 of 40 PRO tasks. All 2,500 Spatial verdicts agree with Original. RoboDojo uses separate programs. Blue counts wins and gold marks missing results. <a href="figures/panorama.png">Full size ↗</a></figcaption>
-<details><summary>Compare task lists and controller changes</summary>
-<p>On EmboDive’s published lists, Joint solves 73/80 Base and 127/160 PRO starts against 58/80 and 108/160. Settled states agree on 58/80 and 116/160. On PRO Goal 03, an upper-drawer task, Joint solves 176/200 against K9D-v2’s 165/200. On all PRO starts, K9D-v2 leads 7,511 to 6,483. Conditions differ across systems. The frames show development runs in simulation.</p>
-<p>Among the 401 net gains on PRO over Original, 229 come from Goal, 122 from Long and 50 from Object. The controller changes several skills at once. <a href="#twoViews">Test the effect of two extra views ↗</a></p>
-</details>
-</figure>
 <p class="shortResults">On changed spatial instructions AirDive scores <b>96.6%</b>, RoboFoundry 91.5% and K9D-v2 97.0%. Both systems lead AirDive on the six-condition mean. <a href="#spatialProfile">Compare tasks ↗</a> · <a href="#allBenchmarks">All benchmarks ↗</a> · <a href="#queryResults">Review policies ↗</a> · <a href="#targetChoice">Bowl choice ↗</a> · <a href="#refitChoice">Missing targets ↗</a> · <a href="#stopChoice">When to look overhead ↗</a> · <a href="#pairedView">Paired rescues ↗</a> · <a href="#matchedDepth">Matched masks ↗</a> · <a href="#rimChoice">Rim visibility ↗</a> · <a href="#viewSwap">Two views each ↗</a></p></div>
 <p class="note"><a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/transfer.md">Reproduce on a new server ↗</a> · <a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/models.md">Model guide ↗</a> · <a href="https://modelscope.ai/models/songziying/AirDive">ModelScope weights ↗</a> · <a href="https://github.com/modaxiansheng/AirDive/tree/main/results">Evaluation logs ↗</a></p>
 <details class="labFold"><summary><strong>All benchmarks and pilots</strong><span>7 evaluations · 3 small pilots</span></summary>
@@ -146,7 +152,7 @@
 <div class="tag">Coverage &nbsp; / &nbsp; Scoring protocols</div>
 <h3 id="allBenchTitle">Where does AirDive succeed?</h3>
 <p>Four LIBERO evaluations, RoboTwin, RoboCasa365 and RoboDojo make seven. Three small pilots check individual behaviors. Joint runs on Base, PRO and the Plus development panel.</p>
-<p class="note"><a href="paper/AirDive.pdf" data-paper-page="4">Main paper · Table 1 ↗</a> · <a href="paper/AirDive-TR.pdf" data-paper-page="8">Full inventory · p. 8 ↗</a> · <a href="paper/AirDive-TR.pdf" data-paper-page="9">Failure analysis · p. 9 ↗</a></p>
+<p class="note"><a href="paper/AirDive.pdf" data-paper-page="4">Table 1 · Camera budget ↗</a> · <a href="paper/AirDive-TR.pdf" data-paper-page="8">Full inventory · p. 8 ↗</a> · <a href="paper/AirDive-TR.pdf" data-paper-page="9">Failure analysis · p. 9 ↗</a></p>
 <div class="pickView" id="benchControls" hidden><label for="benchScope">Show</label><select id="benchScope"><option value="all">All evaluations</option><option>Full</option><option>Subset</option><option>Incomplete</option><option>Pilot</option></select><span role="status" id="benchCount">18 rows</span></div>
 <div class="benchScroll" tabindex="0" role="region" aria-label="Benchmark results"><table id="benchMatrix"><thead><tr><th scope="col">Benchmark</th><th scope="col">Controller and coverage</th><th scope="col">Result</th></tr></thead>
 <tbody>
@@ -170,6 +176,11 @@
 <tr data-scope="Pilot"><th scope="row">dm_control</th><td>Three episodes · mean reward</td><td>0.28 reward</td></tr>
 </tbody></table></div>
 <p class="note">Clean RoboTwin trials use custom instructions without expert screening. The randomized run excludes 50 expert rejections and 54 technical exceptions. The Target50 pilots have their own inputs. The full RoboDojo score is unavailable. Development and supplemental attempts stay separate. <a href="archive.html">Earlier protocols ↗</a></p>
+<details class="studyFold" id="skillCoverage"><summary>LIBERO-90 · Which skills add 23 successes?</summary>
+<p>On one previously seen start per task, expanding four skills raises native success from <strong>28/90 to 51/90</strong>. Both versions use the same initial state and image without online ranking. The first 29 pairs account for all gains. The other 61 keep every command.</p>
+<p>Drawers add six successes and books add eight, all without an extra view. Trays add nine while using 12 new images across ten trials. Seven expanded successes occur before the gripper opens.</p>
+<p><a href="libero90-pairs.csv">Download 90 paired development results</a> · Separate from the 4,500-start benchmark.</p>
+</details>
 <details class="studyFold"><summary>Where did the 65 lost Plus successes go?</summary>
 <p>On the same 280 starts, Joint gained two and lost 65 relative to Q4. Of the losses, <b>22</b> had no task command, <b>16</b> had a command without a progress timestamp and <b>27</b> showed progress before failing. Lighting changes accounted for 12 of the 22 cases without a task command.</p>
 <p class="note">Run <code>python3 -IBS roster/check.py</code> in the report archive to verify the breakdown.</p></details>
@@ -865,7 +876,7 @@
 <p class="note">These are retrospective selections. Acting on the 41 cabinet warnings could also disrupt 25 successful transfers.</p>
 </section></details>
 <details id="paper-guide">
-<summary><strong>Inside the full paper</strong><span>Main text, references and appendices A–V</span></summary>
+<summary><strong>Inside the full paper</strong><span>Main text, references and appendices A–X</span></summary>
 <div class="paperContents">
 <div><h3>Main text</h3>
 <a href="paper/AirDive.pdf" data-dest="section.1"><span>1</span>Introduction</a>
@@ -873,9 +884,9 @@
 <a href="paper/AirDive.pdf" data-dest="section.3"><span>3</span>AirDive</a>
 <a href="paper/AirDive.pdf" data-dest="section.4"><span>4</span>Experimental results</a>
 <a href="paper/AirDive.pdf" data-dest="section.5"><span>5</span>Target identification</a>
-<a href="paper/AirDive.pdf" data-dest="section.6"><span>6</span>Ablation studies</a>
+<a href="paper/AirDive.pdf" data-dest="section.6"><span>6</span>Selective observation</a>
 <a href="paper/AirDive.pdf" data-dest="section.7"><span>7</span>Execution feedback and recovery</a>
-<a href="paper/AirDive.pdf" data-dest="section.8"><span>8</span>Limitations</a>
+<a href="paper/AirDive.pdf" data-dest="section.8"><span>8</span>Discussion</a>
 <a href="paper/AirDive.pdf" data-dest="section.9"><span>9</span>Conclusion</a>
 </div>
 <div><h3>Appendices A–I</h3>
@@ -889,7 +900,7 @@
 <a href="paper/AirDive.pdf" data-dest="appendix.H"><span>H</span>Shared moves, different decisions</a>
 <a href="paper/AirDive.pdf" data-dest="appendix.I"><span>I</span>Comparing development runs</a>
 </div>
-<div><h3>Appendices J–V</h3>
+<div><h3>Appendices J–X</h3>
 <a href="paper/AirDive.pdf" data-dest="appendix.J"><span>J</span>Parallel task assignment</a>
 <a href="paper/AirDive.pdf" data-dest="appendix.K"><span>K</span>One controller at two sites</a>
 <a href="paper/AirDive.pdf" data-dest="appendix.L"><span>L</span>Deadlines and event definitions</a>
@@ -903,6 +914,8 @@
 <a href="paper/AirDive.pdf" data-dest="appendix.T"><span>T</span>From the right bowl to a stable placement</a>
 <a href="paper/AirDive.pdf" data-dest="appendix.U"><span>U</span>What the 118 missing RoboDojo outcomes could change</a>
 <a href="paper/AirDive.pdf" data-dest="appendix.V"><span>V</span>What changes when one view moves?</a>
+<a href="paper/AirDive.pdf" data-dest="appendix.W"><span>W</span>Observation value at a fixed camera budget</a>
+<a href="paper/AirDive.pdf" data-dest="appendix.X"><span>X</span>What two visibility statistics can predict</a>
 </div>
 </div>
 <p class="note">Links open the full paper. If your PDF viewer opens at the beginning, use the numbered sections or lettered appendices in its outline.</p>
@@ -940,6 +953,7 @@
 <p>In a separate experiment on <strong>12 paired layouts</strong>, recovery raised success from <strong>2 to 8</strong>. A and B share a localizer and a frozen ranker. B checks the same frame when the list lacks an entry for the requested item. An earlier estimate can exist under a different name. It needs a visible basket and one candidate at least 140 mm from the basket center. Butter needs a flat red top. A sauce can needs a red side and an exposed lid.</p>
 </div>
 <figure class="cameraHero">
+<p class="note">On the development panel, 13 entries from four source states pass the text filter. With rankings held fixed, recovery raises success from <b>3/13 to 7/13</b>. Seven separate controls keep identical commands and solve 5/7 with either policy.</p>
 <div class="cameraTitle"><span>LIBERO-Plus</span> RGB-D observations · step 15</div>
 <div class="cameraPair">
 <a href="#layouts" data-pick="12"><span class="rgb"><img src="paper/plus12.png" width="256" height="256" alt="Tomato sauce scene"><i style="left:45.71%;top:50.73%"></i></span>12 &nbsp; Tomato sauce ↘</a>
@@ -1190,7 +1204,7 @@
 <p class="note">Extract the evidence archive. From its parent directory, check the recorded targets, ranking times and RoboDojo trials with Python 3.10 or later.</p>
 <pre class="shell"><code>python3 -IBS AirDive-Evidence/check.py</code></pre>
 <div class="bib"><div class="topline"><h3>Software citation</h3><button id="copy" class="tracebtn">Copy BibTeX</button></div><pre id="citation">@software{airdive,
-  title  = {AirDive: When Does a Robot-Use Agent Need Another Look?},
+  title  = {Fewer Views, Same Success: AirDive Selects 20 of 105 Overhead Views for Drawer Grasps},
   author = {{AirDive contributors}},
   url    = {https://github.com/modaxiansheng/AirDive},
   note   = {Research software, development snapshot}

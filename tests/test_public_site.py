@@ -14,7 +14,7 @@ from zipfile import ZipFile
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 PAPER = DOCS / "paper"
-TITLE = "AirDive: When Does a Robot-Use Agent Need Another Look?"
+TITLE = "Fewer Views, Same Success: AirDive Selects 20 of 105 Overhead Views for Drawer Grasps"
 
 
 class Page(HTMLParser):
@@ -75,12 +75,12 @@ def test_full_paper_navigation():
     home = Page("index.html")
     assert {"paper-guide", "brush", "descent", "follow-up"} <= home.anchors
     destinations = [f"section.{n}" for n in range(1, 10)]
-    destinations += [f"appendix.{letter}" for letter in "ABCDEFGHIJKLMNOPQRSTUV"]
+    destinations += [f"appendix.{letter}" for letter in "ABCDEFGHIJKLMNOPQRSTUVWX"]
     assert home.destinations[:len(destinations)] == destinations
     assert set(home.destinations) == set(destinations)
     readme = (DOCS.parent / "README.md").read_text(encoding="utf8")
     links = set(re.findall(r"AirDive\.pdf#nameddest=([\w.]+)", readme))
-    assert {"appendix.Q", "appendix.R", "appendix.S", "appendix.T", "appendix.U", "appendix.V"} <= links <= set(destinations)
+    assert {"appendix.Q", "appendix.R", "appendix.S", "appendix.T", "appendix.U", "appendix.V", "appendix.W", "appendix.X"} <= links <= set(destinations)
     assert "nameddest=" in (DOCS / "project.js").read_text(encoding="utf8")
     for filename in ("AirDive.pdf", "AirDive-TR.pdf"):
         names = _pdf_destinations(PAPER / filename)
@@ -170,8 +170,8 @@ def test_publication_assets():
         assert {"controls.tex", "releaseplot.tex", "segment.tex", "gripcurve.tex"} <= (
             _source_dependencies(z, "AirDive_ICML2027.tex"))
         main, appendix = article.split(r"\appendix")
-        assert main.count(r"\section{") == 9 and appendix.count(r"\section{") == 19
-        assert all(r"\label{app:" + k + "}" in appendix for k in ("rawchecks", "stopped"))
+        assert main.count(r"\section{") == 9 and appendix.count(r"\section{") == 21
+        assert all(r"\label{app:" + k + "}" in appendix for k in ("rawchecks", "stopped", "information", "envelope", "randomized"))
         controls = z.read("controls.tex").decode()
         assert re.findall(r"\\section\{[^}]+\}\s*\\label\{app:([^}]+)\}", controls) == [
             "direction", "followup", "scope"]
@@ -203,7 +203,7 @@ def test_current_evidence_matches_both_drafts():
             digest, name = line.split("  ", 1)
             assert sha256(paper.read(name)).hexdigest() == digest
         article = paper.read("AirDive_ICML2027.tex").decode()
-        assert TITLE in " ".join(article.split())
+        assert TITLE in " ".join(article.replace(r"\\", " ").split())
         for path in ("README.md", "CITATION.cff", "docs/index.html"):
             assert TITLE in (DOCS.parent / path).read_text(encoding="utf8")
         # The short paper's three illustrations remain available as supplements.
@@ -1872,9 +1872,14 @@ def test_seven_evaluations_and_three_pilots():
     with ZipFile(PAPER / "AirDive-TR-sources.zip") as report, \
             ZipFile(PAPER / "AirDive-sources.zip") as main, \
             ZipFile(PAPER / "AirDive-evidence.zip") as evidence:
-        text = main.read("AirDive_ICML2027.tex").decode().split(r"\appendix")[0]
-        overview = text.split(r"\label{tab:models}")[1].split(r"\end{table*}")[0]
-        section = report.read("benchmark.tex").decode().split(r"\label{alltests}")[1].split(r"\clearpage")[0]
+        text, appendix = main.read("AirDive_ICML2027.tex").decode().split(r"\appendix")
+        camera = text.split(r"\label{tab:models}")[1].split(r"\end{table*}")[0]
+        camera = re.sub(r"\\textbf\{([^{}]+)\}", r"\1", camera)
+        for policy, views, wins, stable in (("Refit", 0, 85, 76), ("Direct", 105, 105, 91),
+                                             ("AirDive", 20, 105, 92)):
+            assert f"{policy} & {views} & {wins}/105 & {stable}/105" in camera
+        overview = appendix.split(r"\label{alltests}")[1].split(r"\end{tabular*}")[0]
+        section = report.read("benchmark.tex").decode().split(r"\label{alltests}")[1].split(r"\end{tabular*}")[0]
         for name in ("LIBERO Base", "LIBERO-PRO", "LIBERO-Plus", "LIBERO-90", "RoboTwin 2.0",
                      "RoboCasa365", "RoboDojo", "robosuite", "Gym ALOHA", r"dm\_control"):
             assert name in overview and name in section
@@ -1892,7 +1897,7 @@ def test_seven_evaluations_and_three_pilots():
             assert sum(int(r[f"wins{i}"]) for r in cases) == wins
             assert sum(int(r[f"scored{i}"]) for r in cases) == 2100 - missing
     home = (DOCS / "index.html").read_text(encoding="utf8")
-    for filename, page, heading in (("AirDive.pdf", 4, "RoboCasa365"),
+    for filename, page, heading in (("AirDive.pdf", 4, "Drawer policy"),
                                     ("AirDive-TR.pdf", 8, "Benchmark coverage and pilot studies"),
                                     ("AirDive-TR.pdf", 9, "Failures before and after the first task command")):
         assert f'href="paper/{filename}" data-paper-page="{page}"' in home
@@ -1912,7 +1917,7 @@ def test_one_view_exchange_matches_recorded_branches():
     with ZipFile(PAPER / "AirDive-TR-sources.zip") as report, \
             ZipFile(PAPER / "AirDive-sources.zip") as main, \
             ZipFile(PAPER / "AirDive-evidence.zip") as evidence:
-        for name in ("information/check.py", "information/README.md"):
+        for name in ("information/check.py", "information/README.md", "information/plus.csv"):
             assert report.read(name) == main.read("evidence/" + name) == evidence.read("AirDive-Evidence/report/" + name)
         data = csv.DictReader(report.read("pairedview/trials.csv").decode().splitlines())
         runs = {(int(r["layout"]), r["condition"], r["mode"]): r for r in data}
@@ -1935,7 +1940,7 @@ def test_one_view_exchange_matches_recorded_branches():
 
 
 def test_panorama_task_changes_and_external_lists():
-    from scripts.first_figure import outcomes
+    from scripts.first_figure import drawer_outcomes, outcomes
 
     chart = (DOCS / 'figures/panorama.png').read_bytes()
     assert 'figures/panorama.png' in Page('index.html').targets
@@ -1945,9 +1950,32 @@ def test_panorama_task_changes_and_external_lists():
         assert tr.read('panorama.png') == main.read('panorama.png') == chart
         assert b'{panorama.png}' in tr.read('cover.tex')
         assert b'{panorama.png}' in main.read('AirDive_ICML2027.tex')
+        assert drawer_outcomes(tr.read) == (105, 20, (91, 92))
+        panel = (DOCS / 'index.html').read_text(encoding='utf8').split('id="taskChanges"', 1)[1].split('</figure>', 1)[0]
+        for metric in ('20 overhead images', '105/105', '92 inputs with AirDive', '91 with direct switching'):
+            assert metric in panel
         rows, caps, ext = outcomes(tr.read)
         assert [sum(d > 0 for d in row[-1].values()) for row in rows] == [3, 7, 0]
         assert [sum(d for (suite, _), d in rows[1][-1].items() if suite == name)
                 for name in ('Goal', 'Long', 'Object', 'Spatial')] == [229, 122, 50, 0]
         assert sum(n - a - b for n, a, b in caps) == 2338
         assert ext[-2][0] > ext[-2][1] and ext[-1][0] < ext[-1][1]
+
+
+def test_libero90_skill_expansion():
+    with (DOCS / "libero90-pairs.csv").open(encoding="utf8", newline="") as data:
+        rows = list(csv.DictReader(data))
+    assert sorted(int(r["task_index"]) for r in rows) == list(range(90))
+    assert all(r["same_start"] == "1" and int(r["base_success"]) <= int(r["expanded_success"]) for r in rows)
+
+    def result(group):
+        return (len(group),) + tuple(sum(int(r[k]) for r in group) for k in (
+            "base_success", "expanded_success", "base_reads", "expanded_reads", "same_commands"))
+
+    assert result(rows) == (90, 28, 51, 20, 32, 66)
+    assert result([r for r in rows if r["initial_block"] == "0"]) == (61, 26, 26, 19, 19, 61)
+    assert result([r for r in rows if r["base_reads"] == r["expanded_reads"] == "0"])[:3] == (60, 11, 25)
+    assert sum(int(r["expanded_closed_place"]) for r in rows) == 7
+    for name, expected in (("tray", (10, 0, 9, 0, 12, 0)), ("drawer", (6, 0, 6, 0, 0, 0)),
+                           ("book", (10, 1, 9, 0, 0, 2)), ("fallback", (64, 27, 27, 20, 20, 64))):
+        assert result([r for r in rows if r["routine"] == name]) == expected

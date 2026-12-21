@@ -51,6 +51,44 @@ def outcomes(read):
     return rosters, caps, ext
 
 
+def drawer_outcomes(read):
+    """Recover both policies from the drawer records used in information/check.py."""
+    def rows(path):
+        return list(csv.DictReader(io.StringIO(read(path + '.csv').decode('utf-8'))))
+
+    source = rows('overlap/pairs')
+    pairs, missing = [], []
+    for j, panel in enumerate(('pairedview', 'matcheddepth', 'rim', 'heldout'), 2):
+        raw = rows(panel + '/trials')
+        index = rows(panel + '/inputs') if panel == 'heldout' else [r for r in raw if r['mode'] == 'A']
+        field = 'error_mm' if panel == 'heldout' else 'best_mm'
+        for t in source:
+            if int(t['study']) != j or t['first_n'] != '1' or float(t['original_mm']) <= 12:
+                continue
+            if t['condition'] not in (('full', 'local') if j == 2 else ('off', 'band')):
+                continue
+            x, = [r for r in index if r['condition'] == t['condition'] and r[field] == t['original_mm']]
+            cell = [r for r in raw if (r['layout'], r['condition']) == (x['layout'], x['condition'])]
+            if not any(r['sequence'] == 'add' for r in cell):
+                missing.append((panel, x['layout'], x['condition']))
+                continue
+            a, = [r for r in cell if r['mode'] == 'A']
+            ref, = {int(r['success']) for r in cell if r['sequence'] == 'refit'}
+            d, = {(int(r['success']), int(r['stable'])) for r in cell if r['sequence'] == 'add'}
+            actual = (int(a['success']), int(a['stable']))
+            call = int(a['sequence'] == 'refit+add')
+            assert call == 1 - ref and d[0] == actual[0] == 1
+            pairs.append((t['first_image'], ref, call, d, actual))
+    assert missing == [('heldout', '10', 'band')]
+    sizes = Counter(row[0] for row in pairs)
+    forced = [r[0] for r in pairs if r[2]]
+    assert len(pairs) == 105 and len(sizes) == 53
+    assert len(forced) == len(set(forced)) == 20 and all(sizes[f] == 2 for f in forced)
+    stable = tuple(sum(r[k][1] for r in pairs) for k in (3, 4))
+    assert stable == (91, 92)
+    return len(pairs), len(forced), stable
+
+
 def draw(read, output):
     import matplotlib
     matplotlib.use('Agg')
@@ -90,7 +128,7 @@ def draw(read, output):
     for j, (title, frames) in enumerate(zip(names, photos)):
         x = 15 + 724 * j
         if j:
-            rect(x - 17, 7, 3, 1004, rule)
+            rect(x - 17, 7, 3, 598, rule)
         text(x + 345, 37, title, 58, ink, True, 'center')
         for k, path in enumerate(frames):
             photo(path, x + k * 350, top, 340)
@@ -103,31 +141,70 @@ def draw(read, output):
             text(x, 571, f'vs. {ref}', 43, muted, limit=327)
             text(x + 690, 571, f'{diff:+.2f} pp'.replace('-', '−'), 49,
                  green if diff > 0 else rust, True, 'right', 358)
-            rect(x, 619, 690, 3, rule)
-            text(x, 675, f'{plus} gains', 47, green, True, limit=345)
-            text(x + 690, 675, f'{minus} losses', 47, rust, True, 'right', 343)
-            for r, suite in enumerate(('Spatial', 'Object', 'Goal', 'Long')):
-                y = 735 + r * 68
-                text(x, y + 26, suite, 41, muted, limit=170)
-                for c in range(10):
-                    d = delta[suite, c + 1]
-                    xp = x + 184 + c * 51
-                    rect(xp, y, 46, 52, green if d > 0 else rust if d < 0 else '#e1e8ed')
-                    if d:
-                        text(xp + 23, y + 24, '+' if d > 0 else '−', 40, 'white', True, 'center', 44)
         else:
             text(x + 345, 382, 'Head and wrist views', 40, muted, False, 'center')
             low = sum(a / n for n, a, b in caps) * 20
             high = sum((a + b) / n for n, a, b in caps) * 20
             text(x + 345, 484, f'{low:.2f}–{high:.2f}%', 73, blue, True, 'center')
             text(x + 345, 571, '118 of 6,300 unresolved', 46, muted, False, 'center')
-            rect(x, 619, 690, 3, rule)
-            for r, (name, (n, a, b)) in enumerate(zip(('Generalization', 'Long horizon', 'Memory', 'Open', 'Precision'), caps)):
-                y = 672 + 75 * r
-                text(x, y, name, 39, muted, limit=298)
-                rect(x + 306, y - 15, 370, 30, '#e1e8ed')
-                rect(x + 306, y - 15, 370 * a / n, 30, blue)
-                rect(x + 306 + 370 * a / n, y - 15, 370 * b / n, 30, '#eaa846')
+    # Curves are expected values under an image budget. The single star is
+    # the selective policy reconstructed from the executed branches.
+    n, needed, stable = drawer_outcomes(read)
+    base = n - needed
+    rect(0, 614, w, 4, ink)
+    rect(1525, 639, 3, 372, rule)
+    text(18, 662, 'Expected native successes vs. overhead views', 46, ink, True, limit=1480)
+    left, right, top, bottom = 120, 910, 733, 944
+
+    def point(q, wins):
+        return (left + (right - left) * q / 40, bottom - (bottom - top) * (wins - base) / needed)
+
+    for score in (85, 95, 105):
+        _, y = point(0, score)
+        rect(left, y - 1.5, right - left, 3, rule)
+        text(96, y, str(score), 42, muted, False, 'right', 95)
+    for q in (0, 10, 20, 30, 40):
+        x, _ = point(q, base)
+        rect(x - 1.5, top, 3, bottom - top, rule)
+        text(x, 986, str(q), 42, ink if q == 20 else muted, q == 20, 'center', 77)
+
+    # The best primary-only policy can route at most half the critical sides
+    # per expected view because each one has a visually identical partner.
+    lines = [
+        ('Full-info bound', green, '-', lambda q: base + min(q, needed)),
+        ('Primary bound', blue, (0, (3, 1.4)), lambda q: base + min(q / 2, needed)),
+        ('Uniform', '#788597', (0, (1, 1.1)), lambda q: base + q * needed / n),
+    ]
+    for j, (name, color, style, fn) in enumerate(lines):
+        points = [point(q, fn(q)) for q in range(41)]
+        ax.plot(*zip(*points), lw=9, color=color, linestyle=style, solid_capstyle='round')
+        y = 812 + j * 77
+        ax.plot([984, 1070], [y, y], color=color, lw=9, linestyle=style)
+        text(1090, y, name, 42, color if j != 2 else muted, False, 'left', 426)
+    px, py = point(needed, base + needed / 2)
+    _, sy = point(needed, n)
+    ax.plot([px, px], [sy, py], lw=4, color=ink, zorder=3)
+    ax.plot(px, py, 'o', ms=23, mec=blue, mfc='white', mew=6, zorder=4)
+    ax.plot([px, 1027], [sy, 735], linestyle='none', marker='*', markersize=54,
+            mfc='#ffbf36', mec=ink, mew=2.5, zorder=5)
+    text(px + 32, py + 27, '95', 42, blue, True, 'left', 86)
+    text(1090, 735, 'AirDive (20, 105)', 43, ink, True, 'left', 423)
+
+    gray = '#64788e'
+    text(1566, 662, '105 drawer inputs', 46, ink, True, limit=520)
+    for x, color, name in [(2160, gray, 'Direct'), (2490, green, 'Selective')]:
+        rect(x, 642, 48, 38, color)
+        text(x + 65, 662, name, 43, color, True, limit=303)
+    for j, (label, values) in enumerate([('Overhead views', (n, needed)), ('Native successes', (n, n)),
+                                         ('Stable placements', stable)]):
+        y = 756 + 105 * j
+        text(1566, y, label, 43, ink, limit=439)
+        for k, (v, color) in enumerate(zip(values, (gray, green))):
+            by = y - 22 + k * 44
+            rect(2010, by - 15, 645, 30, '#e7edf1')
+            rect(2010, by - 15, 645 * v / n, 30, color)
+            number = f'{v}/{n}' if j == 1 else str(v)
+            text(2868, by, number, 39, color if k else muted, True, 'right', 179)
     rect(0, 1030, w, 4, ink)
     text(15, 1085, 'Published comparisons', 47, ink, True, limit=714)
     rect(781, 1066, 50, 38, green)
