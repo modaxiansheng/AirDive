@@ -1473,3 +1473,44 @@ def test_stop_choice_chart():
                for a, b, _ in empty)
     assert sum(add['success'] == add['predicate_held'] == add['stable'] == '1'
                for _, _, add in empty) == 4
+
+
+def test_paired_view_outcomes():
+    """Match the 96 displayed runs to their shared detection and withdrawal traces."""
+    import json
+
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as report:
+        trials = _rows(report, 'pairedview/trials.csv')
+        traces = _rows(report, 'pairedview/withdrawal.csv')
+    runs = {(int(r['layout']), r['condition'], r['mode']): r for r in trials}
+    assert len(trials) == len(runs) == 368
+    js = (DOCS / 'project.js').read_text(encoding='utf8')
+    chart, _ = json.JSONDecoder().raw_decode(js.split('const pairedOutcomes = ', 1)[1])
+    html = (DOCS / 'index.html').read_text(encoding='utf8')
+    assert html.count('id="pairedView"') == 1 and 'href="#pairedView"' in html
+    section = html.split('id="pairedView"', 1)[1].split('</section>', 1)[0]
+    assert len(chart) == 16
+    assert [i for i, (err, _, _) in enumerate(chart, 1) if 15 < err <= 67.5] == [6, 10]
+    modes = ('A', 'B', 'add')
+    for i, (error, code, times) in enumerate(chart, 1):
+        records = [runs[i, c, m] for c in ('full', 'local') for m in modes]
+        for field in ('primary_image', 'primary_class', 'best_mm', 'n_feasible'):
+            assert len({r[field] for r in records}) == 1
+        assert error == round(float(records[0]['best_mm']), 6)
+        assert times == [round(float(r['return_ms']), 3) for r in records]
+        assert len(code) == 6
+        for symbol, r in zip(code, records):
+            assert symbol.isupper() == (r['extra_reads'] == '1')
+            assert symbol.lower() == ('s' if r['stable'] == '1' else 'w' if r['success'] == '1' else 'x')
+            assert (symbol.lower() == 'x') == (r['held'] == 'wrong')
+    counts = [sum(code[k].lower() == 's' for _, code, _ in chart) for k in range(6)]
+    assert re.findall(r'<span>(\d+)/16</span>', section) == list(map(str, counts))
+    for mode, reads, secs in zip(modes, [16, 28, 32], [17.28, 16.19, 16.73]):
+        rows = [runs[i, c, mode] for i in range(1, 17) for c in ('full', 'local')]
+        assert sum(int(r['extra_reads']) for r in rows) == reads
+        assert round(sum(float(r['return_ms']) for r in rows) / 1000, 2) == secs
+        assert str(secs) in section
+    loss = next(r for r in traces if (r['layout'], r['condition'], r['mode']) == ('9', 'full', 'A'))
+    assert loss['open_mask'] + loss['rise_mask'] + loss['hold_mask'] == '0' + '1' * 31
+    for c in ('full', 'local'):
+        assert [i for i in range(17, 21) if runs[i, c, 'B0']['stable'] == '1'] == [17, 18]

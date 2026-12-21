@@ -748,3 +748,37 @@ h1{font-size:clamp(78px,8.3vw,122px);font-weight:760;line-height:1.05;letter-spa
  #stopTable i{height:9px;border-radius:0}
  #stopMetric{max-width:calc(100% - 5em);padding:7px}
 }
+
+/* Matched drawer layouts. Each column stays intact across the two depth conditions. */
+#pairedPanel{padding:16px 20px;border-radius:14px;background:var(--mist);font-size:14px;font-variant-numeric:tabular-nums}
+.pairedKey,#pairedGrid{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pairedKey{flex-wrap:wrap;margin-bottom:10px;color:var(--muted)}
+.pairedKey label{font-weight:600;color:var(--ink)}
+#pairedPick{margin-left:4px}
+#pairedCols{flex:1;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}
+#pairedCols button,.pairAxis{display:grid;gap:3px;grid-template-rows:repeat(4,26px) 31px repeat(2,26px);line-height:26px;padding:0;font-weight:600}
+#pairedCols button{position:relative;border-radius:5px}
+#pairedCols button:hover,#pairedCols button[aria-pressed=true]{box-shadow:0 0 0 2px #144d83;z-index:1}
+#pairedCols button[aria-pressed=true] b{background:#144d83;color:white}
+#pairedGrid b{font-size:13px;color:var(--muted)}
+#pairedGrid span:nth-child(5){margin-top:5px}
+#pairedCols span{border-radius:3px}
+#pairedCols .s{background:#c4e6df;color:#075852}
+#pairedCols .w{background:#ffe1ac;color:#734008}
+#pairedCols .x{background:#af3824;color:white}
+#pairedCols .overhead,.pairedKey u{text-decoration:underline 2px;text-underline-offset:3px}
+#pairedRead{display:grid;gap:4px;border-top:1px solid #cedceb;margin-top:16px;padding-top:13px}
+#pairedRead b{color:#144d83}
+#pairedRead small{font-size:13px;color:var(--muted)}
+@media(max-width:720px){
+ #pairedPanel{padding:12px 8px}
+ #pairedGrid{gap:5px;font-size:12px}
+ #pairedCols{gap:1px}
+ #pairedCols button,.pairAxis{gap:2px}
+ #pairedGrid b{font-size:10px}
+}
+@media(max-width:410px){
+ .pairAxis{font-size:10px}
+ #pairedGrid b{font-size:9px;letter-spacing:-.05em}
+ #pairedCols span{font-size:10px}
+}

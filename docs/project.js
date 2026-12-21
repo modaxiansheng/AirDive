@@ -830,3 +830,77 @@
   draw(buttons[0]);
   controls.hidden = false;
 })();
+
+// Each column follows a single drawer layout. Uppercase marks an overhead read.
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const panel = byId('pairedPanel');
+  if (!panel) return;
+  const picker = byId('pairedPick');
+  const columns = byId('pairedCols');
+  const rows = ['Full A', 'Full B', 'Full Add', 'Local A', 'Local B', 'Local Add'];
+  const marks = { s: ['✓', 'stable'], w: ['~', 'lost during withdrawal'], x: ['×', 'wrong bowl'] };
+  // Shared initial error in mm, outcomes and first-step return times in ms.
+  const pairedOutcomes = [
+    [67.634657, "sSSSSS", [290.335, 570.409, 582.804, 659.494, 588.985, 546.616]],
+    [67.679031, "sSSSSS", [413.582, 499.811, 575.894, 693.302, 471.978, 478.591]],
+    [67.663672, "sSSSSS", [299.638, 468.332, 436.211, 824.69, 575.725, 597.101]],
+    [67.668, "wWWWWW", [353.744, 611.836, 552.3, 618.138, 442.736, 563.927]],
+    [67.501751, "sSSSSS", [283.997, 570.985, 479.816, 807.105, 450.918, 469.874]],
+    [67.45279, "ssSSxS", [401.559, 447.311, 548.742, 736.157, 312.156, 623.048]],
+    [67.847007, "sSSSSS", [404.829, 615.744, 470.844, 606.419, 489.416, 440.26]],
+    [67.600814, "sSSSSS", [379.439, 444.231, 541.492, 893.715, 552.917, 550.409]],
+    [67.809955, "wSSSSS", [357.617, 619.197, 558.053, 780.785, 457.976, 493.03]],
+    [67.375176, "ssSSxS", [407.396, 388.241, 447.567, 776.001, 350.408, 608.316]],
+    [67.664891, "sSSSSS", [331.709, 536.469, 517.32, 688.68, 437.173, 494.488]],
+    [67.634484, "wWWWWW", [332.627, 479.098, 400.718, 724.475, 546.971, 487.718]],
+    [67.611846, "sSSSSS", [310.997, 511.115, 426.954, 772.54, 599.195, 629.158]],
+    [67.733321, "sSSSSS", [297.208, 550.015, 583.747, 810.776, 571.112, 544.125]],
+    [67.78847, "sSSSSS", [399.016, 551.445, 612.26, 656.516, 471.868, 426.151]],
+    [67.731229, "sSSSSS", [305.906, 458.24, 545.898, 660.168, 546.894, 495.577]]
+  ];
+  function inspect(index) {
+    const [error, code, times] = pairedOutcomes[index];
+    picker.selectedIndex = index;
+    Array.from(columns.children).forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+    byId('pairedError').textContent = 'Layout ' + (index + 1) + ' · ' + (index < 12 ? 'Object' : 'Language') +
+      ' S5 · Initial error ' + error.toFixed(3) + ' mm';
+    byId('pairedStory').textContent = code.includes('x')
+      ? 'With depth still missing, A looked overhead and placed the correct bowl. B lifted the other bowl.'
+      : code[0] === 'w' && code[1] === 'S'
+        ? 'With full depth, A skipped the overhead view. The placement check failed on withdrawal step 1 and passed again on step 2. B held throughout.'
+        : code[0] === 'w'
+          ? 'All six runs met the native criterion, then lost placement during withdrawal.'
+          : 'All six placements held. With full depth A saved one view. With depth still missing A and B both looked overhead.';
+    const ms = start => times.slice(start, start + 3).map(Math.round).join(' / ');
+    byId('pairedTimes').textContent = 'Time to first step return in ms (A / B / Add) · Full ' + ms(0) + ' · Local ' + ms(3);
+  }
+  pairedOutcomes.forEach(([, code], index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const number = document.createElement('b');
+    number.textContent = String(index + 1);
+    button.append(number);
+    const labels = ['Layout ' + number.textContent];
+    Array.from(code).forEach((symbol, i) => {
+      const key = symbol.toLowerCase();
+      const overhead = symbol !== key;
+      const tile = document.createElement('span');
+      tile.className = key + (overhead ? ' overhead' : '');
+      tile.textContent = marks[key][0];
+      tile.title = rows[i] + ', ' + marks[key][1] + (overhead ? ', overhead view' : ', no overhead view');
+      labels.push(tile.title);
+      button.append(tile);
+    });
+    button.setAttribute('aria-label', labels.join('. '));
+    button.addEventListener('click', () => inspect(index));
+    columns.append(button);
+    const option = document.createElement('option');
+    option.textContent = number.textContent + (code.includes('x') ? ' · Rescue' : index === 8 ? ' · Withdrawal' : '');
+    picker.append(option);
+  });
+  picker.addEventListener('change', () => inspect(picker.selectedIndex));
+  inspect(5);
+  panel.hidden = false;
+})();

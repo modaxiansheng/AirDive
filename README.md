@@ -114,6 +114,26 @@ On 22 masked inputs A refit before looking overhead while B went straight overhe
 
 **Why did the other three stop?** The extra view supplied both bowls on each masked cookie-box layout. The target was within 0.85 mm of the expected rim height but lacked the support cue. The other bowl had the cue, with height error above 12 mm. Increasing the tolerance to 13 mm in a replay would select that distractor in all three. Using support only to break close ties and using height alone both selected the correct proposal on all 36 overhead images. These are offline checks before insertion. Extract the [report source](docs/paper/AirDive-TR-sources.zip) and run `python3 -IBS stopping/binding.py` to reproduce them.
 
+### When the initial detection is identical, does refitting help?
+
+[Inspect the paired outcomes](https://modaxiansheng.github.io/AirDive/#pairedView). On **16 new drawer layouts**, the initial image had a fixed depth mask and yielded one candidate. For the second search we either restored the same frame’s original depth (full) or left the mask in place (local). Initial candidate lists and unrounded height errors matched exactly within each pair. Counts show native success / stable withdrawal.
+
+| Policy | Full | Local | Stable in both | Overhead views | Sum of first-step return times |
+|---|---:|---:|---:|---:|---:|
+| A · Refit feedback | 16 / 13 | 16 / 14 | 13/16 | 16 | 17.28 s |
+| B · Initial error | 16 / 14 | 14 / 12 | 12/16 | 28 | 16.19 s |
+| Add · Always look overhead | 16 / 14 | 16 / 14 | 14/16 | 32 | 16.73 s |
+
+Only layouts 6 and 10 met the prespecified criterion of a single candidate with error above 15 and at most 67.5 mm. Both were on Object S5, within 0.125 mm of the upper bound. With full depth both policies succeeded. With the mask in place B lifted the distractor, while A requested an overhead view and recovered both placements (paired interaction, exact p = 0.50). Across all 16 local inputs the native gain over B was **2/16**, with a conservative 95% interval from −23.4 to +47.1 percentage points.
+
+A used 12 fewer overhead views across the 32 interventions but took 1.09 s longer in aggregate to return the first simulation steps. On layout 9 with full depth A saved a view, then lost placement on withdrawal step 1 and recovered on step 2. B held throughout. On unmodified inputs both solved 16/16 with 13 stable placements and zero extra views.
+
+**What can 16 overhead images buy?** Pick Height, Wait, Refit or Add from the first detection. A deterministic rule must choose the same branch in each pair. Only Add succeeded with depth still missing, so every pair of wins costs two overhead images. Even an optimal fixed choice on these records solves at most **8/16 pairs** or **24/32 trials**. A solves 16 pairs and 32 trials. These are bounds on the four recorded options at this budget.
+
+**Does camera choice require the fit result?** In an offline check, we kept A’s single-candidate trigger but switched to Add if the second depth array contained any zero. Otherwise we used Refit. The recorded branches matched A’s command sequences on all 60 inputs. The 18 Refit cases still needed a fit to locate the target. Run `python3 -IBS pairedview/depthchange.py` from the report archive to check this explanation.
+
+Four separate support changes produced empty lists under both interventions. Invoking Add in those cases recovered the same two stove placements in each condition. Refit also restored the two on full inputs and neither on local inputs. Both cookie-box targets lacked the support cue. These 368 development executions represent 20 layouts. Extract the [report archive](docs/paper/AirDive-TR-sources.zip) and run `python3 -IBS pairedview/check.py` to reproduce the counts.
+
 ### Two cameras agree. Why keep going empty?
 
 [![The same missed grasp leads to two different failures](docs/figures/alignment.png)](https://modaxiansheng.github.io/AirDive/#anchorCheck)

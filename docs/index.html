@@ -7,9 +7,9 @@
 <meta name="description" content="AirDive Joint reaches 95.25% native success on LIBERO Base and 81.04% on LIBERO-PRO. Explore results across 40 tasks, paired robot trajectories and failure cases.">
 <title>AirDive: When Does a Robot-Use Agent Need Another Look?</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="project.css?v=stop21">
+<link rel="stylesheet" href="project.css?v=paired21">
 <link rel="stylesheet" href="study.css">
-<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=stop21"></script><script defer src="study.js"></script>
+<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=paired21"></script><script defer src="study.js"></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to study</a>
@@ -98,7 +98,7 @@
 <span class="successRate">76.03% <span>→</span> <strong>81.04%</strong> <em>+5.01 pp</em></span>
 </a>
 </figure>
-<p class="shortResults">On changed spatial instructions AirDive scores <b>96.6%</b>, RoboFoundry 91.5% and K9D-v2 97.0%. Both systems lead AirDive on the six-condition mean. <a href="#spatialProfile">Compare tasks ↗</a> · <a href="#allBenchmarks">All benchmarks ↗</a> · <a href="#queryResults">Review policies ↗</a> · <a href="#targetChoice">Bowl choice ↗</a> · <a href="#refitChoice">Missing targets ↗</a> · <a href="#stopChoice">When to look overhead ↗</a></p></div>
+<p class="shortResults">On changed spatial instructions AirDive scores <b>96.6%</b>, RoboFoundry 91.5% and K9D-v2 97.0%. Both systems lead AirDive on the six-condition mean. <a href="#spatialProfile">Compare tasks ↗</a> · <a href="#allBenchmarks">All benchmarks ↗</a> · <a href="#queryResults">Review policies ↗</a> · <a href="#targetChoice">Bowl choice ↗</a> · <a href="#refitChoice">Missing targets ↗</a> · <a href="#stopChoice">When to look overhead ↗</a> · <a href="#pairedView">Paired rescues ↗</a></p></div>
 <details class="labFold"><summary><strong>All benchmarks and pilots</strong><span>7 evaluations · 3 small pilots</span></summary>
 <section id="allBenchmarks" class="newResults" aria-labelledby="allBenchTitle">
 <div class="tag">Coverage &nbsp; / &nbsp; Scoring protocols</div>
@@ -233,6 +233,29 @@
 <p>Height ranks candidates by the expected surface height. Matched wait delays Height by the longer of the two rules’ extra processing times on that input. Always refit searches the same image again. Always add searches a fixed overhead view with intact depth.</p>
 <p>With one feasible candidate, A refits when the absolute height error exceeds 12 mm and looks overhead only if the refit fails to add a candidate. B uses Height up to 15 mm, refits above 15 through 67.5 mm and goes straight overhead above 67.5 mm. We fixed the rules before screening. The <a href="#refitChoice">earlier study</a> compared them only in replay.</p>
 <p>Only one drawer layout had a single feasible candidate under both inputs. Its error rose from 66.36 to 68.59 mm, crossing B’s cutoff. This comparison cannot isolate the benefit of feedback. The transfer tasks have prior evaluation history. These development runs do not change benchmark scores.</p>
+</details>
+</section></details>
+<details class="labFold"><summary><strong>Same first view, different grasps</strong><span>2 rescues · 1 loss during withdrawal</span></summary>
+<section id="pairedView" class="newResults" aria-labelledby="pairedTitle">
+<div class="tag">LIBERO-PRO &nbsp; / &nbsp; 16 paired drawer layouts</div>
+<h3 id="pairedTitle">What if the second search still misses the bowl?</h3>
+<p>We hid depth in a fixed window. Both trials in a pair started with the same single candidate and height error. A second search could use the original depth (<b>full</b>) or only the masked image (<b>local</b>). A looks overhead if refitting finds no new candidate. B refits for errors above 15 through 67.5 mm and looks overhead for larger errors. Add always looks overhead.</p>
+<div id="pairedPanel" hidden>
+<div class="pairedKey"><label>Inspect layout <select id="pairedPick"></select></label><span><b>✓</b> Stable &nbsp; <b>~</b> Unstable on withdrawal &nbsp; <b>×</b> Wrong bowl &nbsp; <u>Underlined</u> = overhead view</span></div>
+<div id="pairedGrid" role="group" aria-label="Choose a column to inspect all six outcomes">
+<div class="pairAxis"><b>Layout</b><span>Full · A</span><span>Full · B</span><span>Full · Add</span><span>Local · A</span><span>Local · B</span><span>Local · Add</span></div>
+<div id="pairedCols"></div>
+<div class="pairAxis"><b>Stable</b><span>13/16</span><span>14/16</span><span>14/16</span><span>14/16</span><span>12/16</span><span>14/16</span></div>
+</div>
+<div id="pairedRead" role="status" aria-atomic="true"><b id="pairedError"></b><span id="pairedStory"></span><small id="pairedTimes"></small></div>
+</div>
+<p><b>Only layouts 6 and 10</b> fell in the prespecified band above 15 through 67.5 mm. Both came from one task, within 0.125 mm of the cutoff. With depth still missing, A recovered both with an overhead view. B lifted the wrong bowl in both. On full inputs both rules succeeded. The paired interaction has exact <i>p</i> = 0.50.</p>
+<details class="studyFold"><summary>Why can one bit match all 60 camera choices?</summary>
+<p>At 16 overhead reads, choosing the same recorded branch for both inputs solves at most eight pairs (24 of 32 trials). Only Add wins with depth still missing. A solves all 16 pairs by checking the second input. In replay, keeping A’s trigger and calling Add when that array contains any zero matches all 60 command sequences. The other triggered cases still need 18 fits to locate the bowl. This intervention leaves a visible cue to the choice of camera.</p></details>
+<p class="note"><b>Fewer views cost more time.</b> Across both interventions A, B and Add took <b>16, 28 and 32</b> overhead views. The first simulation steps took a total of <b>17.28, 16.19 and 16.73 s</b> respectively, measured from image availability. On layout 9 with full depth restored, A saved one view but lost placement on withdrawal step 1. It recovered on step 2. B held throughout.</p>
+<details class="studyFold"><summary>What happened without masking or with no candidate?</summary>
+<p>On unmodified drawer images, both rules solved 16/16, held 13/16 through withdrawal and took no overhead views. In a separate stress test on four changed supports, masking removed every candidate. Both rules stopped. Calling Add on empty lists recovered the same two stove placements in each condition. Both cookie-box layouts lacked the support cue for the target.</p>
+<p>These 368 development runs cover 20 independent layouts. None contributes to benchmark scores. <a href="paper/AirDive-TR-sources.zip" download>Download the paired records ↓</a></p>
 </details>
 </section></details>
 <details class="labFold"><summary><strong>When does another look help?</strong><span>62 → 36 visual queries · 11/16 solved</span></summary>
