@@ -7,9 +7,9 @@
 <meta name="description" content="AirDive Joint reaches 95.25% native success on LIBERO Base and 81.04% on LIBERO-PRO. Explore results across 40 tasks, paired robot trajectories and failure cases.">
 <title>AirDive: When Does a Robot-Use Agent Need Another Look?</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="project.css?v=paired21">
+<link rel="stylesheet" href="project.css?v=rim21">
 <link rel="stylesheet" href="study.css">
-<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=paired21"></script><script defer src="study.js"></script>
+<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=rim21"></script><script defer src="study.js"></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to study</a>
@@ -98,7 +98,7 @@
 <span class="successRate">76.03% <span>→</span> <strong>81.04%</strong> <em>+5.01 pp</em></span>
 </a>
 </figure>
-<p class="shortResults">On changed spatial instructions AirDive scores <b>96.6%</b>, RoboFoundry 91.5% and K9D-v2 97.0%. Both systems lead AirDive on the six-condition mean. <a href="#spatialProfile">Compare tasks ↗</a> · <a href="#allBenchmarks">All benchmarks ↗</a> · <a href="#queryResults">Review policies ↗</a> · <a href="#targetChoice">Bowl choice ↗</a> · <a href="#refitChoice">Missing targets ↗</a> · <a href="#stopChoice">When to look overhead ↗</a> · <a href="#pairedView">Paired rescues ↗</a></p></div>
+<p class="shortResults">On changed spatial instructions AirDive scores <b>96.6%</b>, RoboFoundry 91.5% and K9D-v2 97.0%. Both systems lead AirDive on the six-condition mean. <a href="#spatialProfile">Compare tasks ↗</a> · <a href="#allBenchmarks">All benchmarks ↗</a> · <a href="#queryResults">Review policies ↗</a> · <a href="#targetChoice">Bowl choice ↗</a> · <a href="#refitChoice">Missing targets ↗</a> · <a href="#stopChoice">When to look overhead ↗</a> · <a href="#pairedView">Paired rescues ↗</a> · <a href="#matchedDepth">Matched masks ↗</a> · <a href="#rimChoice">Rim visibility ↗</a></p></div>
 <details class="labFold"><summary><strong>All benchmarks and pilots</strong><span>7 evaluations · 3 small pilots</span></summary>
 <section id="allBenchmarks" class="newResults" aria-labelledby="allBenchTitle">
 <div class="tag">Coverage &nbsp; / &nbsp; Scoring protocols</div>
@@ -257,6 +257,64 @@
 <p>On unmodified drawer images, both rules solved 16/16, held 13/16 through withdrawal and took no overhead views. In a separate stress test on four changed supports, masking removed every candidate. Both rules stopped. Calling Add on empty lists recovered the same two stove placements in each condition. Both cookie-box layouts lacked the support cue for the target.</p>
 <p>These 368 development runs cover 20 independent layouts. None contributes to benchmark scores. <a href="paper/AirDive-TR-sources.zip" download>Download the paired records ↓</a></p>
 </details>
+</section></details>
+<details class="labFold"><summary><strong>Did the mask reach the bowl rim?</strong><span>28/32 stable trials · 12 vs. 14 stable pairs</span></summary>
+<section id="matchedDepth" class="newResults" aria-labelledby="depthTitle">
+<div class="tag">LIBERO-PRO &nbsp; / &nbsp; 20 new layouts · 7 policies</div>
+<h3 id="depthTitle">Same number of missing pixels. Which ones matter?</h3>
+<p>The first search saw the same image in each pair. For a second search we removed depth in a narrow height band or placed the same number of holes preferentially outside it. Both masks left the same number of holes in every image region we checked.</p>
+<div class="rimAudit">
+<div><span>Drawers · 16 layouts</span><strong>3 / 3,729</strong> visible rim samples inside the band</div>
+<div><span>Changed supports · 4 layouts</span><strong>296 / 296</strong> visible rim samples inside the band</div>
+</div>
+<p>We measured the visible rim after the runs. The drawer band ended at 213 mm, just below the rim near 215 mm. A found the target by refitting on all 32 masked drawer trials. With changed supports, no initial candidate survived, so A stopped before refitting. <b>A never requested an overhead image.</b></p>
+<div id="depthPanel" hidden>
+<div class="depthKey"><label>Inspect layout <select id="depthPick"></select></label><span>✓ Stable &nbsp; ~ Lost on withdrawal &nbsp; × Wrong bowl &nbsp; – No command &nbsp; <u>Underlined</u> = overhead view</span></div>
+<div class="depthKey">Each column is one layout. The top mark removes the band. The bottom mark removes samples outside the band first.</div>
+<div id="depthGrid" role="group" aria-label="Select a layout to inspect rim coverage and grasp outcomes">
+<div class="depthAxis" id="depthPolicies"><b>Policy</b></div>
+<div id="depthCols"></div>
+<div class="depthAxis" id="depthStable"><b>Stable pairs</b></div>
+<div class="depthAxis" id="depthReads"><b>Views</b></div>
+</div>
+<div id="depthRead" role="status" aria-atomic="true"><b id="depthTask"></b><span id="depthStory"></span></div>
+</div>
+<p><b>28/32 stable trials for both A and the zero rule.</b> With A, four losses fell on four different drawer layouts. With the zero rule, they fell on two. Requiring stability under both masks gives <b>12/16 vs. 14/16</b> (paired exact <i>p</i> = 0.50).</p>
+<details class="studyFold"><summary>What changed when the first list was empty?</summary>
+<p>Always taking an overhead view recovered both stove layouts under both masks. On the cookie box, A stopped. Forcing a refit after removing the band lifted the wrong bowl on both layouts.</p>
+<p>A refits a single candidate with height error above 12 mm, then requests a view if it cannot add a candidate. Zero and Edge use the same trigger. Zero switches cameras for any missing depth. Edge switches if less than 75% of the initially masked edge samples have depth. A replay without the feedback check matched A’s commands on all 60 inputs, including the originals.</p>
+<details class="studyFold"><summary>What went wrong on layouts 19 and 20?</summary>
+<p>The requested bowl had the smaller height error twice, yet only the distractor had a support cue. On the eight empty lists, going overhead immediately cost eight views and yielded four stable placements. In replay, refitting first and switching cameras only when insertion failed halved the cost in views, kept four stable placements and added two wrong lifts. A stop on conflicting cues catches both errors in hindsight. The earlier studies have no such conflicts.</p>
+<p>Keeping A’s initial test and switching when less than 75% of the missing depth returns reproduces all commands in three separate replays (72/72, 60/60 and 60/60). We fixed this threshold only for the last study. Just 89 inputs reached the test and none lay between zero and 79% recovery.</p></details>
+<p>These 420 development runs span 20 layouts and leave benchmark scores unchanged. <a href="paper/AirDive-TR-sources.zip" download>Download the layout records ↓</a></p>
+</details>
+</section></details>
+<details class="labFold"><summary><strong>Three views recovered three placements</strong><span>Two held through withdrawal</span></summary>
+<section id="rimChoice" class="newResults" aria-labelledby="rimTitle">
+<div class="tag">LIBERO-PRO &nbsp; / &nbsp; 16 new layouts · 32 masked inputs</div>
+<h3 id="rimTitle">When does losing the rim change the grasp?</h3>
+<p>We moved the drawer mask to 205–220 mm above the table. Removing depth there left <b>85 of 2,779</b> visible rim samples across 12 drawers. Removing the same number of samples outside the band first left <b>2,463</b>. Both masks restored identical fractions of depth among all initially missing pixels and among the RGB edge pixels in that set.</p>
+<p><b>Online runs.</b> With one candidate and a height error above 12 mm, A refitted and looked overhead if it could not add a candidate. With the same trigger, Area and Edge switched cameras below 75% recovery across all missing pixels or just the RGB edge pixels, respectively. Both lifted the wrong bowl on layouts 1, 2 and 10 with the band masked. A used one view on each and placed all three. Layout 2 lost placement on withdrawal step 1.</p>
+<div id="rimPanel" hidden>
+<div id="rimRescues" role="group" aria-label="Inspect the three placements recovered with an overhead view"></div>
+<div class="depthKey"><label>Inspect layout <select id="rimPick"></select></label><span>Top mark · Band masked &nbsp; Bottom mark · Outside first</span></div>
+<div class="depthKey"><span>✓ Stable &nbsp; ~ Lost on withdrawal &nbsp; × Wrong bowl &nbsp; – No command &nbsp; <u>Underlined</u> = overhead view</span></div>
+<div id="rimGrid" role="group" aria-label="Paired outcomes by layout">
+<div class="rimAxis" id="rimNames"><b>Policy</b></div>
+<div id="rimCols"></div>
+<div class="rimAxis" id="rimWins"><b>Placed</b></div>
+<div class="rimAxis" id="rimStable"><b>Stable</b></div>
+<div class="rimAxis" id="rimViews"><b>Views</b></div>
+</div>
+<div id="rimRead" role="status" aria-atomic="true"><b id="rimTask"></b><span id="rimStory"></span><span id="rimReplay"></span></div>
+</div>
+<p>A placed the target under both masks on <b>12/16</b> layouts versus <b>9/16</b> for Area. Requiring stability throughout withdrawal gives <b>10/16 vs. 8/16</b> (paired exact <i>p</i> = 0.50). Add always looked overhead and held 11/16. A stopped on all eight inputs with no initial candidate.</p>
+<details class="studyFold" open><summary>Could counting visible points explain the three choices?</summary>
+<p><b>Offline replay.</b> We gave each pair A’s view count in advance. Only three pairs had a view to allocate. Giving it to the input with fewer visible points 45–60 mm above the nominal support matched A’s commands on <b>32/32</b> inputs. This requires both inputs and their quota. It leaves open whether a single image can tell us when to request a view.</p>
+<p><b>Without the quota.</b> The three failures rank 7th, 9th and 10th among 24 drawer images ordered by point count. With three views, the best low-count threshold solves 9/12 drawer pairs. The best single interval solves 11/12. A solves 12/12. Both bounds allow choosing the cutoffs in hindsight.</p>
+<p><b>Two counts match all 48 command sequences in replay.</b> Keep A’s first trigger, then switch only when at least 75% of missing edge depths return and at most 460 points remain near rim height. This reverses the Edge test. It needs one image and no quota, but we designed it after seeing these results. Recompute them with <code>python3 -IBS rim/allocation.py</code>.</p>
+</details>
+<p class="note">On unmodified images A used no extra views, placed 16/16 and held 11/16. These 336 development runs add no benchmark credit. <a href="paper/AirDive-TR-sources.zip" download>Download the records ↓</a> and run <code>python3 -IBS rim/check.py</code>.</p>
 </section></details>
 <details class="labFold"><summary><strong>When does another look help?</strong><span>62 → 36 visual queries · 11/16 solved</span></summary>
 <section id="queryResults" class="newResults" aria-labelledby="queryTitle">

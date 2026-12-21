@@ -134,6 +134,47 @@ A used 12 fewer overhead views across the 32 interventions but took 1.09 s longe
 
 Four separate support changes produced empty lists under both interventions. Invoking Add in those cases recovered the same two stove placements in each condition. Refit also restored the two on full inputs and neither on local inputs. Both cookie-box targets lacked the support cue. These 368 development executions represent 20 layouts. Extract the [report archive](docs/paper/AirDive-TR-sources.zip) and run `python3 -IBS pairedview/check.py` to reproduce the counts.
 
+### Does changing the mask actually hide the rim?
+
+[Inspect all 20 new layouts](https://modaxiansheng.github.io/AirDive/#matchedDepth). We fixed the first detection and matched the number of missing depth samples within each of 5,120 image subsets. A later check found that the preset drawer band contained just **3 of 3,729** visible rim samples. It stopped at 213 mm, below the fitted rim near 215 mm. The separate band on changed supports contained **296 of 296**. These counts refer to visible contours estimated from the original image.
+
+| Policy on 16 drawer layouts | Stable trials | Stable under both masks | Overhead views | Sum of first-step return times |
+|---|---:|---:|---:|---:|
+| A · Refit feedback | 28/32 | 12/16 | 0 | 11.99 s |
+| Any missing depth | 28/32 | 14/16 | 32 | 17.81 s |
+| Always refit | 28/32 | 12/16 | 0 | 12.06 s |
+
+A recovered every masked drawer target by refitting. Its four losses during withdrawal occurred on four layouts. The zero rule lost both placements on two layouts. The difference in joint stability was −12.5 percentage points (conservative 95% interval −47.1 to +23.4, paired exact p = 0.50). On original drawer images A solved 16/16 with 15 stable placements.
+
+On the **four changed supports**, A stopped on all eight masked inputs because no candidate triggered a refit. Always looking overhead recovered both stove layouts under both masks. Forcing a refit after deleting the band lifted the wrong bowl twice on the cookie box. These failures distinguish a missing command from a wrong action.
+
+A never called the overhead camera, leaving zero opportunities to test how it would allocate a single view between the two masks. An offline rule dropping the check after refitting reproduced its commands on all 60 inputs. The 420 development runs add no benchmark credit. Run `python3 -IBS matcheddepth/check.py` in the [report archive](docs/paper/AirDive-TR-sources.zip) to check the records.
+
+**Which inputs prompt a switch?** Keep A’s first test. Request an overhead view if less than 75% of the initially missing depth returns. Across three studies this replay matches the recorded commands on 72/72, 60/60 and 60/60 inputs. Only 89 inputs reached the decision. Every request had zero restoration and every successful insertion had at least 79%. The 75% threshold was fixed for the last study only.
+
+**Two wrong lifts.** On eight empty lists, going straight to Add costs eight views for four stable placements. Replaying Refit first and going overhead only when it cannot insert a candidate costs four views for four stable placements and two wrong lifts. In both errors a feasible rival had a smaller height error but lacked the support cue. Stopping on this conflict removes the two errors in hindsight. It never fires in the earlier studies. Run `python3 -IBS matcheddepth/transfer.py` in the report archive to check these replays and the view budgets.
+
+### Which recovered placements survive withdrawal?
+
+[Inspect 16 new layouts](https://modaxiansheng.github.io/AirDive/#rimChoice). Moving the drawer mask to 205–220 mm left **85 of 2,779** visible rim samples. Removing depth outside that band first left **2,463**. The two masks matched both area and edge recovery rates within each layout.
+
+**Online runs.** A looked overhead when refitting failed to add a candidate. The two 75% rules lifted the wrong bowl on layouts 1, 2 and 10 with the band masked. A placed all three with one extra view each. Only 1 and 10 held through withdrawal. Each layout below must pass both masks. Views count all 32 masked inputs, including eight with no initial candidate where A stopped.
+
+| Policy | Native success | Stable withdrawal | Overhead views |
+|---|---:|---:|---:|
+| A · Refit feedback | 12/16 | 10/16 | 3 |
+| Area · Region recovery | 9/16 | 8/16 | 0 |
+| Edge · Edge recovery | 9/16 | 9/16 | 16 |
+| Add · Always look overhead | 14/16 | 11/16 | 32 |
+
+Against Area, paired exact p = 0.25 for native success and 0.50 for stability. On unmodified images A never requested a view.
+
+**Offline replay.** Given A’s view quota for each pair, only three pairs allowed a choice. Assigning the view to the input with fewer visible points 45–60 mm above the nominal support matched A’s commands on 32/32 masked inputs. The replay requires both inputs and the quota in advance. Whether refit feedback adds value over a single-image rule remains open. Run `python3 -IBS rim/check.py` in the [report archive](docs/paper/AirDive-TR-sources.zip) to verify these development results.
+
+**What if the quota is unknown?** Order all 24 drawer inputs by visible point count. The three that need a different view rank 7th, 9th and 10th. A threshold that buys views for the smallest counts needs ten views to cover all three. At a budget of three, it solves at most **9/12 pairs**. Even choosing a single interval after seeing the outcomes solves at most **11/12**. A solved **12/12**. This compares specific rules on these recorded branches.
+
+**A two-count counterexample.** Keep A’s first trigger and choose Add when at least 75% of the missing edge depths return and there are at most 460 visible points near rim height. Otherwise use Refit on triggered inputs. The edge test reverses Edge’s inequality. In hindsight this rule matches A on **48/48 command sequences**, including controls. No paired image or quota is needed. The cutoffs were selected with access to the outcomes. We still need an independent comparison. Run `python3 -IBS rim/allocation.py` to reproduce the bounds.
+
 ### Two cameras agree. Why keep going empty?
 
 [![The same missed grasp leads to two different failures](docs/figures/alignment.png)](https://modaxiansheng.github.io/AirDive/#anchorCheck)

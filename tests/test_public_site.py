@@ -1514,3 +1514,93 @@ def test_paired_view_outcomes():
     assert loss['open_mask'] + loss['rise_mask'] + loss['hold_mask'] == '0' + '1' * 31
     for c in ('full', 'local'):
         assert [i for i in range(17, 21) if runs[i, c, 'B0']['stable'] == '1'] == [17, 18]
+
+
+def test_matching_holes_and_retained_rims():
+    """Audit both depth masks and all seven policies without counting a stop as a wrong grasp."""
+    import json
+
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as report:
+        trials = _rows(report, 'matcheddepth/trials.csv')
+        rims = _rows(report, 'matcheddepth/rims.csv')
+    runs = {(int(r['layout']), r['condition'], r['mode']): r for r in trials}
+    assert len(trials) == len(runs) == 420
+    js = (DOCS / 'project.js').read_text(encoding='utf8')
+    chart, _ = json.JSONDecoder().raw_decode(js.split('const matchedMasks = ', 1)[1])
+    samples, _ = json.JSONDecoder().raw_decode(js.split('const rimSamples = ', 1)[1])
+    assert set(chart) == {'A', 'zero', 'edge', 'refit', 'add', 'height', 'wait'}
+    html = (DOCS / 'index.html').read_text(encoding='utf8')
+    assert html.count('id="matchedDepth"') == 1 and 'href="#matchedDepth"' in html
+    section = html.split('id="matchedDepth"', 1)[1].split('</section>', 1)[0]
+    assert len(rims) == len(samples) == 20
+    for i, r in enumerate(rims, 1):
+        assert int(r['layout']) == i
+        assert samples[i - 1] == [int(r[k]) for k in ('raw', 'band_kept', 'off_kept')]
+        for mode, masks in chart.items():
+            assert len(masks) == 2 and all(len(row) == 20 for row in masks)
+            for c, row in zip(('band', 'off'), masks):
+                run = runs[i, c, mode]
+                s = row[i - 1]
+                assert s.isupper() == (run['extra_reads'] == '1')
+                assert (s.lower() == 's') == (run['stable'] == '1')
+                assert (s.lower() == 'w') == (run['success'] == '1' and run['stable'] == '0')
+                assert (s.lower() == 'n') == (run['no_action'] == '1')
+                assert (s.lower() == 'x') == (run['held'] == 'wrong')
+    for subset in (rims[:16], rims[16:]):
+        inside, raw = (sum(int(r[k]) for r in subset) for k in ('inside', 'raw'))
+        assert f'{inside:,} / {raw:,}' in section
+    for mode, joint in [('A', 12), ('zero', 14)]:
+        band, off = [r[:16].lower() for r in chart[mode]]
+        assert (band + off).count('s') == 28 and '28/32' in section
+        assert sum(x == y == 's' for x, y in zip(band, off)) == joint
+        assert f'{joint}/16' in section
+    assert all(r['extra_reads'] == '0' for r in trials if r['mode'] == 'A')
+
+
+def test_rim_choice_and_quota_replay():
+    """Check both masks, then replay the assignments given each recorded pair's view count."""
+    import json
+
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as report:
+        trials = _rows(report, 'rim/trials.csv')
+        inputs = _rows(report, 'rim/inputs.csv')
+        assert 'rim/check.py' in report.namelist()
+    runs = {(int(r['layout']), r['condition'], r['mode']): r for r in trials}
+    masks = {(int(r['layout']), r['condition']): r for r in inputs}
+    assert len(trials) == len(runs) == 336 and len(inputs) == len(masks) == 48
+    html = (DOCS / 'index.html').read_text(encoding='utf8')
+    assert html.count('id="rimChoice"') == 1 and 'href="#rimChoice"' in html
+    section = html.split('id="rimChoice"', 1)[1].split('</section>', 1)[0]
+    js = (DOCS / 'project.js').read_text(encoding='utf8')
+    chart, _ = json.JSONDecoder().raw_decode(js.split('const rimRuns = ', 1)[1])
+    counts, _ = json.JSONDecoder().raw_decode(js.split('const rimCounts = ', 1)[1])
+    assert set(chart) == {'A', 'area', 'edge', 'refit', 'add'}
+    assert len(counts) == 16
+    assert [sum(row[k] for row in counts[:12]) for k in range(3)] == [2779, 85, 2463]
+    assert '85 of 2,779' in section and '2,463' in section
+    choices = []
+    for i, row in enumerate(counts, 1):
+        band, off = (masks[i, c] for c in ('band', 'off'))
+        for key in ('primary_zeros', 'recovered', 'edge_count', 'edge_valid', 'original_samples', 'gate'):
+            assert band[key] == off[key]
+        assert row == [int(band['original_samples']), int(band['remaining_samples']),
+                       int(off['remaining_samples']), int(band['visible']), int(off['visible'])]
+        quota = sum(int(runs[i, c, 'A']['extra_reads']) for c in ('band', 'off'))
+        if quota:
+            assert quota == 1 and row[3] < row[4]
+            choices.append(i)
+        for k, c in enumerate(('band', 'off')):
+            for mode, rows in chart.items():
+                r = runs[i, c, mode]
+                symbol = rows[k][i - 1]
+                assert symbol.isupper() == (r['extra_reads'] == '1')
+                assert (symbol.lower() == 's') == (r['stable'] == '1')
+                assert (symbol.lower() == 'w') == (r['success'] == '1' and r['stable'] == '0')
+                assert (symbol.lower() == 'x') == (r['held'] == 'wrong')
+                assert (symbol.lower() == 'n') == (r['no_action'] == '1')
+            mode = 'height' if band['gate'] == '0' else 'add' if quota and k == 0 else 'refit'
+            for field in ('command_class', 'success', 'stable'):
+                assert runs[i, c, mode][field] == runs[i, c, 'A'][field]
+    assert choices == [1, 2, 10] and '32/32' in section
+    assert [i for i in choices if runs[i, 'band', 'A']['stable'] == '1'] == [1, 10]
+    assert all(runs[i, 'band', m]['held'] == 'wrong' for i in choices for m in ('area', 'edge'))

@@ -904,3 +904,177 @@
   inspect(5);
   panel.hidden = false;
 })();
+
+// Matched depth masks. Each pair of strings encodes band and outside-first removals.
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const panel = byId('depthPanel');
+  if (!panel) return;
+  const matchedMasks = {
+    "A": ["ssssswssssssssssnnnn","sssssssswswswsssnnnn"],
+    "zero": ["SSSSSWSSSSSSWSSSnnnn","SSSSSWSSSSSSWSSSnnnn"],
+    "edge": ["SSSsSWSSSSSSWSSSnnnn","sssSsssswswSwSssnnnn"],
+    "refit": ["ssssswssssssssssnnxx","sssssssswswswsssssnn"],
+    "add": ["SSSSSWSSSSSSWSSSSSNN","SSSSSWSSSSSSWSSSSSNN"],
+    "height": ["xxxxxxxxxxxxxxxxnnnn","xxxxxxxxxxxxxxxxnnnn"],
+    "wait": ["xxxxxxxxxxxxxxxxnnnn","xxxxxxxxxxxxxxxxnnnn"]
+  };
+  // Rim samples in the original frame, remaining after band and outside-first removal.
+  const rimSamples = [
+    [242,242,158], [233,233,156], [234,234,140], [240,240,160],
+    [220,219,136], [233,233,150], [231,230,167], [222,222,142],
+    [229,229,152], [216,216,144], [225,225,142], [242,242,156],
+    [232,232,158], [246,245,138], [241,241,157], [243,243,157],
+    [79,0,60], [97,0,96], [70,0,67], [50,0,43]
+  ];
+  const names = { A:'A · Feedback', zero:'Zero', edge:'Edge', refit:'Refit', add:'Add', height:'Height', wait:'Wait' };
+  const marks = {s:['✓','stable'],w:['~','lost on withdrawal'],x:['×','wrong bowl'],n:['–','no command']};
+  const columns = byId('depthCols');
+  const pick = byId('depthPick');
+  const textNode = (tag, text) => {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    return node;
+  };
+  const label = i => (i + 1) + ' · ' + (i < 8 ? 'Object S5' : i < 16 ? 'Language S5' : i < 18 ? 'Stove' : 'Cookie box');
+  function inspect(i) {
+    pick.selectedIndex = i;
+    Array.from(columns.children).forEach((node, k) => node.setAttribute('aria-pressed', String(i === k)));
+    const [raw, band, off] = rimSamples[i];
+    byId('depthTask').textContent = 'Layout ' + label(i) + ' · Rim samples remaining · Band ' + band + '/' + raw +
+      ' · Outside first ' + off + '/' + raw;
+    const describe = mode => matchedMasks[mode].map(row => marks[row[i].toLowerCase()][1]).join(' / ');
+    byId('depthStory').textContent = (i < 16 ? ['A','zero'] : ['A','refit','add'])
+      .map(mode => names[mode] + ' — ' + describe(mode)).join('  ·  ');
+  }
+  for (const [mode, [band, off]] of Object.entries(matchedMasks)) {
+    const stable = Array.from(band).filter((s, i) => (s + off[i]).toLowerCase() === 'ss').length;
+    const views = Array.from(band + off).filter(s => s !== s.toLowerCase()).length;
+    byId('depthPolicies').append(textNode('b', names[mode]));
+    byId('depthStable').append(textNode('span', stable + '/20'));
+    byId('depthReads').append(textNode('span', String(views)));
+  }
+  rimSamples.forEach((_, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.append(textNode('b', String(i + 1)));
+    const labels = ['Layout ' + label(i)];
+    for (const [mode, rows] of Object.entries(matchedMasks)) {
+      const pair = document.createElement('span');
+      rows.forEach((row, k) => {
+        const s = row[i].toLowerCase();
+        const tile = textNode('span', marks[s][0]);
+        const extra = s !== row[i];
+        tile.className = s + (extra ? ' viewed' : '');
+        tile.title = names[mode] + (k ? ', outside first, ' : ', band, ') + marks[s][1] + (extra ? ', overhead view' : '');
+        labels.push(tile.title);
+        pair.append(tile);
+      });
+      button.append(pair);
+    }
+    button.setAttribute('aria-label', labels.join('. '));
+    button.addEventListener('click', () => inspect(i));
+    columns.append(button);
+    pick.append(textNode('option', label(i)));
+  });
+  pick.addEventListener('change', () => {
+    inspect(pick.selectedIndex);
+    columns.children[pick.selectedIndex].scrollIntoView({block:'nearest', inline:'nearest'});
+  });
+  inspect(8);
+  panel.hidden = false;
+})();
+
+// Rim choices. Each row holds band then outside-first runs. Uppercase marks an overhead view.
+(() => {
+  const byId = id => document.getElementById(id);
+  const panel = byId('rimPanel');
+  if (!panel) return;
+  const rimRuns = {
+    "A": ["SWsssswssSssnnnn","sssssswsssssnnnn"],
+    "area": ["xxsssswssxssnnnn","sssssswsssssnnnn"],
+    "edge": ["xxSSSsSSSxSSnnnn","ssSSSsSSSsSSnnnn"],
+    "refit": ["xxsssswssxssnnxn","sssssswsssssssnn"],
+    "add": ["SWSSSWSSSSSSSWNN","SWSSSWSSSSSSSWNN"]
+  };
+  // Original contour, retained contour under each mask, and full-image height-band counts.
+  const rimCounts = [
+    [239,23,231,406,2422], [222,20,193,352,2314], [241,0,237,326,2468], [225,0,183,367,2389],
+    [235,0,178,312,2208], [228,0,206,486,2671], [228,10,199,292,2280], [235,0,233,485,2750],
+    [238,1,196,298,2271], [229,31,217,451,2398], [227,0,181,312,2205], [232,0,209,309,2389],
+    [94,0,88,289,1118], [94,0,88,291,1130], [68,0,55,142,1402], [62,0,54,134,1443]
+  ];
+  const names = {A:'A', area:'Area', edge:'Edge', refit:'Refit', add:'Add'};
+  const marks = {s:['✓','stable'], w:['~','lost on withdrawal'], x:['×','wrong bowl'], n:['–','no command']};
+  const columns = byId('rimCols');
+  const pick = byId('rimPick');
+  const label = i => (i + 1) + ' · ' + (i < 6 ? 'Object S5' : i < 12 ? 'Language S5' : i < 14 ? 'Object S8' : 'Object S4');
+  const node = (tag, text) => {
+    const el = document.createElement(tag);
+    el.textContent = String(text);
+    return el;
+  };
+  function inspect(i) {
+    pick.selectedIndex = i;
+    Array.from(columns.children).forEach((button, k) => button.setAttribute('aria-pressed', String(i === k)));
+    for (const link of byId('rimRescues').children) link.setAttribute('aria-pressed', String(link.value === String(i)));
+    const [raw, band, off, low, high] = rimCounts[i];
+    const viewed = /[SW]/.test(rimRuns.A[0][i]);
+    byId('rimTask').textContent = 'Layout ' + label(i) + ' · Visible rim samples · Band ' + band + '/' + raw +
+      ' · Outside first ' + off + '/' + raw;
+    const outcome = mode => rimRuns[mode].map(row => marks[row[i].toLowerCase()][1]).join(' / ');
+    byId('rimStory').textContent = 'A · ' + outcome('A') + '   |   Area · ' + outcome('area') + '   |   Add · ' + outcome('add');
+    byId('rimReplay').textContent = 'Offline · Visible points near rim height · ' + low + ' / ' + high +
+      (viewed ? ' · One view goes to the band mask.' : ' · Zero views to allocate.');
+  }
+  for (const [mode, [a, b]] of Object.entries(rimRuns)) {
+    const both = test => Array.from(a).filter((s, i) => test.test(s) && test.test(b[i])).length;
+    byId('rimNames').append(node('b', names[mode]));
+    byId('rimWins').append(node('span', both(/[sw]/i) + '/16'));
+    byId('rimStable').append(node('span', both(/s/i) + '/16'));
+    byId('rimViews').append(node('span', (a + b).match(/[A-Z]/g)?.length || 0));
+  }
+  rimCounts.forEach((_, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.append(node('b', i + 1));
+    const labels = ['Layout ' + label(i)];
+    for (const [mode, masks] of Object.entries(rimRuns)) {
+      const pair = document.createElement('span');
+      masks.forEach((row, k) => {
+        const s = row[i].toLowerCase();
+        const viewed = s !== row[i];
+        const tile = node('span', marks[s][0]);
+        tile.className = s + (viewed ? ' viewed' : '');
+        tile.title = names[mode] + (k ? ', outside first, ' : ', band, ') + marks[s][1] + (viewed ? ', overhead view' : '');
+        labels.push(tile.title);
+        pair.append(tile);
+      });
+      button.append(pair);
+    }
+    button.setAttribute('aria-label', labels.join('. '));
+    button.addEventListener('click', () => inspect(i));
+    columns.append(button);
+    pick.append(node('option', label(i)));
+    const result = rimRuns.A[0][i];
+    if (/[SW]/.test(result)) {
+      const link = node('button', 'Layout ' + (i + 1) + ' · Placed');
+      link.type = 'button';
+      link.value = String(i);
+      link.className = result.toLowerCase();
+      link.append(node('b', result === 'S' ? '✓ Held through withdrawal' : '~ Lost on withdrawal'));
+      link.addEventListener('click', () => {
+        inspect(i);
+        button.scrollIntoView({block:'nearest', inline:'nearest'});
+      });
+      byId('rimRescues').append(link);
+    }
+  });
+  pick.addEventListener('change', () => {
+    inspect(pick.selectedIndex);
+    columns.children[pick.selectedIndex].scrollIntoView({block:'nearest', inline:'nearest'});
+  });
+  inspect(1);
+  panel.hidden = false;
+})();
