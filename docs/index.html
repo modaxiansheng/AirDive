@@ -16,6 +16,16 @@
 #supportUnion tr th:first-child{text-align:left}
 #supportUnion td{background:var(--mist);color:var(--muted)}
 #supportUnion td.pass{background:#d3ede7;color:#075852}
+#longModels table{width:100%;min-width:680px;max-width:1000px;font-size:14px;line-height:1.3;text-align:center;font-variant-numeric:tabular-nums}
+#longModels caption{text-align:left;padding-bottom:8px}
+#longModels :is(th,td){padding:6px 4px;border-radius:4px}
+#longModels tr th:first-child{position:sticky;left:0;width:25%;text-align:left;background:white}
+#longModels tbody th{font-weight:500}
+#longModels tbody td{width:10.7%;background:var(--mist);color:var(--muted)}
+#longModels td.few{background:#dbefeb;color:#125b54}
+#longModels td.some{background:#8ed2c4;color:#073c38}
+#longModels td.many{background:#08665e;color:white}
+#longModels tfoot{font-weight:650}
 </style>
 <script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=swap21"></script><script defer src="study.js"></script>
 </head>
@@ -135,6 +145,33 @@
 <tr data-scope="Pilot"><th scope="row">dm_control</th><td>Three episodes · mean reward</td><td>0.28 reward</td></tr>
 </tbody></table></div>
 <p class="note">Clean RoboTwin trials use custom instructions without expert screening. The randomized run excludes 50 expert rejections and 54 technical exceptions. The Target50 pilots have their own inputs. RoboDojo development outcomes never enter the full score. <a href="archive.html">Earlier protocols ↗</a></p>
+</section></details>
+<details class="labFold"><summary><strong>AirDive and six large models</strong><span>10 long tasks · 100 starts per system</span></summary>
+<section id="longModels" class="newResults" aria-labelledby="longModelsTitle">
+<div class="tag">LIBERO Base &nbsp; / &nbsp; Long</div>
+<h3 id="longModelsTitle">Which tasks account for the gap?</h3>
+<p>AirDive solved <b>85/100</b> starts. Two tasks account for 20 of the 41 extra successes over GPT-6 Astra. AirDive solved every start on the book and the mug with pudding. Astra led by one each on tasks 1 and 8. They tied on tasks 2 and 7.</p>
+<div class="benchScroll" tabindex="0" role="region" aria-label="Successes by task and system">
+<table>
+<caption>Successes out of ten per task · darker cells indicate more successes</caption>
+<thead><tr><th scope="col">Task ID and goal</th><th scope="col">AirDive Joint</th><th scope="col">GPT-6 Astra</th><th scope="col">Gemini-4 Argon</th><th scope="col">GPT-6.1 Sol</th><th scope="col">Claude Opus 5.5</th><th scope="col">Claude Opus 5</th><th scope="col">GPT-6 Luna</th></tr></thead>
+<tbody>
+<tr><th scope="row">0 · Soup and sauce in basket</th><td class="many">10</td><td class="many">9</td><td class="many">10</td><td class="many">9</td><td class="many">8</td><td class="few">1</td><td>0</td></tr>
+<tr><th scope="row">1 · Cheese and butter in basket</th><td class="many">9</td><td class="many">10</td><td class="many">10</td><td class="many">9</td><td class="many">9</td><td class="few">2</td><td>0</td></tr>
+<tr><th scope="row">2 · Stove on, then moka pot</th><td class="many">8</td><td class="many">8</td><td class="some">6</td><td class="some">4</td><td class="many">8</td><td class="few">1</td><td>0</td></tr>
+<tr><th scope="row">3 · Stow bowl and shut drawer</th><td class="many">10</td><td class="few">2</td><td class="few">2</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">4 · Two mugs on separate plates</th><td class="some">6</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">5 · Book at back of caddy</th><td class="many">10</td><td>0</td><td class="few">2</td><td class="few">2</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">6 · Mug on plate, pudding right</th><td class="many">10</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">7 · Soup and cheese in basket</th><td class="many">9</td><td class="many">9</td><td class="many">10</td><td class="some">5</td><td class="many">8</td><td class="few">1</td><td>0</td></tr>
+<tr><th scope="row">8 · Two moka pots on stove</th><td class="some">5</td><td class="some">6</td><td class="few">2</td><td class="some">4</td><td>0</td><td class="few">1</td><td>0</td></tr>
+<tr><th scope="row">9 · Mug in microwave, door shut</th><td class="many">8</td><td>0</td><td class="few">1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">All tasks</th><td>85/100</td><td>44/100</td><td>43/100</td><td>33/100</td><td>33/100</td><td>6/100</td><td>0/100</td></tr></tfoot>
+</table></div>
+<p class="note"><a href="https://arxiv.org/html/2610.30051v1#S3">Published results, Tables 3–8</a> · High reasoning effort, two RGB views and robot state, up to 900 steps. AirDive uses RGB-D skills and up to 520 steps. Both studies use initial-state indices 0–9. AirDive used the returned skill order only once, on a failed start.</p>
+<p><b>Tasks 4 and 6.</b> Across all 18 model and effort settings, each mug task had <b>0/180</b> successes. The settings repeat the same ten starts. AirDive solved <b>16/20</b> across these tasks. <a href="paper/AirDive-TR-sources.zip" download>All settings in <code>models/long.csv</code> ↓</a></p>
+<p><b>Does asking for images help?</b> On a separate set of 200 LIBERO-PRO instances, <a href="https://arxiv.org/html/2610.01939v2#A7">PyRUA-Lean, Table 14</a> held GPT-6 Astra and π<sub>0.5</sub> fixed. Tools with images after each move solved <b>166/200</b>. With images on request, tools solved <b>137/200</b> and code solved <b>188/200</b>.</p>
 </section></details>
 <details class="labFold"><summary><strong>Choosing between two black bowls</strong><span>26 overhead views · 0 changes</span></summary>
 <section id="targetChoice" class="newResults" aria-labelledby="choiceTitle">

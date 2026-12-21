@@ -576,6 +576,48 @@ def test_full_rosters():
     _roster_crosscheck(tables)
 
 
+def test_long_models_and_camera_interface():
+    """Check both table orientations using original task and reset indices."""
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as report:
+        rows = _rows(report, 'models/long.csv')
+        images = _rows(report, 'models/images.csv')
+    with (DOCS.parent / 'results/base-paired.csv').open(encoding='utf8') as f:
+        starts = [r for r in csv.DictReader(f) if r['suite'] == 'libero_10' and int(r['episode']) < 10]
+    assert len(starts) == 100
+    assert {(int(r['task']), int(r['episode'])) for r in starts} == {
+        (task, reset) for task in range(10) for reset in range(10)}
+    assert {r['budget'] for r in starts} == {'520'}
+    assert [r['joint_success'] for r in starts if int(r['joint_ranked'])] == ['0']
+    joint = [sum(int(r['joint_success']) for r in starts if int(r['task']) == i) for i in range(10)]
+    names = ['GPT-6 Astra', 'Gemini-4 Argon', 'GPT-6.1 Sol', 'Claude Opus 5.5', 'Claude Opus 5', 'GPT-6 Luna']
+    data = {(r['model'], r['effort']): [int(r[f't{i}']) for i in range(10)] for r in rows}
+    assert len(rows) == len(data) == 19 and data.pop(('AirDive', 'Joint')) == joint
+    assert set(data) == {(name, effort) for name in names for effort in ['low', 'medium', 'high']}
+    assert all(vals[4] == vals[6] == 0 for vals in data.values()) and joint[4] + joint[6] == 16
+    matrix = [joint] + [data[name, 'high'] for name in names]
+    totals = list(map(sum, matrix))
+    assert totals == [85, 44, 43, 33, 33, 6, 0]
+    gaps = [a - b for a, b in zip(joint, matrix[1])]
+    assert gaps == [1, -1, 0, 8, 6, 10, 10, 0, -1, 8]
+
+    html = (DOCS / 'index.html').read_text(encoding='utf8')
+    section = html.split('id="longModels"', 1)[1].split('</section>', 1)[0]
+    readme = (DOCS.parent / 'README.md').read_text(encoding='utf8').split('## Which long tasks', 1)[1].split('\n## ', 1)[0]
+    assert re.findall(r'<th scope="col">([^<]+)</th>', section)[1:] == ['AirDive Joint'] + names
+    table = section.split('<tbody>', 1)[1].split('</tbody>', 1)[0]
+    assert re.findall(r'<th scope="row">(\d+) ·', table) == list('0123456789')
+    assert list(map(int, re.findall(r'<td[^>]*>(\d+)</td>', table))) == [v for row in zip(*matrix) for v in row]
+    assert re.findall(r'<td>(\d+)/100</td>', section) == list(map(str, totals))
+    for name, vals in zip(['AirDive Joint'] + names, matrix):
+        assert f"| {name} | {' | '.join(map(str, vals))} | {sum(vals)}/100 |" in readme
+    solved = [int(r['n']) - int(r['quit']) - int(r['call_limit']) for r in images]
+    assert solved == [166, 137, 188] and all(r['n'] == '200' for r in images)
+    for doc in (section, readme):
+        assert [int(n) for n in re.findall(r'(\d+)/200', doc)] == solved
+        for term in ('2610.30051v1#S3', '2610.01939v2#A7', 'models/long.csv', '520', '900', '0/180', '16/20'):
+            assert term in doc
+
+
 def test_published_reference_comparisons():
     """Compute the six condition means from component rates, never rounded column means."""
     from itertools import product

@@ -46,6 +46,28 @@ The same Joint controller runs on Base and PRO. Historical systems, task subsets
 
 The [clean trials](docs/robotwin.md) used custom instructions and no expert screening. The randomized protocol excluded 50 expert rejections and 54 technical exceptions. The two kitchen pilots do not alter Target50. The RoboDojo development score is separate from the ongoing evaluation. [Earlier checkpoint](docs/checkpoint.md) · [Base and Replay](results/base-replay.csv) · [Plus completion](results/plus-completion.csv) · [Historical pilots](results/episodes.csv).
 
+## Which long tasks separate the systems?
+
+On LIBERO Base Long, AirDive solved **85/100** starts. Two tasks account for 20 of the 41 extra successes over GPT-6 Astra. AirDive solved all ten starts on the book task and all ten on the mug and pudding task. Astra solved neither. Astra led by one each on the cheese and butter task and the two-pot task (1 and 8). The systems tied on tasks 2 and 7.
+
+[See the tasks by name](https://modaxiansheng.github.io/AirDive/#longModels). Each column gives successes out of ten for the original task ID. [Tables 3–8 of the LIBERO-10 study](https://arxiv.org/html/2610.30051v1#S3) report the six models at high reasoning effort. Both studies use initial-state indices 0–9. Those models use two RGB views and robot state to issue pose commands within 900 steps. AirDive uses RGB-D skills and a 520-step limit.
+
+| System | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| AirDive Joint | 10 | 9 | 8 | 10 | 6 | 10 | 10 | 9 | 5 | 8 | 85/100 |
+| GPT-6 Astra | 9 | 10 | 8 | 2 | 0 | 0 | 0 | 9 | 6 | 0 | 44/100 |
+| Gemini-4 Argon | 10 | 10 | 6 | 2 | 0 | 2 | 0 | 10 | 2 | 1 | 43/100 |
+| GPT-6.1 Sol | 9 | 9 | 4 | 0 | 0 | 2 | 0 | 5 | 4 | 0 | 33/100 |
+| Claude Opus 5.5 | 8 | 9 | 8 | 0 | 0 | 0 | 0 | 8 | 0 | 0 | 33/100 |
+| Claude Opus 5 | 1 | 2 | 1 | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 6/100 |
+| GPT-6 Luna | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/100 |
+
+**Two mug tasks.** Across all 18 model and effort settings, tasks 4 and 6 each had **0/180** successes. Each setting repeated the same ten starts. AirDive solved **16/20** across those two tasks. [Dispatch records](results/base-paired.csv) show the controller used the skill ranking on only one of 100 starts and that trial failed. This comparison cannot isolate the effect of the language model.
+
+**What if the model stays fixed?** In a separate experiment, [PyRUA-Lean, Table 14](https://arxiv.org/html/2610.01939v2#A7) kept GPT-6 Astra and the frozen π<sub>0.5</sub> policy fixed on 200 LIBERO-PRO instances. Tools with images after each move solved **166/200**. With images on request, tools solved **137/200** and code solved **188/200**. Switching to images on request alone cost 29 successes. The authors used a different PRO sample from AirDive.
+
+The [technical report archive](docs/paper/AirDive-TR-sources.zip) includes `models/long.csv` for every task and reasoning level and `models/images.csv` for the PyRUA-Lean comparison.
+
 ## When does another look change a command?
 
 On **16 development layouts**, selective and mandatory review issued the same commands and solved the same **11/16**. Selective review made **36 visual queries instead of 62**. It skipped 14 rereads during target selection and 12 after lifting. Both policies kept all five extra overhead views. A policy with no extra review solved 10/16. [Compare the four groups](https://modaxiansheng.github.io/AirDive/#queryResults).
