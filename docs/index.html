@@ -336,6 +336,21 @@
 <p>Looking overhead on layout 5 prevents a wrong lift but the placement slips out of the goal for a step. A rule can therefore tie the stable score and still lift the wrong bowl. On the recorded branches, a monotone rule on the two counts needs at least six views to avoid both wrong lifts, versus three for ten stable pairs without truncation. The replay uses the overhead outcome after a failed fit on 10. A nonmonotone rule chosen in hindsight can match both requests.</p>
 <p>After fitting, simply counting proposals before checking support matched all 19 camera choices that reached this decision, including one on an original image. Run <code>python3 -IBS heldout/frontier.py</code> in the full report archive for the bounds and the five-study check.</p></details>
 <p class="note">Both issued no commands on all eight masked inputs with changed supports. Those four layouts count as failures. On original images both placed 16/16 and held 13/16. These development runs add no benchmark credit. <a href="paper/AirDive-TR-sources.zip" download>Download the records ↓</a> and run <code>python3 -IBS heldout/check.py</code>.</p>
+<p><a href="#supportSwap">What if we name the other bowl’s support? ↗</a></p>
+</section></details>
+<details class="labFold"><summary><strong>Same image, different support</strong><span>50 request changes · 0 shared triggers</span></summary>
+<section id="supportSwap" class="newResults" aria-labelledby="supportSwapTitle">
+<div class="tag">Offline replay &nbsp; / &nbsp; Five studies · 108 layouts · 288 paired inputs</div>
+<h3 id="supportSwapTitle">Why did 50 overhead requests change?</h3>
+<p>We kept each image fixed and changed only the support named in the instruction, such as the cookie box or the stove. A single feasible candidate with a height error above 12 mm triggers a refit.</p>
+<div class="swapPaths">
+<div><b>Original instruction only</b><span>132 triggers → 43 requests</span></div>
+<div><b>Reversed instruction only</b><span>7 triggers → 7 requests</span></div>
+</div>
+<p>Neither instruction triggered a refit on <b>149 pairs</b>. Both triggered on <b>0 pairs</b>.</p>
+<p><b>With the fitted count fixed, the initial trigger explains all 50 changes.</b> Both rules require a second fit. A requests a view if it cannot add a unique candidate. Count requests one if the refit yields fewer than two proposals before filtering. They agreed on every input in both directions, so these pairs cannot isolate a contribution from the later support check.</p>
+<p>On every single detection the bowl was on the cabinet. A rule found in hindsight reproduces every request. Look overhead if both lists have one point and the instruction omits the cabinet. This still requires fitting.</p>
+<p class="note">A stopped on all 39 inputs with no initial candidates. When we forced a refit, the two instructions differed on whether A could add a candidate in <b>13 of 39</b> cases, all outside the trigger. Removing the visual support test changed 0 of 139 insertion decisions at entry and 30 of 78 on forced refits. This replay adds no simulation runs or success scores. <a href="paper/AirDive-TR-sources.zip" download>Download the records ↓</a> and run <code>python3 -IBS overlap/check.py</code>.</p>
 </section></details>
 <details class="labFold"><summary><strong>When does another look help?</strong><span>62 → 36 visual queries · 11/16 solved</span></summary>
 <section id="queryResults" class="newResults" aria-labelledby="queryTitle">

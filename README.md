@@ -193,6 +193,23 @@ Both policies issued no commands on the eight masked inputs with changed support
 
 **What does the second fit add?** In five studies, counting the proposed points before checking support reproduces the camera choices on 23/23, 34/34, 32/32, 24/24 and 19/19 triggered inputs. This leaves open whether the support check has an independent effect on requesting an image. Run `python3 -IBS heldout/frontier.py` from the full report archive.
 
+### Why did 50 overhead requests change?
+
+[Compare the two instructions](https://modaxiansheng.github.io/AirDive/#supportSwap). We replayed **288 paired inputs** from 108 layouts across five studies. We held each image fixed and changed only the named support. A single feasible candidate with a height error above 12 mm triggers a refit.
+
+| Which instruction triggered a refit? | Pairs | Overhead requests |
+|---|---:|---:|
+| Original only | 132 | 43 |
+| Reversed only | 7 | 7 |
+| Neither | 149 | 0 |
+| Both | 0 | 0 |
+
+**With the fitted count fixed, the initial trigger explains all 50 changes.** Both rules require a second fit. A requests a view when it cannot add a unique candidate. Count requests one when the refit yields fewer than two proposals before filtering. They agreed in both directions on every pair. These inputs cannot isolate a separate effect of the later support check on requests.
+
+A stopped on all 39 inputs with no initial candidates. When we forced a refit, changing the instruction changed whether A could add a candidate in **13 of 39** cases, all outside the trigger. Removing just the visual support requirement changed no insertion at the 139 triggers. Forcing a refit on the 39 empty lists instead changed 30 of 78 instruction decisions. Nine correct insertions appeared, eight correct and thirteen incorrect insertions disappeared.
+
+The only bowl left on single detections was always on the cabinet. In hindsight, requesting a view if both lists contain one point and the source phrase omits the cabinet reproduces all 288 original decisions and 288 reversed replays. This rule still requires the second fit. Run overlap/remove.py for both checks. This offline replay adds no simulation runs or success scores. Run `python3 -IBS overlap/check.py` in the [report archive](docs/paper/AirDive-TR-sources.zip).
+
 ### Two cameras agree. Why keep going empty?
 
 [![The same missed grasp leads to two different failures](docs/figures/alignment.png)](https://modaxiansheng.github.io/AirDive/#anchorCheck)

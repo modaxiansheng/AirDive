@@ -1651,3 +1651,41 @@ def test_view_swap_heldout_choices():
         assert [i for i, (a, b) in enumerate(zip(*pairs), 1) if a != b] == [10]
         assert f'{totals[0]}/16 vs. {totals[1]}/16' in section
     assert 'heldout/check.py' in contents and 'heldout/check.py' in section
+
+
+def test_support_swap_refit_trigger():
+    """Rebuild the four trigger groups and Count requests from the paired inputs."""
+    html = (DOCS / 'index.html').read_text(encoding='utf8')
+    assert html.count('id="supportSwap"') == 1 and 'href="#supportSwap"' in html
+    section = html.split('id="supportSwap"', 1)[1].split('</section>', 1)[0]
+    readme = (DOCS.parent / 'README.md').read_text(encoding='utf8').split('#supportSwap)', 1)[1].split('\n### ', 1)[0]
+    with ZipFile(PAPER / 'AirDive-TR-sources.zip') as report:
+        rows = _rows(report, 'overlap/pairs.csv')
+        assert {'overlap/check.py', 'overlap/remove.py'} <= set(report.namelist())
+
+    def triggered(row, direction):
+        feasible = row[direction + '_feasible']
+        return bool(feasible) and '|' not in feasible and float(row[direction + '_mm']) > 12
+
+    assert len(rows) == 288 and len({r['layout'] for r in rows}) == 108
+    assert len({r['study'] for r in rows}) == 5
+    assert sum(r['first_n'] == '0' for r in rows) == 39
+    groups = {(True, False): 'Original only', (False, True): 'Reversed only',
+              (False, False): 'Neither', (True, True): 'Both'}
+    changes = 0
+    for flags, label in groups.items():
+        pairs = [r for r in rows if (triggered(r, 'original'), triggered(r, 'swap')) == flags]
+        requests = sum(any(flags) and int(r['refit_n']) < 2 for r in pairs)
+        assert sum(int(r['original_request']) for r in pairs) == (requests if flags[0] else 0)
+        assert f'| {label} | {len(pairs)} | {requests} |' in readme
+        if flags[0] != flags[1]:
+            changes += requests
+            direction = label.split()[0]
+            assert f'{direction} instruction only</b><span>{len(pairs)} triggers → {requests} requests' in section
+        else:
+            assert f'{label} ' in section and f'{len(pairs)} pairs' in section
+    assert changes == 50
+    for text in (section, readme):
+        for phrase in ('288 paired inputs', 'all 50 changes', '13 of 39', 'outside the trigger',
+                       'no simulation runs', 'overlap/check.py'):
+            assert phrase in text
