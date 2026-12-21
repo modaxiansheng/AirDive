@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="description" content="AirDive uses a second fit to select 20 overhead images on 105 controlled drawer inputs. Explore the camera budget, paired actions and seven simulation benchmarks.">
-<title>Fewer Views, Same Success: AirDive Selects 20 of 105 Overhead Views for Drawer Grasps</title>
+<title>AirDive: When Should a Robot Look Again?</title>
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="project.css?v=withdraw32">
 <link rel="stylesheet" href="study.css">
@@ -54,7 +54,7 @@
 </div></header>
 <main id="main">
 <div class="wrap">
-<div id="overview" class="movieIntro"><div><h1>Air<span>Dive</span></h1><h2>Fewer Views, Same Success: AirDive Selects 20 of 105 Overhead Views for Drawer Grasps</h2></div><div class="actions"><a href="paper/AirDive.pdf" class="cta dark"><svg viewBox="0 0 20 20"><path d="M4 2h8l4 4v12H4zM11 2v5h5M7 11h6m-6 3h4"/></svg>ICML draft</a><a href="paper/AirDive-TR.pdf" class="cta">Technical report <span>↗</span></a><a href="#evidence" class="actionlink">Results ↓</a><a href="quickstart.html" class="actionlink" lang="zh-CN">换机复现 ↗</a></div></div>
+<div id="overview" class="movieIntro"><div><h1>Air<span>Dive</span></h1><h2>AirDive: When Should a Robot Look Again?</h2></div><div class="actions"><a href="paper/AirDive.pdf" class="cta dark"><svg viewBox="0 0 20 20"><path d="M4 2h8l4 4v12H4zM11 2v5h5M7 11h6m-6 3h4"/></svg>ICML draft</a><a href="paper/AirDive-TR.pdf" class="cta">Technical report <span>↗</span></a><a href="#evidence" class="actionlink">Results ↓</a><a href="quickstart.html" class="actionlink" lang="zh-CN">换机复现 ↗</a></div></div>
 <section id="films" class="cinema" aria-label="LIBERO robot manipulation videos">
 <div class="stripShots"><figure class="take" data-status="success">
 <video muted playsinline controls preload="none" loop width="512" height="512" data-steps="88" aria-label="Between two dishes. Pick up the black bowl between the plate and the ramekin and place it on the plate. Success at step 88." src="videos/between.mp4" poster="videos/between.jpg"><a href="videos/between.mp4">Watch Between two dishes</a></video>
@@ -121,8 +121,8 @@
 </section>
 <div id="evidence" class="movieEvidence"><div class="filmHeading"><h2>Which grasps need another view?</h2><span>105 controlled drawer inputs</span></div>
 <figure id="taskChanges">
-<a class="canImage" href="figures/panorama.png" target="_blank" rel="noopener" aria-label="Enlarge the camera budget and benchmark comparison"><img src="figures/panorama.png" width="2888" height="1366" loading="lazy" alt="Four simulation benchmarks, three camera budget curves and comparisons with EmboDive and K9D-v2. On one drawer task, AirDive and direct switching both solve 105/105 inputs. AirDive uses 20 overhead images versus 105 and keeps 92 placements stable versus 91."></a>
-<figcaption class="note"><strong>20 overhead images, 105 successful transfers.</strong> AirDive refits the bowl rim in the same capture before switching cameras. Replaying executed branches gives 105/105 successes for both AirDive and direct switching. Placements stay stable through withdrawal on 92 inputs with AirDive and 91 with direct switching. <a href="figures/panorama.png">Full size ↗</a></figcaption>
+<a class="canImage" href="figures/panorama.png" target="_blank" rel="noopener" aria-label="Enlarge the camera budgets and the view exchange"><img src="figures/panorama.png" width="2888" height="1366" loading="lazy" alt="An equal-budget comparison on 16 held-out layouts. Switching one view from layout 3 to 10 corrects a wrong lift. On one drawer task, AirDive and direct switching both solve 105/105 inputs. AirDive uses 20 overhead images versus 105 and keeps 92 placements stable versus 91."></a>
+<figcaption class="note"><strong>20 overhead images, 105 successful transfers.</strong> AirDive refits the bowl rim in the same capture before switching cameras. Recombining executed branches gives 105/105 successes for both AirDive and direct switching. Placements stay stable through withdrawal on 92 inputs with AirDive and 91 with direct switching. In a separate two-view comparison, moving one request changes the lifted bowl on layout 10. <a href="figures/panorama.png">Full size ↗</a></figcaption>
 </figure>
 <details><summary>Read the three budget curves</summary>
 <p>At 20 views, uniform allocation gives 88.81 expected successes. The best selector using only the primary image reaches 95. Each critical input shares its primary image with one that succeeds without another view. The second fit distinguishes the two, so AirDive reaches the full-information bound of 105. The star marks this result across 53 layouts with controlled depth changes.</p>
@@ -152,7 +152,7 @@
 <div class="tag">Coverage &nbsp; / &nbsp; Scoring protocols</div>
 <h3 id="allBenchTitle">Where does AirDive succeed?</h3>
 <p>Four LIBERO evaluations, RoboTwin, RoboCasa365 and RoboDojo make seven. Three small pilots check individual behaviors. Joint runs on Base, PRO and the Plus development panel.</p>
-<p class="note"><a href="paper/AirDive.pdf" data-paper-page="4">Table 1 · Camera budget ↗</a> · <a href="paper/AirDive-TR.pdf" data-paper-page="8">Full inventory · p. 8 ↗</a> · <a href="paper/AirDive-TR.pdf" data-paper-page="9">Failure analysis · p. 9 ↗</a></p>
+<p class="note"><a href="paper/AirDive.pdf" data-paper-page="7">Table 6 · Camera budget ↗</a> · <a href="paper/AirDive-TR.pdf" data-paper-page="8">Full inventory · p. 8 ↗</a> · <a href="paper/AirDive-TR.pdf" data-paper-page="9">Failure analysis · p. 9 ↗</a></p>
 <div class="pickView" id="benchControls" hidden><label for="benchScope">Show</label><select id="benchScope"><option value="all">All evaluations</option><option>Full</option><option>Subset</option><option>Incomplete</option><option>Pilot</option></select><span role="status" id="benchCount">18 rows</span></div>
 <div class="benchScroll" tabindex="0" role="region" aria-label="Benchmark results"><table id="benchMatrix"><thead><tr><th scope="col">Benchmark</th><th scope="col">Controller and coverage</th><th scope="col">Result</th></tr></thead>
 <tbody>
@@ -182,6 +182,9 @@
 <h3>Hold the tray skill fixed</h3>
 <p>We sampled two new layouts for each of ten tray tasks. Projecting the first image solved <b>12/20</b>. Selective acquisition solved <b>17/20 with six extra views</b>. Taking all 24 views solved <b>20/20</b>. The goal held throughout withdrawal on 11, 14 and 16 layouts respectively.</p>
 <p>Two selective views found a missing item. Four followed a stacking attempt. Of the three misses, two involved regions incorrectly merged under one name. The third came after a stack check found no bowl rim. A fixed schedule copied from one familiar start per task predicts all 20 request patterns. See ICML Appendix Y and report Appendix M.</p>
+<h3>Which action changes the outcome?</h3>
+<p>A fixed schedule and a visual check agree at 39 of 40 decisions on 36 further starts. One missing ketchup proposal accounts for the difference. On 24 starts with both branches executed, seven views assigned to missing proposals solve all 24. Reserving one view per pair of layouts caps success at 21 even with twelve views. With seven pooled views the selector scores 24 native successes, 21 stable placements over the last 20 steps and 17 uninterrupted goals over all 50. In hindsight, nine views suffice to maximize all three counts at 24, 22 and 19.</p>
+<p>On 16 other can transfers the cameras stay fixed. Lowering the release target keeps the goal true throughout withdrawal on <b>16/16 versus 13/16</b>. After aligning to final hand contact, two soup placements account for the gain from 14 to 16 stable outcomes. See Appendix Z in the paper and Appendix N in the report.</p>
 <p><a href="libero90-pairs.csv">Download 90 paired development results</a> · Separate from the 4,500-start benchmark.</p>
 </details>
 <details class="studyFold"><summary>Where did the 65 lost Plus successes go?</summary>
@@ -879,17 +882,17 @@
 <p class="note">These are retrospective selections. Acting on the 41 cabinet warnings could also disrupt 25 successful transfers.</p>
 </section></details>
 <details id="paper-guide">
-<summary><strong>Inside the full paper</strong><span>Main text, references and appendices A–Y</span></summary>
+<summary><strong>Inside the full paper</strong><span>Main text, references and appendices A–Z</span></summary>
 <div class="paperContents">
 <div><h3>Main text</h3>
 <a href="paper/AirDive.pdf" data-dest="section.1"><span>1</span>Introduction</a>
 <a href="paper/AirDive.pdf" data-dest="section.2"><span>2</span>Related work</a>
 <a href="paper/AirDive.pdf" data-dest="section.3"><span>3</span>AirDive</a>
-<a href="paper/AirDive.pdf" data-dest="section.4"><span>4</span>Experimental results</a>
-<a href="paper/AirDive.pdf" data-dest="section.5"><span>5</span>Target identification</a>
-<a href="paper/AirDive.pdf" data-dest="section.6"><span>6</span>Selective observation</a>
-<a href="paper/AirDive.pdf" data-dest="section.7"><span>7</span>Execution feedback and recovery</a>
-<a href="paper/AirDive.pdf" data-dest="section.8"><span>8</span>Discussion</a>
+<a href="paper/AirDive.pdf" data-dest="section.4"><span>4</span>Which grasps need another view?</a>
+<a href="paper/AirDive.pdf" data-dest="section.5"><span>5</span>When does feedback recover a lift?</a>
+<a href="paper/AirDive.pdf" data-dest="section.6"><span>6</span>Which object does the robot approach?</a>
+<a href="paper/AirDive.pdf" data-dest="section.7"><span>7</span>From decisions to whole tasks</a>
+<a href="paper/AirDive.pdf" data-dest="section.8"><span>8</span>A camera budget for tray transfers</a>
 <a href="paper/AirDive.pdf" data-dest="section.9"><span>9</span>Conclusion</a>
 </div>
 <div><h3>Appendices A–I</h3>
@@ -920,6 +923,7 @@
 <a href="paper/AirDive.pdf" data-dest="appendix.W"><span>W</span>Observation value at a fixed camera budget</a>
 <a href="paper/AirDive.pdf" data-dest="appendix.X"><span>X</span>What two visibility statistics can predict</a>
 <a href="paper/AirDive.pdf" data-dest="appendix.Y"><span>Y</span>Tray manipulation with a fixed skill</a>
+<a href="paper/AirDive.pdf" data-dest="appendix.Z"><span>Z</span>Tray budgets and release height</a>
 </div>
 </div>
 <p class="note">Links open the full paper. If your PDF viewer opens at the beginning, use the numbered sections or lettered appendices in its outline.</p>
@@ -1208,7 +1212,7 @@
 <p class="note">Extract the evidence archive. From its parent directory, check the recorded targets, ranking times and RoboDojo trials with Python 3.10 or later.</p>
 <pre class="shell"><code>python3 -IBS AirDive-Evidence/check.py</code></pre>
 <div class="bib"><div class="topline"><h3>Software citation</h3><button id="copy" class="tracebtn">Copy BibTeX</button></div><pre id="citation">@software{airdive,
-  title  = {Fewer Views, Same Success: AirDive Selects 20 of 105 Overhead Views for Drawer Grasps},
+  title  = {AirDive: When Should a Robot Look Again?},
   author = {{AirDive contributors}},
   url    = {https://github.com/modaxiansheng/AirDive},
   note   = {Research software, development snapshot}

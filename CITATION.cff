@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Use this citation for AirDive software. Include the exact Git commit used for your analysis."
 type: software
-title: "Fewer Views, Same Success: AirDive Selects 20 of 105 Overhead Views for Drawer Grasps"
+title: "AirDive: When Should a Robot Look Again?"
 authors:
   - name: "AirDive contributors"
 repository-code: "https://github.com/modaxiansheng/AirDive"

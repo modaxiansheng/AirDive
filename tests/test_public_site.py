@@ -14,7 +14,7 @@ from zipfile import ZipFile
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 PAPER = DOCS / "paper"
-TITLE = "Fewer Views, Same Success: AirDive Selects 20 of 105 Overhead Views for Drawer Grasps"
+TITLE = "AirDive: When Should a Robot Look Again?"
 
 
 class Page(HTMLParser):
@@ -75,12 +75,12 @@ def test_full_paper_navigation():
     home = Page("index.html")
     assert {"paper-guide", "brush", "descent", "follow-up"} <= home.anchors
     destinations = [f"section.{n}" for n in range(1, 10)]
-    destinations += [f"appendix.{letter}" for letter in "ABCDEFGHIJKLMNOPQRSTUVWXY"]
+    destinations += [f"appendix.{letter}" for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"]
     assert home.destinations[:len(destinations)] == destinations
     assert set(home.destinations) == set(destinations)
     readme = (DOCS.parent / "README.md").read_text(encoding="utf8")
     links = set(re.findall(r"AirDive\.pdf#nameddest=([\w.]+)", readme))
-    assert {"appendix.Q", "appendix.R", "appendix.S", "appendix.T", "appendix.U", "appendix.V", "appendix.W", "appendix.X", "appendix.Y"} <= links <= set(destinations)
+    assert {"appendix.Q", "appendix.R", "appendix.S", "appendix.T", "appendix.U", "appendix.V", "appendix.W", "appendix.X", "appendix.Y", "appendix.Z"} <= links <= set(destinations)
     assert "nameddest=" in (DOCS / "project.js").read_text(encoding="utf8")
     for filename in ("AirDive.pdf", "AirDive-TR.pdf"):
         names = _pdf_destinations(PAPER / filename)
@@ -170,8 +170,8 @@ def test_publication_assets():
         assert {"controls.tex", "releaseplot.tex", "segment.tex", "gripcurve.tex"} <= (
             _source_dependencies(z, "AirDive_ICML2027.tex"))
         main, appendix = article.split(r"\appendix")
-        assert main.count(r"\section{") == 9 and appendix.count(r"\section{") == 22
-        assert all(r"\label{app:" + k + "}" in appendix for k in ("rawchecks", "stopped", "information", "envelope", "randomized", "trays"))
+        assert main.count(r"\section{") == 9 and appendix.count(r"\section{") == 23
+        assert all(r"\label{app:" + k + "}" in appendix for k in ("rawchecks", "stopped", "information", "envelope", "randomized", "trays", "schedules", "landing"))
         controls = z.read("controls.tex").decode()
         assert re.findall(r"\\section\{[^}]+\}\s*\\label\{app:([^}]+)\}", controls) == [
             "direction", "followup", "scope"]
@@ -1897,7 +1897,7 @@ def test_seven_evaluations_and_three_pilots():
             assert sum(int(r[f"wins{i}"]) for r in cases) == wins
             assert sum(int(r[f"scored{i}"]) for r in cases) == 2100 - missing
     home = (DOCS / "index.html").read_text(encoding="utf8")
-    for filename, page, heading in (("AirDive.pdf", 4, "Drawer policy"),
+    for filename, page, heading in (("AirDive.pdf", 7, "Drawer policy"),
                                     ("AirDive-TR.pdf", 8, "Benchmark coverage and pilot studies"),
                                     ("AirDive-TR.pdf", 9, "Failures before and after the first task command")):
         assert f'href="paper/{filename}" data-paper-page="{page}"' in home
@@ -1917,7 +1917,7 @@ def test_one_view_exchange_matches_recorded_branches():
     with ZipFile(PAPER / "AirDive-TR-sources.zip") as report, \
             ZipFile(PAPER / "AirDive-sources.zip") as main, \
             ZipFile(PAPER / "AirDive-evidence.zip") as evidence:
-        for name in ("information/check.py", "information/README.md", "information/plus.csv", "information/tray.csv"):
+        for name in ("information/check.py", "information/README.md", "information/plus.csv", "information/tray.csv", "information/allocate.py", "information/allocation.csv", "information/exchange.csv", "information/landing.py", "information/landing.csv", "information/visibility.py"):
             assert report.read(name) == main.read("evidence/" + name) == evidence.read("AirDive-Evidence/report/" + name)
         data = csv.DictReader(report.read("pairedview/trials.csv").decode().splitlines())
         runs = {(int(r["layout"]), r["condition"], r["mode"]): r for r in data}
