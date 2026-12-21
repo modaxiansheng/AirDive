@@ -82,7 +82,7 @@ Base, PRO, LIBERO-90 and Plus are four separate LIBERO evaluations. RoboTwin, Ro
 
 The [clean trials](docs/robotwin.md) used custom instructions and no expert screening. The randomized protocol excluded 50 expert rejections and 54 technical exceptions. The two kitchen pilots do not alter Target50. RoboDojo development and supplemental attempts are separate from the original run. The full five-capability score remains unavailable. [Earlier checkpoint](docs/checkpoint.md) · [Base and Replay](results/base-replay.csv) · [Plus completion](results/plus-completion.csv) · [Historical pilots](results/episodes.csv).
 
-**What can the gaps change?** The original run has 3,844 wins among 6,182 verified slots. Giving each capability equal weight over the planned roster bounds the mean at **62.29–64.32%**. The measured first-motion P95 is 17.776 s on 6,143 observations. At most 5,839 starts could have moved before five seconds, even counting the 39 missing times and all 118 unresolved slots as early. A nearest-rank P95 below five seconds needs 5,985. Run `python3 -IBS incomplete/check.py` in the [report archive](docs/paper/AirDive-TR-sources.zip).
+**What can the gaps change?** The original run has 3,844 wins among 6,182 verified slots. Giving each capability equal weight over the planned roster bounds the mean at **62.29–64.32%**. The measured first-motion P95 is 17.776 s on 6,143 observations. At most 5,839 starts could have moved before five seconds, even counting the 39 missing times and all 118 unresolved slots as early. With 6,300 times the original audit interpolates between ranks 5,985 and 5,986. The necessary count below five seconds is at least 5,985, the same lower bound obtained by nearest rank. Even the optimistic count falls short by 146. Run `python3 -IBS incomplete/check.py` in the [report archive](docs/paper/AirDive-TR-sources.zip).
 
 **Where do the 65 lost successes go?** On the same 280 Plus starts, Joint gains two and loses 65 relative to Q4. In those 65 losses, 22 have no task command, 16 have a command without a recorded progress time and 27 show progress before failure. In RoboTwin's earlier two-seed evaluation the first 16 tasks yield 22/32. The other 34 yield 0/61, with seven setup errors. The controller shifts from specialized routines on all 32 initial starts to generic control on 53 of 61 later starts. On Target50, all 180 trials with measured motion fail and the other 70 take no step.
 
@@ -260,6 +260,20 @@ On the later 16 original images only one reached the decision. Both rules lost p
 **Which goal sets the budget?** Fix the trigger and allow any monotone decision on the two counts, with either direction for each. On these recorded branches avoiding both wrong lifts requires at least six views. Matching the ten stable pairs alone takes three views without truncation. Choosing a nonmonotone interval in hindsight can match the two requests. The replay for layout 10 uses the observed overhead outcome after a failed refit. We did not independently execute a direct overhead request there.
 
 **What does the second fit add?** In five studies, counting the proposed points before checking support reproduces the camera choices on 23/23, 34/34, 32/32, 24/24 and 19/19 triggered inputs. This leaves open whether the support check has an independent effect on requesting an image. Run `python3 -IBS heldout/frontier.py` from the full report archive.
+
+### Can moving one view improve stability and cost a correct lift?
+
+[Move one view between layouts 4 and 9](https://modaxiansheng.github.io/AirDive/#viewTrade). This is a retrospective exchange of recorded branches. Each layout needs both Full and Local to pass. Reassigning the request from 4 Local to 9 Full changes **16 native and 13 stable pairs** to **15 native and 14 stable** at the same 16 views. It accepts one wrong lift.
+
+| Decision | What could the alternative change? |
+|---|---|
+| 21 requests on one drawer task | Refitting alone lifted the wrong bowl on all 21 inputs. Refitting followed by an overhead view solved all 21. Seventeen placements remained stable. |
+| 85 other inputs that triggered a fit | Both Refit and direct overhead passed all native tests. Stability favored Refit on six, overhead on five and tied on 74. |
+| 34 natural disagreements with a distinct retry | Eight succeeded either way, 20 only by continuing and six neither way. The other six disagreements had no observed alternative. |
+
+The first two rows describe individual inputs across four controlled panels. On 72 layouts, only 21 had a request in any of the four phrase-by-depth configurations. Only the original instructions were executed. On those inputs, two singleton lists reproduced all requests. Against a rule that also sees the second depth array, one of 16 held-out layouts favored AirDive at two views each. Neither requested a view on the unmodified inputs there.
+
+Run `python3 -IBS information/check.py` in the [report sources](https://modaxiansheng.github.io/AirDive/paper/AirDive-TR-sources.zip) to check both comparisons and the equal-budget exchange.
 
 ### Why did 50 overhead requests change?
 
@@ -525,6 +539,7 @@ The paper reports paired task outcomes, then traces how visual evidence changes 
 | [Appendix S](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.S) | Action criteria across controllers and limits on attributing outcomes to a mechanism |
 | [Appendix T](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.T) | When can equal numbers of views distinguish two policies? |
 | [Appendix U](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.U) | Five-capability bounds and first motion on the stopped RoboDojo run |
+| [Appendix V](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#nameddest=appendix.V) | Camera budgets, crossed instructions and distinct retry commands |
 
 The [four-page summary](https://github.com/modaxiansheng/AirDive/blob/171202d10383ad1a0b21bcd45999bbae59728682/docs/paper/AirDive.pdf) is an archived draft.
 

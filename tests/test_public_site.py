@@ -45,7 +45,12 @@ def test_project_links_and_archive():
             continue
         if u.path:
             assert (DOCS / u.path).is_file(), target
-        if u.fragment:
+        if u.fragment and u.path.endswith(".pdf"):
+            key, sep, value = u.fragment.partition("=")
+            assert sep and key in {"page", "nameddest"} and value, target
+            dest = f"page.{value}" if key == "page" else value
+            assert dest in _pdf_destinations(DOCS / u.path), target
+        elif u.fragment:
             assert u.fragment in (Page(u.path) if u.path else home).anchors, target
     archive = Page("archive.html")
     for name in ("motion", "stack", "dispatch", "paced-reuse", "replay"):
@@ -69,12 +74,12 @@ def test_full_paper_navigation():
     home = Page("index.html")
     assert {"paper-guide", "brush", "descent", "follow-up"} <= home.anchors
     destinations = [f"section.{n}" for n in range(1, 10)]
-    destinations += [f"appendix.{letter}" for letter in "ABCDEFGHIJKLMNOPQRSTU"]
+    destinations += [f"appendix.{letter}" for letter in "ABCDEFGHIJKLMNOPQRSTUV"]
     assert home.destinations[:len(destinations)] == destinations
     assert set(home.destinations) == set(destinations)
     readme = (DOCS.parent / "README.md").read_text(encoding="utf8")
     links = set(re.findall(r"AirDive\.pdf#nameddest=([\w.]+)", readme))
-    assert {"appendix.Q", "appendix.R", "appendix.S", "appendix.T", "appendix.U"} <= links <= set(destinations)
+    assert {"appendix.Q", "appendix.R", "appendix.S", "appendix.T", "appendix.U", "appendix.V"} <= links <= set(destinations)
     assert "nameddest=" in (DOCS / "project.js").read_text(encoding="utf8")
     for filename in ("AirDive.pdf", "AirDive-TR.pdf"):
         names = _pdf_destinations(PAPER / filename)
@@ -164,7 +169,7 @@ def test_publication_assets():
         assert {"controls.tex", "releaseplot.tex", "segment.tex", "gripcurve.tex"} <= (
             _source_dependencies(z, "AirDive_ICML2027.tex"))
         main, appendix = article.split(r"\appendix")
-        assert main.count(r"\section{") == 9 and appendix.count(r"\section{") == 18
+        assert main.count(r"\section{") == 9 and appendix.count(r"\section{") == 19
         assert all(r"\label{app:" + k + "}" in appendix for k in ("rawchecks", "stopped"))
         controls = z.read("controls.tex").decode()
         assert re.findall(r"\\section\{[^}]+\}\s*\\label\{app:([^}]+)\}", controls) == [
@@ -1894,3 +1899,35 @@ def test_seven_evaluations_and_three_pilots():
             output = subprocess.check_output(["pdftotext", "-f", str(page), "-l", str(page),
                                               PAPER / filename, "-"]).decode()
             assert heading in output
+
+
+def test_one_view_exchange_matches_recorded_branches():
+    from collections import Counter
+    import csv
+    html = (DOCS / "index.html").read_text(encoding="utf8")
+    panel = html.split('id="viewTrade"', 1)[1].split("</section>", 1)[0]
+    lists = re.findall(r"<ol>(.*?)</ol>", panel)
+    assert len(lists) == 2
+    with ZipFile(PAPER / "AirDive-TR-sources.zip") as report, \
+            ZipFile(PAPER / "AirDive-sources.zip") as main, \
+            ZipFile(PAPER / "AirDive-evidence.zip") as evidence:
+        for name in ("information/check.py", "information/README.md"):
+            assert report.read(name) == main.read("evidence/" + name) == evidence.read("AirDive-Evidence/report/" + name)
+        data = csv.DictReader(report.read("pairedview/trials.csv").decode().splitlines())
+        runs = {(int(r["layout"]), r["condition"], r["mode"]): r for r in data}
+        for moved, markup in enumerate(lists):
+            kinds = []
+            views = 0
+            for layout in range(1, 17):
+                choices = []
+                for condition in ("local", "full"):
+                    branch = {(4, "local"): "refit", (9, "full"): "add"}.get((layout, condition), "A") if moved else "A"
+                    r = runs[layout, condition, branch]
+                    choices.append(r)
+                    views += int(r["extra_reads"])
+                kinds.append("wrong" if any(r["held"] == "wrong" for r in choices)
+                             else "stable" if all(int(r["stable"]) for r in choices) else "passing")
+            assert views == 16
+            assert re.findall(r'<li class="(\w+)"', markup) == kinds
+            assert Counter(kinds)["stable"] == 13 + moved
+            assert Counter(kinds)["wrong"] == moved

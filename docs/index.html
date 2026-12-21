@@ -10,6 +10,21 @@
 <link rel="stylesheet" href="project.css?v=swap21">
 <link rel="stylesheet" href="study.css">
 <style>
+#viewTrade fieldset{border:0;margin:1.3rem 0;padding:0;min-width:0}
+#viewTrade legend{font-weight:600;padding-bottom:10px}
+#viewTrade input{accent-color:#066858;vertical-align:middle;margin:0 6px 0 0}
+#viewTrade label{display:inline-block;cursor:pointer;padding:8px 14px 8px 0;line-height:1.4}
+#viewTrade input:checked+label{font-weight:700;color:#08655c}
+#viewTrade .scoreRow{display:none;margin-top:14px}
+#viewTrade #keptView:checked~.observed,#viewTrade #movedView:checked~.exchange{display:block}
+#viewTrade ol{padding:0;list-style:none;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:5px;max-width:830px}
+#viewTrade li{display:grid;place-items:center;color:#fff;background:#08675d;min-height:42px;border-radius:5px;font-size:15px;font-variant-numeric:tabular-nums}
+#viewTrade .passing{background:#f5dfb7;color:#593000}
+#viewTrade .wrong{background:#973b21}
+#viewTrade li:nth-child(4),#viewTrade li:nth-child(9){outline:2px solid #1d3250;outline-offset:1px}
+#viewTrade .counts{font-size:clamp(18px,3.9vw,25px);font-weight:600;color:#1d3250;line-height:1.3}
+@media(max-width:620px){#viewTrade ol{grid-template-columns:repeat(8,minmax(0,1fr))}#viewTrade label{font-size:14px;padding-right:8px}}
+
 #supportUnion table{width:min(100%,76ch);table-layout:fixed;text-align:center;font-size:clamp(13px,3.6vw,16px);font-variant-numeric:tabular-nums;line-height:1.4}
 #supportUnion caption{text-align:left;padding-bottom:8px}
 #supportUnion :is(th,td){padding:8px 3px;border-radius:6px}
@@ -151,7 +166,7 @@
 <p>On the same 280 starts, Joint gained two and lost 65 relative to Q4. Of the losses, <b>22</b> had no task command, <b>16</b> had a command without a progress timestamp and <b>27</b> showed progress before failing. Lighting changes accounted for 12 of the 22 cases without a task command.</p>
 <p class="note">Run <code>python3 -IBS roster/check.py</code> in the report archive to verify the breakdown.</p></details>
 <details class="studyFold"><summary>What can the 118 missing outcomes change?</summary>
-<p>Pooling gives 3,844/6,182. Weighting the five capabilities equally gives a possible range of <b>62.29–64.32%</b> over all 6,300 slots. Even if every missing time and outcome were early, only <b>5,839</b> could have moved before five seconds. A P95 below five seconds requires <b>5,985</b>.</p>
+<p>Pooling gives 3,844/6,182. Weighting the five capabilities equally gives a possible range of <b>62.29–64.32%</b> over all 6,300 slots. Even if every missing time and outcome were early, only <b>5,839</b> could have moved before five seconds. With 6,300 times, the audit would interpolate between ranks 5,985 and 5,986. A P95 below five seconds needs at least <b>5,985</b> early times, a shortfall of 146.</p>
 <p class="note">Recompute the bounds with <code>python3 -IBS incomplete/check.py</code> and the 54 configuration totals with <code>python3 -IBS dojogroups/check.py</code> in the <a href="paper/AirDive-TR-sources.zip" download>report archive ↓</a>.</p></details>
 </section></details>
 <details class="labFold"><summary><strong>AirDive and six large models</strong><span>10 long tasks · 100 starts per system</span></summary>
@@ -394,6 +409,24 @@
 <p>Only one of the 16 later images triggered a second fit. Both rules briefly lost placement on the first withdrawal step. A separate overhead run stayed stable. One trigger leaves no choice of where to spend one view.</p>
 <p class="note">Check the six tables with <code>python3 -IBS unmodified/check.py</code> in the report archive.</p></details>
 <p><a href="#supportSwap">What if we name the other bowl’s support? ↗</a></p>
+</section></details>
+<details class="labFold"><summary><strong>Move one camera request</strong><span>16 views · Two ways to score the same grasp</span></summary>
+<section id="viewTrade" class="newResults" aria-labelledby="tradeTitle">
+<div class="tag">Full vs. Local · Recorded branches · One drawer task</div>
+<h3 id="tradeTitle">Can more stable placements mean more wrong lifts?</h3>
+<p>One tile represents a layout tested with two depth arrays. A pair passes only if both runs succeed. The outlines mark the two layouts that change.</p>
+<fieldset><legend>Where should the sixteenth view go?</legend>
+<input type="radio" name="view-slot" id="keptView" checked><label for="keptView">4 · Local (observed)</label>
+<input type="radio" name="view-slot" id="movedView"><label for="movedView">9 · Full (replay)</label>
+<div class="scoreRow observed"><div class="counts">16 native pairs · 13 stable</div>
+<ol><li class="stable" aria-label="Layout 1, stable" title="Layout 1, stable">1</li><li class="stable" aria-label="Layout 2, stable" title="Layout 2, stable">2</li><li class="stable" aria-label="Layout 3, stable" title="Layout 3, stable">3</li><li class="passing" aria-label="Layout 4, native only" title="Layout 4, native only">4</li><li class="stable" aria-label="Layout 5, stable" title="Layout 5, stable">5</li><li class="stable" aria-label="Layout 6, stable" title="Layout 6, stable">6</li><li class="stable" aria-label="Layout 7, stable" title="Layout 7, stable">7</li><li class="stable" aria-label="Layout 8, stable" title="Layout 8, stable">8</li><li class="passing" aria-label="Layout 9, native only" title="Layout 9, native only">9</li><li class="stable" aria-label="Layout 10, stable" title="Layout 10, stable">10</li><li class="stable" aria-label="Layout 11, stable" title="Layout 11, stable">11</li><li class="passing" aria-label="Layout 12, native only" title="Layout 12, native only">12</li><li class="stable" aria-label="Layout 13, stable" title="Layout 13, stable">13</li><li class="stable" aria-label="Layout 14, stable" title="Layout 14, stable">14</li><li class="stable" aria-label="Layout 15, stable" title="Layout 15, stable">15</li><li class="stable" aria-label="Layout 16, stable" title="Layout 16, stable">16</li></ol><p>At 4 the camera prevents a wrong lift. At 9 the placement briefly slips during withdrawal.</p></div>
+<div class="scoreRow exchange"><div class="counts">15 native pairs · 14 stable</div>
+<ol><li class="stable" aria-label="Layout 1, stable" title="Layout 1, stable">1</li><li class="stable" aria-label="Layout 2, stable" title="Layout 2, stable">2</li><li class="stable" aria-label="Layout 3, stable" title="Layout 3, stable">3</li><li class="wrong" aria-label="Layout 4, wrong lift" title="Layout 4, wrong lift">4</li><li class="stable" aria-label="Layout 5, stable" title="Layout 5, stable">5</li><li class="stable" aria-label="Layout 6, stable" title="Layout 6, stable">6</li><li class="stable" aria-label="Layout 7, stable" title="Layout 7, stable">7</li><li class="stable" aria-label="Layout 8, stable" title="Layout 8, stable">8</li><li class="stable" aria-label="Layout 9, stable" title="Layout 9, stable">9</li><li class="stable" aria-label="Layout 10, stable" title="Layout 10, stable">10</li><li class="stable" aria-label="Layout 11, stable" title="Layout 11, stable">11</li><li class="passing" aria-label="Layout 12, native only" title="Layout 12, native only">12</li><li class="stable" aria-label="Layout 13, stable" title="Layout 13, stable">13</li><li class="stable" aria-label="Layout 14, stable" title="Layout 14, stable">14</li><li class="stable" aria-label="Layout 15, stable" title="Layout 15, stable">15</li><li class="stable" aria-label="Layout 16, stable" title="Layout 16, stable">16</li></ol><p>At 9 the camera keeps the placement stable. At 4 the robot now lifts the wrong bowl.</p></div>
+</fieldset>
+<p class="note">Green passes both tests. Amber passes only the simulator verdict. Red marks a wrong lift. The replay rearranges recorded branches in hindsight.</p>
+<p><strong>What did the check miss?</strong> Across four controlled panels, 21 views prevented 21 wrong lifts. Of the other 85 triggered inputs, both branches passed the native test. Going overhead improved stability on five and impaired it on six.</p>
+<p><strong>After lift.</strong> On 34 starts with two different command sequences, eight succeeded either way, 20 only by continuing and six neither way. A retry alone never won. Six more starts had no alternative sequence.</p>
+<p class="note"><a href="paper/AirDive.pdf#nameddest=appendix.V">Appendix V ↗</a> · <a href="paper/AirDive-TR.pdf#page=100">Report, Appendix J ↗</a> · <code>information/check.py</code> in the <a href="paper/AirDive-TR-sources.zip">report source</a></p>
 </section></details>
 <details class="labFold"><summary><strong>Same image, different support</strong><span>50 request changes · 0 shared triggers</span></summary>
 <section id="supportSwap" class="newResults" aria-labelledby="supportSwapTitle">
@@ -804,7 +837,7 @@
 <p class="note">These are retrospective selections. Acting on the 41 cabinet warnings could also disrupt 25 successful transfers.</p>
 </section></details>
 <details id="paper-guide">
-<summary><strong>Inside the full paper</strong><span>Main text, references and appendices A–U</span></summary>
+<summary><strong>Inside the full paper</strong><span>Main text, references and appendices A–V</span></summary>
 <div class="paperContents">
 <div><h3>Main text</h3>
 <a href="paper/AirDive.pdf" data-dest="section.1"><span>1</span>Introduction</a>
@@ -828,7 +861,7 @@
 <a href="paper/AirDive.pdf" data-dest="appendix.H"><span>H</span>Shared moves, different decisions</a>
 <a href="paper/AirDive.pdf" data-dest="appendix.I"><span>I</span>Comparing development runs</a>
 </div>
-<div><h3>Appendices J–U</h3>
+<div><h3>Appendices J–V</h3>
 <a href="paper/AirDive.pdf" data-dest="appendix.J"><span>J</span>Parallel task assignment</a>
 <a href="paper/AirDive.pdf" data-dest="appendix.K"><span>K</span>One controller at two sites</a>
 <a href="paper/AirDive.pdf" data-dest="appendix.L"><span>L</span>Deadlines and event definitions</a>
@@ -841,6 +874,7 @@
 <a href="paper/AirDive.pdf" data-dest="appendix.S"><span>S</span>Action criteria and attribution across controllers</a>
 <a href="paper/AirDive.pdf" data-dest="appendix.T"><span>T</span>From the right bowl to a stable placement</a>
 <a href="paper/AirDive.pdf" data-dest="appendix.U"><span>U</span>What the 118 missing RoboDojo outcomes could change</a>
+<a href="paper/AirDive.pdf" data-dest="appendix.V"><span>V</span>What changes when one view moves?</a>
 </div>
 </div>
 <p class="note">Links open the full paper. If your PDF viewer opens at the beginning, use the numbered sections or lettered appendices in its outline.</p>
