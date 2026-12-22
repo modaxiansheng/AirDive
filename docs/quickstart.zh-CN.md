@@ -4,7 +4,40 @@
 
 [下载启动包](https://modaxiansheng.github.io/AirDive/AirDive-start.zip) · [ModelScope 镜像](https://www.modelscope.ai/models/songziying/AirDive) · [检查启动脚本](https://github.com/modaxiansheng/AirDive/tree/main/portable) · [English guide](https://github.com/modaxiansheng/AirDive/blob/main/docs/transfer.md)
 
-## 01　核对论文结果
+## 换一台服务器复现 AirDive
+
+**[下载主实验换机包（9.92 GB）](https://www.modelscope.ai/models/songziying/AirDive/resolve/master/AirDive-transfer-20261221.tar)** · [下载 SHA-256 校验文件](https://www.modelscope.ai/models/songziying/AirDive/resolve/master/AirDive-transfer-20261221.tar.sha256) · [完整教程](https://modaxiansheng.github.io/AirDive/quickstart.html)
+
+一个 TAR 文件包含启动程序、固定版本的源码、公开实验记录、Qwen3.5-4B 权重、LIBERO-PRO 仿真资源和许可文件。**只下载这个文件即可获得主实验所需的模型和数据。** 若只想核对论文表格，可选下方约 201 MB 的轻量方式。
+
+在空的 Linux 个人目录执行以下命令。下载需要 curl，离线核对需要 Bash、tar、GNU coreutils 和 Python 3.10 或更新版。建议下载前预留 40 GB 磁盘空间。下载中断时，可在同一目录重新执行下载命令续传。
+
+```bash
+base=https://www.modelscope.ai/models/songziying/AirDive/resolve/master
+file=AirDive-transfer-20261221.tar
+curl -fL --retry 5 -C - -o "$file" "$base/$file" &&
+curl -fL --retry 5 -o "$file.sha256" "$base/$file.sha256" &&
+sha256sum -c "$file.sha256" &&
+tar -xf "$file" &&
+cd AirDive-transfer &&
+sha256sum -c SHA256SUMS &&
+python3 -IB AirDive-start.zip offline
+```
+
+若已用浏览器下载 TAR 和校验文件，在两者所在目录从 `file=AirDive-transfer-20261221.tar` 开始，跳过两行 curl。解压后请保留原目录结构。成功时会出现 `Verified 707 files` 和 `Offline checks passed`。这一步用现有记录重算 **LIBERO Base 95.25%** 和 **LIBERO-PRO 81.04%**，可断网执行。
+
+**运行新的仿真回合。** 在 Linux x86_64 上按包内 `QUICKSTART.md` 第 2 节准备 Mesa EGL 和 uv，建议至少 32 GB 可用内存。首次安装 Python 3.12 和依赖仍需联网或预备相应缓存。留在解压出的 `AirDive-transfer` 目录中运行，无需重新下载主模型、代码和仿真资源。
+
+```bash
+python3 -IB AirDive-start.zip physics
+python3 -IB AirDive-start.zip cpu
+```
+
+`physics` 检查两个场景。 `cpu` 运行三个完整样例，结果保存在 `AirDive-run/transfer/cpu.*/comparison/episodes.csv`。参考判定为成功、成功、失败，步数可能因机器而异。三个样例均不计入正式分数。[完整 GPU 评测](https://github.com/modaxiansheng/AirDive/blob/main/docs/transfer.md#launch-the-original-gpu-protocol) 需要单独启动。历史视觉模型和 Plus 模型在本仓库的 `weights/` 下另行提供。
+
+**English.** Download the [9.92 GB transfer archive](https://www.modelscope.ai/models/songziying/AirDive/resolve/master/AirDive-transfer-20261221.tar) and its checksum above. The archive includes the pinned source, published records, Qwen3.5-4B and LIBERO inputs. The first block verifies the archive and reconstructs the tables offline after downloading. For new CPU episodes, follow the [Linux setup instructions](https://github.com/modaxiansheng/AirDive/blob/main/docs/transfer.md#prepare-a-clean-linux-host) to install Mesa and uv. Run the second block inside the extracted directory. Python packages require network access or a populated cache.
+
+## 01　轻量核对论文结果
 
 在 Linux 的个人工作目录打开终端，准备好 Python 3.10 以上版本、Bash、curl 和 GNU coreutils。首次运行会下载约 201 MB 的代码与记录，预留 1 GB 磁盘空间即可。无需 GPU、模型权重或登录凭据。
 
