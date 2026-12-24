@@ -1,0 +1,9 @@
+benchmark,successes,starts,score,setting,reference,higher_result
+LIBERO,1905,2000,95.25,"40 tasks, 50 starts each",89.75 EVA,98.50 RAX
+LIBERO-PRO,6483,8000,81.04,"Language, object, position and task changes",80.6 PyRUA-Coder (800 starts),93.89 K9D-v2 (same start indices)
+LIBERO-90,4197,4500,93.27,"90 tasks, 50 starts each",54.4 RACaP (90 starts),98.12 RLinf-VLA (reinforcement learning)
+LIBERO-Plus,9446,10030,94.18,"All official variants, one run each",90.5 RALLY,95.1 Motubrain 2.0 (trained)
+RoboTwin 2.0,188,250,75.20,"demo_randomized, 50 tasks, five public starts each",68.8 PyRUA-Lean,80.5 RALLY (14 tasks)
+RoboCasa365 atomic,62,90,68.89,"18 Target50 tasks, five starts each",65.6 PyRUA-Lean,92.2 Auriga
+RoboCasa365 composite,20,160,12.50,"32 Target50 tasks, five starts each",20.0 PyRUA-Lean,62.5 Auriga
+RoboDojo,3844,6300,62.29,"42 tasks, three seeds, mean of five capability rates",52.91 PyRUA-Lean RGB-D,"82.82 PyRUA-RSI (RGB, seed 0)"

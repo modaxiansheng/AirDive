@@ -41,6 +41,9 @@
 #longModels td.some{background:#8ed2c4;color:#073c38}
 #longModels td.many{background:#08665e;color:white}
 #longModels tfoot{font-weight:650}
+#finalResults table{width:100%;min-width:680px;border-collapse:collapse;font-size:15px;line-height:1.35;text-align:left;font-variant-numeric:tabular-nums}
+#finalResults :is(th,td){padding:8px 14px 8px 0;border-bottom:1px solid #dfe4ec;text-align:left;vertical-align:top}
+#finalResults thead th{font-size:13px;color:var(--muted)}
 </style>
 <script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=withdraw32"></script><script defer src="study.js"></script>
 </head>
@@ -54,7 +57,7 @@
 </div></header>
 <main id="main">
 <div class="wrap">
-<div id="overview" class="movieIntro"><div><h1>Air<span>Dive</span></h1><h2>AirDive: When Should a Robot Look Again?</h2></div><div class="actions"><a href="paper/AirDive.pdf" class="cta dark"><svg viewBox="0 0 20 20"><path d="M4 2h8l4 4v12H4zM11 2v5h5M7 11h6m-6 3h4"/></svg>ICML draft</a><a href="paper/AirDive-TR.pdf" class="cta">Technical report <span>↗</span></a><a href="#evidence" class="actionlink">Results ↓</a><a href="quickstart.html" class="actionlink" lang="zh-CN">换机复现 ↗</a></div></div>
+<div id="overview" class="movieIntro"><div><h1>Air<span>Dive</span></h1><h2>AirDive: When Should a Robot Look Again?</h2></div><div class="actions"><a href="paper/AirDive.pdf" class="cta dark"><svg viewBox="0 0 20 20"><path d="M4 2h8l4 4v12H4zM11 2v5h5M7 11h6m-6 3h4"/></svg>ICML draft</a><a href="paper/AirDive-TR.pdf" class="cta">Technical report <span>↗</span></a><a href="#finalResults" class="actionlink">Results ↓</a><a href="quickstart.html" class="actionlink" lang="zh-CN">换机复现 ↗</a></div></div>
 <section id="films" class="cinema" aria-label="LIBERO robot manipulation videos">
 <div class="stripShots"><figure class="take" data-status="success">
 <video muted playsinline controls preload="none" loop width="512" height="512" data-steps="88" aria-label="Between two dishes. Pick up the black bowl between the plate and the ramekin and place it on the plate. Success at step 88." src="videos/between.mp4" poster="videos/between.jpg"><a href="videos/between.mp4">Watch Between two dishes</a></video>
@@ -64,6 +67,21 @@
 <video muted playsinline controls preload="none" loop width="512" height="512" data-steps="248" aria-label="Open and fill the drawer. Open the top drawer and put the bowl inside. Success at step 248." src="videos/fill.mp4" poster="videos/fill.jpg"><a href="videos/fill.mp4">Watch Open and fill the drawer</a></video>
 <figcaption><strong>Open and fill the drawer</strong><span>Success · 248 steps</span></figcaption></figure></div>
 <div class="movieFoot"><p>LIBERO · Simulation replays from recorded development runs · 20 fps</p><button id="filmMotion" type="button" hidden>Pause videos</button></div>
+</section>
+<section id="finalResults" class="newResults" aria-labelledby="finalTitle">
+<div class="filmHeading"><h2 id="finalTitle">Results on seven benchmarks</h2><span>December 2026</span></div>
+<div class="benchScroll" tabindex="0" role="region" aria-label="Final benchmark results"><table><thead><tr><th scope="col">Benchmark</th><th scope="col">Successes / starts</th><th scope="col">AirDive (%)</th><th scope="col">Reference (%)</th><th scope="col">Higher result (%)</th></tr></thead>
+<tbody>
+<tr><th scope="row">LIBERO</th><td>1,905/2,000</td><td><strong>95.25</strong></td><td>89.75 EVA</td><td>98.50 RAX</td></tr>
+<tr><th scope="row">LIBERO-PRO</th><td>6,483/8,000</td><td><strong>81.04</strong></td><td>80.6 PyRUA-Coder (800 starts)</td><td>93.89 K9D-v2 (same start indices)</td></tr>
+<tr><th scope="row">LIBERO-90</th><td>4,197/4,500</td><td><strong>93.27</strong></td><td>54.4 RACaP (90 starts)</td><td>98.12 RLinf-VLA (reinforcement learning)</td></tr>
+<tr><th scope="row">LIBERO-Plus</th><td>9,446/10,030</td><td><strong>94.18</strong></td><td>90.5 RALLY</td><td>95.1 Motubrain 2.0 (trained)</td></tr>
+<tr><th scope="row">RoboTwin 2.0</th><td>188/250</td><td><strong>75.20</strong></td><td>68.8 PyRUA-Lean</td><td>80.5 RALLY (14 tasks)</td></tr>
+<tr><th scope="row">RoboCasa365 atomic</th><td>62/90</td><td><strong>68.89</strong></td><td>65.6 PyRUA-Lean</td><td>92.2 Auriga</td></tr>
+<tr><th scope="row">RoboCasa365 composite</th><td>20/160</td><td><strong>12.50</strong></td><td>20.0 PyRUA-Lean</td><td>62.5 Auriga</td></tr>
+<tr><th scope="row">RoboDojo</th><td>3,844/6,300</td><td><strong>62.29</strong></td><td>52.91 PyRUA-Lean RGB-D</td><td>82.82 PyRUA-RSI (RGB, seed 0)</td></tr>
+</tbody></table></div>
+<p class="note">Refusals and missing verdicts count as failures. Inputs, training and episode counts differ between systems. Development used scored tasks or starts on every benchmark. The RoboDojo score is the mean of five capability rates. Its programs derive from PyRUA-RSI, 34 of 54 unchanged. <a href="https://github.com/modaxiansheng/AirDive/tree/main/results/final">Conditions, sources and counts ↗</a></p>
 </section>
 <section id="pairs" class="cinema"><div class="filmHeading"><h2>Same start, different outcomes</h2><span>LIBERO-PRO · 4 pairs</span></div>
 <div class="filmDuos"><article class="filmPair"><h3>Which bowl is outside?</h3><div class="compareFilms"><figure class="take" data-status="failed">
@@ -163,9 +181,9 @@
 </details>
 <details><summary>Compare task lists and controller changes</summary>
 <p>On EmboDive’s published lists, Joint solves 73/80 Base and 127/160 PRO starts against 58/80 and 108/160. Settled states agree on 58/80 and 116/160. On PRO Goal 03, an upper-drawer task, Joint solves 176/200 against K9D-v2’s 165/200. On all PRO starts, K9D-v2 leads 7,511 to 6,483. Conditions differ across systems. The frames show development runs in simulation.</p>
-<p>Joint improves on 3 of 40 Base tasks and 7 of 40 PRO tasks against Original. Of 401 net gains on PRO, 229 come from Goal, 122 from Long and 50 from Object. The two controllers agree on every Spatial outcome across 2,500 starts. Plus uses a development panel and RoboDojo shows the range of scores across possible completions.</p>
+<p>Joint improves on 3 of 40 Base tasks and 7 of 40 PRO tasks against Original. Of 401 net gains on PRO, 229 come from Goal, 122 from Long and 50 from Object. The two controllers agree on every Spatial outcome across 2,500 starts. Plus uses a development panel here.</p>
 </details>
-<div class="filmHeading"><h2>Benchmark results</h2><span>AirDive Joint · 40 tasks</span></div>
+<div class="filmHeading"><h2>One update on matched starts</h2><span>AirDive Joint · 40 tasks</span></div>
 <figure class="scoreHero" aria-labelledby="scoreTitle">
 <figcaption id="scoreTitle">Native task success <span>Original → AirDive Joint</span></figcaption>
 <a href="archive.html#base-compare">
@@ -179,10 +197,11 @@
 </figure>
 <p class="shortResults">On changed spatial instructions AirDive scores <b>96.6%</b>, RoboFoundry 91.5% and K9D-v2 97.0%. Both systems lead AirDive on the six-condition mean. <a href="#spatialProfile">Compare tasks ↗</a> · <a href="#allBenchmarks">All benchmarks ↗</a> · <a href="#queryResults">Review policies ↗</a> · <a href="#targetChoice">Bowl choice ↗</a> · <a href="#refitChoice">Missing targets ↗</a> · <a href="#stopChoice">When to look overhead ↗</a> · <a href="#pairedView">Paired rescues ↗</a> · <a href="#matchedDepth">Matched masks ↗</a> · <a href="#rimChoice">Rim visibility ↗</a> · <a href="#viewSwap">Two views each ↗</a></p></div>
 <p class="note"><a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/transfer.md">Reproduce on a new server ↗</a> · <a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/models.md">Model guide ↗</a> · <a href="https://modelscope.ai/models/songziying/AirDive">ModelScope weights ↗</a> · <a href="https://github.com/modaxiansheng/AirDive/tree/main/results">Evaluation logs ↗</a></p>
-<details class="labFold" open><summary><strong>All benchmarks and pilots</strong><span>7 evaluations · 3 small pilots</span></summary>
+<details class="labFold" open><summary><strong>All benchmarks and pilots</strong><span>Earlier runs · 7 evaluations · 3 small pilots</span></summary>
 <section id="allBenchmarks" class="newResults" aria-labelledby="allBenchTitle">
 <div class="tag">Coverage &nbsp; / &nbsp; Scoring protocols</div>
-<h3 id="allBenchTitle">Where does AirDive succeed?</h3>
+<h3 id="allBenchTitle">Earlier runs</h3>
+<p><a href="#finalResults">The final results</a> replace the LIBERO-90, LIBERO-Plus, RoboTwin and RoboCasa365 Target50 rows below.</p>
 <p>Four LIBERO evaluations, RoboTwin, RoboCasa365 and RoboDojo make seven. Three small pilots check individual behaviors. Joint runs on Base, PRO and the Plus development panel.</p>
 <p class="note"><a href="paper/AirDive.pdf" data-paper-page="7">Table 6 · Natural depth ↗</a> · <a href="paper/AirDive.pdf" data-paper-page="83">Table 16 · Drawer policies ↗</a> · <a href="paper/AirDive-TR.pdf" data-paper-page="9">Full inventory · p. 9 ↗</a> · <a href="paper/AirDive-TR.pdf" data-paper-page="10">Failure analysis · p. 10 ↗</a></p>
 <div class="pickView" id="benchControls" hidden><label for="benchScope">Show</label><select id="benchScope"><option value="all">All evaluations</option><option>Full</option><option>Subset</option><option>Incomplete</option><option>Pilot</option></select><span role="status" id="benchCount">18 rows</span></div>
@@ -207,7 +226,7 @@
 <tr data-scope="Pilot"><th scope="row">Gym ALOHA</th><td>Two episodes</td><td>1/2</td></tr>
 <tr data-scope="Pilot"><th scope="row">dm_control</th><td>Three episodes · mean reward</td><td>0.28 reward</td></tr>
 </tbody></table></div>
-<p class="note">Clean RoboTwin trials use custom instructions without expert screening. The randomized run excludes 50 expert rejections and 54 technical exceptions. The Target50 pilots have their own inputs. The full RoboDojo score is unavailable. Development and supplemental attempts stay separate. <a href="archive.html">Earlier protocols ↗</a></p>
+<p class="note">Clean RoboTwin trials use custom instructions without expert screening. The randomized run excludes 50 expert rejections and 54 technical exceptions. The Target50 pilots have their own inputs. The final RoboDojo score counts the 118 unresolved starts as failures. Development and supplemental attempts stay separate. <a href="archive.html">Earlier protocols ↗</a></p>
 <details class="studyFold" id="skillCoverage"><summary>LIBERO-90 · Which skills add 23 successes?</summary>
 <p>On one previously seen start per task, expanding four skills raises native success from <strong>28/90 to 51/90</strong>. Both versions use the same initial state and image without online ranking. The first 29 pairs account for all gains. The other 61 keep every command.</p>
 <p>Drawers add six successes and books add eight, all without an extra view. Trays add nine while using 12 new images across ten trials. Seven expanded successes occur before the gripper opens.</p>
@@ -223,7 +242,7 @@
 <p>On the same 280 starts, Joint gained two and lost 65 relative to Q4. Of the losses, <b>22</b> had no task command, <b>16</b> had a command without a progress timestamp and <b>27</b> showed progress before failing. Lighting changes accounted for 12 of the 22 cases without a task command.</p>
 <p class="note">Run <code>python3 -IBS roster/check.py</code> in the report archive to verify the breakdown.</p></details>
 <details class="studyFold"><summary>What can the 118 missing outcomes change?</summary>
-<p>Pooling gives 3,844/6,182. Weighting the five capabilities equally gives a possible range of <b>62.29–64.32%</b> over all 6,300 slots. Even if every missing time and outcome were early, only <b>5,839</b> could have moved before five seconds. With 6,300 times, the audit would interpolate between ranks 5,985 and 5,986. A P95 below five seconds needs at least <b>5,985</b> early times, a shortfall of 146.</p>
+<p>Pooling gives 3,844/6,182. Counting missing outcomes as failures and weighting the five capabilities equally gives <b>62.29%</b> over all 6,300 slots. Even if every missing time and outcome were early, only <b>5,839</b> could have moved before five seconds. With 6,300 times, the audit would interpolate between ranks 5,985 and 5,986. A P95 below five seconds needs at least <b>5,985</b> early times, a shortfall of 146.</p>
 <p class="note">Recompute the bounds with <code>python3 -IBS incomplete/check.py</code> and the 54 configuration totals with <code>python3 -IBS dojogroups/check.py</code> in the <a href="paper/AirDive-TR-sources.zip" download>report archive ↓</a>.</p></details>
 </section></details>
 <details class="labFold"><summary><strong>AirDive and six large models</strong><span>10 long tasks · 100 starts per system</span></summary>

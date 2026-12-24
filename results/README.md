@@ -1,5 +1,7 @@
 # AirDive results and audit guide
 
+**[Final results, December 2026](final/README.md)** give the current scores on seven benchmarks. The tables below preserve earlier runs and audits.
+
 Choose the record set for the question you want to answer. The same starts can appear in a pilot, a completed run, a paired comparison and a timing analysis. Keep each protocol's denominator separate.
 
 ## Recompute reported scores
@@ -26,7 +28,7 @@ The [score audit](../docs/reproduce-scores.md) checks nine input tables, record 
 | RoboTwin 2.0 | [Randomized candidates](checkpoint/robotwin-random.csv), [protocol](../docs/robotwin.md) | 39/225 scored from 329 candidates. Report 50 expert rejections and 54 technical exceptions separately. The clean single-seed aggregate in the report is a different experiment. |
 | RoboCasa365 | [Target50](checkpoint/robocasa-target50.csv) | 0/250 across 50 tasks. Keep feedback and extra pilots separate. |
 | Gym ALOHA, robosuite, dm_control and earlier pilots | [Episode ledger](episodes.csv), [historical summaries](AirDive-results.csv) | The 492-row ledger includes prior benchmark samples. dm_control uses mean reward. Summary rows include overlapping subsets and backend breakdowns. |
-| RoboDojo fixed programs | [Scheduled slots and capability audit](robodojo-snapshot/README.md) | 3,844 successes among 6,182 verified outcomes, with 118 of 6,300 unresolved. No final five-capability score. Supplemental attempts receive zero original credit. |
+| RoboDojo fixed programs | [Scheduled slots and capability audit](robodojo-snapshot/README.md) | 3,844 successes among 6,182 verified outcomes, with 118 of 6,300 unresolved. Counting those as failures, the [five-capability score](final/README.md) is 62.29%. Supplemental attempts receive zero original credit. |
 | Cross-benchmark development | [Event index and field guide](development-logs/README.md) | 2,293 records, 81 batches and 1,133 job definitions. Repeated jobs and mixed diagnostics preclude pooling. |
 
 For timing, retain the unit in each column name. Missing measurements stay missing. First motion may clear the camera view. The [motion definition](../docs/motion.md) and [Joint protocol](../docs/joint-libero.md) distinguish displacement from progress toward a task waypoint. Counts requiring motion within 100 ms and eventual success give no credit for missing motion.

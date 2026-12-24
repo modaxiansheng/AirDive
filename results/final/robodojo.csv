@@ -1,0 +1,6 @@
+capability,starts,successes,failures,unresolved
+Generalization,1800,1002,789,9
+Long-Horizon,1200,753,406,41
+Memory,900,683,197,20
+Open,1200,682,518,0
+Precision,1200,724,428,48

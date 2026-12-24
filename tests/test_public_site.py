@@ -1865,7 +1865,7 @@ def test_original_depth_and_incomplete_roster():
     assert optimistic == 5839 < (95 * total + 99) // 100 == 5985
     for path in (DOCS.parent / "README.md", DOCS / "index.html"):
         text = path.read_text(encoding="utf8")
-        assert all(x in text for x in ("62.29–64.32%", "5,839", "5,985", "incomplete/check.py", "unmodified/check.py"))
+        assert all(x in text for x in ("62.29%", "5,839", "5,985", "incomplete/check.py", "unmodified/check.py"))
 
 
 def test_seven_evaluations_and_three_pilots():

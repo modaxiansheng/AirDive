@@ -1,0 +1,51 @@
+task,wins,wins_before
+adjust bottle,5,5
+beat block hammer,3,0
+blocks ranking rgb,5,5
+blocks ranking size,5,5
+click alarmclock,4,4
+click bell,5,4
+dump bin bigbin,4,4
+grab roller,5,4
+handover block,3,3
+handover mic,5,5
+hanging mug,2,0
+lift pot,4,2
+move can pot,5,1
+move pillbottle pad,4,4
+move playingcard away,3,3
+move stapler pad,5,5
+open laptop,5,4
+open microwave,5,2
+pick diverse bottles,3,3
+pick dual bottles,4,3
+place a2b left,3,3
+place a2b right,1,1
+place bread basket,4,4
+place bread skillet,4,4
+place burger fries,4,4
+place can basket,4,4
+place cans plasticbox,5,5
+place container plate,5,5
+place dual shoes,0,0
+place empty cup,5,5
+place fan,5,0
+place mouse pad,4,4
+place object basket,3,4
+place object scale,3,3
+place object stand,5,5
+place phone stand,3,3
+place shoe,4,4
+press stapler,5,5
+put bottles dustbin,5,0
+put object cabinet,5,0
+rotate qrcode,1,0
+scan object,5,0
+shake bottle,1,1
+shake bottle horizontally,1,1
+stack blocks three,5,5
+stack blocks two,4,5
+stack bowls three,2,2
+stack bowls two,5,5
+stamp seal,3,3
+turn switch,0,0

@@ -16,6 +16,23 @@
   </p>
 </div>
 
+## Results on seven benchmarks
+
+| Benchmark | Successes / starts | AirDive (%) | Reference (%) | Higher result (%) |
+|---|---:|---:|---|---|
+| LIBERO | 1,905/2,000 | **95.25** | 89.75 EVA | 98.50 RAX |
+| LIBERO-PRO | 6,483/8,000 | **81.04** | 80.6 PyRUA-Coder (800 starts) | 93.89 K9D-v2 (same start indices) |
+| LIBERO-90 | 4,197/4,500 | **93.27** | 54.4 RACaP (90 starts) | 98.12 RLinf-VLA (reinforcement learning) |
+| LIBERO-Plus | 9,446/10,030 | **94.18** | 90.5 RALLY | 95.1 Motubrain 2.0 (trained) |
+| RoboTwin 2.0 | 188/250 | **75.20** | 68.8 PyRUA-Lean | 80.5 RALLY (14 tasks) |
+| RoboCasa365 atomic | 62/90 | **68.89** | 65.6 PyRUA-Lean | 92.2 Auriga |
+| RoboCasa365 composite | 20/160 | **12.50** | 20.0 PyRUA-Lean | 62.5 Auriga |
+| RoboDojo | 3,844/6,300 | **62.29** | 52.91 PyRUA-Lean RGB-D | 82.82 PyRUA-RSI (RGB, seed 0) |
+
+Refusals and missing verdicts count as failures. Development used scored tasks or starts on every benchmark. The RoboDojo programs derive from PyRUA-RSI, 34 of 54 unchanged. [Conditions, sources and counts](results/final/README.md)
+
+## When does another view help?
+
 **How often does a robot need another picture to fix a grasp?** Asked to pick up soup, AirDive initially labels both cans as soup. Comparing their lids in the same image moves the grasp 108.2 mm from the sauce to the soup. Across 48 matched starts, this change cuts the advantage of an overhead view from 32 successes to four.
 
 [**Watch 22 robot replays**](https://modaxiansheng.github.io/AirDive/#films) · [Compare four matched starts](https://modaxiansheng.github.io/AirDive/#pairs) · [Replay index](docs/videos/records.csv)
@@ -97,6 +114,8 @@ For the new experiments, see the [observation policies](experiments/observation/
 
 ## Which benchmarks have we tested?
 
+**The table below lists earlier runs.** The [final results](results/final/README.md) replace its LIBERO-90, LIBERO-Plus, RoboTwin and RoboCasa365 Target50 rows.
+
 **Seven evaluations and three small pilots.** [Main paper, Table 16](https://modaxiansheng.github.io/AirDive/paper/AirDive.pdf#page=83) · [Report, full inventory](https://modaxiansheng.github.io/AirDive/paper/AirDive-TR.pdf#page=9) · [Failure analysis](https://modaxiansheng.github.io/AirDive/paper/AirDive-TR.pdf#page=10)
 
 Base, PRO, LIBERO-90 and Plus are four separate LIBERO evaluations. RoboTwin, RoboCasa365 and RoboDojo make seven. The remaining three are small pilots. Repeated runs and changes of controller do not increase this count. Joint runs on Base, PRO and a Plus development panel. [Filter by coverage on the project page](https://modaxiansheng.github.io/AirDive/#allBenchmarks).
@@ -122,7 +141,7 @@ Base, PRO, LIBERO-90 and Plus are four separate LIBERO evaluations. RoboTwin, Ro
 | Gym ALOHA | Pilot · Two episodes | 1/2 |
 | dm_control | Pilot · Three episodes · mean reward | 0.28 reward |
 
-The [clean trials](docs/robotwin.md) used custom instructions and no expert screening. The randomized protocol excluded 50 expert rejections and 54 technical exceptions. The two kitchen pilots do not alter Target50. RoboDojo development and supplemental attempts are separate from the original run. The full five-capability score remains unavailable. [Earlier checkpoint](docs/checkpoint.md) · [Base and Replay](results/base-replay.csv) · [Plus completion](results/plus-completion.csv) · [Historical pilots](results/episodes.csv).
+The [clean trials](docs/robotwin.md) used custom instructions and no expert screening. The randomized protocol excluded 50 expert rejections and 54 technical exceptions. The two kitchen pilots do not alter Target50. RoboDojo development and supplemental attempts are separate from the original run. The [five-capability score](results/final/README.md) counts the 118 unresolved starts as failures. [Earlier checkpoint](docs/checkpoint.md) · [Base and Replay](results/base-replay.csv) · [Plus completion](results/plus-completion.csv) · [Historical pilots](results/episodes.csv).
 
 **Where do 23 additional successes come from?** We ran two rule-based controllers on [one previously seen start per LIBERO-90 task](docs/libero90-pairs.csv). Both see the same image and initial state. Adding drawer, book and tray routines to four skills raises success from **28/90 to 51/90** without any losses. Neither version uses an online ranker. The initial 29 pairs account for all 23 gains. Commands agree on the remaining 61 pairs. This development comparison uses a different controller from the 4,500-start benchmark.
 
@@ -171,7 +190,7 @@ Copying the initial and post-stack requests from one familiar start per task pre
 
 The report archive includes information/tray.csv and information/check.py. They reproduce the paired counts and enumerate 59,049 choices of one policy per task. With a six-image cap the best such choice in hindsight solves 18 layouts. The frozen selective policy solves 17. See ICML Appendix Y and Technical Report Appendix M.
 
-**What can the gaps change?** The original run has 3,844 wins among 6,182 verified slots. Giving each capability equal weight over the planned roster bounds the mean at **62.29–64.32%**. The measured first-motion P95 is 17.776 s on 6,143 observations. At most 5,839 starts could have moved before five seconds, even counting the 39 missing times and all 118 unresolved slots as early. With 6,300 times the original audit interpolates between ranks 5,985 and 5,986. The necessary count below five seconds is at least 5,985, the same lower bound obtained by nearest rank. Even the optimistic count falls short by 146. Run `python3 -IBS incomplete/check.py` in the [report archive](docs/paper/AirDive-TR-sources.zip).
+**What can the gaps change?** The original run has 3,844 wins among 6,182 verified slots. Counting the gaps as failures and giving each capability equal weight, the mean is **62.29%**. The measured first-motion P95 is 17.776 s on 6,143 observations. At most 5,839 starts could have moved before five seconds, even counting the 39 missing times and all 118 unresolved slots as early. With 6,300 times the original audit interpolates between ranks 5,985 and 5,986. The necessary count below five seconds is at least 5,985, the same lower bound obtained by nearest rank. Even the optimistic count falls short by 146. Run `python3 -IBS incomplete/check.py` in the [report archive](docs/paper/AirDive-TR-sources.zip).
 
 **Where do the 65 lost successes go?** On the same 280 Plus starts, Joint gains two and loses 65 relative to Q4. In those 65 losses, 22 have no task command, 16 have a command without a recorded progress time and 27 show progress before failure. In RoboTwin's earlier two-seed evaluation the first 16 tasks yield 22/32. The other 34 yield 0/61, with seven setup errors. The controller shifts from specialized routines on all 32 initial starts to generic control on 53 of 61 later starts. On Target50, all 180 trials with measured motion fail and the other 70 take no step.
 
