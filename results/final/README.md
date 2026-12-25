@@ -17,9 +17,9 @@ Sources: [EVA](https://arxiv.org/abs/2612.09399) · [RAX](https://arxiv.org/abs/
 - Inputs, training and episode counts differ between systems.
 - **LIBERO-PRO.** The 0.4-point difference from PyRUA-Coder is not significant (p ≈ 0.78).
 - **LIBERO-Plus.** The controller receives metric depth and the true pose of a displaced camera.
-- **RoboTwin 2.0** skills were developed on these 250 public starts. The official protocol uses 100 starts per task. The 16-win difference from PyRUA-Lean is unpaired (p ≈ 0.11).
+- **RoboTwin 2.0** skills were developed on these 250 public starts. The official protocol uses 100 starts per task. The 16-win difference from PyRUA-Lean is unpaired (p ≈ 0.11). The trained policy Noe-0-Preview reaches 87.44% in the randomized setting on the [official leaderboard](https://robotwin-platform.github.io/leaderboard), read on 25 December 2026.
 - **RoboCasa365** uses the Target50 tasks of version 1.0.1, 250 starts in all. Earlier versions ran on the same starts, and we saw their results during development. The atomic margin over PyRUA-Lean is within sampling error (p ≈ 0.63). OpenRUA reports 61.1% on atomic tasks and 26.3% and 28.1% on seen and unseen composite tasks.
-- **RoboDojo.** Of the 54 programs, 34 come unchanged from PyRUA-RSI and 20 are modified. Their authors report 82.82% and 80.73% on two seeds. All 118 unresolved starts count as failures. The pooled fraction is 3,844/6,300 = 61.02%.
+- **RoboDojo.** Of the 54 programs, 34 come unchanged from PyRUA-RSI and 20 are modified. Their authors report 82.82% and 80.73% on two seeds. All 118 unresolved starts count as failures. The pooled fraction is 3,844/6,300 = 61.02%. The [official leaderboard](https://robodojo-benchmark.com/LeaderBoard) averages agents over four capabilities, without Open. HexaShell reaches 87.52% there (read on 25 December 2026), and AirDive's rate over the same four is 63.66%.
 
 ## Files
 
