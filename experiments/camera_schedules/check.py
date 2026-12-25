@@ -3,6 +3,7 @@ transfer losses between Vision and Geometry from outcomes.csv. Standard library,
 import csv
 from fractions import Fraction as F
 from itertools import combinations, product
+from pathlib import Path
 import schedules as S
 
 # Theorem 1: the closed form equals the largest loss over all caps and all source optima
@@ -64,7 +65,7 @@ print("Theorem 3:", cases, "partial records agree")
 
 # The study in the paper: 12 blocks of four requests
 D = {}
-for r in csv.DictReader(open("outcomes.csv")): D[r["policy"], r["block"]] = [tuple(map(int, r[c])) for c in ("first", "overhead")]
+for r in csv.DictReader(open(Path(__file__).with_name("outcomes.csv"))): D[r["policy"], r["block"]] = [tuple(map(int, r[c])) for c in ("first", "overhead")]
 blocks = sorted({b for _, b in D})
 for a, t in (("Vision", "Geometry"), ("Geometry", "Vision")):
     worst, some = [], []

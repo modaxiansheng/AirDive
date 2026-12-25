@@ -1,6 +1,6 @@
 # AirDive on a new server
 
-Start from a complete Git checkout or the full AirDive-policy.zip archive. Run from its top-level AirDive directory. If your ZIP reader drops executable bits, run `chmod +x experiments/base/rank.sh`. Keep the source and the six files under docs/paper together. The paper downloads preserve the manuscript release and predate this transfer kit.
+Start from a complete Git checkout or the full AirDive-policy.zip archive. Run from its top-level AirDive directory. If your ZIP reader drops executable bits, run `chmod +x experiments/base/rank.sh`. Keep the source and the files under docs/paper together. `AirDive.pdf` is the current paper. The other paper downloads preserve the December 21 release and predate this transfer kit.
 
 | Command | What actually runs | What it tests |
 |---|---|---|

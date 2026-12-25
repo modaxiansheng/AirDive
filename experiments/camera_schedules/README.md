@@ -1,6 +1,6 @@
-# Camera schedules: when can two robot policies share one?
+# When can two robot policies share a schedule?
 
-Code and records for the main question of the paper *When Do Camera Schedules Transfer Across Robot Policies?* Everything here runs on a CPU without a simulator.
+Code and records for the paper *When Do Corrective Schedules Transfer Across Robot Policies?* In the schedule code and the camera-transfer study the corrective step is an extra camera view. The study with two learned policies is in [learned_policies](../learned_policies/README.md). Everything here runs on a CPU without a simulator.
 
 | File | What it does |
 |---|---|

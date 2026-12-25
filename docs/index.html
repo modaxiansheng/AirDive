@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="description" content="Comparing two can lids in the first image raises successes from 12 to 40 on 48 matched starts. Looking overhead solves 44. Explore recorded grasps, camera budgets and retries.">
-<title>AirDive: When Should a Robot Look Again?</title>
+<meta name="description" content="A corrective step is worth the mistakes it corrects, and those mistakes belong to the policy. Exchanging schedules for a step that looks and moves the gripper above the target loses 13.9 successes per 100 requests between two learned policies in simulation.">
+<title>AirDive: When Do Corrective Schedules Transfer Across Robot Policies?</title>
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="project.css?v=withdraw32">
 <link rel="stylesheet" href="study.css">
@@ -41,9 +41,9 @@
 #longModels td.some{background:#8ed2c4;color:#073c38}
 #longModels td.many{background:#08665e;color:white}
 #longModels tfoot{font-weight:650}
-#finalResults table{width:100%;min-width:680px;border-collapse:collapse;font-size:15px;line-height:1.35;text-align:left;font-variant-numeric:tabular-nums}
-#finalResults :is(th,td){padding:8px 14px 8px 0;border-bottom:1px solid #dfe4ec;text-align:left;vertical-align:top}
-#finalResults thead th{font-size:13px;color:var(--muted)}
+#policySchedules table,#finalResults table{width:100%;min-width:680px;border-collapse:collapse;font-size:15px;line-height:1.35;text-align:left;font-variant-numeric:tabular-nums}
+#policySchedules :is(th,td),#finalResults :is(th,td){padding:8px 14px 8px 0;border-bottom:1px solid #dfe4ec;text-align:left;vertical-align:top}
+#policySchedules thead th,#finalResults thead th{font-size:13px;color:var(--muted)}
 </style>
 <script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=withdraw32"></script><script defer src="study.js"></script>
 </head>
@@ -57,7 +57,7 @@
 </div></header>
 <main id="main">
 <div class="wrap">
-<div id="overview" class="movieIntro"><div><h1>Air<span>Dive</span></h1><h2>AirDive: When Should a Robot Look Again?</h2></div><div class="actions"><a href="paper/AirDive.pdf" class="cta dark"><svg viewBox="0 0 20 20"><path d="M4 2h8l4 4v12H4zM11 2v5h5M7 11h6m-6 3h4"/></svg>ICML draft</a><a href="paper/AirDive-TR.pdf" class="cta">Technical report <span>↗</span></a><a href="#finalResults" class="actionlink">Results ↓</a><a href="quickstart.html" class="actionlink" lang="zh-CN">换机复现 ↗</a></div></div>
+<div id="overview" class="movieIntro"><div><h1>Air<span>Dive</span></h1><h2>AirDive: When Do Corrective Schedules Transfer Across Robot Policies?</h2></div><div class="actions"><a href="paper/AirDive.pdf" class="cta dark"><svg viewBox="0 0 20 20"><path d="M4 2h8l4 4v12H4zM11 2v5h5M7 11h6m-6 3h4"/></svg>ICML draft</a><a href="paper/AirDive-TR.pdf" class="cta">Technical report <span>↗</span></a><a href="#finalResults" class="actionlink">Results ↓</a><a href="quickstart.html" class="actionlink" lang="zh-CN">换机复现 ↗</a></div></div>
 <section id="films" class="cinema" aria-label="LIBERO robot manipulation videos">
 <div class="stripShots"><figure class="take" data-status="success">
 <video muted playsinline controls preload="none" loop width="512" height="512" data-steps="88" aria-label="Between two dishes. Pick up the black bowl between the plate and the ramekin and place it on the plate. Success at step 88." src="videos/between.mp4" poster="videos/between.jpg"><a href="videos/between.mp4">Watch Between two dishes</a></video>
@@ -67,6 +67,17 @@
 <video muted playsinline controls preload="none" loop width="512" height="512" data-steps="248" aria-label="Open and fill the drawer. Open the top drawer and put the bowl inside. Success at step 248." src="videos/fill.mp4" poster="videos/fill.jpg"><a href="videos/fill.mp4">Watch Open and fill the drawer</a></video>
 <figcaption><strong>Open and fill the drawer</strong><span>Success · 248 steps</span></figcaption></figure></div>
 <div class="movieFoot"><p>LIBERO · Simulation replays from recorded development runs · 20 fps</p><button id="filmMotion" type="button" hidden>Pause videos</button></div>
+</section>
+<section id="policySchedules" class="newResults" aria-labelledby="transferTitle">
+<div class="filmHeading"><h2 id="transferTitle">Two learned policies need different schedules</h2><span>27 LIBERO-PRO tasks · Simulation</span></div>
+<p>A robot can take a corrective step before it acts, such as looking again. The step is worth the mistakes it corrects, and those mistakes belong to the policy. When π<sub>0.5</sub> and OpenVLA-OFT exchange the schedules that decide which tasks get the step, they lose <strong>13.9 successes per 100 requests</strong> on held-out starts (95% interval 6.8 to 21.4).</p>
+<div class="benchScroll" tabindex="0" role="region" aria-label="What the corrective step does"><table><thead><tr><th scope="col">Same 240 held-out starts</th><th scope="col">π<sub>0.5</sub></th><th scope="col">OpenVLA-OFT</th><th scope="col">Both</th></tr></thead>
+<tbody>
+<tr><th scope="row">Without the step</th><td>68/120</td><td>23/120</td><td>91/240</td></tr>
+<tr><th scope="row">Step, target from the first image</th><td>81/120</td><td>43/120</td><td>124/240</td></tr>
+<tr><th scope="row">Step, target from the overhead image</th><td>81/120</td><td>48/120</td><td>129/240</td></tr>
+</tbody></table></div>
+<p class="note">The step looks from overhead and moves the gripper above the target, which our rule locates from simulator depth and camera pose. Most of its gain needs no new image. Tasks whose command names another object supply 12.8 of the 13.9 points. <a href="https://github.com/modaxiansheng/AirDive/tree/main/experiments/learned_policies">Code and all 7,440 outcomes ↗</a> · <a href="https://github.com/modaxiansheng/AirDive/tree/main/experiments/camera_schedules">When can policies share a schedule? ↗</a></p>
 </section>
 <section id="finalResults" class="newResults" aria-labelledby="finalTitle">
 <div class="filmHeading"><h2 id="finalTitle">Results on seven benchmarks</h2><span>December 2026</span></div>
@@ -159,7 +170,7 @@
 <details><summary>How the drawer policies compare</summary>
 <p>At 20 views, uniform allocation gives 88.81 expected successes. The best selector using only the primary image reaches 95. Each critical input shares its primary image with one that succeeds without another view. The second fit distinguishes the two, so AirDive reaches the full-information bound of 105. The inputs come from 53 layouts with controlled depth changes.</p>
 <p>Across 88 triggered drawer inputs in the first three controlled tests (Full/Local, Matched and Rim), AirDive uses 19 overhead views versus 88 for direct switching. Both policies solve 88/88 inputs and each keeps 76 placements stable through withdrawal. <strong>AirDive cuts cumulative CPU time from image availability to the first simulator response by 16.6% (37.30 s versus 44.74 s).</strong> It is faster on 31/44 layouts, saving a median 146 ms per two-input layout.</p>
-<p>On Full/Local alone, AirDive uses 16 overhead views versus 32 and takes 0.55 s longer in total because half the inputs still need an overhead view after refitting. Refitting saves a median 174 ms with restored depth and adds 204 ms when the mask persists. <a href="paper/AirDive.pdf#nameddest=appendix.W">Budget proof ↗</a> · <a href="#twoViews">Allocate two views ↗</a></p>
+<p>On Full/Local alone, AirDive uses 16 overhead views versus 32 and takes 0.55 s longer in total because half the inputs still need an overhead view after refitting. Refitting saves a median 174 ms with restored depth and adds 204 ms when the mask persists. <a href="paper/AirDive-20261221.pdf#nameddest=appendix.W">Budget proof ↗</a> · <a href="#twoViews">Allocate two views ↗</a></p>
 </details>
 <details><summary>What happens if we spend five more views?</summary>
 <p>Keep the 20 views that prevent wrong lifts. Among the other 85 inputs, switching to an overhead grasp improves stability on five, harms it on six and leaves 74 unchanged. Choosing five uniformly gives 91.94 stable placements on average. Only one of the 32,801,517 choices reaches 97 in hindsight. <a href="paper/AirDive-TR.pdf" data-paper-page="116">All allocations ↗</a></p>
@@ -203,7 +214,7 @@
 <h3 id="allBenchTitle">Earlier runs</h3>
 <p><a href="#finalResults">The final results</a> replace the LIBERO-90, LIBERO-Plus, RoboTwin and RoboCasa365 Target50 rows below.</p>
 <p>Four LIBERO evaluations, RoboTwin, RoboCasa365 and RoboDojo make seven. Three small pilots check individual behaviors. Joint runs on Base, PRO and the Plus development panel.</p>
-<p class="note"><a href="paper/AirDive.pdf" data-paper-page="7">Table 6 · Natural depth ↗</a> · <a href="paper/AirDive.pdf" data-paper-page="83">Table 16 · Drawer policies ↗</a> · <a href="paper/AirDive-TR.pdf" data-paper-page="9">Full inventory · p. 9 ↗</a> · <a href="paper/AirDive-TR.pdf" data-paper-page="10">Failure analysis · p. 10 ↗</a></p>
+<p class="note"><a href="paper/AirDive-20261221.pdf" data-paper-page="7">Table 6 · Natural depth ↗</a> · <a href="paper/AirDive-20261221.pdf" data-paper-page="83">Table 16 · Drawer policies ↗</a> · <a href="paper/AirDive-TR.pdf" data-paper-page="9">Full inventory · p. 9 ↗</a> · <a href="paper/AirDive-TR.pdf" data-paper-page="10">Failure analysis · p. 10 ↗</a></p>
 <div class="pickView" id="benchControls" hidden><label for="benchScope">Show</label><select id="benchScope"><option value="all">All evaluations</option><option>Full</option><option>Subset</option><option>Incomplete</option><option>Pilot</option></select><span role="status" id="benchCount">18 rows</span></div>
 <div class="benchScroll" tabindex="0" role="region" aria-label="Benchmark results"><table id="benchMatrix"><thead><tr><th scope="col">Benchmark</th><th scope="col">Controller and coverage</th><th scope="col">Result</th></tr></thead>
 <tbody>
@@ -232,10 +243,10 @@
 <p>Drawers add six successes and books add eight, all without an extra view. Trays add nine while using 12 new images across ten trials. Seven expanded successes occur before the gripper opens.</p>
 <h3>Hold the tray skill fixed</h3>
 <p>We sampled two new layouts for each of ten tray tasks. Projecting the first image solved <b>12/20</b>. Selective acquisition solved <b>17/20 with six extra views</b>. Taking all 24 views solved <b>20/20</b>. The goal held throughout withdrawal on 11, 14 and 16 layouts respectively.</p>
-<p>Two selective views found a missing item. Four followed a stacking attempt. Of the three misses, two involved regions incorrectly merged under one name. The third came after a stack check found no bowl rim. A fixed schedule copied from one familiar start per task predicts all 20 request patterns. See ICML Appendix Y and report Appendix M.</p>
+<p>Two selective views found a missing item. Four followed a stacking attempt. Of the three misses, two involved regions incorrectly merged under one name. The third came after a stack check found no bowl rim. A fixed schedule copied from one familiar start per task predicts all 20 request patterns. See <a href="paper/AirDive-20261221.pdf#nameddest=appendix.Y">Appendix Y of the December 21 draft</a> and report Appendix M.</p>
 <h3>Which action changes the outcome?</h3>
 <p>A fixed schedule and a visual check agree at 39 of 40 decisions on 36 further starts. One missing ketchup proposal accounts for the difference. On 24 starts with both branches executed, seven views assigned to missing proposals solve all 24. Reserving one view per pair of layouts caps success at 21 even with twelve views. With seven pooled views the selector scores 24 native successes, 21 stable placements over the last 20 steps and 17 uninterrupted goals over all 50. In hindsight, nine views suffice to maximize all three counts at 24, 22 and 19.</p>
-<p>On 16 other can transfers the cameras stay fixed. Lowering the release target keeps the goal true throughout withdrawal on <b>16/16 versus 13/16</b>. After aligning to final hand contact, two soup placements account for the gain from 14 to 16 stable outcomes. See Appendix Z in the paper and Appendix N in the report.</p>
+<p>On 16 other can transfers the cameras stay fixed. Lowering the release target keeps the goal true throughout withdrawal on <b>16/16 versus 13/16</b>. After aligning to final hand contact, two soup placements account for the gain from 14 to 16 stable outcomes. See <a href="paper/AirDive-20261221.pdf#nameddest=appendix.Z">Appendix Z of the December 21 draft</a> and Appendix N in the report.</p>
 <p><a href="libero90-pairs.csv">Download 90 paired development results</a> · Separate from the 4,500-start benchmark.</p>
 </details>
 <details class="studyFold"><summary>Where did the 65 lost Plus successes go?</summary>
@@ -502,7 +513,7 @@
 <p class="note">Green passes both tests. Amber passes only the simulator verdict. Red marks a wrong lift. The replay rearranges recorded branches in hindsight.</p>
 <p><strong>What did the check miss?</strong> Across four panels, 21 requests prevented wrong lifts. On the 20 with a direct overhead run, refitting before looking overhead left all 20 command sequences unchanged. On the other 85 inputs AirDive declined the view. Going overhead instead changed all 85 sequences and no native verdicts. Five placements gained stability and six lost it.</p>
 <p><strong>After lift.</strong> On 34 starts with two different command sequences, eight succeeded either way, 20 only by continuing and six neither way. A retry alone never won. Six more starts had no alternative sequence.</p>
-<p class="note"><a href="paper/AirDive.pdf#nameddest=appendix.V">Appendix V ↗</a> · <a href="paper/AirDive-TR.pdf#page=110">Report, Appendix J ↗</a> · <code>information/check.py</code> in the <a href="paper/AirDive-TR-sources.zip">report source</a></p>
+<p class="note"><a href="paper/AirDive-20261221.pdf#nameddest=appendix.V">Appendix V ↗</a> · <a href="paper/AirDive-TR.pdf#page=110">Report, Appendix J ↗</a> · <code>information/check.py</code> in the <a href="paper/AirDive-TR-sources.zip">report source</a></p>
 </section></details>
 <details class="labFold"><summary><strong>Spend two extra views</strong><span>496 choices · 26 to 30 stable placements</span></summary>
 <section id="twoViews" class="newResults" aria-labelledby="twoViewsTitle">
@@ -619,7 +630,7 @@
 <div class="naturalKey"><span>Success</span><span>Lost after retry</span><span>Always failed</span></div>
 <p id="naturalAnswer" role="status">Confirmation preserves 20 successes over direct retry and adds none over continuation.</p>
 <p class="note">Each column is one start. Wait replays the delay without the images. Of eleven baseline failures, eight lifted neither bowl and three lifted the distractor. All policies agreed on 31 matched controls.</p>
-<details class="studyFold"><summary>Could a shorter retry help?</summary><p>With 112 steps reserved and a low-opening alarm, five direct and three visually confirmed retries began on the eight empty lifts. None closed the fingers again. On twelve new layouts of familiar tasks, five policies issued identical commands and each solved 11/12. <a href="paper/AirDive.pdf">Read the paired study</a>.</p></details>
+<details class="studyFold"><summary>Could a shorter retry help?</summary><p>With 112 steps reserved and a low-opening alarm, five direct and three visually confirmed retries began on the eight empty lifts. None closed the fingers again. On twelve new layouts of familiar tasks, five policies issued identical commands and each solved 11/12. <a href="paper/AirDive-20261221.pdf">Read the paired study</a>.</p></details>
 </div>
 <div id="retryBudget">
 <div class="tag">Recorded lifts &nbsp; / &nbsp; 735 episodes without forced opening</div>
@@ -933,52 +944,52 @@
 <p class="note">These are retrospective selections. Acting on the 41 cabinet warnings could also disrupt 25 successful transfers.</p>
 </section></details>
 <details id="paper-guide">
-<summary><strong>Inside the full paper</strong><span>Main text, references and appendices A–Z</span></summary>
+<summary><strong>Inside the December 21 draft</strong><span>Main text, references and appendices A–Z</span></summary>
 <div class="paperContents">
 <div><h3>Main text</h3>
-<a href="paper/AirDive.pdf" data-dest="section.1"><span>1</span>Introduction</a>
-<a href="paper/AirDive.pdf" data-dest="section.2"><span>2</span>Related work</a>
-<a href="paper/AirDive.pdf" data-dest="section.3"><span>3</span>Method</a>
-<a href="paper/AirDive.pdf" data-dest="section.4"><span>4</span>Selective observation experiments</a>
-<a href="paper/AirDive.pdf" data-dest="section.5"><span>5</span>Execution feedback and recovery</a>
-<a href="paper/AirDive.pdf" data-dest="section.6"><span>6</span>Spatial grounding ablations</a>
-<a href="paper/AirDive.pdf" data-dest="section.7"><span>7</span>Action and observation on natural depth</a>
-<a href="paper/AirDive.pdf" data-dest="section.8"><span>8</span>Transfer across tasks and endpoints</a>
-<a href="paper/AirDive.pdf" data-dest="section.9"><span>9</span>Conclusion</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="section.1"><span>1</span>Introduction</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="section.2"><span>2</span>Related work</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="section.3"><span>3</span>Method</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="section.4"><span>4</span>Selective observation experiments</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="section.5"><span>5</span>Execution feedback and recovery</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="section.6"><span>6</span>Spatial grounding ablations</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="section.7"><span>7</span>Action and observation on natural depth</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="section.8"><span>8</span>Transfer across tasks and endpoints</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="section.9"><span>9</span>Conclusion</a>
 </div>
 <div><h3>Appendices A–I</h3>
-<a href="paper/AirDive.pdf" data-dest="appendix.A"><span>A</span>Timing and missed deadlines</a>
-<a href="paper/AirDive.pdf" data-dest="appendix.B"><span>B</span>Wrist camera consistency</a>
-<a href="paper/AirDive.pdf" data-dest="appendix.C"><span>C</span>Inputs and prior exposure</a>
-<a href="paper/AirDive.pdf" data-dest="appendix.D"><span>D</span>Weights and sample composition</a>
-<a href="paper/AirDive.pdf" data-dest="appendix.E"><span>E</span>Reproduction and pairing</a>
-<a href="paper/AirDive.pdf" data-dest="appendix.F"><span>F</span>Targeted repairs</a>
-<a href="paper/AirDive.pdf" data-dest="appendix.G"><span>G</span>Motion and wrist pose</a>
-<a href="paper/AirDive.pdf" data-dest="appendix.H"><span>H</span>Shared moves, different decisions</a>
-<a href="paper/AirDive.pdf" data-dest="appendix.I"><span>I</span>Comparing development runs</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.A"><span>A</span>Timing and missed deadlines</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.B"><span>B</span>Wrist camera consistency</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.C"><span>C</span>Inputs and prior exposure</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.D"><span>D</span>Weights and sample composition</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.E"><span>E</span>Reproduction and pairing</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.F"><span>F</span>Targeted repairs</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.G"><span>G</span>Motion and wrist pose</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.H"><span>H</span>Shared moves, different decisions</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.I"><span>I</span>Comparing development runs</a>
 </div>
 <div><h3>Appendices J–Z</h3>
-<a href="paper/AirDive.pdf" data-dest="appendix.J"><span>J</span>Parallel task assignment</a>
-<a href="paper/AirDive.pdf" data-dest="appendix.K"><span>K</span>One controller at two sites</a>
-<a href="paper/AirDive.pdf" data-dest="appendix.L"><span>L</span>Deadlines and event definitions</a>
-<a href="paper/AirDive.pdf" data-dest="appendix.M"><span>M</span>Which actions does vision support?</a>
-<a href="paper/AirDive.pdf" data-dest="appendix.N"><span>N</span>Testing a single edit</a>
-<a href="paper/AirDive.pdf" data-dest="appendix.O"><span>O</span>Matching before attribution</a>
-<a href="paper/AirDive.pdf" data-dest="appendix.P"><span>P</span>Blockage and release</a>
-<a href="paper/AirDive.pdf" data-dest="appendix.Q"><span>Q</span>24 runs and the direction check</a>
-<a href="paper/AirDive.pdf" data-dest="appendix.R"><span>R</span>Separate 12-run follow-up</a>
-<a href="paper/AirDive.pdf" data-dest="appendix.S"><span>S</span>Action criteria and attribution across controllers</a>
-<a href="paper/AirDive.pdf" data-dest="appendix.T"><span>T</span>From the right bowl to a stable placement</a>
-<a href="paper/AirDive.pdf" data-dest="appendix.U"><span>U</span>What the 118 missing RoboDojo outcomes could change</a>
-<a href="paper/AirDive.pdf" data-dest="appendix.V"><span>V</span>What changes when one view moves?</a>
-<a href="paper/AirDive.pdf" data-dest="appendix.W"><span>W</span>Observation value at a fixed camera budget</a>
-<a href="paper/AirDive.pdf" data-dest="appendix.X"><span>X</span>What two visibility statistics can predict</a>
-<a href="paper/AirDive.pdf" data-dest="appendix.Y"><span>Y</span>Tray manipulation with a fixed skill</a>
-<a href="paper/AirDive.pdf" data-dest="appendix.Z"><span>Z</span>Tray budgets and release height</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.J"><span>J</span>Parallel task assignment</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.K"><span>K</span>One controller at two sites</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.L"><span>L</span>Deadlines and event definitions</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.M"><span>M</span>Which actions does vision support?</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.N"><span>N</span>Testing a single edit</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.O"><span>O</span>Matching before attribution</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.P"><span>P</span>Blockage and release</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.Q"><span>Q</span>24 runs and the direction check</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.R"><span>R</span>Separate 12-run follow-up</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.S"><span>S</span>Action criteria and attribution across controllers</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.T"><span>T</span>From the right bowl to a stable placement</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.U"><span>U</span>What the 118 missing RoboDojo outcomes could change</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.V"><span>V</span>What changes when one view moves?</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.W"><span>W</span>Observation value at a fixed camera budget</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.X"><span>X</span>What two visibility statistics can predict</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.Y"><span>Y</span>Tray manipulation with a fixed skill</a>
+<a href="paper/AirDive-20261221.pdf" data-dest="appendix.Z"><span>Z</span>Tray budgets and release height</a>
 </div>
 </div>
-<p class="note">After Appendix Z · <a href="paper/AirDive.pdf" data-paper-page="114">Allocating five more views</a> · <a href="paper/AirDive.pdf" data-paper-page="115">Predicting requests and stopping in order</a> · <a href="paper/AirDive.pdf" data-paper-page="116">Outcomes after a second grasp</a></p>
-<p class="note">Links open the full paper. If your PDF viewer opens at the beginning, use the numbered sections or lettered appendices in its outline.</p>
+<p class="note">After Appendix Z · <a href="paper/AirDive-20261221.pdf" data-paper-page="114">Allocating five more views</a> · <a href="paper/AirDive-20261221.pdf" data-paper-page="115">Predicting requests and stopping in order</a> · <a href="paper/AirDive-20261221.pdf" data-paper-page="116">Outcomes after a second grasp</a></p>
+<p class="note">Links open the December 21 draft, which holds the earlier studies on this page. The current paper has a different structure. If your PDF viewer opens at the beginning, use the numbered sections or lettered appendices in its outline.</p>
 <p class="note">Earlier draft · <a href="https://github.com/modaxiansheng/AirDive/blob/171202d10383ad1a0b21bcd45999bbae59728682/docs/paper/AirDive.pdf">Archived four-page summary ↗</a></p>
 </details>
 <details class="labFold"><summary><strong>Benchmark tables</strong><span>Base and PRO</span></summary>
@@ -1140,7 +1151,7 @@
 <strong>Original 24 RoboDojo runs · 7 successes</strong>
 <p>Six familiar inputs each ran four times in ABBA or BAAB order. A used the original program. B changed one task-specific behavior. All 24 moved within five seconds (P95 2.090 s). A succeeded in 4/12 and B in 3/12. These counts exclude the <a href="#follow-up">separate 12-run follow-up</a>.</p>
 <ul><li>Packing <b>0/8</b></li><li>Laptop storage <b>0/8</b></li><li>Language sorting <b>4/4</b></li><li>Equation solving <b>3/4</b></li></ul>
-<p><strong>No block passed the strict reset check.</strong> Within each block, four reset RGB digests differed while the other nine fields matched. The first 16 runs have original receipts. Only audit records were available for the last eight. These counts cannot establish a causal effect. <a href="paper/AirDive.pdf" data-dest="appendix.Q">Appendix Q ↗</a></p>
+<p><strong>No block passed the strict reset check.</strong> Within each block, four reset RGB digests differed while the other nine fields matched. The first 16 runs have original receipts. Only audit records were available for the last eight. These counts cannot establish a causal effect. <a href="paper/AirDive-20261221.pdf" data-dest="appendix.Q">Appendix Q ↗</a></p>
 </aside>
 </section>
 <section id="follow-up" aria-labelledby="followTitle">
@@ -1159,7 +1170,7 @@
 <tr><th scope="row">Randomized mug hanging</th><td>ABBA</td><td>0000</td><td>3870–4041</td></tr>
 </tbody>
 </table>
-<p id="followKey" class="note">Letters label programs within each task in this follow-up. The digits give native verdicts in the same order (1 = success). <a href="paper/AirDive.pdf" data-dest="appendix.R">Appendix R ↗</a></p>
+<p id="followKey" class="note">Letters label programs within each task in this follow-up. The digits give native verdicts in the same order (1 = success). <a href="paper/AirDive-20261221.pdf" data-dest="appendix.R">Appendix R ↗</a></p>
 </div>
 </section>
 <div class="scoreDemo" id="score-example">
@@ -1259,12 +1270,12 @@
 <section class="part end" id="cite">
 <div class="tag">Resources</div>
 <h2 class="sectionhead">Downloads</h2>
-<div class="actions"><a class="cta dark" href="paper/AirDive-study.zip" download>Download code &amp; data ↓</a><a class="cta" href="paper/AirDive-sources.zip" download>ICML sources ↓</a><a class="cta" href="paper/AirDive-TR-sources.zip" download>TR sources ↓</a><a class="cta" href="paper/AirDive-evidence.zip" download>Evidence ↓</a></div>
+<div class="actions"><a class="cta dark" href="paper/AirDive-study.zip" download>Download code &amp; data ↓</a><a class="cta" href="paper/AirDive-sources.zip" download>ICML sources, December 21 ↓</a><a class="cta" href="paper/AirDive-TR-sources.zip" download>TR sources ↓</a><a class="cta" href="paper/AirDive-evidence.zip" download>Evidence ↓</a></div>
 <details class="labFold"><summary><strong>Reproduce and cite</strong><span>Code and BibTeX</span></summary>
 <p class="note">Extract the evidence archive. From its parent directory, check the recorded targets, ranking times and RoboDojo trials with Python 3.10 or later.</p>
 <pre class="shell"><code>python3 -IBS AirDive-Evidence/check.py</code></pre>
 <div class="bib"><div class="topline"><h3>Software citation</h3><button id="copy" class="tracebtn">Copy BibTeX</button></div><pre id="citation">@software{airdive,
-  title  = {AirDive: When Should a Robot Look Again?},
+  title  = {AirDive: When Do Corrective Schedules Transfer Across Robot Policies?},
   author = {{AirDive contributors}},
   url    = {https://github.com/modaxiansheng/AirDive},
   note   = {Research software, development snapshot}

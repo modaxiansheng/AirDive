@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: "Use this citation for AirDive software. Include the exact Git commit used for your analysis."
 type: software
-title: "AirDive: When Should a Robot Look Again?"
+title: "AirDive: When Do Corrective Schedules Transfer Across Robot Policies?"
 authors:
   - name: "AirDive contributors"
 repository-code: "https://github.com/modaxiansheng/AirDive"
 license: Apache-2.0
-abstract: "Training-free manipulation with frozen models and visual checks for skill selection and target recovery. Paired simulator records compare the same Joint controller with Original on LIBERO Base and PRO."
+abstract: "Training-free manipulation with frozen models, code that decides when policies can share a schedule of corrective steps, and paired simulator records."
 keywords:
   - robot manipulation
   - simulation

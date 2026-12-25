@@ -9,7 +9,7 @@ Each folder holds the controller that produced one score in [the final table](..
 | [robocasa365](robocasa365/README.md) | RoboCasa365 | 62/90 = 68.89% atomic, 20/160 = 12.50% composite | `python3 -IB controllers/robocasa365/recount.py` |
 | [robodojo](robodojo/README.md) | RoboDojo | 62.29%, mean of five capabilities | `python3 -IB controllers/robodojo/recount.py` |
 
-The LIBERO, LIBERO-PRO and LIBERO-90 code is in the main packages of this repository. The data and proofs for sharing camera schedules between policies are in [experiments/camera_schedules](../experiments/camera_schedules/README.md).
+The LIBERO, LIBERO-PRO and LIBERO-90 code is in the main packages of this repository. The code for sharing schedules between policies is in [experiments/camera_schedules](../experiments/camera_schedules/README.md) and [experiments/learned_policies](../experiments/learned_policies/README.md).
 
 - The code was matched to the scored runs by SHA-256. Private paths and host names were removed, and `CHANGED.tsv` in each folder lists every edited file with both hashes.
 - Each folder is separate. Some files share a name with a file elsewhere in the repository and differ in content, so do not merge them.

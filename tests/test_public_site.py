@@ -14,7 +14,9 @@ from zipfile import ZipFile
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 PAPER = DOCS / "paper"
-TITLE = "AirDive: When Should a Robot Look Again?"
+TITLE = "AirDive: When Do Corrective Schedules Transfer Across Robot Policies?"
+DRAFT = "AirDive-20261221.pdf"  # the earlier draft that the archives and page links describe
+DRAFT_TITLE = "AirDive: When Should a Robot Look Again?"
 
 
 class Page(HTMLParser):
@@ -30,7 +32,7 @@ class Page(HTMLParser):
         if fields.get("id"):
             self.anchors.add(fields["id"])
         if fields.get("data-dest"):
-            assert tag == "a" and fields["href"] == "paper/AirDive.pdf"
+            assert tag == "a" and fields["href"] == "paper/" + DRAFT
             self.destinations.append(fields["data-dest"])
         for key in ("href", "src"):
             if fields.get(key):
@@ -79,10 +81,10 @@ def test_full_paper_navigation():
     assert home.destinations[:len(destinations)] == destinations
     assert set(home.destinations) == set(destinations)
     readme = (DOCS.parent / "README.md").read_text(encoding="utf8")
-    links = set(re.findall(r"AirDive\.pdf#nameddest=([\w.]+)", readme))
+    links = set(re.findall(r"AirDive-20261221\.pdf#nameddest=([\w.]+)", readme))
     assert {"appendix.Q", "appendix.R", "appendix.S", "appendix.T", "appendix.U", "appendix.V", "appendix.W", "appendix.X", "appendix.Y", "appendix.Z"} <= links <= set(destinations)
     assert "nameddest=" in (DOCS / "project.js").read_text(encoding="utf8")
-    for filename in ("AirDive.pdf", "AirDive-TR.pdf"):
+    for filename in (DRAFT, "AirDive-TR.pdf"):
         names = _pdf_destinations(PAPER / filename)
         pages = {name for name in names if name.startswith("page.")}
         count = len(pages)
@@ -98,9 +100,20 @@ def test_full_paper_navigation():
             counts = [int(n) for data in chunks for obj in re.findall(rb"<<([^<>]*?/Type\s*/Pages\b[^<>]*?)>>", data)
                       for n in re.findall(rb"/Count\s*(\d+)", obj)]
             assert counts and max(counts) == count
-        assert count == (116 if filename == "AirDive.pdf" else 119) and pages == {f"page.{n}" for n in range(1, count + 1)}, filename
-        if filename == "AirDive.pdf":
+        assert count == (116 if filename == DRAFT else 119) and pages == {f"page.{n}" for n in range(1, count + 1)}, filename
+        if filename == DRAFT:
             assert names - pages == set(destinations)
+
+
+def test_current_paper():
+    """The first page carries the current title, and the learned-policy numbers follow from the released outcomes."""
+    if shutil.which("pdftotext"):
+        first = subprocess.check_output(["pdftotext", "-l", "1", PAPER / "AirDive.pdf", "-"]).decode()
+        assert TITLE in " ".join(first.split())
+    import sys
+    script = DOCS.parent / "experiments" / "learned_policies" / "recount.py"
+    out = subprocess.check_output([sys.executable, "-IB", script]).decode()
+    assert "All published counts and estimates agree." in out
 
 
 def _source_dependencies(archive, main):
@@ -136,7 +149,7 @@ def _source_dependencies(archive, main):
 
 
 def test_publication_assets():
-    downloads = {"AirDive.pdf", "AirDive-TR.pdf", "AirDive-study.zip",
+    downloads = {"AirDive.pdf", DRAFT, "AirDive-TR.pdf", "AirDive-study.zip",
                  "AirDive-sources.zip", "AirDive-TR-sources.zip", "AirDive-evidence.zip"}
     linked = {p[6:] for p in Page("index.html").targets
               if p.startswith("paper/") and p.endswith((".zip", ".pdf"))}
@@ -178,7 +191,7 @@ def test_publication_assets():
             "direction", "followup", "scope"]
     with ZipFile(PAPER / "AirDive-study.zip") as z:
         for name in ("AirDive.pdf", "AirDive-TR.pdf", "AirDive-evidence.zip"):
-            assert z.read("AirDive/paper/" + name) == (PAPER / name).read_bytes()
+            assert z.read("AirDive/paper/" + name) == (PAPER / (DRAFT if name == "AirDive.pdf" else name)).read_bytes()
 
 
 def test_current_evidence_matches_both_drafts():
@@ -204,7 +217,7 @@ def test_current_evidence_matches_both_drafts():
             digest, name = line.split("  ", 1)
             assert sha256(paper.read(name)).hexdigest() == digest
         article = paper.read("AirDive_ICML2027.tex").decode()
-        assert TITLE in " ".join(article.replace(r"\\", " ").split())
+        assert DRAFT_TITLE in " ".join(article.replace(r"\\", " ").split())
         for path in ("README.md", "CITATION.cff", "docs/index.html"):
             assert TITLE in (DOCS.parent / path).read_text(encoding="utf8")
         # The short paper's three illustrations remain available as supplements.
@@ -1898,17 +1911,17 @@ def test_seven_evaluations_and_three_pilots():
             assert sum(int(r[f"wins{i}"]) for r in cases) == wins
             assert sum(int(r[f"scored{i}"]) for r in cases) == 2100 - missing
     home = (DOCS / "index.html").read_text(encoding="utf8")
-    for filename, page, heading in (("AirDive.pdf", 7, "Two views per four starts"),
-                                    ("AirDive.pdf", 83, "Drawer policy"),
+    for filename, page, heading in ((DRAFT, 7, "Two views per four starts"),
+                                    (DRAFT, 83, "Drawer policy"),
                                     ("AirDive-TR.pdf", 3, "AirDive tests the proposed action before and after contact"),
                                     ("AirDive-TR.pdf", 9, "Benchmark coverage and pilot studies"),
                                     ("AirDive-TR.pdf", 10, "Failures before and after the first task command"),
                                     ("AirDive-TR.pdf", 106, "Moving a fixed camera budget between tasks"),
                                     ("AirDive-TR.pdf", 107, "An intervention on the available action"),
                                     ("AirDive-TR.pdf", 108, "Which mistakes require a new camera image?"),
-                                    ("AirDive.pdf", 114, "Allocating the next five views"),
-                                    ("AirDive.pdf", 115, "Predicting camera requests across panels"),
-                                    ("AirDive.pdf", 116, "Which outcomes does a second grasp change?"),
+                                    (DRAFT, 114, "Allocating the next five views"),
+                                    (DRAFT, 115, "Predicting camera requests across panels"),
+                                    (DRAFT, 116, "Which outcomes does a second grasp change?"),
                                     ("AirDive-TR.pdf", 116, "Allocating the next five views"),
                                     ("AirDive-TR.pdf", 117, "What changes when requests stop in arrival order?"),
                                     ("AirDive-TR.pdf", 118, "Predicting camera requests across panels"),
@@ -1919,7 +1932,7 @@ def test_seven_evaluations_and_three_pilots():
                                               PAPER / filename, "-"]).decode()
             normalized = " ".join(unicodedata.normalize("NFKC", output).split())
             assert heading in normalized
-            if filename == "AirDive.pdf" and page in (7, 83):
+            if filename == DRAFT and page in (7, 83):
                 table = 6 if page == 7 else 16
                 assert f"Table {table}." in normalized
                 assert f'data-paper-page="{page}">Table {table} ' in home
