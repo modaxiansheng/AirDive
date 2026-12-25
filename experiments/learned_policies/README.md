@@ -21,7 +21,7 @@ It recomputes the counts, the schedules, the values and the losses from the outc
 ## Reading the result
 
 - The loss is a missed gain. A borrowed schedule is worth about as much as an even spread (−0.8, −3.0 to 1.6).
-- Task variants, whose command names a different object, supply 12.8 of the 13.9 points. On the 13 Position tasks the loss is 2.3 (0.0 to 7.1). We made this split after seeing the results.
+- Task variants, whose command names a different object, supply 12.8 of the 13.9 points. On the 13 Position tasks the loss is 2.4 (0.0 to 7.1). We made this split after seeing the results.
 - For Geometry alone, the intervals of the value and of both losses include zero.
 - The evidence is 27 tasks and two sets of public weights, both trained by RLinf on LIBERO-130. Whole tasks tend to change together, so 7,440 episodes are not 7,440 independent trials.
 - We fixed the starts, step, budget, analysis and criteria before the first counted episode, after seeing 816 trial episodes on development starts that are not counted here. Geometry's outcomes on 165 of 324 calibration and 240 of 486 held-out starts were known from an earlier study. Without those starts the loss over all six exchanges is 10.2 (5.8 to 14.8).
