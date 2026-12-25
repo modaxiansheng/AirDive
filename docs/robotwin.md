@@ -1,11 +1,17 @@
 # RoboTwin
 
+The controller behind the final 188/250 and its 250 starts are in
+[controllers/robotwin](../controllers/robotwin/README.md). This page covers the
+earlier adapter.
+
 Use a local [RoboTwin 2.0 checkout](https://github.com/RoboTwin-Platform/RoboTwin)
 with the evaluator interface at `ea8b2112`. RoboTwin's maintainers supply the
 task descriptions, simulator and assets. The model provider supplies the
 Qwen2.5-VL-3B-Instruct weights. Obtain these separately and follow their
 respective licenses. Keep generated job lists and raw traces local because
-both contain upstream instructions.
+both contain upstream instructions. The 250 starts of the final run are
+published with credit to their sources in
+[controllers/robotwin/NOTICE](../controllers/robotwin/NOTICE).
 
 ## Rebuild the job lists
 

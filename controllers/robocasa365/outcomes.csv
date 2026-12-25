@@ -1,0 +1,251 @@
+index,uid,kind,task,seed,success,part,steps,budget,first_motion_ms,instruction,stop_reason
+0,5a435aff00260e1d,atomic,CloseBlenderLid,1,0,(refused),0,900,,Close the lid blender by securely placing the lid on top.,no skill for this instruction
+1,81a48c76c72ff216,atomic,CloseFridge,1,1,v1,352,900,363,Close the fridge doors.,
+2,a4e8074cea0771dc,atomic,CloseToasterOvenDoor,1,1,fix,228,450,4833,Close the toaster oven door.,
+3,b6fce2dce1fe49cf,atomic,CoffeeSetupMug,1,1,v1,277,600,54391,Pick the mug from the counter and place it under the coffee machine dispenser.,
+4,2217818f9bfcf7ba,atomic,NavigateKitchen,1,1,drive,169,450,550,Navigate to the fridge.,
+5,45f8d27c85cf95ef,atomic,OpenCabinet,1,1,devices,918,1050,430,Open the cabinet doors.,
+6,3e0358dc154dfd02,atomic,OpenDrawer,1,1,fix,154,750,663,Open the right drawer.,
+7,afd897cfd12a2353,atomic,OpenStandMixerHead,1,0,v1,426,450,365,Open the stand mixer head.,no free end
+8,f939c43dc9667a83,atomic,PickPlaceCounterToCabinet,1,1,v1,543,750,1189,Pick the wine from the counter and place it in the cabinet.,
+9,b6f0e6d78d122720,atomic,PickPlaceCounterToStove,1,1,pick,576,600,1382,Pick the egg from the plate and place it in the pan.,
+10,9908ccedb5fc7bbe,atomic,PickPlaceDrawerToCounter,1,1,pick,394,750,66038,Pick the rolling pin from the drawer and place it on the counter.,
+11,dcc437fb62ed77d7,atomic,PickPlaceSinkToCounter,1,1,pick,207,900,2558,Pick the milk from the sink and place it on the plate located on the counter.,
+12,cc11a6aa401f4413,atomic,PickPlaceToasterToCounter,1,1,pick,170,600,4401,Place the toasted item on a plate.,
+13,f9014c9b82fcf56d,atomic,SlideDishwasherRack,1,1,v1,205,450,349,Fully slide the top dishwasher rack out.,
+14,aa9b1c054006827f,atomic,TurnOffStove,1,1,stove,206,750,2500,Turn off the front left burner of the stove.,
+15,52f99fe67c5a3b06,atomic,TurnOnElectricKettle,1,0,devices,51,450,8445,Press down the lever to turn on the electric kettle.,no ledge or no clear way
+16,99e2887357db2a27,atomic,TurnOnMicrowave,1,1,v1,147,450,351,Press the start button on the microwave.,
+17,4de94d4e91d96a2d,atomic,TurnOnSinkFaucet,1,1,v1,162,600,383,Turn on the sink faucet.,
+18,24c1de5108aa22f3,composite,DeliverStraw,1,0,(refused),0,2550,,Take a straw from the drawer in front and place it inside the glass cup on the dining counter.,no skill for this instruction
+19,1a7b82cda8861440,composite,GetToastedBread,1,0,(refused),0,3000,,"Start the toaster. Once the lever pops up, take the bread to the plate on the dining counter.",no skill for this instruction
+20,f69bf7544eedfe78,composite,KettleBoiling,1,0,kettle,1500,1500,542,Pick the kettle from the counter and place it on a stove burner. Then turn the burner on.,native end
+21,9b87ac552d42024d,composite,LoadDishwasher,1,0,(refused),0,1800,,"Pick up the cup and bowl from the counter, place them in the dishwasher, and close the dishwasher door.",no skill for this instruction
+22,9d3ae0c919b2ceea,composite,PackIdenticalLunches,1,0,(refused),0,3900,,"Place one squash and one fish in each tupperware on the nearby counter, to pack two identical lunches.",no skill for this instruction
+23,c776ac4fa7799dfb,composite,PreSoakPan,1,1,station,780,2400,610,Pick the pan and sponge and place them into the sink. Then turn on the water.,
+24,d33bc3480de303f0,composite,PrepareCoffee,1,0,coffee,406,1800,553,"Pick the mug from the cabinet, place it under the coffee machine dispenser, and press the start button.",slipped; stopped before the machine
+25,ef1080f479d223e1,composite,RinseSinkBasin,1,1,v1,695,1350,332,Turn on the sink and manuever the spout to wash all locations of the sink basin.,
+26,6da5e1aeefe36eb8,composite,ScrubCuttingBoard,1,0,v1,0,1200,,"Pick up the sponge from the counter and clean the cutting board by briefly scrubbing or pressing down on the cutting board. Once finished, release the sponge.",ambiguous
+27,afced726b523c37c,composite,SearingMeat,1,0,(refused),0,4350,,Grab the pan from the cabinet and place it on the front left burner on the stove. Then place the fish on the stove and turn the burner on.,no skill for this instruction
+28,e995d086c6efc4d0,composite,SetUpCuttingStation,1,0,station,2400,2400,39554,Pick up the knife from the drawer and place it on the cutting board. Then place the meat from the plate to the cutting board.,native end
+29,0303033695f0b3cf,composite,StackBowlsCabinet,1,0,(refused),0,2100,,Pick up the bowls on the counter and stack them on top of one another in the open cabinet. Place the smaller bowl on top of the larger bowl.,no skill for this instruction
+30,a48255c47f0c217c,composite,SteamInMicrowave,1,0,(refused),0,2100,,Pick the squash from the sink and place it in the bowl. Then pick the bowl and place it in the microwave. Then close the microwave door and press the start button.,no skill for this instruction
+31,ee7cc0fe4ebad069,composite,StirVegetables,1,0,(refused),0,2400,,Put the tomato and potato in the pot. Retrieve the spatula and lightly stir the vegetables in the pot.,no skill for this instruction
+32,7cb7cd49a572f630,composite,StoreLeftoversInBowl,1,0,(refused),0,2550,,Pick the chicken drumstick and sweet potato from their plates and place them in the bowl. Then put the bowl in the fridge.,no skill for this instruction
+33,05082fcde2004592,composite,WashLettuce,1,1,compose,581,1650,534,Wash the lettuce in the sink by running water over it.,
+34,3666b5fb38a89bd8,composite,ArrangeBreadBasket,1,0,(refused),0,4350,,"Open the cabinet, pick up the bread from the cabinet and place it in the basket. Then move the basket to the dining counter.",no skill for this instruction
+35,687ed358e77c73cd,composite,ArrangeTea,1,0,(refused),0,2250,,Pick the kettle from the counter and place it on the tray. Then pick the mug from the cabinet and place it on the tray. Then close the cabinet doors.,no skill for this instruction
+36,0d5e3d5d0373d180,composite,BreadSelection,1,0,bread,839,1950,4220,"From the different types of pastries on the counter, select a croissant and place it on the cutting board. Then retrieve a jar of jam from the cabinet and place it alongside the croissant on the cutting board.",step 2 failed: no unique source
+37,491fb70d4e67300d,composite,CategorizeCondiments,1,1,shelf,514,1650,30457,Put the shaker and condiment bottle from the counter next to their counterparts in the cabinet.,
+38,2b35d5456dc2306b,composite,CuttingToolSelection,1,1,station,581,1200,29053,Place the appropriate cutting tool for cutting the garlic skin on the cutting board.,
+39,af75556c130ac33f,composite,GarnishPancake,1,0,(refused),0,2700,,"Take the strawberry from the fridge and place it on top of the pancake, located on the dining counter.",no skill for this instruction
+40,3114c035c14638a3,composite,GatherTableware,1,0,(refused),0,2250,,Gather all objects into one cabinet and sort the glasses and bowls to opposite sides.,no skill for this instruction
+41,4d97c35d6a025115,composite,HeatKebabSandwich,1,0,(refused),0,2700,,"Pick up the kebab skewer and baguette bread, and place them inside the toaster oven. Close the toaster oven door and start by setting the timer.",no skill for this instruction
+42,f64663e615c635d0,composite,MakeIceLemonade,1,0,(refused),0,3000,,"Grab a lemon wedge from the fridge and one ice cube from the ice bowl, and put them in the glass of lemonade.",no skill for this instruction
+43,00f7c7aa6f4b1bf6,composite,PanTransfer,1,0,kettle,412,1800,486,Pick up the pan and dump the vegetables in it onto the plate. Then return the pan to the stove.,no clear way to set the vessel down
+44,5b345bf4671c982d,composite,PortionHotDogs,1,0,(refused),0,2250,,Place one bun and one sausage from the bowl on each plate.,no skill for this instruction
+45,9fd1906e71d0fd8f,composite,RecycleBottlesByType,1,0,(refused),0,2850,,"Move the plastic bottles in the middle to the plastics group, and the glass bottles in the middle to the glass group.",no skill for this instruction
+46,3af59978aa947de8,composite,SeparateFreezerRack,1,0,(refused),0,2400,,Take the meat container that has the steak and place it on the second highest rack of the freezer. Then take the vegetable container that has the onion and squash and place it on the highest rack of the freezer.,no skill for this instruction
+47,8c9f6e7a44e50cdb,composite,WaffleReheat,1,0,(refused),0,4050,,"Open the microwave, place the bowl with waffle inside the microwave, then close the microwave door and turn it on.",no skill for this instruction
+48,aac78ae3d579cea8,composite,WashFruitColander,1,0,(refused),0,3150,,"Put the colander in the sink, put the orange, banana in the colander, and turn on the sink faucet and pour water over the colander.",no skill for this instruction
+49,0431550a2cef0f9d,composite,WeighIngredients,1,1,weigh,795,3000,2141,"Pick the jam and place it on the digital scale for weighing, and close the cabinet.",
+50,e30c622c31a98215,atomic,CloseBlenderLid,2,0,(refused),0,900,,Close the lid blender by securely placing the lid on top.,no skill for this instruction
+51,845e0b8b7e637d45,atomic,CloseFridge,2,1,v1,129,900,425,Close the fridge door.,
+52,f41144d4222e8834,atomic,CloseToasterOvenDoor,2,1,fix,225,450,16333,Close the toaster oven door.,
+53,e9098bda3e26fa8e,atomic,CoffeeSetupMug,2,1,v1,304,600,54645,Pick the mug from the counter and place it under the coffee machine dispenser.,
+54,875e7901025ef814,atomic,NavigateKitchen,2,0,drive,199,450,596,Navigate to the oven.,stands at the front
+55,e1d3443a446dbb50,atomic,OpenCabinet,2,1,devices,887,1050,494,Open the cabinet doors.,
+56,f3a25e157aa07c9e,atomic,OpenDrawer,2,1,fix,156,750,727,Open the left drawer.,
+57,d853df037b383de5,atomic,OpenStandMixerHead,2,1,v1,428,450,385,Open the stand mixer head.,
+58,2d9499cdd534fc5f,atomic,PickPlaceCounterToCabinet,2,0,shelf,486,750,23512,Pick the kebab skewer from the counter and place it in the cabinet.,step 1 failed: lost after base shift
+59,a51ea397d7964454,atomic,PickPlaceCounterToStove,2,1,pick,351,600,5574,Pick the egg from the plate and place it in the pan.,
+60,e344361750c98a2d,atomic,PickPlaceDrawerToCounter,2,0,pick,732,750,3608,Pick the wooden spoon from the drawer and place it on the counter.,no reachable clear route
+61,1cd3f9e6335cc2d3,atomic,PickPlaceSinkToCounter,2,1,pick,330,900,1082,Pick the mushroom from the sink and place it on the plate located on the counter.,
+62,74d0c0db588ad023,atomic,PickPlaceToasterToCounter,2,1,pick,181,600,11904,Place the toasted item on a plate.,
+63,1f7f1ed6c27c1b5a,atomic,SlideDishwasherRack,2,0,v1,391,450,432,Fully slide the top dishwasher rack out.,unverified upper rail
+64,1445a1277eb1bb32,atomic,TurnOffStove,2,0,stove,750,750,1711,Turn off the front center burner of the stove.,native end
+65,50ab4c3327534b93,atomic,TurnOnElectricKettle,2,1,devices,56,450,8626,Press down the lever to turn on the electric kettle.,
+66,26089cd3655a78c6,atomic,TurnOnMicrowave,2,1,v1,144,450,416,Press the start button on the microwave.,
+67,92bfd6ab47c6218a,atomic,TurnOnSinkFaucet,2,1,v1,313,600,464,Turn on the sink faucet.,
+68,c0f0593375b1d3f5,composite,DeliverStraw,2,0,(refused),0,2550,,Take a straw from the drawer in front and place it inside the glass cup on the dining counter.,no skill for this instruction
+69,fdccabfcf7bc8f97,composite,GetToastedBread,2,0,(refused),0,3000,,"Start the toaster. Once the lever pops up, take the bread to the plate on the dining counter.",no skill for this instruction
+70,2d552315e9ccb25d,composite,KettleBoiling,2,0,kettle,1227,1500,568,Pick the kettle from the counter and place it on a stove burner. Then turn the burner on.,tries used
+71,a933b17a7f4cb2cf,composite,LoadDishwasher,2,0,(refused),0,1800,,"Pick up the cup and bowl from the counter, place them in the dishwasher, and close the dishwasher door.",no skill for this instruction
+72,0675e42b0a1300d6,composite,PackIdenticalLunches,2,0,(refused),0,3900,,"Place one tomato and one fish in each tupperware on the nearby counter, to pack two identical lunches.",no skill for this instruction
+73,d2519dc9ea59192c,composite,PreSoakPan,2,0,station,1084,2400,731,Pick the pan and sponge and place them into the sink. Then turn on the water.,all steps done without native end
+74,fc59cdc3706f03ee,composite,PrepareCoffee,2,0,coffee,139,1800,666,"Pick the mug from the cabinet, place it under the coffee machine dispenser, and press the start button.",base shift not sufficient; pressed 0
+75,d930d66d729bcbce,composite,RinseSinkBasin,2,0,v1,673,1350,391,Turn on the sink and manuever the spout to wash all locations of the sink basin.,blocked sweep right
+76,6e800841c7297798,composite,ScrubCuttingBoard,2,1,v1,319,1200,478,"Pick up the sponge from the counter and clean the cutting board by briefly scrubbing or pressing down on the cutting board. Once finished, release the sponge.",
+77,cf355f1f2e4754d5,composite,SearingMeat,2,0,(refused),0,4350,,Grab the pan from the cabinet and place it on the front center burner on the stove. Then place the fish on the stove and turn the burner on.,no skill for this instruction
+78,985949caa5c9634c,composite,SetUpCuttingStation,2,0,station,573,2400,895,Pick up the knife from the drawer and place it on the cutting board. Then place the meat from the plate to the cutting board.,step 1 failed: no unique destination
+79,9514741394d2acd4,composite,StackBowlsCabinet,2,0,(refused),0,2100,,Pick up the bowls on the counter and stack them on top of one another in the open cabinet. Place the smaller bowl on top of the larger bowl.,no skill for this instruction
+80,b0a50b316ea3af0b,composite,SteamInMicrowave,2,0,(refused),0,2100,,Pick the carrot from the sink and place it in the bowl. Then pick the bowl and place it in the microwave. Then close the microwave door and press the start button.,no skill for this instruction
+81,0eac2fdc69925e14,composite,StirVegetables,2,0,(refused),0,2400,,Put the lime and cucumber in the pot. Retrieve the spatula and lightly stir the vegetables in the pot.,no skill for this instruction
+82,297e115573f603e5,composite,StoreLeftoversInBowl,2,0,(refused),0,2550,,Pick the chicken drumstick and broccoli from their plates and place them in the bowl. Then put the bowl in the fridge.,no skill for this instruction
+83,30c7337d51b9854e,composite,WashLettuce,2,0,compose,788,1650,717,Wash the lettuce in the sink by running water over it.,step 2 failed: base shift not sufficient
+84,9e4cf67419e41b8d,composite,ArrangeBreadBasket,2,0,(refused),0,4350,,"Open the cabinet, pick up the bread from the cabinet and place it in the basket. Then move the basket to the dining counter.",no skill for this instruction
+85,90edca12285f1ddc,composite,ArrangeTea,2,0,(refused),0,2250,,Pick the kettle from the counter and place it on the tray. Then pick the mug from the cabinet and place it on the tray. Then close the cabinet doors.,no skill for this instruction
+86,566231b9eb3e4212,composite,BreadSelection,2,0,bread,1127,1950,12869,"From the different types of pastries on the counter, select a croissant and place it on the cutting board. Then retrieve a jar of jam from the cabinet and place it alongside the croissant on the cutting board.",step 2 failed: no unique source
+87,56bec89342ef929a,composite,CategorizeCondiments,2,0,shelf,746,1650,11293,Put the shaker and condiment bottle from the counter next to their counterparts in the cabinet.,all steps done without native end
+88,9928b02e70e425de,composite,CuttingToolSelection,2,1,station,388,1200,1495,Place the appropriate cutting tool for cutting the potato skin on the cutting board.,
+89,2a955b564ef5f8d2,composite,GarnishPancake,2,0,(refused),0,2700,,"Take the strawberry from the fridge and place it on top of the pancake, located on the dining counter.",no skill for this instruction
+90,0d3158b68357d1c1,composite,GatherTableware,2,0,(refused),0,2250,,Gather all objects into one cabinet and sort the glasses and bowls to opposite sides.,no skill for this instruction
+91,4201943c30ce9371,composite,HeatKebabSandwich,2,0,(refused),0,2700,,"Pick up the kebab skewer and baguette bread, and place them inside the toaster oven. Close the toaster oven door and start by setting the timer.",no skill for this instruction
+92,2686725421f6301f,composite,MakeIceLemonade,2,0,(refused),0,3000,,"Grab a lemon wedge from the fridge and one ice cube from the ice bowl, and put them in the glass of lemonade.",no skill for this instruction
+93,85461015a6405045,composite,PanTransfer,2,0,kettle,549,1800,571,Pick up the pan and dump the vegetables in it onto the plate. Then return the pan to the stove.,pan returned
+94,778250f9c15c25b5,composite,PortionHotDogs,2,0,(refused),0,2250,,Place one bun and one sausage from the bowl on each plate.,no skill for this instruction
+95,70ea1f600e54e8de,composite,RecycleBottlesByType,2,0,(refused),0,2850,,"Move the plastic bottles in the middle to the plastics group, and the glass bottles in the middle to the glass group.",no skill for this instruction
+96,b56d3195d5222285,composite,SeparateFreezerRack,2,0,(refused),0,2400,,Take the meat container that has the fish and place it on the second highest rack of the freezer. Then take the vegetable container that has the lemon and mushroom and place it on the highest rack of the freezer.,no skill for this instruction
+97,7db247dd4c5cd163,composite,WaffleReheat,2,0,(refused),0,4050,,"Open the microwave, place the bowl with waffle inside the microwave, then close the microwave door and turn it on.",no skill for this instruction
+98,12fda0c5711e0357,composite,WashFruitColander,2,0,(refused),0,3150,,"Put the colander in the sink, put the tangerine, peach in the colander, and turn on the sink faucet and pour water over the colander.",no skill for this instruction
+99,f8b62806d3ccd37f,composite,WeighIngredients,2,0,weigh,285,3000,2137,"Pick the honey bottle and place it on the digital scale for weighing, and close the cabinet.",attempts used
+100,be8a8ca2ed85ef54,atomic,CloseBlenderLid,3,0,(refused),0,900,,Close the lid blender by securely placing the lid on top.,no skill for this instruction
+101,9b8944dcda68db21,atomic,CloseFridge,3,1,v1,222,900,434,Close the fridge door.,
+102,2d7d36d75ee3e2ad,atomic,CloseToasterOvenDoor,3,1,fix,230,450,12316,Close the toaster oven door.,
+103,f624ba03ae399de4,atomic,CoffeeSetupMug,3,1,v1,292,600,56141,Pick the mug from the counter and place it under the coffee machine dispenser.,
+104,ae1a9871a48ebbcf,atomic,NavigateKitchen,3,1,drive,284,450,663,Navigate to the sink.,
+105,d2d1b32f6673ac64,atomic,OpenCabinet,3,0,devices,880,1050,491,Open the cabinet doors.,unreached cross
+106,3f7cf53fbbd2e950,atomic,OpenDrawer,3,1,fix,142,750,1025,Open the right drawer.,
+107,8c5df8833a98e7e8,atomic,OpenStandMixerHead,3,1,v1,436,450,376,Open the stand mixer head.,
+108,8d303665fd8ffdda,atomic,PickPlaceCounterToCabinet,3,0,shelf,522,750,744,Pick the ladle from the counter and place it in the cabinet.,step 1 failed: no unique source
+109,18a78615177d8536,atomic,PickPlaceCounterToStove,3,1,pick,245,600,1412,Pick the mushroom from the plate and place it in the pan.,
+110,bdbed2168b17518d,atomic,PickPlaceDrawerToCounter,3,0,pick,750,750,734,Pick the measuring cup from the drawer and place it on the counter.,native end
+111,68ba56a916679a28,atomic,PickPlaceSinkToCounter,3,1,pick,563,900,2319,Pick the mushroom from the sink and place it on the plate located on the counter.,
+112,f6ff055de64adc1d,atomic,PickPlaceToasterToCounter,3,0,pick,600,600,47228,Place the toasted item on a plate.,native end
+113,2ff035afc16f276c,atomic,SlideDishwasherRack,3,0,devices,46,450,470,Fully slide the top dishwasher rack in.,no clear stroke
+114,44e258b9804f948e,atomic,TurnOffStove,3,1,stove,173,750,2184,Turn off the left burner of the stove.,
+115,d79d9277e8625a64,atomic,TurnOnElectricKettle,3,1,devices,64,450,8747,Press down the lever to turn on the electric kettle.,
+116,d71d8e7127f12b23,atomic,TurnOnMicrowave,3,1,v1,146,450,410,Press the start button on the microwave.,
+117,ee054d921ca89e48,atomic,TurnOnSinkFaucet,3,1,v1,176,600,390,Turn on the sink faucet.,
+118,c991aa65647335cd,composite,DeliverStraw,3,0,(refused),0,2550,,Take a straw from the drawer in front and place it inside the glass cup on the dining counter.,no skill for this instruction
+119,b01e2eb602582474,composite,GetToastedBread,3,0,(refused),0,3000,,"Start the toaster. Once the lever pops up, take the bread to the plate on the dining counter.",no skill for this instruction
+120,f6c3ee6541799256,composite,KettleBoiling,3,0,kettle,1500,1500,554,Pick the kettle from the counter and place it on a stove burner. Then turn the burner on.,native end
+121,2e974aab9474b191,composite,LoadDishwasher,3,0,(refused),0,1800,,"Pick up the cup and bowl from the counter, place them in the dishwasher, and close the dishwasher door.",no skill for this instruction
+122,a0d79dc0eceba438,composite,PackIdenticalLunches,3,0,(refused),0,3900,,"Place one mushroom and one chicken drumstick in each tupperware on the nearby counter, to pack two identical lunches.",no skill for this instruction
+123,570441ff0cbb58ca,composite,PreSoakPan,3,0,station,1123,2400,664,Pick the pan and sponge and place them into the sink. Then turn on the water.,all steps done without native end
+124,10f54cd2e3ec0882,composite,PrepareCoffee,3,0,coffee,479,1800,591,"Pick the mug from the cabinet, place it under the coffee machine dispenser, and press the start button.",placed; pressed 0
+125,53834e5da07ca666,composite,RinseSinkBasin,3,0,v1,228,1350,409,Turn on the sink and manuever the spout to wash all locations of the sink basin.,obstruction in retreat
+126,559710c41f136c20,composite,ScrubCuttingBoard,3,1,v1,313,1200,1500,"Pick up the sponge from the counter and clean the cutting board by briefly scrubbing or pressing down on the cutting board. Once finished, release the sponge.",
+127,e9d2accd52f6db66,composite,SearingMeat,3,0,(refused),0,4350,,Grab the pan from the cabinet and place it on the left burner on the stove. Then place the shrimp on the stove and turn the burner on.,no skill for this instruction
+128,0e12cbf5134474a0,composite,SetUpCuttingStation,3,0,station,503,2400,956,Pick up the knife from the drawer and place it on the cutting board. Then place the meat from the plate to the cutting board.,step 1 failed: no unique destination
+129,762dc8b621186802,composite,StackBowlsCabinet,3,0,(refused),0,2100,,Pick up the bowls on the counter and stack them on top of one another in the open cabinet. Place the smaller bowl on top of the larger bowl.,no skill for this instruction
+130,5a3a07767d99f2fe,composite,SteamInMicrowave,3,0,(refused),0,2100,,Pick the carrot from the sink and place it in the bowl. Then pick the bowl and place it in the microwave. Then close the microwave door and press the start button.,no skill for this instruction
+131,87716eb04fb678e0,composite,StirVegetables,3,0,(refused),0,2400,,Put the lime and lime in the pot. Retrieve the spatula and lightly stir the vegetables in the pot.,no skill for this instruction
+132,39e247080af0c52d,composite,StoreLeftoversInBowl,3,0,(refused),0,2550,,Pick the chicken drumstick and onion from their plates and place them in the bowl. Then put the bowl in the fridge.,no skill for this instruction
+133,f88afb9669a57b4b,composite,WashLettuce,3,0,compose,898,1650,647,Wash the lettuce in the sink by running water over it.,step 2 failed: no unique source
+134,b2ca8094daa9fa2a,composite,ArrangeBreadBasket,3,0,(refused),0,4350,,"Open the cabinet, pick up the bread from the cabinet and place it in the basket. Then move the basket to the dining counter.",no skill for this instruction
+135,d40043c89c1efb3b,composite,ArrangeTea,3,0,(refused),0,2250,,Pick the kettle from the counter and place it on the tray. Then pick the mug from the cabinet and place it on the tray. Then close the cabinet doors.,no skill for this instruction
+136,3b56e278c070eaba,composite,BreadSelection,3,0,bread,1125,1950,24843,"From the different types of pastries on the counter, select a croissant and place it on the cutting board. Then retrieve a jar of jam from the cabinet and place it alongside the croissant on the cutting board.",step 2 failed: no route after base shift
+137,06860c0996fb64e8,composite,CategorizeCondiments,3,1,shelf,459,1650,13865,Put the shaker and condiment bottle from the counter next to their counterparts in the cabinet.,
+138,a7d074e36c264033,composite,CuttingToolSelection,3,1,station,719,1200,1573,Place the appropriate cutting tool for cutting the eggplant skin on the cutting board.,
+139,39973c465084c014,composite,GarnishPancake,3,0,(refused),0,2700,,"Take the strawberry from the fridge and place it on top of the pancake, located on the dining counter.",no skill for this instruction
+140,0bf444464bc8e2a7,composite,GatherTableware,3,0,(refused),0,2250,,Gather all objects into one cabinet and sort the glasses and bowls to opposite sides.,no skill for this instruction
+141,bc24db56647c6311,composite,HeatKebabSandwich,3,0,(refused),0,2700,,"Pick up the kebab skewer and baguette bread, and place them inside the toaster oven. Close the toaster oven door and start by setting the timer.",no skill for this instruction
+142,03c687b6cfd99cde,composite,MakeIceLemonade,3,0,(refused),0,3000,,"Grab a lemon wedge from the fridge and one ice cube from the ice bowl, and put them in the glass of lemonade.",no skill for this instruction
+143,62da3b98253182de,composite,PanTransfer,3,1,kettle,434,1800,511,Pick up the pan and dump the vegetables in it onto the plate. Then return the pan to the stove.,
+144,8ecba19d85879b46,composite,PortionHotDogs,3,0,(refused),0,2250,,Place one bun and one sausage from the bowl on each plate.,no skill for this instruction
+145,e06592bf39942819,composite,RecycleBottlesByType,3,0,(refused),0,2850,,"Move the plastic bottles in the middle to the plastics group, and the glass bottles in the middle to the glass group.",no skill for this instruction
+146,f74ee71c0cde1680,composite,SeparateFreezerRack,3,0,(refused),0,2400,,Take the meat container that has the fish and place it on the second highest rack of the freezer. Then take the vegetable container that has the tomato and lemon wedge and place it on the highest rack of the freezer.,no skill for this instruction
+147,1b2670323fb907a3,composite,WaffleReheat,3,0,(refused),0,4050,,"Open the microwave, place the bowl with waffle inside the microwave, then close the microwave door and turn it on.",no skill for this instruction
+148,7f8498acb5fb95de,composite,WashFruitColander,3,0,(refused),0,3150,,"Put the colander in the sink, put the mango, mango, orange in the colander, and turn on the sink faucet and pour water over the colander.",no skill for this instruction
+149,72fb99b56baf360c,composite,WeighIngredients,3,0,weigh,199,3000,2044,"Pick the canned food and place it on the digital scale for weighing, and close the cabinet.",slipped
+150,b88656da04cebf22,atomic,CloseBlenderLid,4,0,(refused),0,900,,Close the lid blender by securely placing the lid on top.,no skill for this instruction
+151,8295bd20f9ec1a07,atomic,CloseFridge,4,1,v1,182,900,398,Close the fridge door.,
+152,06a341fecf8eab7a,atomic,CloseToasterOvenDoor,4,1,fix,272,450,6894,Close the toaster oven door.,
+153,80b5a1a13e21437a,atomic,CoffeeSetupMug,5,1,v1,210,600,53862,Pick the mug from the counter and place it under the coffee machine dispenser.,
+154,d97816df2f91e756,atomic,NavigateKitchen,4,1,drive,307,450,597,Navigate to the microwave.,
+155,408841a293a13aaf,atomic,OpenCabinet,4,1,devices,918,1050,442,Open the cabinet doors.,
+156,d392e79e2930c224,atomic,OpenDrawer,4,1,fix,157,750,629,Open the right drawer.,
+157,67a959f490d55f94,atomic,OpenStandMixerHead,4,1,v1,431,450,337,Open the stand mixer head.,
+158,bdb3635c63774626,atomic,PickPlaceCounterToCabinet,4,0,shelf,317,750,6363,Pick the spray from the counter and place it in the cabinet.,all steps done without native end
+159,1fc79d8b14bc0af1,atomic,PickPlaceCounterToStove,4,0,pick,600,600,5861,Pick the onion from the plate and place it in the pan.,native end
+160,f608a47bdb4f6ebb,atomic,PickPlaceDrawerToCounter,4,0,pick,750,750,4011,Pick the peeler from the drawer and place it on the counter.,native end
+161,c42b173e18647e5c,atomic,PickPlaceSinkToCounter,4,1,pick,217,900,9388,Pick the chicken drumstick from the sink and place it on the plate located on the counter.,
+162,08013ff48a458102,atomic,PickPlaceToasterToCounter,4,0,pick,532,600,8103,Place the toasted item on a plate.,no unique source
+163,60994880875b25a1,atomic,SlideDishwasherRack,4,0,v1,395,450,356,Fully slide the top dishwasher rack out.,insufficient room to center
+164,caee6183892e804d,atomic,TurnOffStove,4,1,stove,489,750,2759,Turn off the front right burner of the stove.,
+165,a3f68cd193ee91e9,atomic,TurnOnElectricKettle,4,1,devices,77,450,10121,Press down the lever to turn on the electric kettle.,
+166,2c59604d198763be,atomic,TurnOnMicrowave,4,1,v1,144,450,355,Press the start button on the microwave.,
+167,e1d826cadad65374,atomic,TurnOnSinkFaucet,4,0,v1,396,600,373,Turn on the sink faucet.,occluded upper corridor
+168,96790bec66fe00ea,composite,DeliverStraw,4,0,(refused),0,2550,,Take a straw from the drawer in front and place it inside the glass cup on the dining counter.,no skill for this instruction
+169,bac85045b49616fe,composite,GetToastedBread,4,0,(refused),0,3000,,"Start the toaster. Once the lever pops up, take the bread to the plate on the dining counter.",no skill for this instruction
+170,d42f4c04bdd4f303,composite,KettleBoiling,4,0,kettle,1500,1500,547,Pick the kettle from the counter and place it on a stove burner. Then turn the burner on.,native end
+171,323e2e07c532041d,composite,LoadDishwasher,4,0,(refused),0,1800,,"Pick up the cup and bowl from the counter, place them in the dishwasher, and close the dishwasher door.",no skill for this instruction
+172,4a39a389e7b7cd5b,composite,PackIdenticalLunches,4,0,(refused),0,3900,,"Place one sweet potato and one steak in each tupperware on the nearby counter, to pack two identical lunches.",no skill for this instruction
+173,da69b5ac5d70a8be,composite,PreSoakPan,4,0,station,748,2400,606,Pick the pan and sponge and place them into the sink. Then turn on the water.,step 3 failed: missing independent lever
+174,323dba6e1e56166c,composite,PrepareCoffee,4,0,coffee,686,1800,680,"Pick the mug from the cabinet, place it under the coffee machine dispenser, and press the start button.",no reachable clear placement; pressed 5
+175,b464f0f4895cd1dd,composite,RinseSinkBasin,4,0,v1,25,1350,359,Turn on the sink and manuever the spout to wash all locations of the sink basin.,missing spout
+176,f53d6150e3ee6dc1,composite,ScrubCuttingBoard,4,1,v1,323,1200,413,"Pick up the sponge from the counter and clean the cutting board by briefly scrubbing or pressing down on the cutting board. Once finished, release the sponge.",
+177,2c98e9dfdbdbf441,composite,SearingMeat,4,0,(refused),0,4350,,Grab the pan from the cabinet and place it on the front left burner on the stove. Then place the shrimp on the stove and turn the burner on.,no skill for this instruction
+178,027cea1598b9d842,composite,SetUpCuttingStation,4,0,station,919,2400,1006,Pick up the knife from the drawer and place it on the cutting board. Then place the meat from the plate to the cutting board.,step 1 failed: no unique source
+179,bd560f5b8add519c,composite,StackBowlsCabinet,4,0,(refused),0,2100,,Pick up the bowls on the counter and stack them on top of one another in the open cabinet. Place the smaller bowl on top of the larger bowl.,no skill for this instruction
+180,960e38045f45d20b,composite,SteamInMicrowave,4,0,(refused),0,2100,,Pick the potato from the sink and place it in the bowl. Then pick the bowl and place it in the microwave. Then close the microwave door and press the start button.,no skill for this instruction
+181,a789305f5ec7fc02,composite,StirVegetables,4,0,(refused),0,2400,,Put the bell pepper and bell pepper in the pot. Retrieve the spatula and lightly stir the vegetables in the pot.,no skill for this instruction
+182,ea7fbc99df8dc95a,composite,StoreLeftoversInBowl,4,0,(refused),0,2550,,Pick the chicken drumstick and lime from their plates and place them in the bowl. Then put the bowl in the fridge.,no skill for this instruction
+183,e2539fde5be6c4ee,composite,WashLettuce,4,0,compose,110,1650,570,Wash the lettuce in the sink by running water over it.,step 1 failed: missing independent lever
+184,13dde3409b123782,composite,ArrangeBreadBasket,4,0,(refused),0,4350,,"Open the cabinet, pick up the bread from the cabinet and place it in the basket. Then move the basket to the dining counter.",no skill for this instruction
+185,bd8f6f071b1bafc5,composite,ArrangeTea,4,0,(refused),0,2250,,Pick the kettle from the counter and place it on the tray. Then pick the mug from the cabinet and place it on the tray. Then close the cabinet doors.,no skill for this instruction
+186,4f854369dfeb1b2d,composite,BreadSelection,4,0,bread,327,1950,60923,"From the different types of pastries on the counter, select a croissant and place it on the cutting board. Then retrieve a jar of jam from the cabinet and place it alongside the croissant on the cutting board.",step 1 failed: no route after base shift
+187,29852baa91c2751d,composite,CategorizeCondiments,4,1,shelf,606,1650,15991,Put the shaker and condiment bottle from the counter next to their counterparts in the cabinet.,
+188,c9692745834800c8,composite,CuttingToolSelection,4,1,station,686,1200,1495,Place the appropriate cutting tool for cutting the carrot skin on the cutting board.,
+189,0cf107aae75f831e,composite,GarnishPancake,4,0,(refused),0,2700,,"Take the strawberry from the fridge and place it on top of the pancake, located on the dining counter.",no skill for this instruction
+190,3259fc51da7ab3d4,composite,GatherTableware,4,0,(refused),0,2250,,Gather all objects into one cabinet and sort the glasses and bowls to opposite sides.,no skill for this instruction
+191,5fab549911d1ce55,composite,HeatKebabSandwich,4,0,(refused),0,2700,,"Pick up the kebab skewer and baguette bread, and place them inside the toaster oven. Close the toaster oven door and start by setting the timer.",no skill for this instruction
+192,f82f8ddd9d5bed65,composite,MakeIceLemonade,4,0,(refused),0,3000,,"Grab a lemon wedge from the fridge and one ice cube from the ice bowl, and put them in the glass of lemonade.",no skill for this instruction
+193,382ae4ea3ebc704c,composite,PanTransfer,4,1,kettle,496,1800,590,Pick up the pan and dump the vegetables in it onto the plate. Then return the pan to the stove.,
+194,66db9f05923acb19,composite,PortionHotDogs,4,0,(refused),0,2250,,Place one bun and one sausage from the bowl on each plate.,no skill for this instruction
+195,e64f41214e79e2f0,composite,RecycleBottlesByType,4,0,(refused),0,2850,,"Move the plastic bottles in the middle to the plastics group, and the glass bottles in the middle to the glass group.",no skill for this instruction
+196,694d458a48dab3df,composite,SeparateFreezerRack,4,0,(refused),0,2400,,Take the meat container that has the fish and place it on the second highest rack of the freezer. Then take the vegetable container that has the broccoli and bell pepper and place it on the highest rack of the freezer.,no skill for this instruction
+197,813db2f69211c1fe,composite,WaffleReheat,4,0,(refused),0,4050,,"Open the microwave, place the bowl with waffle inside the microwave, then close the microwave door and turn it on.",no skill for this instruction
+198,38c798120d95e3d6,composite,WashFruitColander,4,0,(refused),0,3150,,"Put the colander in the sink, put the orange, orange, kiwi in the colander, and turn on the sink faucet and pour water over the colander.",no skill for this instruction
+199,64d50ea1d180bcf0,composite,WeighIngredients,4,0,weigh,951,3000,1863,"Pick the cereal and place it on the digital scale for weighing, and close the cabinet.",placed; no open door left
+200,339eb62ce7738a96,atomic,CloseBlenderLid,5,0,(refused),0,900,,Close the lid blender by securely placing the lid on top.,no skill for this instruction
+201,f9d36acadf5a1a96,atomic,CloseFridge,5,1,v1,161,900,421,Close the fridge door.,
+202,d2eb7b02282b3539,atomic,CloseToasterOvenDoor,5,1,fix,221,450,8650,Close the toaster oven door.,
+203,380e02768204fca9,atomic,CoffeeSetupMug,6,0,v1,18,600,56970,Pick the mug from the counter and place it under the coffee machine dispenser.,
+204,7312abde9aeb92ea,atomic,NavigateKitchen,5,0,drive,450,450,635,Navigate to the range hood.,native end
+205,ba52d5e0607dd275,atomic,OpenCabinet,5,1,devices,915,1050,550,Open the cabinet doors.,
+206,fd89a4e927330cd2,atomic,OpenDrawer,5,1,fix,147,750,1058,Open the left drawer.,
+207,4c7c06c832170b8b,atomic,OpenStandMixerHead,5,1,v1,441,450,419,Open the stand mixer head.,
+208,2866c1c16e1e2aae,atomic,PickPlaceCounterToCabinet,5,0,shelf,664,750,4200,Pick the paprika from the counter and place it in the cabinet.,step 1 failed: attempts used
+209,91cb0dcbba6f59b3,atomic,PickPlaceCounterToStove,5,1,pick,301,600,2460,Pick the bell pepper from the plate and place it in the pan.,
+210,6ff0e3950b9de5c5,atomic,PickPlaceDrawerToCounter,5,0,pick,750,750,45240,Pick the whisk from the drawer and place it on the counter.,planning work limit reached after base shift
+211,6feff7594fc6d81c,atomic,PickPlaceSinkToCounter,5,1,pick,647,900,2675,Pick the tangerine from the sink and place it on the plate located on the counter.,
+212,a1274e61b0bf1072,atomic,PickPlaceToasterToCounter,5,1,pick,231,600,10866,Place the toasted item on a plate.,
+213,7dd68162150578ed,atomic,SlideDishwasherRack,5,1,devices,155,450,511,Fully slide the top dishwasher rack in.,
+214,c54dfab439fa420f,atomic,TurnOffStove,5,1,stove,106,750,1644,Turn off the center burner of the stove.,
+215,d0dd29fec4b5ee4c,atomic,TurnOnElectricKettle,5,0,devices,52,450,8409,Press down the lever to turn on the electric kettle.,approach stalled
+216,da16319cc1392906,atomic,TurnOnMicrowave,5,1,v1,143,450,406,Press the start button on the microwave.,
+217,e40bcab2e6726b37,atomic,TurnOnSinkFaucet,5,1,v1,244,600,425,Turn on the sink faucet.,
+218,7aad92ab0bf4d88e,composite,DeliverStraw,5,0,(refused),0,2550,,Take a straw from the drawer in front and place it inside the glass cup on the dining counter.,no skill for this instruction
+219,81a04d56dc0aa1be,composite,GetToastedBread,5,0,(refused),0,3000,,"Start the toaster. Once the lever pops up, take the bread to the plate on the dining counter.",no skill for this instruction
+220,d910215c370d9bb2,composite,KettleBoiling,5,1,kettle,454,1500,607,Pick the kettle from the counter and place it on a stove burner. Then turn the burner on.,
+221,dc29dfe76a1b7fff,composite,LoadDishwasher,5,0,(refused),0,1800,,"Pick up the cup and bowl from the counter, place them in the dishwasher, and close the dishwasher door.",no skill for this instruction
+222,4c84e0c52e3366e2,composite,PackIdenticalLunches,5,0,(refused),0,3900,,"Place one squash and one chicken drumstick in each tupperware on the nearby counter, to pack two identical lunches.",no skill for this instruction
+223,8a829242379cc5f8,composite,PreSoakPan,5,1,station,857,2400,626,Pick the pan and sponge and place them into the sink. Then turn on the water.,
+224,63b9e8c30307f001,composite,PrepareCoffee,5,0,coffee,401,1800,649,"Pick the mug from the cabinet, place it under the coffee machine dispenser, and press the start button.",placed; stopped before the machine
+225,d926a403f72bab2f,composite,RinseSinkBasin,5,0,v1,334,1350,398,Turn on the sink and manuever the spout to wash all locations of the sink basin.,blocked sweep left
+226,ca1d2ecaab4f929b,composite,ScrubCuttingBoard,5,1,v1,386,1200,1602,"Pick up the sponge from the counter and clean the cutting board by briefly scrubbing or pressing down on the cutting board. Once finished, release the sponge.",
+227,40fdcf7b5fa7015f,composite,SearingMeat,5,0,(refused),0,4350,,Grab the pan from the cabinet and place it on the center burner on the stove. Then place the chicken drumstick on the stove and turn the burner on.,no skill for this instruction
+228,b04a71b9b35e713e,composite,SetUpCuttingStation,5,0,station,531,2400,1046,Pick up the knife from the drawer and place it on the cutting board. Then place the meat from the plate to the cutting board.,step 1 failed: no unique source
+229,5f36937eddec1590,composite,StackBowlsCabinet,5,0,(refused),0,2100,,Pick up the bowls on the counter and stack them on top of one another in the open cabinet. Place the smaller bowl on top of the larger bowl.,no skill for this instruction
+230,e8ee2a500d956276,composite,SteamInMicrowave,5,0,(refused),0,2100,,Pick the sweet potato from the sink and place it in the bowl. Then pick the bowl and place it in the microwave. Then close the microwave door and press the start button.,no skill for this instruction
+231,be87397531e7f139,composite,StirVegetables,5,0,(refused),0,2400,,Put the potato and lemon wedge in the pot. Retrieve the spatula and lightly stir the vegetables in the pot.,no skill for this instruction
+232,7ec7592dc1b2a2dc,composite,StoreLeftoversInBowl,5,0,(refused),0,2550,,Pick the chicken drumstick and lime from their plates and place them in the bowl. Then put the bowl in the fridge.,no skill for this instruction
+233,97b2b48435a5c157,composite,WashLettuce,5,0,compose,112,1650,656,Wash the lettuce in the sink by running water over it.,step 1 failed: missing independent lever
+234,9ff072f79fc7e4cc,composite,ArrangeBreadBasket,5,0,(refused),0,4350,,"Open the cabinet, pick up the bread from the cabinet and place it in the basket. Then move the basket to the dining counter.",no skill for this instruction
+235,9c4b3ccc83f5b2ea,composite,ArrangeTea,5,0,(refused),0,2250,,Pick the kettle from the counter and place it on the tray. Then pick the mug from the cabinet and place it on the tray. Then close the cabinet doors.,no skill for this instruction
+236,a292666fd8234026,composite,BreadSelection,5,0,bread,567,1950,15126,"From the different types of pastries on the counter, select a croissant and place it on the cutting board. Then retrieve a jar of jam from the cabinet and place it alongside the croissant on the cutting board.",step 2 failed: approach stalled
+237,61739072a47e4bcb,composite,CategorizeCondiments,5,0,shelf,1464,1650,3984,Put the shaker and condiment bottle from the counter next to their counterparts in the cabinet.,step 2 failed: no unique source
+238,a5e7c10b33ebe31a,composite,CuttingToolSelection,5,0,station,434,1200,1606,Place the appropriate cutting tool for cutting the potato skin on the cutting board.,all steps done without native end
+239,9c7c9b8fa688898f,composite,GarnishPancake,5,0,(refused),0,2700,,"Take the strawberry from the fridge and place it on top of the pancake, located on the dining counter.",no skill for this instruction
+240,32f2fe63441bd195,composite,GatherTableware,5,0,(refused),0,2250,,Gather all objects into one cabinet and sort the glasses and bowls to opposite sides.,no skill for this instruction
+241,4e2e64e5d1523668,composite,HeatKebabSandwich,5,0,(refused),0,2700,,"Pick up the kebab skewer and baguette bread, and place them inside the toaster oven. Close the toaster oven door and start by setting the timer.",no skill for this instruction
+242,ae40676301283df3,composite,MakeIceLemonade,5,0,(refused),0,3000,,"Grab a lemon wedge from the fridge and one ice cube from the ice bowl, and put them in the glass of lemonade.",no skill for this instruction
+243,fed8e4a035f5958b,composite,PanTransfer,5,1,kettle,569,1800,566,Pick up the pan and dump the vegetables in it onto the plate. Then return the pan to the stove.,
+244,77dca2fc13b1887c,composite,PortionHotDogs,5,0,(refused),0,2250,,Place one bun and one sausage from the bowl on each plate.,no skill for this instruction
+245,67797fb0f7565ab2,composite,RecycleBottlesByType,5,0,(refused),0,2850,,"Move the plastic bottles in the middle to the plastics group, and the glass bottles in the middle to the glass group.",no skill for this instruction
+246,6c9cbf2ff1180d8e,composite,SeparateFreezerRack,5,0,(refused),0,2400,,Take the meat container that has the shrimp and place it on the second highest rack of the freezer. Then take the vegetable container that has the carrot and lemon and place it on the highest rack of the freezer.,no skill for this instruction
+247,4158eb213e236a91,composite,WaffleReheat,5,0,(refused),0,4050,,"Open the microwave, place the bowl with waffle inside the microwave, then close the microwave door and turn it on.",no skill for this instruction
+248,2a76ca399355b71c,composite,WashFruitColander,5,0,(refused),0,3150,,"Put the colander in the sink, put the pear, orange, apple in the colander, and turn on the sink faucet and pour water over the colander.",no skill for this instruction
+249,07ecea133c58e2ea,composite,WeighIngredients,5,0,weigh,469,3000,2078,"Pick the yogurt and place it on the digital scale for weighing, and close the cabinet.",placed; no way to push the door

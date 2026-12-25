@@ -1,0 +1,2002 @@
+[
+ {
+  "job": {
+   "task": "CloseBlenderLid",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "5a435aff00260e1d"
+ },
+ {
+  "job": {
+   "task": "CloseFridge",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "81a48c76c72ff216"
+ },
+ {
+  "job": {
+   "task": "CloseToasterOvenDoor",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "a4e8074cea0771dc"
+ },
+ {
+  "job": {
+   "task": "CoffeeSetupMug",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "b6fce2dce1fe49cf"
+ },
+ {
+  "job": {
+   "task": "NavigateKitchen",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "2217818f9bfcf7ba"
+ },
+ {
+  "job": {
+   "task": "OpenCabinet",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "45f8d27c85cf95ef"
+ },
+ {
+  "job": {
+   "task": "OpenDrawer",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "3e0358dc154dfd02"
+ },
+ {
+  "job": {
+   "task": "OpenStandMixerHead",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "afd897cfd12a2353"
+ },
+ {
+  "job": {
+   "task": "PickPlaceCounterToCabinet",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "f939c43dc9667a83"
+ },
+ {
+  "job": {
+   "task": "PickPlaceCounterToStove",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "b6f0e6d78d122720"
+ },
+ {
+  "job": {
+   "task": "PickPlaceDrawerToCounter",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "9908ccedb5fc7bbe"
+ },
+ {
+  "job": {
+   "task": "PickPlaceSinkToCounter",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "dcc437fb62ed77d7"
+ },
+ {
+  "job": {
+   "task": "PickPlaceToasterToCounter",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "cc11a6aa401f4413"
+ },
+ {
+  "job": {
+   "task": "SlideDishwasherRack",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "f9014c9b82fcf56d"
+ },
+ {
+  "job": {
+   "task": "TurnOffStove",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "aa9b1c054006827f"
+ },
+ {
+  "job": {
+   "task": "TurnOnElectricKettle",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "52f99fe67c5a3b06"
+ },
+ {
+  "job": {
+   "task": "TurnOnMicrowave",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "99e2887357db2a27"
+ },
+ {
+  "job": {
+   "task": "TurnOnSinkFaucet",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "4de94d4e91d96a2d"
+ },
+ {
+  "job": {
+   "task": "DeliverStraw",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "24c1de5108aa22f3"
+ },
+ {
+  "job": {
+   "task": "GetToastedBread",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "1a7b82cda8861440"
+ },
+ {
+  "job": {
+   "task": "KettleBoiling",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "f69bf7544eedfe78"
+ },
+ {
+  "job": {
+   "task": "LoadDishwasher",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "9b87ac552d42024d"
+ },
+ {
+  "job": {
+   "task": "PackIdenticalLunches",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "9d3ae0c919b2ceea"
+ },
+ {
+  "job": {
+   "task": "PreSoakPan",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "c776ac4fa7799dfb"
+ },
+ {
+  "job": {
+   "task": "PrepareCoffee",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "d33bc3480de303f0"
+ },
+ {
+  "job": {
+   "task": "RinseSinkBasin",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "ef1080f479d223e1"
+ },
+ {
+  "job": {
+   "task": "ScrubCuttingBoard",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "6da5e1aeefe36eb8"
+ },
+ {
+  "job": {
+   "task": "SearingMeat",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "afced726b523c37c"
+ },
+ {
+  "job": {
+   "task": "SetUpCuttingStation",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "e995d086c6efc4d0"
+ },
+ {
+  "job": {
+   "task": "StackBowlsCabinet",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "0303033695f0b3cf"
+ },
+ {
+  "job": {
+   "task": "SteamInMicrowave",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "a48255c47f0c217c"
+ },
+ {
+  "job": {
+   "task": "StirVegetables",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "ee7cc0fe4ebad069"
+ },
+ {
+  "job": {
+   "task": "StoreLeftoversInBowl",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "7cb7cd49a572f630"
+ },
+ {
+  "job": {
+   "task": "WashLettuce",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "05082fcde2004592"
+ },
+ {
+  "job": {
+   "task": "ArrangeBreadBasket",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "3666b5fb38a89bd8"
+ },
+ {
+  "job": {
+   "task": "ArrangeTea",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "687ed358e77c73cd"
+ },
+ {
+  "job": {
+   "task": "BreadSelection",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "0d5e3d5d0373d180"
+ },
+ {
+  "job": {
+   "task": "CategorizeCondiments",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "491fb70d4e67300d"
+ },
+ {
+  "job": {
+   "task": "CuttingToolSelection",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "2b35d5456dc2306b"
+ },
+ {
+  "job": {
+   "task": "GarnishPancake",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "af75556c130ac33f"
+ },
+ {
+  "job": {
+   "task": "GatherTableware",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "3114c035c14638a3"
+ },
+ {
+  "job": {
+   "task": "HeatKebabSandwich",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "4d97c35d6a025115"
+ },
+ {
+  "job": {
+   "task": "MakeIceLemonade",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "f64663e615c635d0"
+ },
+ {
+  "job": {
+   "task": "PanTransfer",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "00f7c7aa6f4b1bf6"
+ },
+ {
+  "job": {
+   "task": "PortionHotDogs",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "5b345bf4671c982d"
+ },
+ {
+  "job": {
+   "task": "RecycleBottlesByType",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "9fd1906e71d0fd8f"
+ },
+ {
+  "job": {
+   "task": "SeparateFreezerRack",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "3af59978aa947de8"
+ },
+ {
+  "job": {
+   "task": "WaffleReheat",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "8c9f6e7a44e50cdb"
+ },
+ {
+  "job": {
+   "task": "WashFruitColander",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "aac78ae3d579cea8"
+ },
+ {
+  "job": {
+   "task": "WeighIngredients",
+   "split": "target",
+   "seed": 1
+  },
+  "uid": "0431550a2cef0f9d"
+ },
+ {
+  "job": {
+   "task": "CloseBlenderLid",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "e30c622c31a98215"
+ },
+ {
+  "job": {
+   "task": "CloseFridge",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "845e0b8b7e637d45"
+ },
+ {
+  "job": {
+   "task": "CloseToasterOvenDoor",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "f41144d4222e8834"
+ },
+ {
+  "job": {
+   "task": "CoffeeSetupMug",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "e9098bda3e26fa8e"
+ },
+ {
+  "job": {
+   "task": "NavigateKitchen",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "875e7901025ef814"
+ },
+ {
+  "job": {
+   "task": "OpenCabinet",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "e1d3443a446dbb50"
+ },
+ {
+  "job": {
+   "task": "OpenDrawer",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "f3a25e157aa07c9e"
+ },
+ {
+  "job": {
+   "task": "OpenStandMixerHead",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "d853df037b383de5"
+ },
+ {
+  "job": {
+   "task": "PickPlaceCounterToCabinet",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "2d9499cdd534fc5f"
+ },
+ {
+  "job": {
+   "task": "PickPlaceCounterToStove",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "a51ea397d7964454"
+ },
+ {
+  "job": {
+   "task": "PickPlaceDrawerToCounter",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "e344361750c98a2d"
+ },
+ {
+  "job": {
+   "task": "PickPlaceSinkToCounter",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "1cd3f9e6335cc2d3"
+ },
+ {
+  "job": {
+   "task": "PickPlaceToasterToCounter",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "74d0c0db588ad023"
+ },
+ {
+  "job": {
+   "task": "SlideDishwasherRack",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "1f7f1ed6c27c1b5a"
+ },
+ {
+  "job": {
+   "task": "TurnOffStove",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "1445a1277eb1bb32"
+ },
+ {
+  "job": {
+   "task": "TurnOnElectricKettle",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "50ab4c3327534b93"
+ },
+ {
+  "job": {
+   "task": "TurnOnMicrowave",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "26089cd3655a78c6"
+ },
+ {
+  "job": {
+   "task": "TurnOnSinkFaucet",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "92bfd6ab47c6218a"
+ },
+ {
+  "job": {
+   "task": "DeliverStraw",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "c0f0593375b1d3f5"
+ },
+ {
+  "job": {
+   "task": "GetToastedBread",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "fdccabfcf7bc8f97"
+ },
+ {
+  "job": {
+   "task": "KettleBoiling",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "2d552315e9ccb25d"
+ },
+ {
+  "job": {
+   "task": "LoadDishwasher",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "a933b17a7f4cb2cf"
+ },
+ {
+  "job": {
+   "task": "PackIdenticalLunches",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "0675e42b0a1300d6"
+ },
+ {
+  "job": {
+   "task": "PreSoakPan",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "d2519dc9ea59192c"
+ },
+ {
+  "job": {
+   "task": "PrepareCoffee",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "fc59cdc3706f03ee"
+ },
+ {
+  "job": {
+   "task": "RinseSinkBasin",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "d930d66d729bcbce"
+ },
+ {
+  "job": {
+   "task": "ScrubCuttingBoard",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "6e800841c7297798"
+ },
+ {
+  "job": {
+   "task": "SearingMeat",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "cf355f1f2e4754d5"
+ },
+ {
+  "job": {
+   "task": "SetUpCuttingStation",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "985949caa5c9634c"
+ },
+ {
+  "job": {
+   "task": "StackBowlsCabinet",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "9514741394d2acd4"
+ },
+ {
+  "job": {
+   "task": "SteamInMicrowave",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "b0a50b316ea3af0b"
+ },
+ {
+  "job": {
+   "task": "StirVegetables",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "0eac2fdc69925e14"
+ },
+ {
+  "job": {
+   "task": "StoreLeftoversInBowl",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "297e115573f603e5"
+ },
+ {
+  "job": {
+   "task": "WashLettuce",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "30c7337d51b9854e"
+ },
+ {
+  "job": {
+   "task": "ArrangeBreadBasket",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "9e4cf67419e41b8d"
+ },
+ {
+  "job": {
+   "task": "ArrangeTea",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "90edca12285f1ddc"
+ },
+ {
+  "job": {
+   "task": "BreadSelection",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "566231b9eb3e4212"
+ },
+ {
+  "job": {
+   "task": "CategorizeCondiments",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "56bec89342ef929a"
+ },
+ {
+  "job": {
+   "task": "CuttingToolSelection",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "9928b02e70e425de"
+ },
+ {
+  "job": {
+   "task": "GarnishPancake",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "2a955b564ef5f8d2"
+ },
+ {
+  "job": {
+   "task": "GatherTableware",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "0d3158b68357d1c1"
+ },
+ {
+  "job": {
+   "task": "HeatKebabSandwich",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "4201943c30ce9371"
+ },
+ {
+  "job": {
+   "task": "MakeIceLemonade",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "2686725421f6301f"
+ },
+ {
+  "job": {
+   "task": "PanTransfer",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "85461015a6405045"
+ },
+ {
+  "job": {
+   "task": "PortionHotDogs",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "778250f9c15c25b5"
+ },
+ {
+  "job": {
+   "task": "RecycleBottlesByType",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "70ea1f600e54e8de"
+ },
+ {
+  "job": {
+   "task": "SeparateFreezerRack",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "b56d3195d5222285"
+ },
+ {
+  "job": {
+   "task": "WaffleReheat",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "7db247dd4c5cd163"
+ },
+ {
+  "job": {
+   "task": "WashFruitColander",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "12fda0c5711e0357"
+ },
+ {
+  "job": {
+   "task": "WeighIngredients",
+   "split": "target",
+   "seed": 2
+  },
+  "uid": "f8b62806d3ccd37f"
+ },
+ {
+  "job": {
+   "task": "CloseBlenderLid",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "be8a8ca2ed85ef54"
+ },
+ {
+  "job": {
+   "task": "CloseFridge",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "9b8944dcda68db21"
+ },
+ {
+  "job": {
+   "task": "CloseToasterOvenDoor",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "2d7d36d75ee3e2ad"
+ },
+ {
+  "job": {
+   "task": "CoffeeSetupMug",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "f624ba03ae399de4"
+ },
+ {
+  "job": {
+   "task": "NavigateKitchen",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "ae1a9871a48ebbcf"
+ },
+ {
+  "job": {
+   "task": "OpenCabinet",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "d2d1b32f6673ac64"
+ },
+ {
+  "job": {
+   "task": "OpenDrawer",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "3f7cf53fbbd2e950"
+ },
+ {
+  "job": {
+   "task": "OpenStandMixerHead",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "8c5df8833a98e7e8"
+ },
+ {
+  "job": {
+   "task": "PickPlaceCounterToCabinet",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "8d303665fd8ffdda"
+ },
+ {
+  "job": {
+   "task": "PickPlaceCounterToStove",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "18a78615177d8536"
+ },
+ {
+  "job": {
+   "task": "PickPlaceDrawerToCounter",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "bdbed2168b17518d"
+ },
+ {
+  "job": {
+   "task": "PickPlaceSinkToCounter",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "68ba56a916679a28"
+ },
+ {
+  "job": {
+   "task": "PickPlaceToasterToCounter",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "f6ff055de64adc1d"
+ },
+ {
+  "job": {
+   "task": "SlideDishwasherRack",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "2ff035afc16f276c"
+ },
+ {
+  "job": {
+   "task": "TurnOffStove",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "44e258b9804f948e"
+ },
+ {
+  "job": {
+   "task": "TurnOnElectricKettle",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "d79d9277e8625a64"
+ },
+ {
+  "job": {
+   "task": "TurnOnMicrowave",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "d71d8e7127f12b23"
+ },
+ {
+  "job": {
+   "task": "TurnOnSinkFaucet",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "ee054d921ca89e48"
+ },
+ {
+  "job": {
+   "task": "DeliverStraw",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "c991aa65647335cd"
+ },
+ {
+  "job": {
+   "task": "GetToastedBread",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "b01e2eb602582474"
+ },
+ {
+  "job": {
+   "task": "KettleBoiling",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "f6c3ee6541799256"
+ },
+ {
+  "job": {
+   "task": "LoadDishwasher",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "2e974aab9474b191"
+ },
+ {
+  "job": {
+   "task": "PackIdenticalLunches",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "a0d79dc0eceba438"
+ },
+ {
+  "job": {
+   "task": "PreSoakPan",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "570441ff0cbb58ca"
+ },
+ {
+  "job": {
+   "task": "PrepareCoffee",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "10f54cd2e3ec0882"
+ },
+ {
+  "job": {
+   "task": "RinseSinkBasin",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "53834e5da07ca666"
+ },
+ {
+  "job": {
+   "task": "ScrubCuttingBoard",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "559710c41f136c20"
+ },
+ {
+  "job": {
+   "task": "SearingMeat",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "e9d2accd52f6db66"
+ },
+ {
+  "job": {
+   "task": "SetUpCuttingStation",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "0e12cbf5134474a0"
+ },
+ {
+  "job": {
+   "task": "StackBowlsCabinet",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "762dc8b621186802"
+ },
+ {
+  "job": {
+   "task": "SteamInMicrowave",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "5a3a07767d99f2fe"
+ },
+ {
+  "job": {
+   "task": "StirVegetables",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "87716eb04fb678e0"
+ },
+ {
+  "job": {
+   "task": "StoreLeftoversInBowl",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "39e247080af0c52d"
+ },
+ {
+  "job": {
+   "task": "WashLettuce",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "f88afb9669a57b4b"
+ },
+ {
+  "job": {
+   "task": "ArrangeBreadBasket",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "b2ca8094daa9fa2a"
+ },
+ {
+  "job": {
+   "task": "ArrangeTea",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "d40043c89c1efb3b"
+ },
+ {
+  "job": {
+   "task": "BreadSelection",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "3b56e278c070eaba"
+ },
+ {
+  "job": {
+   "task": "CategorizeCondiments",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "06860c0996fb64e8"
+ },
+ {
+  "job": {
+   "task": "CuttingToolSelection",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "a7d074e36c264033"
+ },
+ {
+  "job": {
+   "task": "GarnishPancake",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "39973c465084c014"
+ },
+ {
+  "job": {
+   "task": "GatherTableware",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "0bf444464bc8e2a7"
+ },
+ {
+  "job": {
+   "task": "HeatKebabSandwich",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "bc24db56647c6311"
+ },
+ {
+  "job": {
+   "task": "MakeIceLemonade",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "03c687b6cfd99cde"
+ },
+ {
+  "job": {
+   "task": "PanTransfer",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "62da3b98253182de"
+ },
+ {
+  "job": {
+   "task": "PortionHotDogs",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "8ecba19d85879b46"
+ },
+ {
+  "job": {
+   "task": "RecycleBottlesByType",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "e06592bf39942819"
+ },
+ {
+  "job": {
+   "task": "SeparateFreezerRack",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "f74ee71c0cde1680"
+ },
+ {
+  "job": {
+   "task": "WaffleReheat",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "1b2670323fb907a3"
+ },
+ {
+  "job": {
+   "task": "WashFruitColander",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "7f8498acb5fb95de"
+ },
+ {
+  "job": {
+   "task": "WeighIngredients",
+   "split": "target",
+   "seed": 3
+  },
+  "uid": "72fb99b56baf360c"
+ },
+ {
+  "job": {
+   "task": "CloseBlenderLid",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "b88656da04cebf22"
+ },
+ {
+  "job": {
+   "task": "CloseFridge",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "8295bd20f9ec1a07"
+ },
+ {
+  "job": {
+   "task": "CloseToasterOvenDoor",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "06a341fecf8eab7a"
+ },
+ {
+  "job": {
+   "task": "CoffeeSetupMug",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "80b5a1a13e21437a"
+ },
+ {
+  "job": {
+   "task": "NavigateKitchen",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "d97816df2f91e756"
+ },
+ {
+  "job": {
+   "task": "OpenCabinet",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "408841a293a13aaf"
+ },
+ {
+  "job": {
+   "task": "OpenDrawer",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "d392e79e2930c224"
+ },
+ {
+  "job": {
+   "task": "OpenStandMixerHead",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "67a959f490d55f94"
+ },
+ {
+  "job": {
+   "task": "PickPlaceCounterToCabinet",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "bdb3635c63774626"
+ },
+ {
+  "job": {
+   "task": "PickPlaceCounterToStove",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "1fc79d8b14bc0af1"
+ },
+ {
+  "job": {
+   "task": "PickPlaceDrawerToCounter",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "f608a47bdb4f6ebb"
+ },
+ {
+  "job": {
+   "task": "PickPlaceSinkToCounter",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "c42b173e18647e5c"
+ },
+ {
+  "job": {
+   "task": "PickPlaceToasterToCounter",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "08013ff48a458102"
+ },
+ {
+  "job": {
+   "task": "SlideDishwasherRack",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "60994880875b25a1"
+ },
+ {
+  "job": {
+   "task": "TurnOffStove",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "caee6183892e804d"
+ },
+ {
+  "job": {
+   "task": "TurnOnElectricKettle",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "a3f68cd193ee91e9"
+ },
+ {
+  "job": {
+   "task": "TurnOnMicrowave",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "2c59604d198763be"
+ },
+ {
+  "job": {
+   "task": "TurnOnSinkFaucet",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "e1d826cadad65374"
+ },
+ {
+  "job": {
+   "task": "DeliverStraw",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "96790bec66fe00ea"
+ },
+ {
+  "job": {
+   "task": "GetToastedBread",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "bac85045b49616fe"
+ },
+ {
+  "job": {
+   "task": "KettleBoiling",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "d42f4c04bdd4f303"
+ },
+ {
+  "job": {
+   "task": "LoadDishwasher",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "323e2e07c532041d"
+ },
+ {
+  "job": {
+   "task": "PackIdenticalLunches",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "4a39a389e7b7cd5b"
+ },
+ {
+  "job": {
+   "task": "PreSoakPan",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "da69b5ac5d70a8be"
+ },
+ {
+  "job": {
+   "task": "PrepareCoffee",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "323dba6e1e56166c"
+ },
+ {
+  "job": {
+   "task": "RinseSinkBasin",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "b464f0f4895cd1dd"
+ },
+ {
+  "job": {
+   "task": "ScrubCuttingBoard",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "f53d6150e3ee6dc1"
+ },
+ {
+  "job": {
+   "task": "SearingMeat",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "2c98e9dfdbdbf441"
+ },
+ {
+  "job": {
+   "task": "SetUpCuttingStation",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "027cea1598b9d842"
+ },
+ {
+  "job": {
+   "task": "StackBowlsCabinet",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "bd560f5b8add519c"
+ },
+ {
+  "job": {
+   "task": "SteamInMicrowave",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "960e38045f45d20b"
+ },
+ {
+  "job": {
+   "task": "StirVegetables",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "a789305f5ec7fc02"
+ },
+ {
+  "job": {
+   "task": "StoreLeftoversInBowl",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "ea7fbc99df8dc95a"
+ },
+ {
+  "job": {
+   "task": "WashLettuce",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "e2539fde5be6c4ee"
+ },
+ {
+  "job": {
+   "task": "ArrangeBreadBasket",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "13dde3409b123782"
+ },
+ {
+  "job": {
+   "task": "ArrangeTea",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "bd8f6f071b1bafc5"
+ },
+ {
+  "job": {
+   "task": "BreadSelection",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "4f854369dfeb1b2d"
+ },
+ {
+  "job": {
+   "task": "CategorizeCondiments",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "29852baa91c2751d"
+ },
+ {
+  "job": {
+   "task": "CuttingToolSelection",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "c9692745834800c8"
+ },
+ {
+  "job": {
+   "task": "GarnishPancake",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "0cf107aae75f831e"
+ },
+ {
+  "job": {
+   "task": "GatherTableware",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "3259fc51da7ab3d4"
+ },
+ {
+  "job": {
+   "task": "HeatKebabSandwich",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "5fab549911d1ce55"
+ },
+ {
+  "job": {
+   "task": "MakeIceLemonade",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "f82f8ddd9d5bed65"
+ },
+ {
+  "job": {
+   "task": "PanTransfer",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "382ae4ea3ebc704c"
+ },
+ {
+  "job": {
+   "task": "PortionHotDogs",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "66db9f05923acb19"
+ },
+ {
+  "job": {
+   "task": "RecycleBottlesByType",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "e64f41214e79e2f0"
+ },
+ {
+  "job": {
+   "task": "SeparateFreezerRack",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "694d458a48dab3df"
+ },
+ {
+  "job": {
+   "task": "WaffleReheat",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "813db2f69211c1fe"
+ },
+ {
+  "job": {
+   "task": "WashFruitColander",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "38c798120d95e3d6"
+ },
+ {
+  "job": {
+   "task": "WeighIngredients",
+   "split": "target",
+   "seed": 4
+  },
+  "uid": "64d50ea1d180bcf0"
+ },
+ {
+  "job": {
+   "task": "CloseBlenderLid",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "339eb62ce7738a96"
+ },
+ {
+  "job": {
+   "task": "CloseFridge",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "f9d36acadf5a1a96"
+ },
+ {
+  "job": {
+   "task": "CloseToasterOvenDoor",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "d2eb7b02282b3539"
+ },
+ {
+  "job": {
+   "task": "CoffeeSetupMug",
+   "split": "target",
+   "seed": 6
+  },
+  "uid": "380e02768204fca9"
+ },
+ {
+  "job": {
+   "task": "NavigateKitchen",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "7312abde9aeb92ea"
+ },
+ {
+  "job": {
+   "task": "OpenCabinet",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "ba52d5e0607dd275"
+ },
+ {
+  "job": {
+   "task": "OpenDrawer",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "fd89a4e927330cd2"
+ },
+ {
+  "job": {
+   "task": "OpenStandMixerHead",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "4c7c06c832170b8b"
+ },
+ {
+  "job": {
+   "task": "PickPlaceCounterToCabinet",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "2866c1c16e1e2aae"
+ },
+ {
+  "job": {
+   "task": "PickPlaceCounterToStove",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "91cb0dcbba6f59b3"
+ },
+ {
+  "job": {
+   "task": "PickPlaceDrawerToCounter",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "6ff0e3950b9de5c5"
+ },
+ {
+  "job": {
+   "task": "PickPlaceSinkToCounter",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "6feff7594fc6d81c"
+ },
+ {
+  "job": {
+   "task": "PickPlaceToasterToCounter",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "a1274e61b0bf1072"
+ },
+ {
+  "job": {
+   "task": "SlideDishwasherRack",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "7dd68162150578ed"
+ },
+ {
+  "job": {
+   "task": "TurnOffStove",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "c54dfab439fa420f"
+ },
+ {
+  "job": {
+   "task": "TurnOnElectricKettle",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "d0dd29fec4b5ee4c"
+ },
+ {
+  "job": {
+   "task": "TurnOnMicrowave",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "da16319cc1392906"
+ },
+ {
+  "job": {
+   "task": "TurnOnSinkFaucet",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "e40bcab2e6726b37"
+ },
+ {
+  "job": {
+   "task": "DeliverStraw",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "7aad92ab0bf4d88e"
+ },
+ {
+  "job": {
+   "task": "GetToastedBread",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "81a04d56dc0aa1be"
+ },
+ {
+  "job": {
+   "task": "KettleBoiling",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "d910215c370d9bb2"
+ },
+ {
+  "job": {
+   "task": "LoadDishwasher",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "dc29dfe76a1b7fff"
+ },
+ {
+  "job": {
+   "task": "PackIdenticalLunches",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "4c84e0c52e3366e2"
+ },
+ {
+  "job": {
+   "task": "PreSoakPan",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "8a829242379cc5f8"
+ },
+ {
+  "job": {
+   "task": "PrepareCoffee",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "63b9e8c30307f001"
+ },
+ {
+  "job": {
+   "task": "RinseSinkBasin",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "d926a403f72bab2f"
+ },
+ {
+  "job": {
+   "task": "ScrubCuttingBoard",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "ca1d2ecaab4f929b"
+ },
+ {
+  "job": {
+   "task": "SearingMeat",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "40fdcf7b5fa7015f"
+ },
+ {
+  "job": {
+   "task": "SetUpCuttingStation",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "b04a71b9b35e713e"
+ },
+ {
+  "job": {
+   "task": "StackBowlsCabinet",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "5f36937eddec1590"
+ },
+ {
+  "job": {
+   "task": "SteamInMicrowave",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "e8ee2a500d956276"
+ },
+ {
+  "job": {
+   "task": "StirVegetables",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "be87397531e7f139"
+ },
+ {
+  "job": {
+   "task": "StoreLeftoversInBowl",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "7ec7592dc1b2a2dc"
+ },
+ {
+  "job": {
+   "task": "WashLettuce",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "97b2b48435a5c157"
+ },
+ {
+  "job": {
+   "task": "ArrangeBreadBasket",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "9ff072f79fc7e4cc"
+ },
+ {
+  "job": {
+   "task": "ArrangeTea",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "9c4b3ccc83f5b2ea"
+ },
+ {
+  "job": {
+   "task": "BreadSelection",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "a292666fd8234026"
+ },
+ {
+  "job": {
+   "task": "CategorizeCondiments",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "61739072a47e4bcb"
+ },
+ {
+  "job": {
+   "task": "CuttingToolSelection",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "a5e7c10b33ebe31a"
+ },
+ {
+  "job": {
+   "task": "GarnishPancake",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "9c7c9b8fa688898f"
+ },
+ {
+  "job": {
+   "task": "GatherTableware",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "32f2fe63441bd195"
+ },
+ {
+  "job": {
+   "task": "HeatKebabSandwich",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "4e2e64e5d1523668"
+ },
+ {
+  "job": {
+   "task": "MakeIceLemonade",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "ae40676301283df3"
+ },
+ {
+  "job": {
+   "task": "PanTransfer",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "fed8e4a035f5958b"
+ },
+ {
+  "job": {
+   "task": "PortionHotDogs",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "77dca2fc13b1887c"
+ },
+ {
+  "job": {
+   "task": "RecycleBottlesByType",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "67797fb0f7565ab2"
+ },
+ {
+  "job": {
+   "task": "SeparateFreezerRack",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "6c9cbf2ff1180d8e"
+ },
+ {
+  "job": {
+   "task": "WaffleReheat",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "4158eb213e236a91"
+ },
+ {
+  "job": {
+   "task": "WashFruitColander",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "2a76ca399355b71c"
+ },
+ {
+  "job": {
+   "task": "WeighIngredients",
+   "split": "target",
+   "seed": 5
+  },
+  "uid": "07ecea133c58e2ea"
+ }
+]

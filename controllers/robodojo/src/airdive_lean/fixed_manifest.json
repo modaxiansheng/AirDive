@@ -1,0 +1,299 @@
+{
+  "files": {
+    "align_blocks": {
+      "needs_masks": true,
+      "sha256": "8503b0c6a7dc5bb6151f6e80566e08b5f9f7298e8b9c755a52efd078fe294b55"
+    },
+    "arrange_largest_number": {
+      "needs_masks": true,
+      "sha256": "6acafedf89853fa0404993f46c8e480a061af4ba0a9d674aa223873cfe33f441"
+    },
+    "arrange_largest_number_random": {
+      "needs_masks": true,
+      "sha256": "6acafedf89853fa0404993f46c8e480a061af4ba0a9d674aa223873cfe33f441"
+    },
+    "build_tower": {
+      "needs_masks": true,
+      "sha256": "21df2f61f30d9f0900ef7e7686f06e36521a80bf6c7cc42f39a9de834f5c20c4"
+    },
+    "classify_objects": {
+      "needs_masks": true,
+      "sha256": "b8715edcacbe185e8cf23d9446bd22936d87b8e84446117118ab085f546bc9dd"
+    },
+    "classify_objects_by_language": {
+      "needs_masks": true,
+      "sha256": "ef1f4b86aa33a6fc5287ea8f17346793a12e05b5f5252e7d03034184d5fbcdd6"
+    },
+    "cover_blocks": {
+      "needs_masks": true,
+      "sha256": "528daa09daf22664f3edbd36008648b423e5401a2e06327b305c337c89459fb4"
+    },
+    "deposit_coin": {
+      "needs_masks": true,
+      "sha256": "5c7ba09f4b25a65a438d1f954bdcc9a8098f2c15ea19e626d70aa43d4ae07383"
+    },
+    "fasten_screws": {
+      "needs_masks": true,
+      "original_sha256": "cf603a9ae360a2de9d3974ecc9acacc77654acff2282f2c6adde3f88010452b5",
+      "overlay": 282,
+      "parent_277_sha256": "cf603a9ae360a2de9d3974ecc9acacc77654acff2282f2c6adde3f88010452b5",
+      "sha256": "6b711243be645e4d40f5238856ab17bc852f08f38d7b4e7b883cc8d4d04c2108"
+    },
+    "fill_egg_holder": {
+      "needs_masks": true,
+      "original_sha256": "15cf7d4200a88efbe8d928ff2580598d525b62eff71af4630e067efdf923f76b",
+      "overlay": 283,
+      "parent_277_sha256": "0b50b2487b050d5f24a338c29ab9b2eb7040e85f8ba9fb2dd8efe691e3bf7a0d",
+      "sha256": "ee1925434076b0bbff3d74ecb1ce97419aee501ebf7ddf6a2d251814687a7d52"
+    },
+    "fill_pen_holder": {
+      "needs_masks": true,
+      "sha256": "74f380eac3fe6f4e84191097a1cb7b532fd2f3ad0699a47b1518ac999bebd865"
+    },
+    "fold_clothes": {
+      "needs_masks": true,
+      "sha256": "fe0009e3c1ad40555e715295ae2b8137ebc3ce24b91ae203e0f000d2da0379ad"
+    },
+    "fold_clothes_random": {
+      "needs_masks": true,
+      "sha256": "fe0009e3c1ad40555e715295ae2b8137ebc3ce24b91ae203e0f000d2da0379ad"
+    },
+    "general_pickup": {
+      "needs_masks": true,
+      "sha256": "c398354c97089302fa0ac7c3e2e1c742410a3d6d0c68a848a98f5da9b2ca2295"
+    },
+    "hang_mugs": {
+      "needs_masks": true,
+      "open_parent_sha256": "42f30398b6a021a36e977cb4a60e233aad607b2a45c57fcb4f907f825525ea0d",
+      "ordered_parent_sha256": "6049f008beb83c6049bd8409aa7dc1d31c04b34343fcb6c305dbf1ab73148e6f",
+      "original_sha256": "1dc7cf2921df6725765794adf6e5e363663bb01b9096b87bef7e229de455be67",
+      "sha256": "8208c38b811755b84d832bbe8e23c3898974ad0ba339ef0fc5fc28daca804c5b",
+      "wrist_parent_sha256": "9683cb9e4032bf9996bb6e7336d59450aac3e3edbc4211356a78e42aeb8ccf1c"
+    },
+    "hang_mugs_random": {
+      "needs_masks": true,
+      "open_parent_sha256": "42f30398b6a021a36e977cb4a60e233aad607b2a45c57fcb4f907f825525ea0d",
+      "ordered_parent_sha256": "6049f008beb83c6049bd8409aa7dc1d31c04b34343fcb6c305dbf1ab73148e6f",
+      "original_sha256": "1dc7cf2921df6725765794adf6e5e363663bb01b9096b87bef7e229de455be67",
+      "sha256": "8208c38b811755b84d832bbe8e23c3898974ad0ba339ef0fc5fc28daca804c5b",
+      "wrist_parent_sha256": "9683cb9e4032bf9996bb6e7336d59450aac3e3edbc4211356a78e42aeb8ccf1c"
+    },
+    "imitate_sorting_sequence": {
+      "needs_masks": true,
+      "original_sha256": "d23bc5f4996c349d8a02fd1500b29ae76d3c3af8c6b5aa22af7f214acacd89f6",
+      "overlay": 274,
+      "parent_277_sha256": "d23bc5f4996c349d8a02fd1500b29ae76d3c3af8c6b5aa22af7f214acacd89f6",
+      "sha256": "c8d15b0388e3d1f1a82742e6a47e01386fe3a1d634822938d61a4b8d73e50b72"
+    },
+    "insert_key": {
+      "needs_masks": true,
+      "sha256": "623489f9e601b41820620c1924ab24e719614628da27e7739427f14de85e0070"
+    },
+    "insert_tubes": {
+      "needs_masks": true,
+      "sha256": "ef050684cddcb2a07c7d98bc63be67d320f8276f7d80dd4b680a62df4d3ec4f4"
+    },
+    "make_kong": {
+      "needs_masks": true,
+      "sha256": "e7efdc99de15e74c621d7692d130352591f434ac4266de07935ad6e4ee981e8f"
+    },
+    "make_toast": {
+      "needs_masks": true,
+      "sha256": "e4f0038d5c003efaa2e61ddea415bed8db71f67de39991958ec2db7baef03013"
+    },
+    "make_toast_random": {
+      "needs_masks": true,
+      "sha256": "ef67c75593b4ada62292fbec9b1679a8cef8f2957bfbfff44f121380e5d93dfb"
+    },
+    "match_and_pick_from_conveyor": {
+      "needs_masks": true,
+      "sha256": "182b41183279ca4c55dfac3dca29ff4345dd99df3618879fdabd525782c423ee"
+    },
+    "organize_table": {
+      "needs_masks": true,
+      "sha256": "aa496a225f1c803842f75ba6778ac696efda6ec35555d1490c8f245b2a1e02f8"
+    },
+    "pack_objects_into_box": {
+      "needs_masks": true,
+      "sha256": "8232150804b3b419f395ea5b606427f6994dd726cec444db6bf914f108340a3a"
+    },
+    "pack_objects_into_box_random": {
+      "needs_masks": true,
+      "sha256": "8232150804b3b419f395ea5b606427f6994dd726cec444db6bf914f108340a3a"
+    },
+    "pick_from_conveyor_by_image": {
+      "needs_masks": true,
+      "original_sha256": "5e4fe8957b1b24b07fdeac2502e4a2f4f0752b7dbcebe0ca197636895fac2850",
+      "sha256": "4e0872c8c997f40e7217f2addbae22d0b2a49ea91ddaa9ecf50b3a2ca20555c3"
+    },
+    "play_Xylophone": {
+      "needs_masks": true,
+      "sha256": "4100ec63391ef49003d14fd178b080165e3d7261906e9aa390a024a356404dde"
+    },
+    "play_stacking_toy": {
+      "needs_masks": true,
+      "sha256": "d5831ae1a797aa189245e69f8f556820708c5ea0c6193400e7958cbac4c3ec10"
+    },
+    "play_tic_tac_toe": {
+      "needs_masks": true,
+      "sha256": "f67d79066c4fb8bebeacc1780b26628c71f08a62f467c4a111d6493566033b4e"
+    },
+    "plug_in_charger": {
+      "needs_masks": true,
+      "sha256": "d7aa95b3e683b82194da87f026f25b7c6d39fa1fa7b0748d7621f493558ed543"
+    },
+    "pour_balls_into_vase": {
+      "needs_masks": true,
+      "sha256": "0874307e82a5a0219d8e0b04aa368564e0579ec2929c5576016dabb3017d7914"
+    },
+    "pour_by_language": {
+      "needs_masks": true,
+      "sha256": "088270afa6321689408916cc359f07ac4117cd882294ddec6934a70484749be8"
+    },
+    "pour_liquid_into_cup": {
+      "needs_masks": true,
+      "original_sha256": "d3e7ed5fd692761959ac3f84d2e38c34c0710d6b93278d34f1cd4623b84b6feb",
+      "sha256": "508fb1cb49760ca83f7199083d830802f684280811d6f9a234522083c89c8669"
+    },
+    "pour_liquid_into_cup_random": {
+      "needs_masks": true,
+      "original_sha256": "d3e7ed5fd692761959ac3f84d2e38c34c0710d6b93278d34f1cd4623b84b6feb",
+      "sha256": "508fb1cb49760ca83f7199083d830802f684280811d6f9a234522083c89c8669"
+    },
+    "press_by_number": {
+      "needs_masks": true,
+      "sha256": "b9d6c02f838bcde9a3c3233630170cfed665daa1e3de4d34d8d6f49116b52799"
+    },
+    "push_T": {
+      "needs_masks": true,
+      "original_sha256": "f4b3687632cadb86ef986f05544db07a00f2d986fb696f9886da0fb74e332e6c",
+      "overlay": 281,
+      "parent_277_sha256": "27dd4b4d0519ee97673a38e525012b0d38cac031a19d7af9235f550bac8d250f",
+      "parent_278_sha256": "3712a25a9ab3055544f27f1a3fca3b2e5fbbe83e3bd04e01c50ad1231fcd5c33",
+      "sha256": "8f9ace94e855ddc4c0edb9316bcd3781547fa1204496ed02146a5f67437b162b"
+    },
+    "push_T_random": {
+      "needs_masks": true,
+      "original_sha256": "f4b3687632cadb86ef986f05544db07a00f2d986fb696f9886da0fb74e332e6c",
+      "overlay": 281,
+      "parent_277_sha256": "27dd4b4d0519ee97673a38e525012b0d38cac031a19d7af9235f550bac8d250f",
+      "parent_278_sha256": "3712a25a9ab3055544f27f1a3fca3b2e5fbbe83e3bd04e01c50ad1231fcd5c33",
+      "sha256": "8f9ace94e855ddc4c0edb9316bcd3781547fa1204496ed02146a5f67437b162b"
+    },
+    "put_bottles_into_dustbin": {
+      "needs_masks": true,
+      "original_sha256": "08222dd85897a3bb25060d135adb8ceb45981321b0439f987c5f6e593d3b2f38",
+      "overlay": 289,
+      "parent_278_sha256": "274a19be0cb2ececf15df716532a8be5018aa03c78c1778e8151e5758b32f592",
+      "parent_284_sha256": "08222dd85897a3bb25060d135adb8ceb45981321b0439f987c5f6e593d3b2f38",
+      "sha256": "1956e9cd02eaccba5292c789a8021d8bdc8de9c58bb53c48364d01d4adc9dc45"
+    },
+    "solve_equation": {
+      "needs_masks": false,
+      "sha256": "2364c6ab07d72bac494c49b5de7fcc53fdd3842aa156413b9772a078cb9fe6b0"
+    },
+    "sort_nesting_dolls_by_size": {
+      "needs_masks": true,
+      "original_sha256": "f76935d91571a589754fd784ffa4f0b568748cbdfb58b0f6bd078f927996070c",
+      "sha256": "7d7b61d81a13bf3aafb6321e3359e38b71ce41ba020dfebcf5fe8b0cbbb5c6aa"
+    },
+    "sort_nesting_dolls_by_size_random": {
+      "needs_masks": true,
+      "original_sha256": "f76935d91571a589754fd784ffa4f0b568748cbdfb58b0f6bd078f927996070c",
+      "sha256": "7d7b61d81a13bf3aafb6321e3359e38b71ce41ba020dfebcf5fe8b0cbbb5c6aa"
+    },
+    "stack_blocks": {
+      "needs_masks": true,
+      "sha256": "4dd146d8f211c985b888aee198a9845423c4971f7ceace4a2066e6baa3c64bb6"
+    },
+    "stack_blocks_by_language": {
+      "needs_masks": true,
+      "sha256": "d1f3fe2aab037888046e9866a5c3397c2a3fc1f07331ccbd0505ecb7f1827a98"
+    },
+    "stack_blocks_random": {
+      "needs_masks": true,
+      "sha256": "4dd146d8f211c985b888aee198a9845423c4971f7ceace4a2066e6baa3c64bb6"
+    },
+    "stack_bowls": {
+      "needs_masks": true,
+      "sha256": "5ef46c87dfbc684fc63b2d41c374f9c0ef30c98bd53e471132052f66e5422bc8"
+    },
+    "stack_bowls_random": {
+      "needs_masks": true,
+      "sha256": "5ef46c87dfbc684fc63b2d41c374f9c0ef30c98bd53e471132052f66e5422bc8"
+    },
+    "store_laptop_and_headphones": {
+      "needs_masks": true,
+      "sha256": "7bc527d8ccfb55ff38a8d6cf3f39c4bc94360e1404dd93bab16fd6de3e90d304"
+    },
+    "store_laptop_and_headphones_random": {
+      "needs_masks": true,
+      "sha256": "7bc527d8ccfb55ff38a8d6cf3f39c4bc94360e1404dd93bab16fd6de3e90d304"
+    },
+    "store_tools_in_toolbox": {
+      "needs_masks": true,
+      "sha256": "e932e03dfdb59a104c8ae7d1e2a717b2245c98031df7633edaf1fc2167ab3a94"
+    },
+    "swap_T": {
+      "needs_masks": true,
+      "sha256": "e7f8c4fea2c261c365f2b9699820f584b5a857a27d1d13c29502206515d69847"
+    },
+    "swap_blocks": {
+      "needs_masks": true,
+      "sha256": "ae7b2ac305ceb56b0619d1fa29e1de430233123dc35035a049f09a99b03b1640"
+    },
+    "sweep_blocks": {
+      "needs_masks": true,
+      "parent302_sha256": "ed078c5156ed048c8702b082e6b26228ccb2e2c4518e0be264b7e817bbc89c60",
+      "sha256": "3587fd5c4cd28b1af660dac54c73fee8f2c6e3d2295fac1869df0d6a5214d368"
+    },
+    "sweep_blocks_random": {
+      "needs_masks": true,
+      "parent302_sha256": "ed078c5156ed048c8702b082e6b26228ccb2e2c4518e0be264b7e817bbc89c60",
+      "sha256": "3587fd5c4cd28b1af660dac54c73fee8f2c6e3d2295fac1869df0d6a5214d368"
+    }
+  },
+  "instructions": {
+    "arrange the five nesting dolls in a row from left to right, from smallest to largest": "sort_nesting_dolls_by_size",
+    "arrange the numbers from left to right to form the largest possible number, and place them on the pad": "arrange_largest_number",
+    "build a tower using the wooden blocks and wooden boards": "build_tower",
+    "complete the equation by selecting the correct missing number or operator and placing it on the pad, then reset the robot arm": "solve_equation",
+    "fold the clothes neatly": "fold_clothes",
+    "hang all the mugs on the mug rack": "hang_mugs",
+    "hang the headphones on the headphone stand, close the laptop, then place it into the vertical laptop stand": "store_laptop_and_headphones",
+    "hold the pen holder with one hand, place all pens into it with the other hand, then put it back down": "fill_pen_holder",
+    "insert and tighten each screw into the nut of the same color": "fasten_screws",
+    "insert the three tubes into the rack one by one": "insert_tubes",
+    "lift the basket more than 8 cm, identify the target object on the conveyor according to the image on the board, pick it up, and place it into the basket": "pick_from_conveyor_by_image",
+    "observe the object placement order, remember it, then place the corresponding objects into the basket in the same order": "imitate_sorting_sequence",
+    "pick up the bottles and throw them into the dustbin, using handover when needed": "put_bottles_into_dustbin",
+    "pick up the broom, hand it over to the right hand, then use the dustpan to sweep the blocks": "sweep_blocks",
+    "pick up the broom, hand it over to the right hand, then use the dustpan to sweep the objects": "sweep_blocks",
+    "pick up the coin from the holder and insert it precisely into the coin bank": "deposit_coin",
+    "pick up the key, hand it over to the other hand, insert it into the keyhole, then turn it": "insert_key",
+    "pick up the mallet and strike all xylophone keys from left to right": "play_Xylophone",
+    "pick up the two t-shaped blocks, swap their positions, and place them back with the correct orientations": "swap_T",
+    "pick up two slices of bread, place them into the toaster, and press the lever down": "make_toast",
+    "place all stacking toy pieces onto the correct pegs": "play_stacking_toy",
+    "place all the objects into the box with their front sides facing left": "pack_objects_into_box",
+    "place each tool into its matching position in the toolbox, then reset the robot arm": "store_tools_in_toolbox",
+    "place the alarm clock on the drawer, put the figurine on the stand, place the mouse on the mouse pad, and push the keyboard into the frame": "organize_table",
+    "place the four eggs from the basket into the egg holder, then close the lid": "fill_egg_holder",
+    "play tic-tac-toe as the first player and fill the board with the opponent": "play_tic_tac_toe",
+    "plug the charger into the power strip": "plug_in_charger",
+    "pour all the balls from the cup into the vase": "pour_balls_into_vase",
+    "pour the liquid from the bottle into the cup": "pour_liquid_into_cup",
+    "press the two red buttons the required number of times according to the number cards, then press the blue button to confirm": "press_by_number",
+    "push the t-shaped block to align it precisely with the gray t-shaped pad": "push_T",
+    "remember the first object on the conveyor, then pick the matching object when it appears again": "match_and_pick_from_conveyor",
+    "sort the objects by category into the three baskets": "classify_objects",
+    "stack the three blocks with different textures": "stack_blocks",
+    "stack the three bowls together": "stack_bowls",
+    "swap the two blocks using the empty mat, pressing the button after each move": "swap_blocks",
+    "use the set square to push the three blocks into a straight, aligned row, then reset the robot arm": "align_blocks",
+    "wait for the opponent to discard a tile, then declare a kong with the matching tiles": "make_kong"
+  },
+  "parent_manifest_sha256": "f46bbd92f96c4f6351e24b8f2e25b249243fad5f1e6520ead610c205660f50d7",
+  "revision": "ef8fe6c570445f99156707b451555f14b755f1d0",
+  "source": "AirDive 309 RGB-D development controller. Task-specific changes in provenance309.json. Attribution in NOTICE.pyrualean."
+}

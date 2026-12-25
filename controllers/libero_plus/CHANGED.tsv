@@ -1,0 +1,4 @@
+path	original_sha256	staged_sha256	what_changed
+controller/probe.py	4cf95d7b4269c8714d368dd5251cc3b385c38ec3805d98abf3a2998002292993	5a9e592272474a78c4ae380f747ca15c73680793d60ae7dd0d2592bf5fada8ca	absolute private source folder replaced by the src folder beside the file; the sealed worker made this same replacement in memory during the run
+controller/src/scripts/plus_live.py	2f9481c883cc4ad947db4a9d84168725fd7f705914e3949c4c37b054f3fb5d8b	898c0c2c4fb32be680e25c012595be6ca0620caec722da46a738f9da3e92c477	private host name replaced by the environment variable AIRDIVE_REMOTE_HOST and a script name generalised; remote ranker of an older experiment, imported but not used in this run
+controller/src/scripts/v2_results.py	3b4f2b39cd3b1313f3c9baf1336f3e39d768492ba68ab8ac11e1919901e98eb6	5d07b4a14cd0f63b37213ae20bbccad164c4a465e1ba5f2a63d4341f761d5999	private server label in two diagnostic file names replaced by gpu; report code of an older experiment, not used in this run

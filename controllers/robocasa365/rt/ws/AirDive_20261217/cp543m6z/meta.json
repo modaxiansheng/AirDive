@@ -1,0 +1,9 @@
+{
+ "tag": "cp543m6z",
+ "program": "f996b31bfae47757f512937d1bf4e7e0f982dc128b1b22615f6cc8a56557a508",
+ "measured_program": "0071b87407daddeb8420b9ffb6c5784ef2999073b99c1b1b56801a3a0123e8b1",
+ "measured_seal": "b1592f0fecb09a31756c53ff4ddb32fb5456a5c3da132f1e0292cfdbc5dcfaf7",
+ "starts": 250,
+ "limit_wall": 3600,
+ "scope": "panel"
+}

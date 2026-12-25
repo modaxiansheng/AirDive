@@ -1,0 +1,134 @@
+{
+ "parts": [
+  {
+   "name": "fix",
+   "entry": "part",
+   "interface": "views",
+   "judge": false,
+   "views": 200,
+   "folder": "fix_ced2f2f5",
+   "source": "casa_v9/final: fix_ced2f2f5 ced2f2f5 of sealed package cwa8j (seal 3f92d97f), byte for byte",
+   "pin": "ced2f2f51288e0b6677da06c5b2810b179bd07bb3dfa45a2ad2de072a781b920"
+  },
+  {
+   "name": "station",
+   "entry": "part",
+   "interface": "views",
+   "judge": true,
+   "views": 100,
+   "folder": "station_9c97714c",
+   "source": "casa_v9/final: station_9c97714c 9c97714c of sealed package cwcx5 (seal 1d56c093), byte for byte",
+   "pin": "110686d8a257bec2adf1fe9e451a9fdef0a21bc0faf6988092fde6e08c82eadd"
+  },
+  {
+   "name": "devices",
+   "entry": "part",
+   "interface": "views",
+   "judge": false,
+   "views": 61,
+   "folder": "devices_dvf",
+   "source": "casa_v4/devices batch cp543dvf, seal ee72ec9a, program a6ddc797; kettle, cabinet doors, rack in only",
+   "pin": "4a4d33312559eb73aa2ebe560c52b5ae0a0569f9ac7aaa15b8ba5942a9a5c9f6"
+  },
+  {
+   "name": "stove",
+   "entry": "off_entry",
+   "interface": "views",
+   "judge": false,
+   "views": 250,
+   "folder": "stove_cbe44892",
+   "source": "casa_v9/final: stove_cbe44892 cbe44892 of sealed package cwa8j (seal 3f92d97f), byte for byte",
+   "pin": "4b53e5b3e708c5fc25bab587774f53750ae8abe9d2cd1a6b032a27403c98980a"
+  },
+  {
+   "name": "v1",
+   "entry": "part",
+   "interface": "host",
+   "judge": false,
+   "views": 100,
+   "folder": "v1_10428334",
+   "source": "casa_v9/final: v1_10428334 10428334 of sealed package cwa8j (seal 3f92d97f), byte for byte",
+   "pin": "cfc7e5c87e80f19d0ccec9d2617c8e93593c86503c34323c01ff964f3a149813"
+  },
+  {
+   "name": "pick",
+   "entry": "entry",
+   "interface": "views",
+   "judge": true,
+   "views": 250,
+   "folder": "pick_ca91da9e",
+   "source": "casa_v9/final: pick_ca91da9e ca91da9e of sealed package cwa8j (seal 3f92d97f), byte for byte",
+   "pin": "ca91da9ea38bffb88c5379724dd063651ba3aefe1ff597ab079717f79e638579"
+  },
+  {
+   "name": "compose",
+   "entry": "part",
+   "interface": "views",
+   "judge": false,
+   "views": 91,
+   "folder": "compose_w2",
+   "source": "casa_compose batch cp543w2, seal cfd69191",
+   "pin": "ea0c6024c16889b7d30adf9d763a7ba1f2df385b22a7b4e75e21bf1a2ea5653b"
+  },
+  {
+   "name": "bread",
+   "entry": "final_entry",
+   "interface": "views",
+   "judge": true,
+   "views": 100,
+   "folder": "bread_cx5",
+   "source": "casa_v9/final: shelf_23c00bb7 23c00bb7 of sealed package cwcx5 (seal 1d56c093), byte for byte plus the wrapper final_entry.py",
+   "pin": "87b6832a59d9eba05a1103371980e358fe224cc911d97e024be0b15719c5c603"
+  },
+  {
+   "name": "shelf",
+   "entry": "part",
+   "interface": "views",
+   "judge": true,
+   "views": 100,
+   "folder": "shelf_ve",
+   "source": "casa_v6/cabinet ve, sealed package cwcabe (seal 926045a1), part folder byte for byte with its own part.py; frozen check cabf1 on 45 new starts: 17 wins against 7 for the shelf of cp543m6d (va) on the same starts",
+   "pin": "721e46b0201b80cd41c27c7c0343e174e2dfefd5e2ed7ee7e9e1169ca10129cb"
+  },
+  {
+   "name": "weigh",
+   "entry": "weigh_entry",
+   "interface": "views",
+   "judge": true,
+   "views": 100,
+   "folder": "weigh_cp5ctw",
+   "source": "casa_v5/controls sealed package cp5ctw, seal 850c2067, part byte for byte; whole WeighIngredients sentence with a cabinet (frozen batch ctwf1: 9 of 24 new starts)",
+   "pin": "40e1421b1e462d5a9a27f998bdae260c771667778849f3a6e9650186b2b230ff"
+  },
+  {
+   "name": "coffee",
+   "entry": "coffee_entry",
+   "interface": "views",
+   "judge": true,
+   "views": 100,
+   "folder": "coffee_cp5ctw",
+   "source": "casa_v5/controls sealed package cp5ctw, seal 850c2067, part byte for byte; PrepareCoffee sentence only (frozen batch ctcf1: 5 of 24 new starts)",
+   "pin": "106b084b74e9091b5e3a5b8aaafd7b4ec33bf55266911d90ef80b731f5fcc7d7"
+  },
+  {
+   "name": "drive",
+   "entry": "nav",
+   "interface": "views",
+   "judge": true,
+   "views": 100,
+   "folder": "drive_v5f",
+   "source": "casa_v5/drive version v5f, sealed package cwdrz (seal 75346d88), part byte for byte; drives to the named large thing (NavigateKitchen)",
+   "pin": "2c567c6bd301f784a9c2d842e66c68011a73eca33ac5a92cea00589e8cb68e74"
+  },
+  {
+   "name": "kettle",
+   "entry": "final_entry",
+   "interface": "views",
+   "judge": true,
+   "views": 100,
+   "folder": "kettle_7c0db583",
+   "source": "casa_v9/final: kettle_7c0db583 7c0db583 of sealed package cwkx8 (seal d74e41ff), byte for byte",
+   "pin": "08f9b6dfa7238129fba3d7bbf97d718638756a64497290affa126a0eb9f74d0f"
+  }
+ ]
+}

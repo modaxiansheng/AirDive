@@ -11,6 +11,7 @@
     <a href="docs/transfer.md">New server</a> ·
     <a href="docs/models.md">Models</a> ·
     <a href="https://modelscope.ai/models/songziying/AirDive">ModelScope weights</a> ·
+    <a href="controllers/README.md">Code for the final scores</a> ·
     <a href="results/README.md">Evaluation logs</a> ·
     <a href="docs/benchmark-history.md">Earlier benchmarks</a>
   </p>
@@ -30,6 +31,8 @@
 | RoboDojo | 3,844/6,300 | **62.29** | 52.91 PyRUA-Lean RGB-D | 82.82 PyRUA-RSI (RGB, seed 0) |
 
 Refusals and missing verdicts count as failures. Development used scored tasks or starts on every benchmark. The RoboDojo programs derive from PyRUA-RSI, 34 of 54 unchanged. [Conditions, sources and counts](results/final/README.md)
+
+**Code.** [controllers](controllers/README.md) holds the controllers for LIBERO-Plus, RoboTwin 2.0, RoboCasa365 and RoboDojo, with the outcome of every start and a script that recomputes each score. [experiments/camera_schedules](experiments/camera_schedules/README.md) decides when two policies can share a camera schedule and how much a shared schedule can lose.
 
 ## When does another view help?
 

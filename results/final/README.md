@@ -31,4 +31,4 @@ Sources: [EVA](https://arxiv.org/abs/2612.09399) · [RAX](https://arxiv.org/abs/
 | [robodojo.csv](robodojo.csv) | Successes, failures and unresolved starts by capability |
 | [updates.csv](updates.csv) | Successes gained and lost when each controller replaced its predecessor |
 
-`python3 -IBS results/final/check.py` recomputes the scores from these counts. This release includes the LIBERO and LIBERO-PRO controller and its per-episode records.
+`python3 -IBS results/final/check.py` recomputes the scores from these counts. The controllers and the outcome of every start for LIBERO-Plus, RoboTwin 2.0, RoboCasa365 and RoboDojo are in [controllers](../../controllers/README.md). The main packages hold the LIBERO and LIBERO-PRO controller, with its per-episode records in `results/`.

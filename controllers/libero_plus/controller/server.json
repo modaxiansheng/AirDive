@@ -1,0 +1,7 @@
+{
+  "model": "Qwen3VL-4B-Instruct-Q4_K_M",
+  "device": "cpu",
+  "weights_sha": "66358cb18bb6b3b1b6675aa412c7a88ef01d228f481184d13668e5201c730a0a",
+  "binary_sha": "93ad81354f2cada928fed8f049330278fa46f811c0e08e43288d0fe28055b0a7",
+  "ready": true
+}

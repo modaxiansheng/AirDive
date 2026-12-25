@@ -1,0 +1,578 @@
+{
+ "rows": {
+  "P005": {
+   "task": "beat_block_hammer",
+   "group": "diagnosed",
+   "fix": "strike",
+   "why": "among the first 2 losses of rt763merge of this task within reach of strike"
+  },
+  "P006": {
+   "task": "beat_block_hammer",
+   "group": "diagnosed",
+   "fix": "strike",
+   "why": "among the first 2 losses of rt763merge of this task within reach of strike"
+  },
+  "P030": {
+   "task": "dump_bin_bigbin",
+   "group": "guard",
+   "fix": null,
+   "why": "pour, asked before the new skills"
+  },
+  "P035": {
+   "task": "grab_roller",
+   "group": "guard",
+   "fix": "lift",
+   "why": "lift: roller, the old lift must keep it"
+  },
+  "P036": {
+   "task": "grab_roller",
+   "group": "guard",
+   "fix": "lift",
+   "why": "lift: roller, the old lift must keep it"
+  },
+  "P040": {
+   "task": "handover_block",
+   "group": "guard",
+   "fix": null,
+   "why": "relay below the new dispatcher"
+  },
+  "P050": {
+   "task": "hanging_mug",
+   "group": "diagnosed",
+   "fix": "mug",
+   "why": "among the first 2 losses of rt763merge of this task within reach of mug"
+  },
+  "P051": {
+   "task": "hanging_mug",
+   "group": "diagnosed",
+   "fix": "mug",
+   "why": "among the first 2 losses of rt763merge of this task within reach of mug"
+  },
+  "P055": {
+   "task": "lift_pot",
+   "group": "guard",
+   "fix": "lift",
+   "why": "lift: the old lift must keep it"
+  },
+  "P056": {
+   "task": "lift_pot",
+   "group": "diagnosed",
+   "fix": "lift",
+   "why": "among the first 2 losses of rt763merge of this task within reach of lift"
+  },
+  "P057": {
+   "task": "lift_pot",
+   "group": "guard",
+   "fix": "lift",
+   "why": "lift: the old lift must keep it"
+  },
+  "P060": {
+   "task": "move_can_pot",
+   "group": "diagnosed",
+   "fix": "canpot",
+   "why": "among the first 2 losses of rt763merge of this task within reach of canpot"
+  },
+  "P061": {
+   "task": "move_can_pot",
+   "group": "diagnosed",
+   "fix": "canpot",
+   "why": "among the first 2 losses of rt763merge of this task within reach of canpot"
+  },
+  "P081": {
+   "task": "open_laptop",
+   "group": "guard",
+   "fix": null,
+   "why": "lid, asked before the new skills"
+  },
+  "P085": {
+   "task": "open_microwave",
+   "group": "guard",
+   "fix": "door",
+   "why": "door: the old hinge program must keep it"
+  },
+  "P086": {
+   "task": "open_microwave",
+   "group": "diagnosed",
+   "fix": "door",
+   "why": "among the first 2 losses of rt763merge of this task within reach of door"
+  },
+  "P087": {
+   "task": "open_microwave",
+   "group": "diagnosed",
+   "fix": "door",
+   "why": "among the first 2 losses of rt763merge of this task within reach of door"
+  },
+  "P095": {
+   "task": "pick_dual_bottles",
+   "group": "guard",
+   "fix": "slender",
+   "why": "slender: both bodies are bottles, nothing may change"
+  },
+  "P096": {
+   "task": "pick_dual_bottles",
+   "group": "guard",
+   "fix": "slender",
+   "why": "slender: both bodies are bottles, nothing may change"
+  },
+  "P097": {
+   "task": "pick_dual_bottles",
+   "group": "diagnosed",
+   "fix": "slender",
+   "why": "among the first 2 losses of rt763merge of this task within reach of slender"
+  },
+  "P125": {
+   "task": "place_can_basket",
+   "group": "guard",
+   "fix": null,
+   "why": "basket route below the new dispatcher"
+  },
+  "P140": {
+   "task": "place_dual_shoes",
+   "group": "diagnosed",
+   "fix": "shoes",
+   "why": "among the first 2 losses of rt763merge of this task within reach of shoes"
+  },
+  "P141": {
+   "task": "place_dual_shoes",
+   "group": "diagnosed",
+   "fix": "shoes",
+   "why": "among the first 2 losses of rt763merge of this task within reach of shoes"
+  },
+  "P150": {
+   "task": "place_fan",
+   "group": "diagnosed",
+   "fix": "fan",
+   "why": "among the first 2 losses of rt763merge of this task within reach of fan"
+  },
+  "P151": {
+   "task": "place_fan",
+   "group": "diagnosed",
+   "fix": "fan",
+   "why": "among the first 2 losses of rt763merge of this task within reach of fan"
+  },
+  "P160": {
+   "task": "place_object_basket",
+   "group": "guard",
+   "fix": null,
+   "why": "basket route below the new dispatcher"
+  },
+  "P190": {
+   "task": "put_bottles_dustbin",
+   "group": "diagnosed",
+   "fix": "bins",
+   "why": "among the first 2 losses of rt763merge of this task within reach of bins"
+  },
+  "P191": {
+   "task": "put_bottles_dustbin",
+   "group": "diagnosed",
+   "fix": "bins",
+   "why": "among the first 2 losses of rt763merge of this task within reach of bins"
+  },
+  "P195": {
+   "task": "put_object_cabinet",
+   "group": "diagnosed",
+   "fix": "drawer",
+   "why": "among the first 2 losses of rt763merge of this task within reach of drawer"
+  },
+  "P196": {
+   "task": "put_object_cabinet",
+   "group": "diagnosed",
+   "fix": "drawer",
+   "why": "among the first 2 losses of rt763merge of this task within reach of drawer"
+  },
+  "P200": {
+   "task": "rotate_qrcode",
+   "group": "diagnosed",
+   "fix": "sign",
+   "why": "among the first 2 losses of rt763merge of this task within reach of sign"
+  },
+  "P201": {
+   "task": "rotate_qrcode",
+   "group": "diagnosed",
+   "fix": "sign",
+   "why": "among the first 2 losses of rt763merge of this task within reach of sign"
+  },
+  "P205": {
+   "task": "scan_object",
+   "group": "diagnosed",
+   "fix": "scan",
+   "why": "among the first 2 losses of rt763merge of this task within reach of scan"
+  },
+  "P206": {
+   "task": "scan_object",
+   "group": "diagnosed",
+   "fix": "scan",
+   "why": "among the first 2 losses of rt763merge of this task within reach of scan"
+  }
+ },
+ "screen": {
+  "S00": {
+   "task": "beat_block_hammer",
+   "seeds": [
+    764000,
+    764001,
+    764002,
+    764003,
+    764004,
+    764005
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S01": {
+   "task": "place_fan",
+   "seeds": [
+    764010,
+    764011,
+    764012,
+    764013,
+    764014,
+    764015
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S02": {
+   "task": "hanging_mug",
+   "seeds": [
+    764020,
+    764021,
+    764022,
+    764023,
+    764024,
+    764025
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S03": {
+   "task": "rotate_qrcode",
+   "seeds": [
+    764030,
+    764031,
+    764032,
+    764033,
+    764034,
+    764035
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S04": {
+   "task": "scan_object",
+   "seeds": [
+    764040,
+    764041,
+    764042,
+    764043,
+    764044,
+    764045
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S05": {
+   "task": "put_object_cabinet",
+   "seeds": [
+    764050,
+    764051,
+    764052,
+    764053,
+    764054,
+    764055
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S06": {
+   "task": "put_bottles_dustbin",
+   "seeds": [
+    764060,
+    764061,
+    764062,
+    764063,
+    764064,
+    764065
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S07": {
+   "task": "move_can_pot",
+   "seeds": [
+    764070,
+    764071,
+    764072,
+    764073,
+    764074,
+    764075
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S08": {
+   "task": "place_dual_shoes",
+   "seeds": [
+    764080,
+    764081,
+    764082,
+    764083,
+    764084,
+    764085
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S09": {
+   "task": "open_microwave",
+   "seeds": [
+    764090,
+    764091,
+    764092,
+    764093,
+    764094,
+    764095
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S10": {
+   "task": "lift_pot",
+   "seeds": [
+    764100,
+    764101,
+    764102,
+    764103,
+    764104,
+    764105
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S11": {
+   "task": "pick_dual_bottles",
+   "seeds": [
+    764110,
+    764111,
+    764112,
+    764113,
+    764114,
+    764115
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S12": {
+   "task": "beat_block_hammer",
+   "seeds": [
+    764120,
+    764121,
+    764122,
+    764123,
+    764124,
+    764125
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S13": {
+   "task": "place_fan",
+   "seeds": [
+    764130,
+    764131,
+    764132,
+    764133,
+    764134,
+    764135
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S14": {
+   "task": "hanging_mug",
+   "seeds": [
+    764140,
+    764141,
+    764142,
+    764143,
+    764144,
+    764145
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S15": {
+   "task": "rotate_qrcode",
+   "seeds": [
+    764150,
+    764151,
+    764152,
+    764153,
+    764154,
+    764155
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S16": {
+   "task": "scan_object",
+   "seeds": [
+    764160,
+    764161,
+    764162,
+    764163,
+    764164,
+    764165
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S17": {
+   "task": "put_object_cabinet",
+   "seeds": [
+    764170,
+    764171,
+    764172,
+    764173,
+    764174,
+    764175
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S18": {
+   "task": "put_bottles_dustbin",
+   "seeds": [
+    764180,
+    764181,
+    764182,
+    764183,
+    764184,
+    764185
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S19": {
+   "task": "move_can_pot",
+   "seeds": [
+    764190,
+    764191,
+    764192,
+    764193,
+    764194,
+    764195
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S20": {
+   "task": "place_dual_shoes",
+   "seeds": [
+    764200,
+    764201,
+    764202,
+    764203,
+    764204,
+    764205
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S21": {
+   "task": "open_microwave",
+   "seeds": [
+    764210,
+    764211,
+    764212,
+    764213,
+    764214,
+    764215
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S22": {
+   "task": "lift_pot",
+   "seeds": [
+    764220,
+    764221,
+    764222,
+    764223,
+    764224,
+    764225
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S23": {
+   "task": "pick_dual_bottles",
+   "seeds": [
+    764230,
+    764231,
+    764232,
+    764233,
+    764234,
+    764235
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S24": {
+   "task": "beat_block_hammer",
+   "seeds": [
+    764240,
+    764241,
+    764242,
+    764243,
+    764244,
+    764245
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S25": {
+   "task": "place_fan",
+   "seeds": [
+    764250,
+    764251,
+    764252,
+    764253,
+    764254,
+    764255
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S26": {
+   "task": "hanging_mug",
+   "seeds": [
+    764260,
+    764261,
+    764262,
+    764263,
+    764264,
+    764265
+   ],
+   "seed": null,
+   "episode": 0
+  },
+  "S27": {
+   "task": "rotate_qrcode",
+   "seeds": [
+    764270,
+    764271,
+    764272,
+    764273,
+    764274,
+    764275
+   ],
+   "seed": null,
+   "episode": 0
+  }
+ },
+ "peer": {
+  "package": "rt763merge",
+  "seal": "6ca46cd095bc5ce8a7aff672fdfa9bf213c46ecb03a86623fa757b8b009118e4"
+ }
+}

@@ -1,0 +1,11 @@
+slot,skill,count_before_the_end,steps,step_limit
+P005,hammer,12 offsets 45 descents,79,400
+P006,hammer,12 offsets 45 descents,81,400
+P009,hammer,1 offset 1 descent,14,400
+F00,hammer,1/1,13,400
+F12,hammer,12 offsets 45 descents,80,400
+P205,scan,0 sweep poses of 7 planned,28,500
+P206,scan,9 of 9,35,500
+P207,scan,0 of 7,26,500
+P208,scan,0 of 7,28,500
+P209,scan,3 of 8,31,500

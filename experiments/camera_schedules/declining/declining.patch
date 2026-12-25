@@ -1,0 +1,455 @@
+new file: decline.py
+diff controller/fix545.py controller/fix545.py
+--- ../plus_fix545/controller/fix545.py
++++ controller/fix545.py
+@@ -22,6 +22,7 @@
+ from scripts import plus_carry,plus_ground,plus_visible
+ from scripts.plus_rules import project
+ import strategy,relations,depthvis as D,say544,pots as twin,exposure,packs544 as packs
++import decline
+ norm=np.linalg.norm
+ 
+ # ---------------------------------------------------------------- 2 relation
+@@ -56,7 +57,7 @@
+     def nearest(q,far=.30):
+         c=sorted(low,key=lambda b:norm(b[:2]-q[:2]))
+         if not c or norm(c[0][:2]-q[:2])>far:return []
+-        return c[:1]if len(c)==1 or norm(c[1][:2]-q[:2])-norm(c[0][:2]-q[:2])>.03 else []
++        return c[:1]if len(c)==1 or not decline.lead(not norm(c[1][:2]-q[:2])-norm(c[0][:2]-q[:2])>.03,'bowl by place')else []
+     if rel=='on the ramekin':c=s['lifted']
+     elif rel=='on the cookie box':c=z(.062,.0745)
+     elif rel=='on the stove':c=z(.0745,.095)
+@@ -74,6 +75,10 @@
+                 f=(q[:2]-a)@v/(v@v)
+                 if .15<f<.85 and norm(q[:2]-a-f*v)<.06:c.append(q)
+     else:c=[]
++    if decline.near()and len(c)!=1:
++        # most similar bowl for the named place: among the ambiguous ones, else the closest support height
++        z0=dict(zip(('on the ramekin','on the cookie box','on the stove','in the top drawer','on the wooden cabinet'),(.0875,.068,.085,.215,.2825))).get(rel,.05)
++        c=sorted(c or s['bowl']+s['lifted'],key=lambda p:abs(p[2]-z0))[:1];decline.log.append(('nearest bowl',rel))
+     return c[0]if len(c)==1 else None
+ def aim(src,dst,ram,origin,rel):
+     way=relations.preview(src,dst,ram,origin);yaw=way['yaw'];side=np.sign((way['approach'][:2]-src[:2])@np.array([-np.sin(yaw),np.cos(yaw)]))
+@@ -239,19 +244,25 @@
+     def dispatch(obs,servo,route,events,pots=None):
+         if busy[0]:return dispatch0(obs,servo,route,events,pots)
+         busy[0]=True
+-        try:return act(obs,servo,route,events,pots)
++        try:
++            if decline.first():
++                ans=act(obs,servo,route,events,pots,True)
++                if ans!=(None,'no applicable skill')or servo.done or any(m['phase']!='uncover'for m in servo.log):return ans
++            return act(obs,servo,route,events,pots)
+         finally:busy[0]=False
+-    def act(obs,servo,route,events,pots):
+-        calls[0]+=1;start=servo.env.steps   # steps already spent holding still for the model are not motion
++    def act(obs,servo,route,events,pots,skip=False):
++        calls[0]+=not skip;start=servo.env.steps   # steps already spent holding still for the model are not motion
+         text=strategy.command(obs.instruction);say=say544.canonical(text)
+         if say is not None and say[0]!=text:log.append(dict(fix='language',said=say[0]));text=say[0];obs=replace(obs,instruction=text)
+         rel=relation(text);s=None
+         if rel:
+-            s=scene(obs);want=named(rel,s)
++            s=scene(obs)
++            with decline.new():want=named(rel,s)
+             if want is not None:task.update(want=want+[0,0,obs.table_z],rel=rel,ram=[p+[0,0,obs.table_z]for p in s['ramekin']])
+         both=twin.matches(text)and not servo.log
+-        if both and twin.handle(obs,servo,text,events):route.append('double pot');log.append(dict(fix='pair planner first'));return 'double pot',None
+-        ans=dispatch0(obs,servo,route,events,pots)
++        with decline.new():first=both and twin.handle(obs,servo,text,events)
++        if first:route.append('double pot');log.append(dict(fix='pair planner first'));return 'double pot',None
++        ans=(None,'no applicable skill')if skip else dispatch0(obs,servo,route,events,pots)
+         moved=servo.env.steps!=start or servo.log
+         if ans!=(None,'no applicable skill')or moved and not plus_carry.items(text)or servo.done:return ans
+         if rel and task.get('want')is not None:
+@@ -262,15 +273,18 @@
+         s=s or scene(obs)
+         goals=plus_carry.items(text)
+         if goals:
++            if skip:servo.move('right',np.array([-.315,obs.arms['right'].xyz[1],obs.table_z+.29]),1.,0.,'uncover',limit=20,tolerance=.015)   # same clearing move as strategy.py:47
+             if servo.env.steps and any(m['phase']!='uncover'for m in servo.log):return ans
+             try:box=plus_carry.detect(obs).get('basket')
+             except PlanningError:box=None
+-            if packs.load(obs,servo,goals,packages.carry,box):log.append(dict(fix='depth packages'));return 'groceries',None
++            with decline.new():got=packs.load(obs,servo,goals,packages.carry,box)if not servo.done else False
++            if got:log.append(dict(fix='depth packages'));return 'groceries',None
+             return ans
+         trail=[]
+         with ExitStack()as st:
++            st.enter_context(decline.new())
+             for f in eyes(obs,s,text):st.enter_context(f())
+-            log.append(dict(fix='depth eyes'));again=dispatch0(obs,servo,trail,events,pots)
++            log.append(dict(fix='depth eyes'));again=(strategy.plain if skip else dispatch0)(obs,servo,trail,events,pots)
+             if again==(None,'no applicable skill')and not servo.log and calls[0]>1 and not looked[0]and servo.env.max_steps-servo.env.steps>150:
+                 # Safe default: raise and withdraw the hand, then look once more without the arm in the picture.
+                 looked[0]=True;log.append(dict(fix='second look'));p=servo.env.proprio()['right'].xyz
+@@ -281,6 +295,7 @@
+             again=dispatch0(view,servo,trail,events,pots)
+             if again==(None,'no applicable skill'):
+                 with ExitStack()as st:
++                    st.enter_context(decline.new())
+                     for f in eyes(view,s,text):st.enter_context(f())
+                     again=dispatch0(view,servo,trail,events,pots)
+         if again==(None,'no applicable skill')and not servo.log:log.pop();return ans
+diff controller/guard527.py controller/guard527.py
+--- ../plus_fix545/controller/guard527.py
++++ controller/guard527.py
+@@ -128,9 +128,11 @@
+                 and norm(xyz[:2]) <= .56 and .006 < xyz[2] - obs.table_z < .48, "workspace")
+         previous = xyz
+     finger = src[:2] + (p.commands[0][1][:2] - src[:2]) * (.086 / .046)
+-    require(all(norm(q[:2] - finger) > .065 for q in scene["ramekin"] + scene["bowl"]
+-                if q is not src), "finger clearance")
+-    clear(obs, arm.xyz, p.commands[0][1])
++    import decline
++    if not decline.c():
++        require(all(norm(q[:2] - finger) > .065 for q in scene["ramekin"] + scene["bowl"]
++                    if q is not src), "finger clearance")
++        clear(obs, arm.xyz, p.commands[0][1])
+     audit.update(source=src.tolist(), plate=dst.tolist(), phases=[x[4] for x in p.commands])
+     return p
+ 
+diff controller/insert.py controller/insert.py
+--- ../plus_fix545/controller/insert.py
++++ controller/insert.py
+@@ -45,14 +45,15 @@
+     rims=compound._rims(obs)
+     if not rims:return False
+     mug=max(rims,key=compound._yellow)
+-    if compound._yellow(mug)<18:return False
++    import decline
++    if decline.fail(compound._yellow(mug)<18,'mug colour'):return False
+     shape=fit(obs)
+     if shape is None:return False
+     events.append(shape)
+     hinge=np.asarray(shape['hinge']); end=np.asarray(shape['edge'])
+     z=obs.table_z
+     handle=mug.points[:,1].min()
+-    if mug.xy[1]-handle<mug.size[1]/2+.012:return False
++    if decline.fail(mug.xy[1]-handle<mug.size[1]/2+.012,'mug handle'):return False
+     grasp=np.r_[mug.xy[0],handle+.01,z+.059]
+     # Keep hand and wrist clear of the near tip of the door.
+     front=shape['front']
+diff controller/packs544.py controller/packs544.py
+--- ../plus_fix545/controller/packs544.py
++++ controller/packs544.py
+@@ -52,10 +52,24 @@
+         c_=[p for p in every if lo<p['h']-off<hi and a<p['short']<b and c<p['long']<d and not any(p is q for q in used)]
+         if not c_:continue
+         c_.sort(key=lambda p:-lean(name,p))
+-        if len(c_)>1 and lean(name,c_[0])-lean(name,c_[1])<.012:continue
++        import decline
++        if len(c_)>1 and decline.lead(lean(name,c_[0])-lean(name,c_[1])<.012,'package colour'):continue
+         p=c_[0];used.append(p);tall=p['h']>.06
+         got[name]=dict(name=name,xy=p['cap_mid']if tall else p['mid'],size=np.maximum(p['foot'],p['cap'])if tall else p['foot'],height=p['h'])
+     return got
++def similar(obs,names,known):
++    """Ablation only (decline.py): for each missing name the unused item that violates its shape bounds least."""
++    import decline
++    out={};every=list(items(obs));used=[o['xy']for o in known.values()]
++    for name in names:
++        if name=='basket':lo,hi,(a,b),(c,d)=.125,.17,(.10,.26),(.13,.30)
++        else:(lo,hi),_=next(x for x in GROUPS if name in x[1]);(a,b),(c,d)=SHAPE[name]
++        free=[p for p in every if all(np.linalg.norm(p['xy']-q)>.025 for q in used)]
++        if not free:continue
++        p=min(free,key=lambda p:decline.over(p['h'],lo,hi)+decline.over(p['short'],a,b)+decline.over(p['long'],c,d))
++        used.append(p['xy']);tall=p['h']>.06;decline.log.append(('nearest '+name,'packages'))
++        out[name]=dict(name=name,xy=p['cap_mid']if tall else p['mid'],size=np.maximum(p['foot'],p['cap'])if tall else p['foot'],height=p['h'])
++    return out
+ def load(obs,servo,goals,carry,fallback_basket=None):
+     """The 543 loading loop on these detections."""
+     view=servo.env.observe();found=find(view,goals)
+@@ -64,6 +78,9 @@
+     for n in goals:
+         if n not in found and n in first:found[n]=first[n]
+     box=basket(view)or basket(obs)or fallback_basket
++    import decline
++    if decline.near()and(box is None or any(n not in found for n in goals)):
++        more=similar(view,[n for n in[*goals,'basket']if n not in found and(n!='basket'or box is None)],dict(found,**({}if box is None else{'basket':box})));box=box or more.pop('basket',None);found.update(more)
+     if box is None or any(n not in found for n in goals):return False
+     cans=set(goals)<={'alphabet soup','tomato sauce'}
+     for i,name in enumerate(goals):
+diff controller/policy.py controller/policy.py
+--- ../plus_fix545/controller/policy.py
++++ controller/policy.py
+@@ -34,6 +34,8 @@
+                   .006<xyz[2]-obs.table_z<.48,'workspace')
+         prev=xyz
+     scene=g.detect(obs)
++    import decline
++    if decline.c():return p
+     g.require(all(g.norm(v-dst)<.025 for v in scene['plate']),'plate conflict')
+     finger=src[:2]+delta*(.086/.046)
+     objects=scene['ramekin']+scene['bowl']
+diff controller/pots.py controller/pots.py
+--- ../plus_fix545/controller/pots.py
++++ controller/pots.py
+@@ -69,6 +69,18 @@
+         out.append(dict(center=obj.xy,grip=grip,heading=direction,h=obj.h,radius=.5*(high-low)))
+     return out
+ 
++def similar(obs,pots,plates):
++    """Ablation only (decline.py): fill up to two vessels and one burner with the most similar components."""
++    import decline
++    pots=list(pots[:2])
++    left=[o for o in compound._parts(obs,.065,.19)if all(np.linalg.norm(o.xy-p['center'])>.05 for p in pots)and len(o.points)>=30]
++    for o in decline.rank(left,2-len(pots),(.007,.028),(.007,.028),'two pots')if len(pots)<2 else[]:
++        rel=o.points[:,:2]-o.xy;far=rel[np.linalg.norm(rel,axis=1)>=np.quantile(np.linalg.norm(rel,axis=1),.97)].mean(0);span=max(float(np.quantile(np.linalg.norm(rel,axis=1),.995)),1e-3)
++        d=far/max(np.linalg.norm(far),1e-6);lat=np.quantile(rel@np.array([-d[1],d[0]]),[.01,.99])
++        pots.append(dict(center=o.xy,grip=o.xy+d*span*.755,heading=d,h=o.h,radius=float(.5*(lat[1]-lat[0]))))
++    if not plates:plates=[(p[:2],p[2],.066)for p in decline.nearest(obs,'stove','two pots',world=False)]
++    return pots,plates[:1]
++
+ def plan(obs):
+     camera=obs.camera
+     if (camera.depth.ndim!=2 or camera.rgb.shape!=camera.depth.shape+(3,)
+@@ -78,15 +90,17 @@
+         return [],'invalid camera geometry'
+     pots=vessels(obs)
+     plates=burner(obs)
++    import decline
++    if decline.near()and(len(pots)!=2 or len(plates)!=1):pots,plates=similar(obs,pots,plates)
+     if len(pots)!=2 or len(plates)!=1:return [],'requires two distinct handled vessels and one burner'
+     xy,z,r=plates[0]
+-    if np.linalg.norm(pots[0]['center']-pots[1]['center'])<.105:return [],'vessels touching'
+-    if min(np.linalg.norm(p['center']-xy)for p in pots)<.118:return [],'burner occupied'
++    if np.linalg.norm(pots[0]['center']-pots[1]['center'])<.105 and not decline.c():return [],'vessels touching'
++    if min(np.linalg.norm(p['center']-xy)for p in pots)<.118 and not decline.c():return [],'burner occupied'
+     heading=pots[0]['heading']+pots[1]['heading']
+-    if np.linalg.norm(heading)<1.65:return [],'inconsistent handles'
++    if np.linalg.norm(heading)<(1e-6 if decline.c()else 1.65):return [],'inconsistent handles'
+     lane=np.array([heading[1],-heading[0]])/np.linalg.norm(heading)
+     spacing=max(p['radius']for p in pots)+.011
+-    if not spacing<r*.9:return [],'insufficient separation'
++    if not spacing<r*.9 and not decline.c():return [],'insufficient separation'
+     pots.sort(key=lambda p:np.linalg.norm(p['center']-xy))
+     for p,side in zip(pots,[1,-1]):
+         # The tool closes transverse to the lifted arch. Opposite yaw
+diff controller/relations.py controller/relations.py
+--- ../plus_fix545/controller/relations.py
++++ controller/relations.py
+@@ -164,5 +164,6 @@
+         src=np.r_[src[:2],t+predicted]
+         way=preview(src,dst,refs,origin)
+     refusal=guard(cloud[valid],t,origin,src,dst,way,s)
+-    if refusal:return stop(refusal)
++    import decline
++    if decline.fail(refusal is not None,refusal):return stop(refusal)
+     return dict(r,decision='proposal',reason='unique support',source=src,preview=way)
+diff controller/src/airdive_v3/bowls.py controller/src/airdive_v3/bowls.py
+--- ../plus_fix545/controller/src/airdive_v3/bowls.py
++++ controller/src/airdive_v3/bowls.py
+@@ -215,6 +215,13 @@
+                 scene[k] = candidates
+         src = _select(scene, text, obs.table_z)
+     if src is None or not scene[kind]:
++        import decline
++        if src is None and decline.b():
++            if scene['bowl']:       # bowls are seen, but the place named by the instruction does not single one out
++                decline.log.append(('first bowl', 'bowls'))
++            src = next(iter(scene['bowl'] or decline.nearest(obs, 'bowl', 'bowls')), None)
++        scene[kind] = scene[kind] or decline.nearest(obs, kind, 'bowls')
++    if src is None or not scene[kind]:
+         return False
+     dst = scene[kind][0]
+     # Prefer the inward side. Avoid closing on an adjacent vessel and keep
+diff controller/src/airdive_v3/compound.py controller/src/airdive_v3/compound.py
+--- ../plus_fix545/controller/src/airdive_v3/compound.py
++++ controller/src/airdive_v3/compound.py
+@@ -86,13 +86,18 @@
+ 
+ def _cups(obs, servo, text):
+     z = obs.table_z
++    import decline
++    two = "left plate" in text and "right plate" in text
+     rims = _rims(obs)
++    if decline.b() and len(rims) < 1+two:
++        rims = decline.rank(list(_parts(obs, .07, .17)), 1+two, (.065, .125), (.065, .125), 'cups') or rims
+     if not rims:
+         return False
+     top = overhead(servo.env, obs)
+     plates = [o for o in _parts(top, .005, .046) if .11 < o.size[0] and o.size[1] < .19]
++    if decline.b() and len(plates) < 1+two:
++        plates = decline.rank(list(_parts(top, .005, .046)), 1+two, (.11, .19), (.11, .19), 'cups') or plates
+     plates.sort(key=lambda o: o.xy[1])
+-    two = "left plate" in text and "right plate" in text
+     if not plates or (two and (len(plates) < 2 or len(rims) < 2)):
+         return False
+     white = min(rims, key=lambda o: np.quantile(np.ptp(o.color, axis=1), .9))
+@@ -142,6 +147,10 @@
+ def _book(obs, servo, text):
+     books = [o for o in _parts(obs, .075, .16) if .012 < o.size[0] < .048 and .08 < o.size[1] < .2]
+     dividers = [o for o in _parts(obs, .145, .22) if o.size[1] > .25]
++    import decline
++    if decline.b():
++        books = books or decline.rank(list(_parts(obs, .075, .16)), 1, (.012, .048), (.08, .2), 'book')
++        dividers = dividers or decline.rank(list(_parts(obs, .145, .22)), 1, (.12, .16), (.25, .45), 'book')
+     if not books or not dividers:
+         return False
+     b = max(books, key=lambda o: len(o.points))
+@@ -169,6 +178,11 @@
+         elif "right" in text:
+             pots = [max(pots, key=lambda p: p.xy[1])]
+     if len(pots) != count or not stove:
++        import decline
++        if decline.b() and len(pots) != count:
++            pots = decline.rank(pots if len(pots) > count else list(_parts(obs, .07, .17)), count, (.009, .026), (.009, .026), 'moka')
++        stove = stove or decline.nearest(top, 'stove', 'moka')
++    if len(pots) != count or not stove:
+         return False
+     power_on = re.search(r"\b(?:turn|switch)\s+(?:on|(?:the )?stove on)\b", text)
+     if power_on and not switch(obs, servo):
+@@ -191,7 +205,10 @@
+ 
+ def _microwave(obs, servo):
+     """Approach a side-facing aperture by the mug handle, then sweep the door."""
++    import decline
+     rims = _rims(obs)
++    if decline.b() and not rims:
++        rims = decline.rank(list(_parts(obs, .07, .17)), 1, (.065, .125), (.065, .125), 'microwave')
+     if not rims:
+         return False
+     mug = max(rims, key=_yellow)
+@@ -199,12 +216,16 @@
+     panels = [o for o in _parts(top, .10, .30) if .18 < o.h < .25]
+     oven = next((o for o in panels if o.size[0] > .15 and o.size[1] > .25), None)
+     door = next((o for o in panels if o.size[0] < .04 and o.size[1] > .18), None)
++    if decline.near() and len(panels) > 1 and (door is None or oven is None):
++        oven = oven or max(panels, key=lambda o: o.size[0])
++        door = door or min((o for o in panels if o is not oven), key=lambda o: o.size[0])
++        decline.log.append(('nearest panel', 'microwave'))
+     if door is None or oven is None:
+         return False
+     hinge = door.points[np.argmax(door.points[:, 1]), :2]
+     z = obs.table_z
+     handle = mug.points[:, 1].min()
+-    if mug.xy[1]-handle < mug.size[1]/2+.012 or door.xy[1] >= oven.xy[1]:
++    if decline.fail(mug.xy[1]-handle < mug.size[1]/2+.012 or door.xy[1] >= oven.xy[1], 'microwave handle or door'):
+         return False
+     grasp = np.r_[mug.xy[0], handle+.01, z+.059]
+     # Keep clear of the control panel opposite the hinge.
+diff controller/src/airdive_v3/fixtures.py controller/src/airdive_v3/fixtures.py
+--- ../plus_fix545/controller/src/airdive_v3/fixtures.py
++++ controller/src/airdive_v3/fixtures.py
+@@ -50,7 +50,8 @@
+         if .045 < dx < .115 and .011 < dy < .04 and .012 < dz < .04:
+             center[2] += obs.table_z
+             return center
+-    return None
++    import decline
++    return next(iter(decline.nearest(obs, 'knob', 'knob')), None)
+ 
+ 
+ def switch(obs, servo, *, off=False):
+@@ -80,6 +81,10 @@
+     stove = next((mid for _, mid, (dx, dy, _) in _parts(xyz, enamel)
+                   if .12 < dx < .24 and .12 < dy < .24), None)
+     if source is None or stove is None:
++        import decline
++        source = source if source is not None else next(iter(decline.nearest(obs, 'plate', 'push_plate', world=False)), None)
++        stove = stove if stove is not None else next(iter(decline.nearest(obs, 'stove', 'push_plate', world=False)), None)
++    if source is None or stove is None:
+         return False
+     v = np.sign(stove[1]-source[1])
+     start = np.array([source[0], source[1]-.078*v, obs.table_z+.012])
+@@ -127,7 +132,13 @@
+     from .bowls import locate, transfer
+     hs = handles(obs)
+     if len(hs) != 3:
+-        return False
++        import decline
++        found = hs or decline.nearest(obs, 'bar', 'drawer')
++        if not decline.near() or not found:
++            return False
++        # The most similar bar for each drawer: the one closest to its nominal height (depthvis.py:91).
++        hs = [min(found, key=lambda p: abs(p[2]-obs.table_z-h)) for h in (.051, .119, .192)]
++        decline.log.append(('nearest bar', 'drawer'))
+     n = 1 if 'middle' in instruction else 0 if 'bottom' in instruction else 2
+     h = hs[n].copy()
+     # The median of three bars estimates the closed front even when one
+@@ -136,6 +147,9 @@
+     v = 1. if closed < 0 else -1.
+     src = locate(obs)['bowl']
+     if 'bowl' in instruction and not src:
++        import decline
++        src = decline.nearest(obs, 'bowl', 'drawer')
++    if 'bowl' in instruction and not src:
+         return False
+     if 'open' in instruction and (h[1]-closed)*v < .035:
+         pitch = -v * (1.38 if n < 2 else 1.12)
+@@ -225,15 +239,22 @@
+     from .bowls import locate
+     xyz, rgb = _scene(obs)
+     src = (_bottle if item == 'bottle' else _packet)(xyz, rgb)
++    import decline
++    if src is None:
++        src = next(iter(decline.nearest(obs, item, 'carry', world=False)), None)
++        if src is not None:     # height of the pinch as in _bottle and _packet
++            src[2] = src[2]-.028 if item == 'bottle' else src[2]*.55
+     if src is None:
+         return False
+     if target == 'rack':
+         end = _shelf(xyz, rgb)
+         if end is None:
++            end = next(iter(decline.nearest(obs, 'rack', 'carry', world=False)), None)
++        if end is None:
+             return False
+         end[2] += obs.table_z
+     else:
+-        destinations = locate(obs)[target]
++        destinations = locate(obs)[target] or decline.nearest(obs, target, 'carry')
+         if not destinations:
+             return False
+         end = destinations[0].copy()
+diff controller/src/scripts/plus_carry.py controller/src/scripts/plus_carry.py
+--- ../plus_fix545/controller/src/scripts/plus_carry.py
++++ controller/src/scripts/plus_carry.py
+@@ -51,7 +51,8 @@
+         r, _, b = rgb[:, wall].mean(1)
+         found.append(((r-b) / max(1., r+b), dict(xy=xy, size=size, height=h)))
+     found.sort(key=lambda p: p[0])
+-    if len(found) == 2 and found[1][0]-found[0][0] > .08:
++    import decline
++    if len(found) == 2 and not decline.lead(not found[1][0]-found[0][0] > .08, 'two cans'):
+         return {name: dict(obj, name=name) for name, (_, obj) in
+                 zip(("alphabet soup", "tomato sauce"), found)}
+     if len(found) == 1:
+@@ -113,10 +114,16 @@
+         return False
+     objects = detect(servo.env.observe())
+     if any(name not in objects for name in [*goals, "basket"]):
++        import decline
++        if decline.near():
++            import packs544
++            objects.update(packs544.similar(servo.env.observe(), [n for n in [*goals, "basket"] if n not in objects], objects))
++    if any(name not in objects for name in [*goals, "basket"]):
+         return visible.load_basket(obs, servo, text)
+     box = objects["basket"]
+     for i, name in enumerate(goals):
+-        if any(np.linalg.norm(objects[name]["xy"] - objects[n]["xy"]) < .025 for n in goals[:i]):
++        import decline
++        if decline.fail(any(np.linalg.norm(objects[name]["xy"] - objects[n]["xy"]) < .025 for n in goals[:i]), 'two goals, one object'):
+             return False
+     for i, name in enumerate(goals):
+         offset = np.array([0., (i-(len(goals)-1)/2)*.066])
+diff controller/strategy.py controller/strategy.py
+--- ../plus_fix545/controller/strategy.py
++++ controller/strategy.py
+@@ -55,3 +55,4 @@
+             if pots.handle(obs,servo,ground.normalize(text),events):return 'double pot',None
+             assert servo.env.steps==0
+         return None,'no applicable skill'
++plain=dispatch   # never wrapped; used by the ablation arms E and F only
+diff controller/v4.py controller/v4.py
+--- ../plus_fix545/controller/v4.py
++++ controller/v4.py
+@@ -36,7 +36,8 @@
+     src,radius=cur
+     events.append(dict(stove=list(stove)))
+     v=np.sign(stove[1]-src[1])
+-    if abs(stove[1]-src[1])<.08 or not .19<src[0]-stove[0]<.39:return False
++    import decline
++    if decline.fail(abs(stove[1]-src[1])<.08 or not .19<src[0]-stove[0]<.39,'push layout'):return False
+     z=obs.table_z+.012
+     offset=radius+.013
+     start=np.r_[src[0],src[1]-offset*v,z]

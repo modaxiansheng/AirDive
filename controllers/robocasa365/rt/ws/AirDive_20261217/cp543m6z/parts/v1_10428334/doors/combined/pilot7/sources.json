@@ -1,0 +1,64 @@
+{
+ "cabinet": {
+  "imported": [
+   "policy.py",
+   "inside.py",
+   "arc.py",
+   "cross.py"
+  ],
+  "seal": "fd7f04936322903bb4e907d875011f6a4678ec2207e7d704ed8cc3e1ff676988",
+  "tag": "ad543doorqk43"
+ },
+ "drawer": {
+  "package_sha": "cb00dfd71ae8276ddb96c29a9302894bae5005e3bccb4d4ba3cde420dd2ce45d",
+  "seal": "641afc4955ad212c87e87fbc5f1419badd5b4da460648a1ffc581ca982feb8c6",
+  "tag": "od42"
+ },
+ "faucet": {
+  "seal": "5f560dac5d867b451814357417aee21d57df56a27c6e81feabdf0257a7f814d2",
+  "tag": "t8"
+ },
+ "microwave": {
+  "imported": [
+   "policy.py",
+   "rings.py",
+   "relative35.py"
+  ],
+  "seal": "885dea59fefd41f5336844a2bd91565a4fd75ccfb7e6915584390c57daf57f9d",
+  "tag": "ad543doorqm35"
+ },
+ "mixer": {
+  "seal": "ac39d9fae31858d6eb0793a7121e10bb20322c069ad8d549a09298349575a184",
+  "tag": "x22"
+ },
+ "oven": {
+  "seal": "9e134b47eb2f50687cce6d6b5342686bec14476e54ef7e2dbe78d7f5bbfce808",
+  "tag": "o7"
+ },
+ "rack": {
+  "seal": "3080f19c0efe0b6707ba0f06584f831136b0d8e334f48f05a5a336434c3f103a",
+  "tag": "q17"
+ },
+ "refrigerator": {
+  "seal": "23f1edb63b0a9db77d7ba52a5f3800105f96fc948b6d27673511cbfbe1a81de5",
+  "tag": "c6"
+ },
+ "rinse": {
+  "seal": "9802a8c64332751be3daf85f83af1fd6394508d59524060cee13f592fe2a3011",
+  "tag": "b12"
+ },
+ "shelf": {
+  "imported": [
+   "policyK.py",
+   "carryingK.py",
+   "geometryK.py"
+  ],
+  "seal": "e9c2bf84dca3e5961f5ce69aa267f378a2d14612ee44c05ff6d95fa62fac5c64",
+  "tag": "ad543shelfs1"
+ },
+ "stove": {
+  "manifest": "joint33",
+  "seal": "852ffe45aea1692b43b1cd67e1ae340e78fa5a2da5dc87b85dfa485bbf562213",
+  "tag": "a10"
+ }
+}

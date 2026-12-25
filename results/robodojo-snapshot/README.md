@@ -1,5 +1,7 @@
 # RoboDojo coverage and supplemental attempts
 
+> Update, 25 December 2026: the final score counts the 118 unresolved slots as failures and is 62.29%. The programs and the outcome of every start are now in [controllers/robodojo](../../controllers/robodojo/README.md). The text below describes the audit of 21 December.
+
 The original frozen-program run stopped with **6,182 of 6,300** scheduled outcomes verified. The audit at 2026-12-21 04:35:29 UTC counted 3,844 successes, 2,338 scored failures and 118 unresolved slots. The five-capability benchmark score remains unavailable. Only the verified subset has a raw episode fraction (3,844/6,182). Unresolved slots carry no verdict.
 
 ## Original run

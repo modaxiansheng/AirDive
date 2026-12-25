@@ -1,0 +1,18 @@
+221:                      <body name="right_hand" pos="0 0 0.1065" quat="0.924 0 0 -0.383">
+222-                        <inertial pos="0 0 0" mass="0.5" diaginertia="0.05 0.05 0.05"/>
+223-                        <!-- This camera points out from the eef. -->
+224-                        <camera mode="fixed" name="eye_in_hand" pos="0.05 0 0" quat="0 0.707108 0.707108 0" fovy="75"/>
+225-                        <!-- to add gripper -->
+226-                      </body>
+227-                    </body>
+228-                  </body>
+229-                </body>
+230-              </body>
+4a43571b6feb5dbb0b6f5b3d0a06f51f356371d27a10fc580c985107db16f2ac  obj_meshes/link7_vis/link7_vis_0.obj
+0fefd18ce20e90dac5ce7d181e676e6cf7504cca1f050c4d05c098169b417116  obj_meshes/link7_vis/link7_vis_1.obj
+44ae15f4a83bd36f4de3cce78e3f592c8a070ca1fd4539be3b1c58e21d8d8671  obj_meshes/link7_vis/link7_vis_2.obj
+08c6308530928ae7234edd1297039aff02b0d84d8bbfec8d01c5ab104fc4209b  obj_meshes/link7_vis/link7_vis_3.obj
+53e0bffb56a0fe9ebab0f43dc997512287ab14d8f9b2d77f1baf7f0c96367f59  obj_meshes/link7_vis/link7_vis_4.obj
+1fd161fb00e729732950770f20fb6e75c5a5ca1620bceac9d550c54f322d469d  obj_meshes/link7_vis/link7_vis_5.obj
+cd4f2b39adfd4857f922f3104fdd4cef01390265a5f2582c73d97f39dbc1755b  obj_meshes/link7_vis/link7_vis_6.obj
+f4f9e3c8532df4d1588e1c2ff82fae10facfb30a52329b7f595ee37d7bad6229  obj_meshes/link7_vis/link7_vis_7.obj

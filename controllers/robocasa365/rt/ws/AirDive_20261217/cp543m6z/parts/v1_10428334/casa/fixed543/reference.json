@@ -1,0 +1,67 @@
+{
+  "board": {
+    "files": {
+      "dependencies.sha256": "81abd88770abe261cb5ac1364008995e0a7226c71fab0ea7104ce79681cb89ca",
+      "depth.py": "37bec54368d6d0b4ff07fc0f761624ecf839f4a6e3286b64eb3f83bfecd2655d",
+      "guardcam.py": "b0a7e58fe13b051cca325744d7838f39e345a74d51a1cf0a0a9666f3abc91958",
+      "newpolicy.py": "1ad723a519d4270c1e8e0e765c50d51cda9dc0f8e2142fbb854341d972792746",
+      "overlay537.py": "a1f0f857f99a3c726a8af500bd75cebc0298c897cb470c74f1d8c19e3bf298ac",
+      "pad_geometry.py": "411ba01fda937ba8127a76c4d2b4c4991acb33fed46d249eb6156a6b6a9b06ac",
+      "runner.py": "67608d3929996ee7b0a813781ae15cbf54f2c6eda633f89daace44a9ef66c57c",
+      "side.py": "925706f10ea05276c43dadda1bf0412592a94893063aec8b7da658bd2be8c0a5"
+    },
+    "name": "H",
+    "reference": "spongeProspective/scrub543hold",
+    "seal": "0531e42092af554987d0381bee82c72133d3001e0327cfc46faba35610676454"
+  },
+  "board_copy": {
+    "depth.py": "37bec54368d6d0b4ff07fc0f761624ecf839f4a6e3286b64eb3f83bfecd2655d",
+    "guardcam.py": "b0a7e58fe13b051cca325744d7838f39e345a74d51a1cf0a0a9666f3abc91958",
+    "newpolicy.py": "102e048594a291053e792c4aa6af3708d2968b89a357fbd2c4ec71e518884533",
+    "pad_geometry.py": "411ba01fda937ba8127a76c4d2b4c4991acb33fed46d249eb6156a6b6a9b06ac",
+    "side.py": "8a81ada19b769558ffe03ce15cd4d8fb31022394bf2760b470a0b19cc6e581af"
+  },
+  "bundle": {
+    "capture.py": "bc67cc91611a53e565e95a2cfc51d1dc111093f04ada64805951a29d64db9411",
+    "common194.py": "342025e5da6f7c6c54d7574a2e9fc7efc6bd20e8b5ea5dbb3e3f08658b572252",
+    "flat_column181.py": "5d94dd53a10091debe93ff1538ab59af52e69ea244bcff932bfe963bca7a9c15",
+    "offline/sitecustomize.py": "5f87faa11d35da0a2f230958a2a04d0b9038d438a3339c21f2deea64f5af4d9a",
+    "selection.py": "69655a02604a79cc07f0c20b001d8a1b60ae138a5b77258a2a89eb8354d0a083",
+    "src/airdive/api.py": "d7f76523ff0c89f10e47dfe59589c1205fe0087be12bbc3f7cc63dd313c0e0a4",
+    "src/airdive/control.py": "46058ff3e24510294f6c3d8125d764fcfab7feb5d17b54efd8f183bbd91da103",
+    "src/airdive/geometry.py": "b1e44f8f6fb082ec60ebefe114875409d7d99299f7392ee89c7fc74b5fd483c5",
+    "src/airdive/language.py": "55aeaf391e8ce59f549410ee98a0aad85ac2b6d1c640e248f749f284bf29e956",
+    "src/airdive/planner.py": "b28c2f5d1e5d76ac267552860a56103242b7d00ee85350df34f0f54c998f0ed5",
+    "src/airdive/qwen.py": "67777d3d4d5e20779a1812c2edb195834c121bea3524fa6451791db5240d3ccf",
+    "src/airdive_casa/adapter.py": "b1a0a8875fa01cd88459eac2a805511350b203bd24aaeba5a3b758d12900bd1c",
+    "src/airdive_kitchen/sensor.py": "a62b59c21122250c6f6250e771e55c28782fd0f82c40f5263f4b3094c98bd008",
+    "src/scripts/kitchen_feedback.py": "d13e7037792f8968859ec4e00648ef0acce4feef1b2ce518321d7be79e7960ae",
+    "src/scripts/kitchen_fixture.py": "cd3ba86307e00ba78c6c747a5bb343110a034238a171959f5c10f116a0ba5a01",
+    "src/scripts/kitchen_retry.py": "66d2c6d630602e6a3a51166b650d7f9f093570eb0240f726e0e835c52e9a1f35",
+    "src/scripts/kitchen_surface.py": "4da6ca4444cb9a66c2cc59f1bf7e8d8579f7fa3b8cad839f711fc5715bd11a75",
+    "src/scripts/kitchen_target.py": "26c8ef983af58b72a0f5ea3d4b9045e3c3b6e6992ce3d738b39da4db17e7c5af"
+  },
+  "evidence": {
+    "auditU/all.csv": "e54072d824fb7d647515c7895b42dfaff2ea45aacb4a99197ec085429dca226e",
+    "auditU/final.sha256": "6deff0b80eff9be8dbbc8c1676dade9d7f5071f5d93a2103a92c9ed1b8598a06",
+    "auditU/same_policy.log": "5873ad5d8c3fca4f26d09e3d1226ac4fdd61c9f98d97920d38914a8d13f0fbaa",
+    "spongeProspective/accepted.sha256": "da42141ff304992fd45a4388fe4eabcb024788d12bf112c9a98e0e750dd7e64a",
+    "spongeProspective/evaluation.csv": "5b4e0573b644466c3fc214f6e95a24ed1badff19261a1e37eeb7f2ffcfdfd31c"
+  },
+  "mug": {
+    "files": {
+      "away.py": "1b3e2f7391ce41c345a9dd82ffdc1aa8917a8b73587628e5ca1864f5092cf0e4",
+      "extra543.py": "f6fc3bc2f40c7209623ea56f694565c244d80f6a804c6f7187e66e1f26321552",
+      "pose543.py": "f81d911b742a5793fe3c1bcc1538fd8a441c5958a1d979dfcc132faf518584eb",
+      "preferred.py": "cde2b951b0c50cc05011bd39a3fe9a64a33ffba2403d82c4e15fda713ff7dbed",
+      "retreat.py": "5510115b82c5ab84d46f0200630c56bc91349edf2900f3ad77992c040e5c6125",
+      "skill395.py": "64d11eb07e8ee8fbc980d7675431b383407d5126e23b4dc1295165ee1ade7f1e",
+      "tool.json": "5edaa84990934c8da7b5b137b59f147bfc06fa79cdb9b84a63f53bf455b18740",
+      "translate.py": "f5a44b7b9875a1e29a6d065a289a3d17a94cf50fe027129aca31e6bf973261a4",
+      "tray.py": "1e3ca7a612274584b8bb981ff8c35dfa416a04a44bcd8bd35f367395f77130bd"
+    },
+    "name": "U",
+    "reference": "onlineUV4/lean543ux",
+    "seal": "9f78e76556ea3cd5d710668f278e23feceb9c44e55f7e2d3ea0420ca676290e8"
+  }
+}
