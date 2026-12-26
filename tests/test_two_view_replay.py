@@ -11,9 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_drawer_view_assignments():
-    html = (ROOT / "docs/index.html").read_text(encoding="utf-8")
+    html = (ROOT / "docs/replays.html").read_text(encoding="utf-8")
     js = (ROOT / "docs/project.js").read_text(encoding="utf-8")
-    assert 'id="twoViews"' in html and "#twoViews" in (ROOT / "README.md").read_text(encoding="utf-8")
+    assert 'id="twoViews"' in html and "#twoViews" in (ROOT / "docs/study-guide.md").read_text(encoding="utf-8")
     masks = json.loads(js.split("const matchedMasks = ", 1)[1].split(";", 1)[0])
     # Each pair contains Band followed by Off. Only these 16 layouts triggered a fit.
     records = {}

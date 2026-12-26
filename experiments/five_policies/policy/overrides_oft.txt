@@ -1,0 +1,2 @@
+evdev ; sys_platform == "never"
+opencv-python ; sys_platform == "never"

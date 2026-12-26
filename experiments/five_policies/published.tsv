@@ -1,0 +1,208 @@
+where	number	published
+main text, five policies	groups	40
+main text, five policies	episodes counted	10800
+main text, five policies	look: starts Pi0.5	720
+main text, five policies	look: value	9.4 [6.6, 12.1]
+main text, five policies	look: loss	2.6 [0.7, 4.6]
+main text, five policies	look: borrowed schedule over an even spread	6.7
+main text, five policies	restart: value	5.1 [2.3, 8.1]
+main text, five policies	restart: loss	2.9 [0.9, 4.8]
+main text, five policies	restart: borrowed schedule over an even spread	2.2
+main text, five policies	look: Pi0.5 and OpenVLA-OFT-R only	2.2 [-0.8, 5.6]
+main text, five policies	never rate X-VLA	83
+main text, five policies	look: loss as source X-VLA	8.2
+main text, five policies	look: sources with a loss interval above zero	X-VLA
+main text, five policies	look: without X-VLA	2.0 [0.1, 3.9]
+main text, five policies	look: pool of the other four, loss against own	-0.7 [-2.9, 1.4]
+main text, five policies	look: pool of the other four beats borrowing by	3.3 [1.6, 5.1]
+main text, five policies	restart: loss as source X-VLA	8.2
+main text, five policies	restart: sources with a loss interval above zero	X-VLA
+main text, five policies	restart: without X-VLA	1.8 [-0.1, 3.8]
+main text, five policies	restart: pool of the other four, loss against own	1.0 [-1.2, 3.4]
+main text, five policies	restart: pool of the other four beats borrowing by	1.9 [0.0, 3.8]
+main text, five policies	look: control steps	51
+main text, five policies	look: rescued	395
+main text, five policies	look: broken	325
+main text, five policies	restart: control steps	50
+main text, five policies	restart: rescued	307
+main text, five policies	restart: broken	48
+main text, five policies	restart: always minus own	4.6 [2.7, 6.5]
+main text, five policies	restart: lower than never at the usual limits, policies	5
+main text, five policies	restart: usual limits	-0.1 [-0.4, 0.2]
+main figure, five policies	never rate Pi0.5	81.3
+main figure, five policies	never rate OpenVLA-OFT-R	52.3
+main figure, five policies	never rate OpenVLA-OFT-S	55.0
+main figure, five policies	never rate X-VLA	83.0
+main figure, five policies	never rate SmolVLA	69.3
+main figure, five policies	look: score of Pi0.5 with the schedule of Pi0.5	89.5
+main figure, five policies	look: score of Pi0.5 with the pooled schedule	90.6
+main figure, five policies	look: score of OpenVLA-OFT-R with the schedule of OpenVLA-OFT-R	70.5
+main figure, five policies	look: score of OpenVLA-OFT-R with the pooled schedule	70.3
+main figure, five policies	look: score of OpenVLA-OFT-S with the schedule of OpenVLA-OFT-S	75.4
+main figure, five policies	look: score of OpenVLA-OFT-S with the pooled schedule	75.4
+main figure, five policies	look: score of X-VLA with the schedule of X-VLA	83.5
+main figure, five policies	look: score of X-VLA with the pooled schedule	84.8
+main figure, five policies	look: score of SmolVLA with the schedule of SmolVLA	73.0
+main figure, five policies	look: score of SmolVLA with the pooled schedule	74.3
+main figure, five policies	restart: score of Pi0.5 with the schedule of Pi0.5	87.2
+main figure, five policies	restart: score of Pi0.5 with the pooled schedule	87.0
+main figure, five policies	restart: score of OpenVLA-OFT-R with the schedule of OpenVLA-OFT-R	67.6
+main figure, five policies	restart: score of OpenVLA-OFT-R with the pooled schedule	66.1
+main figure, five policies	restart: score of OpenVLA-OFT-S with the schedule of OpenVLA-OFT-S	72.0
+main figure, five policies	restart: score of OpenVLA-OFT-S with the pooled schedule	69.3
+main figure, five policies	restart: score of X-VLA with the schedule of X-VLA	83.5
+main figure, five policies	restart: score of X-VLA with the pooled schedule	83.0
+main figure, five policies	restart: score of SmolVLA with the schedule of SmolVLA	72.1
+main figure, five policies	restart: score of SmolVLA with the pooled schedule	72.2
+appendix, five policies: policies, starts and criteria	original tasks: solved of 60 OpenVLA-OFT-S	60
+appendix, five policies: policies, starts and criteria	original tasks: solved of 60 X-VLA	59
+appendix, five policies: policies, starts and criteria	original tasks: solved of 60 SmolVLA	55
+appendix, five policies: policies, starts and criteria	look: target within 3 cm Pi0.5	673
+appendix, five policies: policies, starts and criteria	look: target within 3 cm OpenVLA-OFT-R	673
+appendix, five policies: policies, starts and criteria	look: target within 3 cm OpenVLA-OFT-S	673
+appendix, five policies: policies, starts and criteria	look: target within 3 cm X-VLA	673
+appendix, five policies: policies, starts and criteria	look: target within 3 cm SmolVLA	673
+appendix, five policies: policies, starts and criteria	repeats	200
+appendix, five policies: policies, starts and criteria	repeats with another outcome	15
+appendix, five policies: policies, starts and criteria	look: loss, 97.5% interval	2.6 [0.4, 4.9]
+appendix, five policies: policies, starts and criteria	restart: loss, 97.5% interval	2.9 [0.7, 5.1]
+appendix, five policies: policies, starts and criteria	episodes trial	720
+appendix, five policies: policies, starts and criteria	trial: starts	48
+appendix, five policies: policies, starts and criteria	trial: policies that meet the criterion	4
+appendix, five policies: policies, starts and criteria	trial: never X-VLA	88
+appendix table: what the two steps do	never Pi0.5	325
+appendix table: what the two steps do	look: always Pi0.5	354
+appendix table: what the two steps do	look: rescued Pi0.5	64
+appendix table: what the two steps do	look: broken Pi0.5	35
+appendix table: what the two steps do	restart: always Pi0.5	355
+appendix table: what the two steps do	restart: rescued Pi0.5	41
+appendix table: what the two steps do	restart: broken Pi0.5	11
+appendix table: what the two steps do	never OpenVLA-OFT-R	209
+appendix table: what the two steps do	look: always OpenVLA-OFT-R	273
+appendix table: what the two steps do	look: rescued OpenVLA-OFT-R	134
+appendix table: what the two steps do	look: broken OpenVLA-OFT-R	70
+appendix table: what the two steps do	restart: always OpenVLA-OFT-R	314
+appendix table: what the two steps do	restart: rescued OpenVLA-OFT-R	110
+appendix table: what the two steps do	restart: broken OpenVLA-OFT-R	5
+appendix table: what the two steps do	never OpenVLA-OFT-S	220
+appendix table: what the two steps do	look: always OpenVLA-OFT-S	277
+appendix table: what the two steps do	look: rescued OpenVLA-OFT-S	129
+appendix table: what the two steps do	look: broken OpenVLA-OFT-S	72
+appendix table: what the two steps do	restart: always OpenVLA-OFT-S	328
+appendix table: what the two steps do	restart: rescued OpenVLA-OFT-S	115
+appendix table: what the two steps do	restart: broken OpenVLA-OFT-S	7
+appendix table: what the two steps do	never X-VLA	332
+appendix table: what the two steps do	look: always X-VLA	311
+appendix table: what the two steps do	look: rescued X-VLA	21
+appendix table: what the two steps do	look: broken X-VLA	42
+appendix table: what the two steps do	restart: always X-VLA	329
+appendix table: what the two steps do	restart: rescued X-VLA	10
+appendix table: what the two steps do	restart: broken X-VLA	13
+appendix table: what the two steps do	never SmolVLA	277
+appendix table: what the two steps do	look: always SmolVLA	218
+appendix table: what the two steps do	look: rescued SmolVLA	47
+appendix table: what the two steps do	look: broken SmolVLA	106
+appendix table: what the two steps do	restart: always SmolVLA	296
+appendix table: what the two steps do	restart: rescued SmolVLA	31
+appendix table: what the two steps do	restart: broken SmolVLA	12
+appendix table: value and loss for each policy	look: value Pi0.5	6.4 [3.2, 10.0]
+appendix table: value and loss for each policy	look: loss as user Pi0.5	1.1 [-1.7, 3.7]
+appendix table: value and loss for each policy	look: loss as source Pi0.5	2.9 [-0.7, 7.1]
+appendix table: value and loss for each policy	look: value OpenVLA-OFT-R	14.3 [6.7, 22.2]
+appendix table: value and loss for each policy	look: loss as user OpenVLA-OFT-R	4.0 [-2.9, 10.9]
+appendix table: value and loss for each policy	look: loss as source OpenVLA-OFT-R	0.7 [-2.1, 3.7]
+appendix table: value and loss for each policy	look: value OpenVLA-OFT-S	16.8 [11.4, 22.3]
+appendix table: value and loss for each policy	look: loss as user OpenVLA-OFT-S	7.1 [2.0, 12.3]
+appendix table: value and loss for each policy	look: loss as source OpenVLA-OFT-S	-0.7 [-2.8, 1.6]
+appendix table: value and loss for each policy	look: value X-VLA	1.8 [-0.9, 4.7]
+appendix table: value and loss for each policy	look: loss as user X-VLA	-1.2 [-3.7, 1.4]
+appendix table: value and loss for each policy	look: loss as source X-VLA	8.2 [1.6, 14.8]
+appendix table: value and loss for each policy	look: value SmolVLA	7.4 [3.7, 11.8]
+appendix table: value and loss for each policy	look: loss as user SmolVLA	2.0 [-1.5, 6.2]
+appendix table: value and loss for each policy	look: loss as source SmolVLA	2.0 [-1.4, 5.4]
+appendix table: value and loss for each policy	restart: value Pi0.5	4.1 [1.1, 7.6]
+appendix table: value and loss for each policy	restart: loss as user Pi0.5	1.6 [-0.2, 3.6]
+appendix table: value and loss for each policy	restart: loss as source Pi0.5	2.0 [-1.0, 5.1]
+appendix table: value and loss for each policy	restart: value OpenVLA-OFT-R	8.8 [2.6, 15.2]
+appendix table: value and loss for each policy	restart: loss as user OpenVLA-OFT-R	4.6 [-0.5, 9.9]
+appendix table: value and loss for each policy	restart: loss as source OpenVLA-OFT-R	0.2 [-2.3, 2.5]
+appendix table: value and loss for each policy	restart: value OpenVLA-OFT-S	10.3 [3.1, 17.3]
+appendix table: value and loss for each policy	restart: loss as user OpenVLA-OFT-S	6.7 [-0.7, 14.3]
+appendix table: value and loss for each policy	restart: loss as source OpenVLA-OFT-S	0.4 [-1.6, 2.5]
+appendix table: value and loss for each policy	restart: value X-VLA	0.7 [-0.2, 1.8]
+appendix table: value and loss for each policy	restart: loss as user X-VLA	0.8 [-0.5, 2.0]
+appendix table: value and loss for each policy	restart: loss as source X-VLA	8.2 [3.1, 13.5]
+appendix table: value and loss for each policy	restart: value SmolVLA	1.7 [-0.6, 4.5]
+appendix table: value and loss for each policy	restart: loss as user SmolVLA	0.6 [-1.4, 2.5]
+appendix table: value and loss for each policy	restart: loss as source SmolVLA	3.5 [-0.8, 7.9]
+appendix table: where the loss holds and what avoids it	look: loss	2.6 [0.7, 4.6]
+appendix table: where the loss holds and what avoids it	restart: loss	2.9 [0.9, 4.8]
+appendix table: where the loss holds and what avoids it	look: without X-VLA	2.0 [0.1, 3.9]
+appendix table: where the loss holds and what avoids it	restart: without X-VLA	1.8 [-0.1, 3.8]
+appendix table: where the loss holds and what avoids it	look: different sources of weights	2.7 [0.6, 4.7]
+appendix table: where the loss holds and what avoids it	restart: different sources of weights	3.1 [1.1, 5.1]
+appendix table: where the loss holds and what avoids it	look: robot start states	4.9 [1.3, 8.7]
+appendix table: where the loss holds and what avoids it	restart: robot start states	5.8 [2.2, 9.5]
+appendix table: where the loss holds and what avoids it	look: object layouts	0.3 [-0.7, 1.4]
+appendix table: where the loss holds and what avoids it	restart: object layouts	-0.1 [-0.7, 0.4]
+appendix table: where the loss holds and what avoids it	look: Spatial tasks	2.0 [0.1, 4.4]
+appendix table: where the loss holds and what avoids it	restart: Spatial tasks	0.6 [-1.2, 2.6]
+appendix table: where the loss holds and what avoids it	look: Object tasks	3.2 [-0.3, 6.5]
+appendix table: where the loss holds and what avoids it	restart: Object tasks	5.1 [2.1, 7.8]
+appendix table: where the loss holds and what avoids it	look: usual limits	2.6 [0.9, 4.4]
+appendix table: where the loss holds and what avoids it	restart: usual limits	-0.1 [-0.4, 0.2]
+appendix table: where the loss holds and what avoids it	look: at most 5 groups	1.4 [-0.5, 3.3]
+appendix table: where the loss holds and what avoids it	restart: at most 5 groups	1.4 [-0.2, 2.9]
+appendix table: where the loss holds and what avoids it	look: at most 15 groups	4.2 [2.4, 5.9]
+appendix table: where the loss holds and what avoids it	restart: at most 15 groups	4.3 [2.6, 5.9]
+appendix table: where the loss holds and what avoids it	look: at most 20 groups	4.6 [2.8, 6.4]
+appendix table: where the loss holds and what avoids it	restart: at most 20 groups	5.1 [3.7, 6.6]
+appendix table: where the loss holds and what avoids it	look: every group with a positive gain	4.6 [2.8, 6.4]
+appendix table: where the loss holds and what avoids it	restart: every group with a positive gain	5.3 [3.9, 6.7]
+appendix table: where the loss holds and what avoids it	look: pool of all five, loss against own	-0.9 [-2.5, 0.7]
+appendix table: where the loss holds and what avoids it	restart: pool of all five, loss against own	0.4 [-1.6, 2.4]
+appendix table: where the loss holds and what avoids it	look: pool of the other four, loss against own	-0.7 [-2.9, 1.4]
+appendix table: where the loss holds and what avoids it	restart: pool of the other four, loss against own	1.0 [-1.2, 3.4]
+appendix table: where the loss holds and what avoids it	look: ranked by own failures, loss against own	3.8 [2.3, 5.3]
+appendix table: where the loss holds and what avoids it	restart: ranked by own failures, loss against own	1.3 [-0.8, 3.5]
+appendix table: where the loss holds and what avoids it	look: same policy, calibration redrawn	0.5 [-0.2, 1.4]
+appendix table: where the loss holds and what avoids it	restart: same policy, calibration redrawn	0.4 [-0.2, 1.0]
+appendix, five policies: text after the tables	never, usual limit Pi0.5	313
+appendix, five policies: text after the tables	restart: always, usual limit Pi0.5	301
+appendix, five policies: text after the tables	restart: rescues after the usual limit	304
+appendix, five policies: text after the tables	look: loss, calibration redrawn too	2.6 [0.8, 5.0]
+appendix, five policies: text after the tables	restart: loss, calibration redrawn too	2.9 [1.1, 4.8]
+appendix, five policies: text after the tables	look: borrowed schedule over an even spread	6.7 [4.6, 9.0]
+appendix, five policies: text after the tables	restart: borrowed schedule over an even spread	2.2 [0.5, 4.2]
+appendix, five policies: text after the tables	look: Pi0.5 and OpenVLA-OFT-R only	2.2 [-0.8, 5.6]
+appendix, five policies: text after the tables	restart: Pi0.5 and OpenVLA-OFT-R only	0.8 [-1.2, 2.6]
+appendix, five policies: text after the tables	look: schedules fitted inside one change, sources with a loss interval above zero	0
+appendix, five policies: text after the tables	restart: schedules fitted inside one change, sources with a loss interval above zero	0
+appendix, five policies: text after the tables	look: places Pi0.5	10
+appendix, five policies: text after the tables	look: places OpenVLA-OFT-R	10
+appendix, five policies: text after the tables	look: places OpenVLA-OFT-S	10
+appendix, five policies: text after the tables	look: places X-VLA	10
+appendix, five policies: text after the tables	look: places SmolVLA	10
+appendix, five policies: text after the tables	restart: places Pi0.5	10
+appendix, five policies: text after the tables	restart: places OpenVLA-OFT-R	10
+appendix, five policies: text after the tables	restart: places OpenVLA-OFT-S	10
+appendix, five policies: text after the tables	restart: places X-VLA	5
+appendix, five policies: text after the tables	restart: places SmolVLA	10
+appendix, five policies: text after the tables	restart: empty places filled, loss as source X-VLA	6.2 [1.3, 11.4]
+appendix, five policies: text after the tables	restart: empty places filled, loss	2.4 [0.5, 4.4]
+appendix, five policies: text after the tables	look: pool of all five, value	10.2 [7.0, 13.6]
+appendix, five policies: text after the tables	restart: pool of all five, value	4.7 [1.5, 8.2]
+appendix, five policies: text after the tables	look: pool of the other four, value	10.0 [6.8, 13.4]
+appendix, five policies: text after the tables	restart: pool of the other four, value	4.1 [0.9, 7.6]
+main text, five policies	look: pool with eight starts per group beats borrowing by	1.95 [0.72, 3.38]
+main text, five policies	restart: pool with eight starts per group beats borrowing by	1.65 [0.78, 2.58]
+appendix, five policies: text after the tables	look: pool without relatives, loss against own	0.4 [-1.8, 2.8]
+appendix, five policies: text after the tables	restart: pool without relatives, loss against own	2.3 [-0.7, 5.4]
+appendix, five policies: text after the tables	look: without X-VLA the pool beats borrowing by	2.6 [1.0, 4.3]
+appendix, five policies: text after the tables	restart: without X-VLA the pool beats borrowing by	1.0 [-0.9, 2.9]
+appendix, five policies: text after the tables	look: rank correlation of predicted and held-out loss	0.81
+appendix, five policies: text after the tables	restart: rank correlation of predicted and held-out loss	0.76
+appendix, five policies: text after the tables	look: predicted loss	5.4
+appendix, five policies: text after the tables	restart: predicted loss	4.7
+appendix, five policies: matched budget sensitivity	look: disjoint pool beats borrowing by	2.12 [0.86, 3.61]
+appendix, five policies: matched budget sensitivity	restart: disjoint pool beats borrowing by	1.63 [0.77, 2.56]

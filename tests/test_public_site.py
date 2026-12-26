@@ -40,7 +40,11 @@ class Page(HTMLParser):
 
 
 def test_project_links_and_archive():
-    home = Page("index.html")
+    for name in ("index.html", "replays.html"):
+        _project_links_and_archive(Page(name))
+
+
+def _project_links_and_archive(home):
     assert "https://github.com/modaxiansheng/AirDive" in home.targets
     for target in home.targets:
         u = urlsplit(target)
@@ -74,13 +78,13 @@ def _pdf_destinations(path):
 
 
 def test_full_paper_navigation():
-    home = Page("index.html")
+    home = Page("replays.html")
     assert {"paper-guide", "brush", "descent", "follow-up"} <= home.anchors
     destinations = [f"section.{n}" for n in range(1, 10)]
     destinations += [f"appendix.{letter}" for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"]
     assert home.destinations[:len(destinations)] == destinations
     assert set(home.destinations) == set(destinations)
-    readme = (DOCS.parent / "README.md").read_text(encoding="utf8")
+    readme = (DOCS / "study-guide.md").read_text(encoding="utf8")
     links = set(re.findall(r"AirDive-20261221\.pdf#nameddest=([\w.]+)", readme))
     assert {"appendix.Q", "appendix.R", "appendix.S", "appendix.T", "appendix.U", "appendix.V", "appendix.W", "appendix.X", "appendix.Y", "appendix.Z"} <= links <= set(destinations)
     assert "nameddest=" in (DOCS / "project.js").read_text(encoding="utf8")
@@ -113,7 +117,9 @@ def test_current_paper():
     import sys
     script = DOCS.parent / "experiments" / "learned_policies" / "recount.py"
     out = subprocess.check_output([sys.executable, "-IB", script]).decode()
-    assert "All published counts and estimates agree." in out
+    assert "7,440 episodes verified against the generated plan" in out
+    assert "13.89 [6.8, 21.4]" in out
+    assert "Verified the reported counts, estimates and intervals above." in out
 
 
 def _source_dependencies(archive, main):
@@ -151,7 +157,7 @@ def _source_dependencies(archive, main):
 def test_publication_assets():
     downloads = {"AirDive.pdf", DRAFT, "AirDive-TR.pdf", "AirDive-study.zip",
                  "AirDive-sources.zip", "AirDive-TR-sources.zip", "AirDive-evidence.zip"}
-    linked = {p[6:] for p in Page("index.html").targets
+    linked = {p[6:] for p in Page("replays.html").targets
               if p.startswith("paper/") and p.endswith((".zip", ".pdf"))}
     assert downloads == linked
     for name in downloads:
@@ -343,9 +349,9 @@ def test_separate_followup():
                float(r["feedback_ms"]) < 5000 and r["first_step"] == "1" for r in runs)
     times = [float(r["feedback_ms"]) for r in runs]
     assert round(quantiles(times, n=100, method="inclusive")[94]) == 3981
-    home = (DOCS / "index.html").read_text(encoding="utf8").split('id="follow-up"')[1]
+    home = (DOCS / "replays.html").read_text(encoding="utf8").split('id="follow-up"')[1]
     home = home.split("</section>", 1)[0]
-    readme = (DOCS.parent / "README.md").read_text(encoding="utf8")
+    readme = (DOCS / "study-guide.md").read_text(encoding="utf8")
     for start, block, order, verdicts in ((0, "packing", "CBWR", "0100"),
                                           (4, "packing_random", "RWBC", "0000"),
                                           (8, "mugs", "ABBA", "0000")):
@@ -515,7 +521,7 @@ def _roster_crosscheck(tables):
         observed = [float(r[key]) for r in source if r[key]]
         assert round(quantiles(observed, n=100, method="inclusive")[94], 2) == p95
 
-    home = (DOCS / "index.html").read_text(encoding="utf8")
+    home = (DOCS / "replays.html").read_text(encoding="utf8")
     table = home.split('id="proTable"', 1)[1].split("</table>", 1)[0]
     for axis, (a, b, gain, loss) in (*by_axis.items(), ("All PRO", spec["pro"][2])):
         row = table.split(">" + axis + "</th>", 1)[1].split("</tr>", 1)[0]
@@ -523,7 +529,7 @@ def _roster_crosscheck(tables):
         n = 8000 if axis == "All PRO" else 2000
         assert f"+{100*(b-a)/n:.2f}" in row
         assert f"<td>{gain}</td><td>{loss}</td>" in row
-    for doc in (home, (DOCS.parent / "README.md").read_text(encoding="utf8")):
+    for doc in (home, (DOCS / "study-guide.md").read_text(encoding="utf8")):
         for value in ("92.15%", "95.25%", "+3.10 pp", "76.03%", "81.04%", "+5.01 pp",
                       "227/280", "164/280", "74.72 ms", "101.83"):
             assert value in doc, value
@@ -621,9 +627,9 @@ def test_long_models_and_camera_interface():
     gaps = [a - b for a, b in zip(joint, matrix[1])]
     assert gaps == [1, -1, 0, 8, 6, 10, 10, 0, -1, 8]
 
-    html = (DOCS / 'index.html').read_text(encoding='utf8')
+    html = (DOCS / 'replays.html').read_text(encoding='utf8')
     section = html.split('id="longModels"', 1)[1].split('</section>', 1)[0]
-    readme = (DOCS.parent / 'README.md').read_text(encoding='utf8').split('## Which long tasks', 1)[1].split('\n## ', 1)[0]
+    readme = (DOCS / "study-guide.md").read_text(encoding='utf8').split('## Which long tasks', 1)[1].split('\n## ', 1)[0]
     assert re.findall(r'<th scope="col">([^<]+)</th>', section)[1:] == ['AirDive Joint'] + names
     table = section.split('<tbody>', 1)[1].split('</tbody>', 1)[0]
     assert re.findall(r'<th scope="row">(\d+) ·', table) == list('0123456789')
@@ -670,19 +676,18 @@ def test_published_reference_comparisons():
     assert sum(counts) - sum(opus) == 87
     assert all(a > b for a, b in zip(rates["AirDive Joint"], rates["EVA · Qwen3.5-4B"]))
 
-    # EmboDive scaled80 uses the first two states per task. Its full160 uses
-    # one state for each task and perturbation. These are index matches only.
+    # Cross-check the two published subsets from the project logs by start index.
     base_subset = [r for r in base if int(r["episode"]) < 2]
     pro_subset = [r for r in pro if int(r["episode"]) == 0]
     assert (sum(int(r["joint_success"]) for r in base_subset), len(base_subset)) == (73, 80)
     assert (sum(int(r["success"]) for r in pro_subset), len(pro_subset)) == (127, 160)
     assert sum(int(r["success"]) for r in pro) - 170 == 7511 - 1198 == 6313
 
-    home = (DOCS / "index.html").read_text(encoding="utf8")
+    home = (DOCS / "replays.html").read_text(encoding="utf8")
     assert home.index('id="external"') < home.index('id="benchmarks"')
     chart = home.split('class="externalChart"', 1)[1].split("</figure>", 1)[0]
     table = home.split('id="externalCells"', 1)[1].split("</table>", 1)[0]
-    readme = (DOCS.parent / "README.md").read_text(encoding="utf8")
+    readme = (DOCS / "study-guide.md").read_text(encoding="utf8")
     for method, values in rates.items():
         mean = f"{sum(values) / len(values):.2f}%"
         item, = [li for li in chart.split("<li") if method in li]
@@ -692,9 +697,13 @@ def test_published_reference_comparisons():
         assert re.findall(r"<td>([^<]+)</td>", row) == pairs
         line, = [line for line in readme.splitlines() if line.startswith("|") and method in line and mean in line]
         assert all(pair in line for pair in pairs)
+    # The gallery cites the archived guide, which pins the original source revision.
+    assert "https://github.com/modaxiansheng/AirDive/blob/main/docs/study-guide.md#how-does-airdive-compare-with-other-systems" in home
+    assert "## How does AirDive compare with other systems?" in readme
+    assert "f96f2e5fd1b59612189674348385152980548333" in readme
     for doc in (home.split('id="external"', 1)[1].split("</section>", 1)[0], readme):
         for value in ("2612.09399v1", "2609.32862", "2612.08663v1", "2610.12099v1",
-                      "f96f2e5fd1b59612189674348385152980548333", "89.75%", "99.8%",
+                      "89.75%", "99.8%",
                       "73/80", "58/80", "127/160", "108/160", "116/160", "6,483", "7,511",
                       "170", "1,198", "FoundationStereo", "+2.90 pp", "+31.57 pp", "2,583", "2,496"):
             assert value in doc, value
@@ -717,7 +726,7 @@ def test_published_reference_comparisons():
 def test_spatial_motion_and_dispatch():
     with (DOCS.parent / "results/checkpoint/pro-joint.csv").open(encoding="utf8") as f:
         pro = list(csv.DictReader(f))
-    home = (DOCS / "index.html").read_text(encoding="utf8")
+    home = (DOCS / "replays.html").read_text(encoding="utf8")
     figure = home.split('class="earlyProgress"', 1)[1].split("</figure>", 1)[0]
     for suite in ("Object", "Spatial"):
         omitted = motion = progress = 0
@@ -738,7 +747,7 @@ def test_spatial_motion_and_dispatch():
             assert (motion, progress, omitted) == (789, 789, 861)
         else:
             assert (motion, progress) == (925, 0)
-    for doc in (home, (DOCS.parent / "README.md").read_text(encoding="utf8")):
+    for doc in (home, (DOCS / "study-guide.md").read_text(encoding="utf8")):
         assert all(f"{n}/1,000" in doc for n in (925, 789, 861))
 
 
@@ -765,8 +774,8 @@ def test_k9d_task_sensitivity():
     largest = max(semantic, key=margin)
     assert largest["task"] == "4" and scores([largest]) == (50, 29)
     assert scores([r for r in semantic if r != largest]) == (436, 440)
-    for doc in ((DOCS / "index.html").read_text(encoding="utf8"),
-                (DOCS.parent / "README.md").read_text(encoding="utf8")):
+    for doc in ((DOCS / "replays.html").read_text(encoding="utf8"),
+                (DOCS / "study-guide.md").read_text(encoding="utf8")):
         for pair in ("486/500 vs. 469/500", "50/50 vs. 29/50", "436/450 vs. 440/450"):
             assert pair in doc
 
@@ -811,11 +820,11 @@ def test_position_task_comparison():
     groups = {(r['suite'], int(r['task'])): r for r in data
               if r['axis'] == 'Position' and r['suite'] in foundry}
     assert len(groups) == 30
-    home = (DOCS / 'index.html').read_text(encoding='utf8')
+    home = (DOCS / 'replays.html').read_text(encoding='utf8')
     study = home.split('id="positionStudy"', 1)[1].split('class="comparisonGrid spatialStudy"', 1)[0]
     heat = study.split('id="positionMap"', 1)[1].split('</table>', 1)[0]
     cases = study.split('id="positionCases"', 1)[1].split('</table>', 1)[0]
-    readme = (DOCS.parent / 'README.md').read_text(encoding='utf8')
+    readme = (DOCS / "study-guide.md").read_text(encoding='utf8')
     margins, examples, zero = {}, {}, set()
     totals = [0, 0, 0]
     for suite, rates in foundry.items():
@@ -938,10 +947,10 @@ def test_figure_files_and_can_measurements():
     assert {int(r['pair']) for r in binding} == {9, 11, 12}
     samples = sum(int(r['wall_shared']) + int(r['lid_shared']) for r in binding)
     assert samples == 1007
-    home = (DOCS / 'index.html').read_text(encoding='utf8')
+    home = (DOCS / 'replays.html').read_text(encoding='utf8')
     overview = home.split('id="canOverview"', 1)[1].split('</figure>', 1)[0]
     assert 'href="figures/overview.png"' in overview and 'src="figures/overview.png"' in overview
-    readme = (DOCS.parent / 'README.md').read_text(encoding='utf8')
+    readme = (DOCS / "study-guide.md").read_text(encoding='utf8')
     assert 'docs/figures/overview.png' in readme
     for doc in (overview, readme):
         assert f'{shift:.3f} mm' in doc and f'{samples:,}' in doc
@@ -960,7 +969,7 @@ def test_drawer_gain_breakdown():
     retained = sum(int(r['kept_k9d_miss']) for r in groups)
     upper = sum(int(r['new_k9d_miss']) for r in drawer.values())
     assert (gains, extra, retained, upper) == (404, 33, 137, 23)
-    home = (DOCS / 'index.html').read_text(encoding='utf8')
+    home = (DOCS / 'replays.html').read_text(encoding='utf8')
     assert home.count('id="drawerStudy"') == 1
     study = home.split('id="drawerStudy"', 1)[1].split('id="positionStudy"', 1)[0]
     assert all(str(v) in study for v in (gains, retained, retained + extra))
@@ -990,8 +999,8 @@ def test_drawer_gain_breakdown():
 
 
 def test_profile_embeds_measured_ranks():
-    html = (DOCS / 'index.html').read_text(encoding='utf8')
-    assert {'actionChecks', 'spatialProfile', 'spatialK', 'developmentBlock'} <= Page('index.html').anchors
+    html = (DOCS / 'replays.html').read_text(encoding='utf8')
+    assert {'actionChecks', 'spatialProfile', 'spatialK', 'developmentBlock'} <= Page('replays.html').anchors
     with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr:
         data = [r for r in _rows(tr, 'frontier/rates.csv')
                 if r['axis'] == 'Task' and r['suite'] == 'Spatial']
@@ -1042,12 +1051,12 @@ def test_figure_sources_and_web_copies():
             assert tr.read(sub + '/README.md') and tr.read(sub + '/check.py')
         for key in ['method.png', 'frontier.png', 'spatial.png', 'block.png', 'readout.png', 'support.png', 'cost.png', 'alignment.png']:
             assert (DOCS / 'figures' / key).read_bytes() == tr.read(key) == paper.read(key)
-            assert 'figures/' + key in Page('index.html').targets
+            assert 'figures/' + key in Page('replays.html').targets
         assert evidence.read('AirDive-Evidence/report/readout.png') == tr.read('readout.png')
 
 
 def _decision_section():
-    home = (DOCS / 'index.html').read_text(encoding='utf8')
+    home = (DOCS / 'replays.html').read_text(encoding='utf8')
     assert home.count('id="decisionEvidence"') == 1
     return home.split('id="decisionEvidence"', 1)[1].split('</section>', 1)[0]
 
@@ -1198,7 +1207,7 @@ def test_recorded_development_videos():
         def __init__(self):
             super().__init__()
             self.movies = {}
-            self.feed((DOCS / 'index.html').read_text())
+            self.feed((DOCS / 'replays.html').read_text())
 
         def handle_starttag(self, tag, attrs):
             if tag == 'video':
@@ -1241,8 +1250,8 @@ def test_benchmark_inventory_and_review_controls():
     import json
     from collections import Counter
 
-    home = (DOCS / 'index.html').read_text(encoding='utf8')
-    readme = (DOCS.parent / 'README.md').read_text(encoding='utf8')
+    home = (DOCS / 'replays.html').read_text(encoding='utf8')
+    readme = (DOCS / "study-guide.md").read_text(encoding='utf8')
     assert all(home.count('id="' + key + '"') == 1
                for key in ['allBenchmarks', 'queryResults', 'sourceReview'])
     with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr:
@@ -1313,7 +1322,7 @@ def test_review_costs_and_gripper_interventions():
             assert all(int(r['success'])==(r['case']=='clean') for r in runs)
     assert sorted(int(r['steps']) for r in retry if r['success']=='1') == [191,191,225]
     for token in ('29.56','735','225'):
-        for path in (DOCS/'index.html', DOCS.parent/'README.md'):
+        for path in (DOCS/'replays.html', DOCS / "study-guide.md"):
             assert token in path.read_text(encoding='utf8')
     with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr:
         shift = _rows(tr,'natural/trials.csv')
@@ -1334,7 +1343,7 @@ def test_review_costs_and_gripper_interventions():
                 group=[r for r in high if r['policy']==arm and r['cap']==cap and r['case']==case]
                 assert len(group)==8 and sum(int(r['success']) for r in group)==(8 if case=='clean' else n)
     for key in ('100.043','99.884','18.872'):
-        assert all(key in path.read_text(encoding='utf8') for path in (DOCS/'index.html', DOCS.parent/'README.md'))
+        assert all(key in path.read_text(encoding='utf8') for path in (DOCS/'replays.html', DOCS / "study-guide.md"))
 
 
 def test_postscore_withdrawal():
@@ -1347,7 +1356,7 @@ def test_postscore_withdrawal():
         return tuple(row[k] for k in ('sample', 'layout', 'condition', 'arm'))
     by_key = {key(row): row for row in records}
     assert len(by_key) == len(trials) and set(by_key) == set(map(key, trials))
-    page = (DOCS / 'index.html').read_text(encoding='utf8')
+    page = (DOCS / 'replays.html').read_text(encoding='utf8')
     interrupted = []
     for row in trials:
         trace = by_key[key(row)]['predicate_01_32']
@@ -1382,7 +1391,7 @@ def test_retry_reserve_and_archived_disagreements():
         diff = abs(q - Decimal(row['grasp_q']))
         if (q > Decimal('0.18')) != (diff > Decimal('0.09')):
             remaining[int(row['success'])].append(220-int(row['lift_end']))
-    html = (DOCS/'index.html').read_text(encoding='utf8')
+    html = (DOCS/'replays.html').read_text(encoding='utf8')
     saved = json.loads(html.split('data-remaining="', 1)[1].split('"', 1)[0])
     assert saved == list(map(sorted, remaining))
     assert len(saved[1]) == 29 and min(saved[1]) >= 120
@@ -1405,7 +1414,7 @@ def test_natural_lift_policy_comparison():
         assert runs[1]['command_class'] == runs[2]['command_class']
         assert int(runs[3]['additional_images']) == 2
         cases.append([int(row['task'])] + [int(rec['native']) for rec in runs])
-    html = (DOCS/'index.html').read_text(encoding='utf8')
+    html = (DOCS/'replays.html').read_text(encoding='utf8')
     page = json.loads(html.split('data-lifts="',1)[1].split('"',1)[0])
     assert sorted(page) == sorted(cases)
     assert list(map(sum,zip(*page)))[1:] == [29,9,9,29]
@@ -1419,7 +1428,7 @@ def test_target_choice_chart():
         trials = _rows(report, 'targetchoice/trials.csv')
     script = (DOCS / 'project.js').read_text(encoding='utf8')
     chart, _ = json.JSONDecoder().raw_decode(script.split('const choiceTrials = ', 1)[1])
-    html = (DOCS / 'index.html').read_text(encoding='utf8')
+    html = (DOCS / 'replays.html').read_text(encoding='utf8')
     assert html.count('id="targetChoice"') == 1
     section = html.split('id="targetChoice"', 1)[1].split('</section>', 1)[0]
     modes = re.findall(r'<tr data-mode="(\w+)">', section)
@@ -1456,7 +1465,7 @@ def test_refit_choice_chart():
         trials = _rows(report, 'refit/trials.csv')
     script = (DOCS / 'project.js').read_text(encoding='utf8')
     chart, _ = json.JSONDecoder().raw_decode(script.split('const refitTrials = ', 1)[1])
-    html = (DOCS / 'index.html').read_text(encoding='utf8')
+    html = (DOCS / 'replays.html').read_text(encoding='utf8')
     assert html.count('id="refitChoice"') == 1
     section = html.split('id="refitChoice"', 1)[1].split('</section>', 1)[0]
     modes = re.findall(r'<tr data-policy="(\w+)">', section)
@@ -1494,7 +1503,7 @@ def test_stop_choice_chart():
         trials = _rows(report, 'stopping/trials.csv')
     script = (DOCS / 'project.js').read_text(encoding='utf8')
     chart, _ = json.JSONDecoder().raw_decode(script.split('const stopTrials = ', 1)[1])
-    html = (DOCS / 'index.html').read_text(encoding='utf8')
+    html = (DOCS / 'replays.html').read_text(encoding='utf8')
     assert html.count('id="stopChoice"') == 1 and 'href="#stopChoice"' in html
     section = html.split('id="stopChoice"', 1)[1].split('</section>', 1)[0]
     modes = re.findall(r'<tr data-policy="(\w+)">', section)
@@ -1549,7 +1558,7 @@ def test_paired_view_outcomes():
     assert len(trials) == len(runs) == 368
     js = (DOCS / 'project.js').read_text(encoding='utf8')
     chart, _ = json.JSONDecoder().raw_decode(js.split('const pairedOutcomes = ', 1)[1])
-    html = (DOCS / 'index.html').read_text(encoding='utf8')
+    html = (DOCS / 'replays.html').read_text(encoding='utf8')
     assert html.count('id="pairedView"') == 1 and 'href="#pairedView"' in html
     section = html.split('id="pairedView"', 1)[1].split('</section>', 1)[0]
     assert len(chart) == 16
@@ -1592,7 +1601,7 @@ def test_matching_holes_and_retained_rims():
     chart, _ = json.JSONDecoder().raw_decode(js.split('const matchedMasks = ', 1)[1])
     samples, _ = json.JSONDecoder().raw_decode(js.split('const rimSamples = ', 1)[1])
     assert set(chart) == {'A', 'zero', 'edge', 'refit', 'add', 'height', 'wait'}
-    html = (DOCS / 'index.html').read_text(encoding='utf8')
+    html = (DOCS / 'replays.html').read_text(encoding='utf8')
     assert html.count('id="matchedDepth"') == 1 and 'href="#matchedDepth"' in html
     section = html.split('id="matchedDepth"', 1)[1].split('</section>', 1)[0]
     assert len(rims) == len(samples) == 20
@@ -1631,7 +1640,7 @@ def test_rim_choice_and_quota_replay():
     runs = {(int(r['layout']), r['condition'], r['mode']): r for r in trials}
     masks = {(int(r['layout']), r['condition']): r for r in inputs}
     assert len(trials) == len(runs) == 336 and len(inputs) == len(masks) == 48
-    html = (DOCS / 'index.html').read_text(encoding='utf8')
+    html = (DOCS / 'replays.html').read_text(encoding='utf8')
     assert html.count('id="rimChoice"') == 1 and 'href="#rimChoice"' in html
     section = html.split('id="rimChoice"', 1)[1].split('</section>', 1)[0]
     js = (DOCS / 'project.js').read_text(encoding='utf8')
@@ -1673,7 +1682,7 @@ def test_view_swap_heldout_choices():
     """Compare every displayed outcome and overhead request with the independent runs."""
     import json
 
-    html = (DOCS / 'index.html').read_text(encoding='utf8')
+    html = (DOCS / 'replays.html').read_text(encoding='utf8')
     assert html.count('id="viewSwap"') == 1 and 'href="#viewSwap"' in html
     section = html.split('id="viewSwap"', 1)[1].split('</section>', 1)[0]
     js = (DOCS / 'project.js').read_text(encoding='utf8')
@@ -1718,10 +1727,10 @@ def test_view_swap_heldout_choices():
 
 def test_support_swap_refit_trigger():
     """Rebuild the four trigger groups and Count requests from the paired inputs."""
-    html = (DOCS / 'index.html').read_text(encoding='utf8')
+    html = (DOCS / 'replays.html').read_text(encoding='utf8')
     assert html.count('id="supportSwap"') == 1 and 'href="#supportSwap"' in html
     section = html.split('id="supportSwap"', 1)[1].split('</section>', 1)[0]
-    readme = (DOCS.parent / 'README.md').read_text(encoding='utf8').split('#supportSwap)', 1)[1].split('\n### ', 1)[0]
+    readme = (DOCS / "study-guide.md").read_text(encoding='utf8').split('#supportSwap)', 1)[1].split('\n### ', 1)[0]
     with ZipFile(PAPER / 'AirDive-TR-sources.zip') as report:
         rows = _rows(report, 'overlap/pairs.csv')
         assert {'overlap/check.py', 'overlap/remove.py'} <= set(report.namelist())
@@ -1758,10 +1767,10 @@ def test_support_union_preserves_refit_choices():
     """Replay every point and winner using separate flags, one shared flag and no flag."""
     from collections import Counter, defaultdict
 
-    html = (DOCS / 'index.html').read_text(encoding='utf8')
+    html = (DOCS / 'replays.html').read_text(encoding='utf8')
     assert html.count('id="supportUnion"') == 1 and 'href="#supportUnion"' in html
     panel = html.split('id="supportUnion"', 1)[1].split('</section>', 1)[0]
-    readme = (DOCS.parent / 'README.md').read_text(encoding='utf8').split('#supportUnion)', 1)[1].split('\n### ', 1)[0]
+    readme = (DOCS / "study-guide.md").read_text(encoding='utf8').split('#supportUnion)', 1)[1].split('\n### ', 1)[0]
     with ZipFile(PAPER / 'AirDive-TR-sources.zip') as report:
         pairs = _rows(report, 'overlap/pairs.csv')
         candidates = _rows(report, 'overlap/candidates.csv')
@@ -1876,7 +1885,7 @@ def test_original_depth_and_incomplete_roster():
     total = sum(int(r["scheduled"]) for r in outcomes)
     optimistic = early + total - int(motion["measured"])
     assert optimistic == 5839 < (95 * total + 99) // 100 == 5985
-    for path in (DOCS.parent / "README.md", DOCS / "index.html"):
+    for path in (DOCS / "study-guide.md", DOCS / "replays.html"):
         text = path.read_text(encoding="utf8")
         assert all(x in text for x in ("62.29%", "5,839", "5,985", "incomplete/check.py", "unmodified/check.py"))
 
@@ -1910,7 +1919,7 @@ def test_seven_evaluations_and_three_pilots():
         for i, (wins, missing) in enumerate(((1288, 35), (1269, 33), (1287, 50))):
             assert sum(int(r[f"wins{i}"]) for r in cases) == wins
             assert sum(int(r[f"scored{i}"]) for r in cases) == 2100 - missing
-    home = (DOCS / "index.html").read_text(encoding="utf8")
+    home = (DOCS / "replays.html").read_text(encoding="utf8")
     for filename, page, heading in ((DRAFT, 7, "Two views per four starts"),
                                     (DRAFT, 83, "Drawer policy"),
                                     ("AirDive-TR.pdf", 3, "AirDive tests the proposed action before and after contact"),
@@ -1941,7 +1950,7 @@ def test_seven_evaluations_and_three_pilots():
 def test_one_view_exchange_matches_recorded_branches():
     from collections import Counter
     import csv
-    html = (DOCS / "index.html").read_text(encoding="utf8")
+    html = (DOCS / "replays.html").read_text(encoding="utf8")
     panel = html.split('id="viewTrade"', 1)[1].split("</section>", 1)[0]
     lists = re.findall(r"<ol>(.*?)</ol>", panel)
     assert len(lists) == 2
@@ -1974,14 +1983,14 @@ def test_panorama_task_changes_and_external_lists():
     from scripts.first_figure import basket_outcomes, drawer_outcomes, outcomes
 
     chart = (DOCS / 'figures/panorama.png').read_bytes()
-    assert 'figures/panorama.png' in Page('index.html').targets
-    assert 'docs/figures/panorama.png' in (DOCS.parent / 'README.md').read_text()
+    assert 'figures/panorama.png' in Page('replays.html').targets
+    assert 'docs/figures/panorama.png' in (DOCS / "study-guide.md").read_text()
     with ZipFile(PAPER / 'AirDive-TR-sources.zip') as tr, \
             ZipFile(PAPER / 'AirDive-sources.zip') as main:
         for figure in ('cans.png', 'pipeline.png'):
             assert tr.read(figure) == main.read(figure) == (DOCS / 'figures' / figure).read_bytes()
-            assert 'figures/' + figure in Page('index.html').targets
-            assert 'docs/figures/' + figure in (DOCS.parent / 'README.md').read_text()
+            assert 'figures/' + figure in Page('replays.html').targets
+            assert 'docs/figures/' + figure in (DOCS / "study-guide.md").read_text()
         for dataset, count in [('natural', 64), ('transfer', 176), ('crossover', 144), ('coverage90', 90), ('other_support', 36), ('green', 48), ('rankgreen', 48), ('online90', 450), ('bowls90', 30), ('disjoint', 4050), ('ordered', 270), ('skydive', 10)]:
             values = _rows(tr, f'information/{dataset}.csv')
             assert len(values) == count
@@ -2013,14 +2022,20 @@ def test_panorama_task_changes_and_external_lists():
         assert b'{panorama.png}' in tr.read('cover.tex')
         assert b'{panorama.png}' in main.read('AirDive_ICML2027.tex')
         assert drawer_outcomes(tr.read) == (105, 20, (91, 92))
-        panel = (DOCS / 'index.html').read_text(encoding='utf8').split('id="taskChanges"', 1)[1].split('</figure>', 1)[0]
+        panel = (DOCS / 'replays.html').read_text(encoding='utf8').split('id="taskChanges"', 1)[1].split('</figure>', 1)[0]
         for metric in ('108.2 mm', '48 starts', '12 times', '40 times', '44 times', '29 failures',
                        'one original success', '32 successes to four'):
             assert metric in panel
-        panel = (DOCS / 'index.html').read_text(encoding='utf8').split('id="drawerViews"', 1)[1].split('</p>', 1)[0]
+        panel = (DOCS / 'replays.html').read_text(encoding='utf8').split('id="drawerViews"', 1)[1].split('</p>', 1)[0]
         for metric in ('20 overhead images', '105/105', '92 inputs with AirDive', '91 with direct switching'):
             assert metric in panel
-        rows, caps, ext = outcomes(tr.read)
+        def from_rosters(path):
+            assert path in {"rosters/base.csv", "rosters/pro.csv", "rosters/plus.csv",
+                            "incomplete/outcomes.csv", "k9tasks/tasks.csv"}
+            return tr.read(path)
+
+        rows, caps, ext = outcomes(from_rosters)
+        assert ext == [(176, 165, 200), (6483, 7511, 8000)]
         assert [sum(d > 0 for d in row[-1].values()) for row in rows] == [3, 7, 0]
         assert [sum(d for (suite, _), d in rows[1][-1].items() if suite == name)
                 for name in ('Goal', 'Long', 'Object', 'Spatial')] == [229, 122, 50, 0]
@@ -2054,7 +2069,7 @@ def test_can_figures_from_matched_executions():
     from collections import Counter, defaultdict
     from math import dist
 
-    home = (DOCS / 'index.html').read_text(encoding='utf8')
+    home = (DOCS / 'replays.html').read_text(encoding='utf8')
     with ZipFile(PAPER / 'AirDive-TR-sources.zip') as report, \
             ZipFile(PAPER / 'AirDive-sources.zip') as paper, \
             ZipFile(PAPER / 'AirDive-evidence.zip') as evidence:
@@ -2190,7 +2205,7 @@ def test_camera_switches_and_panel_transfer():
     assert sum(law.values()) == comb(85, 5) == 32801517
     assert law[97] == 1 and law[92] == 18064584
     assert round(sum(n * w for n, w in law.items()) / sum(law.values()), 2) == 91.94
-    for page in (DOCS.parent / 'README.md', DOCS / 'index.html'):
+    for page in (DOCS / "study-guide.md", DOCS / 'replays.html'):
         text = page.read_text(encoding='utf8')
         assert all(metric in text for metric in ('32,801,517', '91.94', 'remaining 73', '34 starts'))
 
@@ -2219,3 +2234,154 @@ def test_distinct_lift_retries():
                 counts[key][keep[key] + retry[key]] += 1
     assert [tuple(counts[k][b] for b in ('11', '10', '01', '00')) for k in keys] == [
         (8, 20, 0, 6), (4, 19, 0, 11), (9, 19, 0, 6)]
+
+
+def _release_data(name):
+    import json
+    page = (DOCS / "index.html").read_text(encoding="utf8")
+    raw, = re.findall(r'<script type="application/json" id="' + re.escape(name) + r'">(.*?)</script>', page, re.S)
+    return json.loads(raw)
+
+
+def test_research_page_controls():
+    """Keep all archives reachable and match each interactive total to its plotted records."""
+    from itertools import combinations
+    page = Page("index.html")
+    assert {"exchange", "recordings", "benchmark-results", "reproduce"} <= page.anchors
+    assert set(_release_data("legacy-links")) == Page("replays.html").anchors
+    assert {"img/pipeline.png", "img/first.png", "img/steps.png", "img/five.png",
+            "img/cans.png", "replays.html", "research.js", "research.css"} <= page.targets
+    assert "prefers-reduced-motion" in (DOCS / "research.css").read_text(encoding="utf8")
+    records = _release_data("can-results")
+    assert all(len(records[k]) == 48 and set(records[k]) == {"0", "1"} for k in "NKD")
+    assert [records[k].count("1") for k in "NKD"] == [12, 40, 44]
+    assert [sum(a == "0" and b == "1" for a, b in zip(records[k], records["D"])) for k in "NK"] == [32, 4]
+    assert sum(a == b == "0" and c == "1" for a, b, c in zip(*(records[k] for k in "NKD"))) == 3
+    schedules = _release_data("alloc-data")
+    assert list(schedules) == ["Local", "Green", "Joint", "Visual"]
+    results = {}
+    for pair in combinations("ABCD", 2):
+        results["".join(pair)] = [sum(int(branches[int(q in pair)][i]) for i, q in enumerate("ABCD"))
+                                  for branches in schedules.values()]
+    assert results["AC"] == [4, 3, 3, 3] and results["BC"] == [4, 4, 3, 3]
+    assert results["BC"] == list(map(max, zip(*results.values())))
+
+
+def test_schedule_exchange_plot():
+    from statistics import mean
+    plots = _release_data("exchange-data")
+    assert set(plots) == {"pro", "look", "restart"}
+    for name, expected in [("pro", 13.9), ("look", 2.6), ("restart", 2.9)]:
+        panel = plots[name]
+        cells = panel["cell"]
+        count = 3 if name == "pro" else 5
+        assert len(cells) == len(panel["names"]) == len(panel["never"]) == count
+        assert all(len(row) == count and all(0 <= score <= 100 for score in row) for row in cells)
+        indices = range(1, count) if name == "pro" else range(count)
+        loss = mean(cells[i][i] - cells[i][j] for i in indices for j in indices if i != j)
+        assert round(loss, 1) == expected
+        if name != "pro":
+            pool_loss = mean(cells[i][i] - panel["pooled"][i] for i in indices)
+            assert round(pool_loss, 1) == {"look": -0.7, "restart": 1.0}[name]
+
+
+def test_new_page_table_and_papers():
+    """Verify all published rows, including the capability average and the two Target50 groups."""
+    html = (DOCS / "index.html").read_text(encoding="utf8")
+    front = (DOCS.parent / "README.md").read_text(encoding="utf8")
+    for document in (html, front):
+        assert TITLE in document and "bash reproduce_paper.sh" in document
+        for filename in ("AirDive_ICML2027.pdf", "AirDive_TR.pdf", "AirDive_Archive.pdf"):
+            assert "papers/" + filename in document
+            with (DOCS / "papers" / filename).open("rb") as handle:
+                assert handle.read(5) == b"%PDF-"
+        assert "papers/AirDive-20261226-sources.zip" in document
+    with ZipFile(DOCS / "papers/AirDive-20261226-sources.zip") as archive:
+        assert archive.testzip() is None
+        assert len([name for name in archive.namelist() if name.endswith(".tex")]) >= 3
+    with (DOCS.parent / "results/final/scores.csv").open(encoding="utf8") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 8
+    for row in rows:
+        name, score = row["benchmark"], row["score"]
+        key = '<th scope="row">' + name + '</th>'
+        assert html.count(key) == 1
+        tr = html.split(key, 1)[1].split("</tr>", 1)[0]
+        n, d = int(row["successes"]), int(row["starts"])
+        assert f"<td>{n:,} / {d:,}</td>" in tr and f"<strong>{score}%</strong>" in tr
+        assert f"| {name} | {n:,}/{d:,} | **{score}** |" in front
+    assert "61.02%" in front and "61.02%" in html
+
+
+def test_recorded_point_cloud_and_paired_videos():
+    """Validate the plotted crop, first-contact steps and release identifiers of all four clip pairs."""
+    import base64
+    import json
+    import math
+    import struct
+    home = Page("index.html")
+    assert {"grasp.js", "grasp-data.js"} <= home.targets
+    assert {"grasp-cloud", "local-cloud", "joint-cloud", "pair-time", "film-time"} <= home.anchors
+    text = (DOCS / "grasp-data.js").read_text(encoding="utf8")
+    recording = json.loads(text.split("window.AirDiveRecording = ", 1)[1].strip().removesuffix(";"))
+    raw = base64.b64decode(recording["xyzrgb"], validate=True)
+    plotted = list(struct.iter_unpack("<hhhBBB", raw))
+    assert len(plotted) == recording["count"] == 5483
+    fits = ((87.20823969815285, -219.19993434355789), (42.34937443280519, -120.78504448132759))
+    gap = math.dist(*fits)
+    assert round(gap, 3) == recording["span"]
+    ux, uy = ((b-a)/gap for a, b in zip(*fits))
+    cx, cy = ((a+b)/2 for a, b in zip(*fits))
+    expected = []
+    with ZipFile(PAPER / "AirDive-TR-sources.zip") as z:
+        source = z.read("information/cloud0.csv").decode("utf8")
+    for row in csv.DictReader(source.splitlines()):
+        x, y, z = (float(row[key]) for key in ("x", "y", "height"))
+        if z >= 115 or min(math.dist((x, y), c) for c in fits) >= 37:
+            continue
+        u = (x-cx)*ux + (y-cy)*uy
+        v = (y-cy)*ux - (x-cx)*uy
+        expected.append((round(u*50), round(v*50), round(z*50), *(int(row[k]) for k in "rgb")))
+    assert plotted == expected
+    hand = recording["hand"]
+    assert [len(hand[k]) for k in "NKD"] == [85, 80, 80]
+    assert hand["N"][:20] == hand["K"][:20] == hand["D"][:20]
+    assert hand["N"][-1][0] < 0 < hand["K"][-1][0] and hand["D"][-1][0] > 0
+    with (DOCS / "videos/records.csv").open(encoding="utf8") as f:
+        records = {item["clip"]: item for item in csv.DictReader(f)}
+    assert set(recording["clips"]) == {"outside", "packet", "close", "oven"}
+    for name, clip in recording["clips"].items():
+        pair = [records[name + "-" + suffix] for suffix in ("reference", "combined")]
+        assert [int(item["steps"]) for item in pair] == clip["steps"]
+        assert [item["success"] for item in pair] == ["0", "1"]
+        assert all(pair[0][k] == pair[1][k] for k in ("state_sha256", "image_sha256", "task", "instruction"))
+        assert all(int(item["fps"]) == clip["fps"] for item in pair)
+
+
+def test_landing_images_and_downloads():
+    """Protect the public cards and cross-check the paper, source archive and diagram."""
+    import hashlib
+    import struct
+
+    page = (DOCS / "index.html").read_text(encoding="utf8")
+    readme = (DOCS.parent / "README.md").read_text(encoding="utf8")
+    assert 'src="docs/img/airdive-hero.png"' in readme
+    assert 'property="og:image" content="https://modaxiansheng.github.io/AirDive/img/airdive-social.png"' in page
+    for filename, size in (("airdive-hero.png", (2200, 683)),
+                           ("airdive-social.png", (1200, 630)),
+                           ("pipeline.png", (1944, 708))):
+        img = (DOCS / "img" / filename).read_bytes()
+        assert img[:8] == b"\x89PNG\r\n\x1a\n"
+        assert struct.unpack(">II", img[16:24]) == size
+    assert set(re.findall(r"https://modaxiansheng.github.io/AirDive/#([\w-]+)", readme)) <= Page("index.html").anchors
+    folder = DOCS / "papers"
+    paths = {}
+    for line in (folder / "SHA256SUMS").read_text().splitlines():
+        expected, path = line.split("  ")
+        assert path == Path(path).name and path not in paths
+        paths[path] = expected
+        assert hashlib.sha256((folder / path).read_bytes()).hexdigest() == expected
+    assert {"AirDive-20261226-sources.zip", "AirDive_ICML2027.pdf", "AirDive_TR.pdf", "AirDive_Archive.pdf"} <= paths.keys()
+    with ZipFile(folder / "AirDive-20261226-sources.zip") as files:
+        for item in ("FigureCode/overview/banner.py", "FigureCode/overview/pipeline64.py", "AirDive64/pipeline64.pdf"):
+            assert files.getinfo(item).file_size > 0

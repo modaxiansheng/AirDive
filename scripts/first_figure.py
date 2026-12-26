@@ -44,15 +44,11 @@ def outcomes(read):
     assert len(caps) == 5 and list(map(sum, zip(*caps))) == [6300, 3844, 118]
     tasks = rows('k9tasks/tasks.csv')
     goal, = [r for r in tasks if r['suite'] == 'Goal' and r['task'] == '3']
-    embo = rows('embo/match.csv')
+    # The drawer and full benchmark use the same per-task records.
     ext = []
-    # Published counts from the EmboDive catalog as documented in embo/check.py.
-    for base, published in [(True, 58), (False, 108)]:
-        part = [r for r in embo if r['side'] == 'Joint' and (r['axis'] == 'Base') == base]
-        ext.append((sum(int(r['joint']) for r in part), published, len(part)))
     for part in ([goal], tasks):
         ext.append(tuple(sum(int(r[key]) for r in part) for key in ('airdive', 'k9d', 'starts')))
-    assert ext == [(73, 58, 80), (127, 108, 160), (176, 165, 200), (6483, 7511, 8000)]
+    assert ext == [(176, 165, 200), (6483, 7511, 8000)]
     return rosters, caps, ext
 
 

@@ -3,1286 +3,292 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f8fe">
 <meta name="color-scheme" content="light">
-<meta name="description" content="A corrective step is worth the mistakes it corrects, and those mistakes belong to the policy. Exchanging schedules for a step that looks and moves the gripper above the target loses 13.9 successes per 100 requests between two learned policies in simulation.">
+<meta name="description" content="When should a robot look again or restart? AirDive tests whether corrective schedules transfer across robot policies on the same simulated tasks. Explore paired outcomes and reproduce the analysis offline.">
+<meta property="og:title" content="AirDive: When Do Corrective Schedules Transfer Across Robot Policies?">
+<meta property="og:description" content="Across 48 requests, a second view rescues 32 failures for one policy and only four for another. Explore schedule transfer across five robot policies.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://modaxiansheng.github.io/AirDive/">
+<meta property="og:image" content="https://modaxiansheng.github.io/AirDive/img/airdive-social.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="An overhead view corrects 32 failures for Local and four for Joint across the same 48 requests.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://modaxiansheng.github.io/AirDive/img/airdive-social.png">
+<meta name="twitter:image:alt" content="AirDive compares two choices of grasp target 108.2 mm apart in the same scene.">
 <title>AirDive: When Do Corrective Schedules Transfer Across Robot Policies?</title>
-<link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="project.css?v=withdraw32">
-<link rel="stylesheet" href="study.css">
-<style>
-#viewTrade fieldset{border:0;margin:1.3rem 0;padding:0;min-width:0}
-#viewTrade legend{font-weight:600;padding-bottom:10px}
-#viewTrade input{accent-color:#066858;vertical-align:middle;margin:0 6px 0 0}
-#viewTrade label{display:inline-block;cursor:pointer;padding:8px 14px 8px 0;line-height:1.4}
-#viewTrade input:checked+label{font-weight:700;color:#08655c}
-#viewTrade .scoreRow{display:none;margin-top:14px}
-#viewTrade #keptView:checked~.observed,#viewTrade #movedView:checked~.exchange{display:block}
-#viewTrade ol{padding:0;list-style:none;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:5px;max-width:830px}
-#viewTrade li{display:grid;place-items:center;color:#fff;background:#08675d;min-height:42px;border-radius:5px;font-size:15px;font-variant-numeric:tabular-nums}
-#viewTrade .passing{background:#f5dfb7;color:#593000}
-#viewTrade .wrong{background:#973b21}
-#viewTrade li:nth-child(4),#viewTrade li:nth-child(9){outline:2px solid #1d3250;outline-offset:1px}
-#viewTrade .counts{font-size:clamp(18px,3.9vw,25px);font-weight:600;color:#1d3250;line-height:1.3}
-@media(max-width:620px){#viewTrade ol{grid-template-columns:repeat(8,minmax(0,1fr))}#viewTrade label{font-size:14px;padding-right:8px}}
-
-#supportUnion table{width:min(100%,76ch);table-layout:fixed;text-align:center;font-size:clamp(13px,3.6vw,16px);font-variant-numeric:tabular-nums;line-height:1.4}
-#supportUnion caption{text-align:left;padding-bottom:8px}
-#supportUnion :is(th,td){padding:8px 3px;border-radius:6px}
-#supportUnion tr th:first-child{text-align:left}
-#supportUnion td{background:var(--mist);color:var(--muted)}
-#supportUnion td.pass{background:#d3ede7;color:#075852}
-#longModels table{width:100%;min-width:680px;max-width:1000px;font-size:14px;line-height:1.3;text-align:center;font-variant-numeric:tabular-nums}
-#longModels caption{text-align:left;padding-bottom:8px}
-#longModels :is(th,td){padding:6px 4px;border-radius:4px}
-#longModels tr th:first-child{position:sticky;left:0;width:25%;text-align:left;background:white}
-#longModels tbody th{font-weight:500}
-#longModels tbody td{width:10.7%;background:var(--mist);color:var(--muted)}
-#longModels td.few{background:#dbefeb;color:#125b54}
-#longModels td.some{background:#8ed2c4;color:#073c38}
-#longModels td.many{background:#08665e;color:white}
-#longModels tfoot{font-weight:650}
-#policySchedules table,#finalResults table{width:100%;min-width:680px;border-collapse:collapse;font-size:15px;line-height:1.35;text-align:left;font-variant-numeric:tabular-nums}
-#policySchedules :is(th,td),#finalResults :is(th,td){padding:8px 14px 8px 0;border-bottom:1px solid #dfe4ec;text-align:left;vertical-align:top}
-#policySchedules thead th,#finalResults thead th{font-size:13px;color:var(--muted)}
-</style>
-<script defer src="study-data.js"></script><script defer src="gripper-data.js"></script><script defer src="project.js?v=withdraw32"></script><script defer src="study.js"></script>
+<link rel="icon" type="image/svg+xml" href="mark.svg">
+<link rel="canonical" href="https://modaxiansheng.github.io/AirDive/">
+<link rel="stylesheet" href="research.css">
+<script type="application/json" id="legacy-links">["actionChecks","allBenchTitle","allBenchmarks","allCaught","allFalse","anchorAnswer","anchorCheck","anchorLimit","anchorMM","anchorReset","anchorSlider","area","benchControls","benchCount","benchMatrix","benchScope","benchTitle","benchUnits","benchmarks","blockTitle","boundNote","brush","brushCarry","brushChoices","brushGrip","brushOpen","brushReading","brushReclose","brushScore","brushStatus","brushTitle","budgetFirst","budgetMap","budgetPanel","budgetPresets","budgetScore","budgetSecond","budgetStatus","budgetStory","burger","cabCaught","cabFalse","canExchange","canOverview","canTitle","choiceAnswer","choiceAxis","choiceControls","choiceGroups","choiceKey","choiceMetric","choicePanel","choiceTable","choiceTitle","citation","cite","copy","decisionEvidence","decisionTitle","depthCols","depthGrid","depthPanel","depthPick","depthPolicies","depthRead","depthReads","depthStable","depthStory","depthTask","depthTitle","descent","descentTitle","developmentBlock","drawerCounts","drawerStudy","drawerViews","edgeScore","edgeValue","evidence","external","externalCells","externalTitle","faultComparison","faultControls","faultNote","faultScope","filmMotion","films","finalResults","finalTitle","finding","follow-up","followKey","followTitle","gallery","goto47","heightPlot","jaws","keptView","layouts","lidAngle","lidBranch","lidDirect","lidDown","lidDownText","lidEpisode","lidGeometry","lidLocal","lidMiss","lidOutcome","lidPlan","lidRandom","lidReading","lidSide","lidSideText","lidStandard","liftControl","liftCutoff","liftExplanation","liftGate","liftMissed","liftNote","liftTable","limit","limitval","links","longModels","longModelsTitle","main","matchTitle","matchedDepth","matching","meaning","method","movedView","naturalAnswer","naturalControls","naturalGrid","naturalLifts","naturalTask","outcomes","overview","pairFinding","pairName","pairOrder","pairStep","pairTotals","pairedCols","pairedError","pairedGrid","pairedPanel","pairedPick","pairedRead","pairedStory","pairedTimes","pairedTitle","pairedView","pairs","paper-guide","phaseReadout","pipeline","policySchedules","positionCases","positionMap","positionSource","positionStudy","proCaption","proNote","proTable","qText","queryBars","queryControls","queryGroup","queryResults","queryTitle","refitAnswer","refitChoice","refitControls","refitMetric","refitPanel","refitScale","refitTable","refitTitle","replay","reserveAnswer","reserveControls","reserveLimit","reserveReset","reserveStrip","reserveValue","results","retryBudget","rimChoice","rimCols","rimGrid","rimNames","rimPanel","rimPick","rimRead","rimReplay","rimRescues","rimStable","rimStory","rimTask","rimTitle","rimViews","rimWins","rule","score-example","scoreEdge","scoreResult","scoreTitle","skillCoverage","sourceReview","sourceTitle","spatialBounds","spatialControl","spatialCount","spatialK","spatialNote","spatialProfile","spatialRates","spatialTitle","step","steplabel","stopAnswer","stopChoice","stopControls","stopMetric","stopPanel","stopScale","stopTable","stopTitle","stripes","study","supportSwap","supportSwapTitle","supportUnion","swapA","swapCases","swapCounts","swapFixed","swapOther","swapPanel","swapPick","swapRead","swapStory","swapTitle","targetChoice","taskChanges","toEnd","toFrame","traceplay","tradeTitle","transfer","transferTitle","twoViews","twoViewsTitle","viewCaption","viewFrame","viewPoint","viewSwap","viewTrade","vision","why","winner","withdrawal"]</script>
+<script defer src="grasp-data.js"></script>
+<script defer src="research.js"></script>
+<script defer src="grasp.js"></script>
 </head>
 <body>
-<a href="#main" class="skip">Skip to study</a>
-<header class="mast"><div class="wrap headrow">
-<a href="#overview" class="word"><img src="mark.svg" alt="" width="30" height="30">AirDive</a>
-<nav id="links" aria-label="Sections"><a href="#films">Videos</a><a href="#pairs">Side by side</a><a href="#gallery">Tasks</a><a href="#evidence">Results</a><a href="#cite">Downloads</a></nav>
-<a class="repo" href="https://github.com/modaxiansheng/AirDive">GitHub ↗</a>
-<button aria-label="Toggle navigation" id="burger" aria-controls="links" aria-expanded="false">☰</button>
-</div></header>
-<main id="main">
-<div class="wrap">
-<div id="overview" class="movieIntro"><div><h1>Air<span>Dive</span></h1><h2>AirDive: When Do Corrective Schedules Transfer Across Robot Policies?</h2></div><div class="actions"><a href="paper/AirDive.pdf" class="cta dark"><svg viewBox="0 0 20 20"><path d="M4 2h8l4 4v12H4zM11 2v5h5M7 11h6m-6 3h4"/></svg>ICML draft</a><a href="paper/AirDive-TR.pdf" class="cta">Technical report <span>↗</span></a><a href="#finalResults" class="actionlink">Results ↓</a><a href="quickstart.html" class="actionlink" lang="zh-CN">换机复现 ↗</a></div></div>
-<section id="films" class="cinema" aria-label="LIBERO robot manipulation videos">
-<div class="stripShots"><figure class="take" data-status="success">
-<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="88" aria-label="Between two dishes. Pick up the black bowl between the plate and the ramekin and place it on the plate. Success at step 88." src="videos/between.mp4" poster="videos/between.jpg"><a href="videos/between.mp4">Watch Between two dishes</a></video>
-<figcaption><strong>Between two dishes</strong><span>Success · 88 steps</span></figcaption></figure><figure class="take" data-status="success">
-<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="228" aria-label="Switch on the stove. Turn on the stove and put the moka pot on it. Success at step 228." src="videos/stove.mp4" poster="videos/stove.jpg"><a href="videos/stove.mp4">Watch Switch on the stove</a></video>
-<figcaption><strong>Switch on the stove</strong><span>Success · 228 steps</span></figcaption></figure><figure class="take" data-status="success">
-<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="248" aria-label="Open and fill the drawer. Open the top drawer and put the bowl inside. Success at step 248." src="videos/fill.mp4" poster="videos/fill.jpg"><a href="videos/fill.mp4">Watch Open and fill the drawer</a></video>
-<figcaption><strong>Open and fill the drawer</strong><span>Success · 248 steps</span></figcaption></figure></div>
-<div class="movieFoot"><p>LIBERO · Simulation replays from recorded development runs · 20 fps</p><button id="filmMotion" type="button" hidden>Pause videos</button></div>
-</section>
-<section id="policySchedules" class="newResults" aria-labelledby="transferTitle">
-<div class="filmHeading"><h2 id="transferTitle">Two learned policies need different schedules</h2><span>27 LIBERO-PRO tasks · Simulation</span></div>
-<p>A robot can take a corrective step before it acts, such as looking again. The step is worth the mistakes it corrects, and those mistakes belong to the policy. When π<sub>0.5</sub> and OpenVLA-OFT exchange the schedules that decide which tasks get the step, they lose <strong>13.9 successes per 100 requests</strong> on held-out starts (95% interval 6.8 to 21.4).</p>
-<div class="benchScroll" tabindex="0" role="region" aria-label="What the corrective step does"><table><thead><tr><th scope="col">Same 240 held-out starts</th><th scope="col">π<sub>0.5</sub></th><th scope="col">OpenVLA-OFT</th><th scope="col">Both</th></tr></thead>
-<tbody>
-<tr><th scope="row">Without the step</th><td>68/120</td><td>23/120</td><td>91/240</td></tr>
-<tr><th scope="row">Step, target from the first image</th><td>81/120</td><td>43/120</td><td>124/240</td></tr>
-<tr><th scope="row">Step, target from the overhead image</th><td>81/120</td><td>48/120</td><td>129/240</td></tr>
-</tbody></table></div>
-<p class="note">The step looks from overhead and moves the gripper above the target, which our rule locates from simulator depth and camera pose. Most of its gain needs no new image. Tasks whose command names another object supply 12.8 of the 13.9 points. <a href="https://github.com/modaxiansheng/AirDive/tree/main/experiments/learned_policies">Code and all 7,440 outcomes ↗</a> · <a href="https://github.com/modaxiansheng/AirDive/tree/main/experiments/camera_schedules">When can policies share a schedule? ↗</a></p>
-</section>
-<section id="finalResults" class="newResults" aria-labelledby="finalTitle">
-<div class="filmHeading"><h2 id="finalTitle">Results on seven benchmarks</h2><span>December 2026</span></div>
-<div class="benchScroll" tabindex="0" role="region" aria-label="Final benchmark results"><table><thead><tr><th scope="col">Benchmark</th><th scope="col">Successes / starts</th><th scope="col">AirDive (%)</th><th scope="col">Reference (%)</th><th scope="col">Higher result (%)</th></tr></thead>
-<tbody>
-<tr><th scope="row">LIBERO</th><td>1,905/2,000</td><td><strong>95.25</strong></td><td>89.75 EVA</td><td>98.50 RAX</td></tr>
-<tr><th scope="row">LIBERO-PRO</th><td>6,483/8,000</td><td><strong>81.04</strong></td><td>80.6 PyRUA-Coder (800 starts)</td><td>93.89 K9D-v2 (same start indices)</td></tr>
-<tr><th scope="row">LIBERO-90</th><td>4,197/4,500</td><td><strong>93.27</strong></td><td>54.4 RACaP (90 starts)</td><td>98.12 RLinf-VLA (reinforcement learning)</td></tr>
-<tr><th scope="row">LIBERO-Plus</th><td>9,446/10,030</td><td><strong>94.18</strong></td><td>90.5 RALLY</td><td>95.1 Motubrain 2.0 (trained)</td></tr>
-<tr><th scope="row">RoboTwin 2.0</th><td>188/250</td><td><strong>75.20</strong></td><td>68.8 PyRUA-Lean</td><td>80.5 RALLY (14 tasks)</td></tr>
-<tr><th scope="row">RoboCasa365 atomic</th><td>62/90</td><td><strong>68.89</strong></td><td>65.6 PyRUA-Lean</td><td>92.2 Auriga</td></tr>
-<tr><th scope="row">RoboCasa365 composite</th><td>20/160</td><td><strong>12.50</strong></td><td>20.0 PyRUA-Lean</td><td>62.5 Auriga</td></tr>
-<tr><th scope="row">RoboDojo</th><td>3,844/6,300</td><td><strong>62.29</strong></td><td>52.91 PyRUA-Lean RGB-D</td><td>82.82 PyRUA-RSI (RGB, seed 0)</td></tr>
-</tbody></table></div>
-<p class="note">Refusals and missing verdicts count as failures. Inputs, training and episode counts differ between systems. Development used scored tasks or starts on every benchmark. The RoboDojo score is the mean of five capability rates. Its programs derive from PyRUA-RSI, 34 of 54 unchanged. <a href="https://github.com/modaxiansheng/AirDive/tree/main/results/final">Conditions, sources and counts ↗</a> · <a href="https://github.com/modaxiansheng/AirDive/tree/main/controllers">Controller code and every outcome ↗</a> · <a href="https://github.com/modaxiansheng/AirDive/tree/main/experiments/camera_schedules">Camera schedule code ↗</a></p>
-</section>
-<section id="pairs" class="cinema"><div class="filmHeading"><h2>Same start, different outcomes</h2><span>LIBERO-PRO · 4 pairs</span></div>
-<div class="filmDuos"><article class="filmPair"><h3>Which bowl is outside?</h3><div class="compareFilms"><figure class="take" data-status="failed">
-<video muted playsinline controls preload="none" width="512" height="512" data-steps="220" aria-label="Reference. Pick the akita black bowl not between the plate and the ramekin and place it on the plate. Failed at step 220." src="videos/outside-reference.mp4" poster="videos/outside-reference.jpg"><a href="videos/outside-reference.mp4">Watch Reference</a></video>
-<figcaption><strong>Reference</strong><span>Failed · 220 steps</span></figcaption></figure><figure class="take" data-status="success">
-<video muted playsinline controls preload="none" width="512" height="512" data-steps="185" aria-label="Combined. Pick the akita black bowl not between the plate and the ramekin and place it on the plate. Success at step 185." src="videos/outside-combined.mp4" poster="videos/outside-combined.jpg"><a href="videos/outside-combined.mp4">Watch Combined</a></video>
-<figcaption><strong>Combined</strong><span>Success · 185 steps</span></figcaption></figure></div>
- <div class="filmSeek" hidden><button type="button" aria-label="Play or pause both videos for Which bowl is outside?">Play</button><input type="range" value="0" min="0" max="220" step="1" aria-label="Simulator step for Which bowl is outside?"><output>0 / 220</output></div>
- <p>Identical first 95 steps. One hand waits 48 steps longer.</p></article><article class="filmPair"><h3>Open, then place</h3><div class="compareFilms"><figure class="take" data-status="failed">
-<video muted playsinline controls preload="none" width="512" height="512" data-steps="106" aria-label="Reference. Open the top layer of the drawer and put the cream cheese inside. Failed at step 106." src="videos/packet-reference.mp4" poster="videos/packet-reference.jpg"><a href="videos/packet-reference.mp4">Watch Reference</a></video>
-<figcaption><strong>Reference</strong><span>Failed · 106 steps</span></figcaption></figure><figure class="take" data-status="success">
-<video muted playsinline controls preload="none" width="512" height="512" data-steps="221" aria-label="Combined. Open the top layer of the drawer and put the cream cheese inside. Success at step 221." src="videos/packet-combined.mp4" poster="videos/packet-combined.jpg"><a href="videos/packet-combined.mp4">Watch Combined</a></video>
-<figcaption><strong>Combined</strong><span>Success · 221 steps</span></figcaption></figure></div>
- <div class="filmSeek" hidden><button type="button" aria-label="Play or pause both videos for Open, then place">Play</button><input type="range" value="0" min="0" max="221" step="1" aria-label="Simulator step for Open, then place"><output>0 / 221</output></div>
- <p>Both open the drawer. Only one reaches for the packet.</p></article><article class="filmPair"><h3>Close after release</h3><div class="compareFilms"><figure class="take" data-status="failed">
-<video muted playsinline controls preload="none" width="512" height="512" data-steps="304" aria-label="Reference. Put black bowl inside bottom drawer and close it. Failed at step 304." src="videos/close-reference.mp4" poster="videos/close-reference.jpg"><a href="videos/close-reference.mp4">Watch Reference</a></video>
-<figcaption><strong>Reference</strong><span>Failed · 304 steps</span></figcaption></figure><figure class="take" data-status="success">
-<video muted playsinline controls preload="none" width="512" height="512" data-steps="200" aria-label="Combined. Put black bowl inside bottom drawer and close it. Success at step 200." src="videos/close-combined.mp4" poster="videos/close-combined.jpg"><a href="videos/close-combined.mp4">Watch Combined</a></video>
-<figcaption><strong>Combined</strong><span>Success · 200 steps</span></figcaption></figure></div>
- <div class="filmSeek" hidden><button type="button" aria-label="Play or pause both videos for Close after release">Play</button><input type="range" value="0" min="0" max="304" step="1" aria-label="Simulator step for Close after release"><output>0 / 304</output></div>
- <p>Both let go of the bowl. The reference stalls during closure.</p></article><article class="filmPair"><h3>Load the microwave</h3><div class="compareFilms"><figure class="take" data-status="failed">
-<video muted playsinline controls preload="none" width="512" height="512" data-steps="113" aria-label="Reference. Place yellow and white mug in microwave and close door. Failed at step 113." src="videos/oven-reference.mp4" poster="videos/oven-reference.jpg"><a href="videos/oven-reference.mp4">Watch Reference</a></video>
-<figcaption><strong>Reference</strong><span>Failed · 113 steps</span></figcaption></figure><figure class="take" data-status="success">
-<video muted playsinline controls preload="none" width="512" height="512" data-steps="298" aria-label="Combined. Place yellow and white mug in microwave and close door. Success at step 298." src="videos/oven-combined.mp4" poster="videos/oven-combined.jpg"><a href="videos/oven-combined.mp4">Watch Combined</a></video>
-<figcaption><strong>Combined</strong><span>Success · 298 steps</span></figcaption></figure></div>
- <div class="filmSeek" hidden><button type="button" aria-label="Play or pause both videos for Load the microwave">Play</button><input type="range" value="0" min="0" max="298" step="1" aria-label="Simulator step for Load the microwave"><output>0 / 298</output></div>
- <p>The reference holds still for all 113 steps.</p></article></div></section>
-<section id="gallery" class="cinema"><div class="filmHeading"><h2>More tasks</h2><span>LIBERO Base · 11 runs</span></div>
-<div class="filmGrid"><figure class="take" data-status="success">
-<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="332" aria-label="Two moka pots. Put both moka pots on the stove. Success at step 332." src="videos/moka.mp4" poster="videos/moka.jpg"><a href="videos/moka.mp4">Watch Two moka pots</a></video>
-<figcaption><strong>Two moka pots</strong><span>Success · 332 steps</span></figcaption></figure><figure class="take" data-status="success">
-<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="142" aria-label="Orange juice. Pick up the orange juice and place it in the basket. Success at step 142." src="videos/juice.mp4" poster="videos/juice.jpg"><a href="videos/juice.mp4">Watch Orange juice</a></video>
-<figcaption><strong>Orange juice</strong><span>Success · 142 steps</span></figcaption></figure><figure class="take" data-status="success">
-<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="124" aria-label="Back compartment. Pick up the book and place it in the back compartment of the caddy. Success at step 124." src="videos/book.mp4" poster="videos/book.jpg"><a href="videos/book.mp4">Watch Back compartment</a></video>
-<figcaption><strong>Back compartment</strong><span>Success · 124 steps</span></figcaption></figure><figure class="take" data-status="success">
-<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="276" aria-label="Mug and pudding. Put the white mug on the plate and put the chocolate pudding to the right of the plate. Success at step 276." src="videos/pudding.mp4" poster="videos/pudding.jpg"><a href="videos/pudding.mp4">Watch Mug and pudding</a></video>
-<figcaption><strong>Mug and pudding</strong><span>Success · 276 steps</span></figcaption></figure><figure class="take" data-status="success">
-<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="110" aria-label="Wine rack. Put the wine bottle on the rack. Success at step 110." src="videos/wine.mp4" poster="videos/wine.jpg"><a href="videos/wine.mp4">Watch Wine rack</a></video>
-<figcaption><strong>Wine rack</strong><span>Success · 110 steps</span></figcaption></figure><figure class="take" data-status="success">
-<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="169" aria-label="Out of the top drawer. Pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate. Success at step 169." src="videos/retrieve.mp4" poster="videos/retrieve.jpg"><a href="videos/retrieve.mp4">Watch Out of the top drawer</a></video>
-<figcaption><strong>Out of the top drawer</strong><span>Success · 169 steps</span></figcaption></figure><figure class="take" data-status="success">
-<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="292" aria-label="Soup and sauce. Put both the alphabet soup and the tomato sauce in the basket. Success at step 292." src="videos/soup.mp4" poster="videos/soup.jpg"><a href="videos/soup.mp4">Watch Soup and sauce</a></video>
-<figcaption><strong>Soup and sauce</strong><span>Success · 292 steps</span></figcaption></figure><figure class="take" data-status="success">
-<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="76" aria-label="Stove dial. Turn on the stove. Success at step 76." src="videos/dial.mp4" poster="videos/dial.jpg"><a href="videos/dial.mp4">Watch Stove dial</a></video>
-<figcaption><strong>Stove dial</strong><span>Success · 76 steps</span></figcaption></figure><figure class="take" data-status="success">
-<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="197" aria-label="Close the drawer. Put the black bowl in the bottom drawer of the cabinet and close it. Success at step 197." src="videos/shut.mp4" poster="videos/shut.jpg"><a href="videos/shut.mp4">Watch Close the drawer</a></video>
-<figcaption><strong>Close the drawer</strong><span>Success · 197 steps</span></figcaption></figure><figure class="take" data-status="failed">
-<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="321" aria-label="Left and right plates. Put the white mug on the left plate and put the yellow and white mug on the right plate. Failed at step 321." src="videos/cups.mp4" poster="videos/cups.jpg"><a href="videos/cups.mp4">Watch Left and right plates</a></video>
-<figcaption><strong>Left and right plates</strong><span>Failed · 321 steps</span></figcaption></figure><figure class="take" data-status="failed">
-<video muted playsinline controls preload="none" loop width="512" height="512" data-steps="100" aria-label="Mug into microwave. Put the yellow and white mug in the microwave and close it. Failed at step 100." src="videos/microwave.mp4" poster="videos/microwave.jpg"><a href="videos/microwave.mp4">Watch Mug into microwave</a></video>
-<figcaption><strong>Mug into microwave</strong><span>Failed · 100 steps</span></figcaption></figure></div>
-<details class="filmNotes"><summary>How we verified the 22 replays</summary>
-<p>Each film starts at reset and follows the recorded commands at 20 simulator steps per second. We checked the initial state and calibrated view, then matched hand position, finger positions and the terminal flag on all 4,350 steps. The re-rendered camera shows simulation time. Videos stop at the recorded endpoint.</p>
-<p>These selected examples use development controllers with a frozen Qwen3-VL-4B ranker. Each pair shares an initial state, instruction and step budget. Multiple controller changes and reply times vary together. We exclude these examples from the benchmark scores. <a href="videos/records.csv" download>Download the replay index ↓</a></p></details>
-</section>
-<div id="evidence" class="movieEvidence"><div class="filmHeading"><h2>Can the first image resolve the grasp?</h2><span>48 matched starts · 12 resets</span></div>
-<figure id="taskChanges">
-<a class="canImage" href="figures/panorama.png" target="_blank" rel="noopener" aria-label="Enlarge the paired can outcomes"><img src="figures/panorama.png" width="3024" height="887" loading="lazy" alt="The grasp moves 108.2 mm from sauce to soup. Across 48 starts the original grasp succeeds 12 times, comparing lids in the same image succeeds 40 times and the overhead view succeeds 44 times."></a>
-<figcaption class="note"><strong>Changing the grasp cuts the gain from another view from 32 successes to four.</strong> Each column follows one start under three actions. Comparing both lids in the same image recovers 29 failures and loses one original success.</figcaption>
-</figure>
-<figure id="pipeline">
-<a class="canImage" href="figures/pipeline.png" target="_blank" rel="noopener" aria-label="Enlarge the grasp and lift sequence"><img src="figures/pipeline.png" width="3024" height="780" loading="lazy" alt="The front RGB-D image yields two soup labels. Comparing lid colors identifies the soup on the right. The hand path tracks grasp, lift and placement, and the finger gap is measured during the test lift."></a>
-<figcaption class="note">The robot follows the revised grasp for 160 steps. The dashed paths show when it could request an overhead image or retry after lifting. <a href="paper/AirDive-TR.pdf" data-paper-page="3">Follow the motion ↗</a></figcaption>
-</figure>
-<figure id="canExchange">
-<a class="canImage" href="figures/cans.png" target="_blank" rel="noopener" aria-label="Enlarge the two can positions"><img src="figures/cans.png" width="2357" height="748" loading="lazy" alt="Soup and sauce exchange positions. The larger region stays on the left. Assigning the two names jointly moves the soup grasp 108.2 mm in the first scene and leaves it unchanged in the second."></a>
-<figcaption class="note"><strong>Same instruction, cans swapped.</strong> After the exchange, the larger region remains on the left. Comparing both lids preserves the correct grasp in the second scene. Two controls chosen after inspecting results used the same first image. A green threshold solved 42/48. Ordering the lids by green intensity matched all 44 overhead successes.</figcaption>
-</figure>
-<details><summary>How we tested the 48 inputs</summary>
-<p>Twelve resets × two positions × two instructions gave 48 inputs. The original projection (N) solved 12, joint reassignment in the first image (K) solved 40 and looking overhead (D) solved 44. With 24 extra views pooled across inputs, even choosing between N and D in hindsight gives at most 36 successes. The difference of four for K has a 95% bootstrap interval of −3 to 10 successes, resampling resets within each scene. <a href="paper/AirDive-TR.pdf" data-paper-page="107">Paired outcomes ↗</a></p>
-<p>We calibrated the green threshold on eight development images. We reused 45 recorded trajectories where the threshold matched K and ran the three changed decisions. For green ordering we reused 44 matching K decisions and two threshold decisions, then ran the two remaining grasps. Both comparisons cover two scenes. Each task contains one of the four remaining gains. A rule using task identity alone must request all 48 views to cover them. In retrospective replay, disagreement between the lid labels and a calibrated green threshold identifies all four. Varying that threshold across settings consistent with the eight calibration images costs four to twelve views. <a href="paper/AirDive-TR.pdf" data-paper-page="108">Color controls and tray transfer ↗</a></p>
-</details>
-<div class="filmHeading"><h2>Which drawer transfers need another view?</h2><span>105 inputs · 53 layouts</span></div>
-<p id="drawerViews" class="note"><strong>20 overhead images for 105 drawer transfers.</strong> AirDive refits the bowl rim in the same image and requests a view when only one candidate remains. Replaying recorded branches under controlled depth loss, AirDive and direct switching both solve 105/105. Placements remain stable through withdrawal on 92 inputs with AirDive and 91 with direct switching.</p>
-<details><summary>How the drawer policies compare</summary>
-<p>At 20 views, uniform allocation gives 88.81 expected successes. The best selector using only the primary image reaches 95. Each critical input shares its primary image with one that succeeds without another view. The second fit distinguishes the two, so AirDive reaches the full-information bound of 105. The inputs come from 53 layouts with controlled depth changes.</p>
-<p>Across 88 triggered drawer inputs in the first three controlled tests (Full/Local, Matched and Rim), AirDive uses 19 overhead views versus 88 for direct switching. Both policies solve 88/88 inputs and each keeps 76 placements stable through withdrawal. <strong>AirDive cuts cumulative CPU time from image availability to the first simulator response by 16.6% (37.30 s versus 44.74 s).</strong> It is faster on 31/44 layouts, saving a median 146 ms per two-input layout.</p>
-<p>On Full/Local alone, AirDive uses 16 overhead views versus 32 and takes 0.55 s longer in total because half the inputs still need an overhead view after refitting. Refitting saves a median 174 ms with restored depth and adds 204 ms when the mask persists. <a href="paper/AirDive-20261221.pdf#nameddest=appendix.W">Budget proof ↗</a> · <a href="#twoViews">Allocate two views ↗</a></p>
-</details>
-<details><summary>What happens if we spend five more views?</summary>
-<p>Keep the 20 views that prevent wrong lifts. Among the other 85 inputs, switching to an overhead grasp improves stability on five, harms it on six and leaves 74 unchanged. Choosing five uniformly gives 91.94 stable placements on average. Only one of the 32,801,517 choices reaches 97 in hindsight. <a href="paper/AirDive-TR.pdf" data-paper-page="116">All allocations ↗</a></p>
-<p>In a retrospective split, a rule trained on the first 32 drawer inputs asks for four views on the remaining 73. It identifies all four wrong lifts. All 73 transfers succeed and 65 stay stable. <a href="paper/AirDive-TR.pdf" data-paper-page="118">Compare predictors ↗</a></p>
-<p>Order matters when requests stop at a quota. On the 16 held-out pairs, a visibility rule that serves every match needs three views to cover layout 10 Band alone. Stopping at the first match in the recorded order needs just one. Covering both critical inputs still costs six views. <a href="paper/AirDive-TR.pdf" data-paper-page="117">Arrival order and quotas ↗</a></p>
-</details>
-<p class="note"><strong>14 views for 28 basket transfers.</strong> With unmodified depth, 13 starts benefit from looking. Reserving two views per task caps success at 22/28. Pooling the same 14 views across tasks lets two rules reach 28/28 in replay. <a href="paper/AirDive-TR.pdf" data-paper-page="106">Allocation rules ↗</a></p>
-<details><summary>Can a second grasp recover a lift?</summary>
-<p>On 40 starts where two finger-opening alarms disagree, continuing the motion and checking the lift visually each solve 29. Retrying when time and clearance permit solves nine. Of the 34 starts with a distinct recorded retry, none succeeds only on retry. <a href="paper/AirDive-TR.pdf" data-paper-page="119">Compare the recorded actions ↗</a></p>
-<p>Run <code>information/cellcost.py</code>, <code>information/budget.py</code>, <code>information/transferfit.py</code> and <code>information/liftflow.py</code> from the extracted <a href="paper/AirDive-TR-sources.zip">report source</a> to check the can comparison, camera allocations and retries.</p>
-</details>
-<details><summary>From the right bowl to a feasible grasp</summary>
-<p>In a separate LIBERO-90 development run, the controller solved 266 of 450 starts. With the same language scores and first images, fixing the front-to-back order changed 19 of 20 motions and recovered 15 failures. Moving the fingers to the inner rim recovered two more on ten stacking starts. These diagnostic changes are separate from the 266.</p>
-<p>With the corrected order and the original grasp rule fixed, AirDive solved 2,564 of 4,050 additional LIBERO-90 starts. On the 270 ordered-bowl starts, an overhead view completed 12 of 17 partial detections. All 12 transfers succeeded. On 43 other starts, all three bowls were visible at the outset but the arm stalled in transport.</p>
-</details>
-<details><summary>What does a new view add to a different grasp?</summary>
-<p><a href="https://github.com/DAGroup-PKU/PyRUA-Lean/blob/80838c818d8cadf0ca5f4cd409378ab053e77a33/README.md">PyRUA-Skydive</a> streams several cameras at 15 Hz and maps clicks to 3D points. AirDive asks how often a new view beats a different grasp computed from the same image. Across 48 inputs with two cans, an overhead view corrected 32 failures of the original grasp. Reassigning both names on the first image reproduced 29 corrections and lost one original success. Four inputs still benefited from looking.</p>
-<p>The independent <a href="https://github.com/by-luckk/skydive-robot-harness/blob/078a2cd803f46bbc3ee52c72218f92b513564f4e/RESULTS.md">Skydive Robot Harness</a> reports ten fixed RoboDojo tasks. Coin deposit lacks an original AirDive verdict. On the nine shared indices, AirDive solved seven, Skydive solved two on first attempts and seven on latest complete retests. AirDive alone hung mugs. Skydive alone stacked bowls. Images, tools and attempt histories differed.</p>
-</details>
-<details><summary>Compare task lists and controller changes</summary>
-<p>On EmboDive’s published lists, Joint solves 73/80 Base and 127/160 PRO starts against 58/80 and 108/160. Settled states agree on 58/80 and 116/160. On PRO Goal 03, an upper-drawer task, Joint solves 176/200 against K9D-v2’s 165/200. On all PRO starts, K9D-v2 leads 7,511 to 6,483. Conditions differ across systems. The frames show development runs in simulation.</p>
-<p>Joint improves on 3 of 40 Base tasks and 7 of 40 PRO tasks against Original. Of 401 net gains on PRO, 229 come from Goal, 122 from Long and 50 from Object. The two controllers agree on every Spatial outcome across 2,500 starts. Plus uses a development panel here.</p>
-</details>
-<div class="filmHeading"><h2>One update on matched starts</h2><span>AirDive Joint · 40 tasks</span></div>
-<figure class="scoreHero" aria-labelledby="scoreTitle">
-<figcaption id="scoreTitle">Native task success <span>Original → AirDive Joint</span></figcaption>
-<a href="archive.html#base-compare">
-<span class="suiteName">LIBERO Base <small>2,000 paired starts</small></span>
-<span class="successRate">92.15% <span>→</span> <strong>95.25%</strong> <em>+3.10 pp</em></span>
-</a>
-<a href="#benchmarks">
-<span class="suiteName">LIBERO-PRO <small>8,000 paired starts</small></span>
-<span class="successRate">76.03% <span>→</span> <strong>81.04%</strong> <em>+5.01 pp</em></span>
-</a>
-</figure>
-<p class="shortResults">On changed spatial instructions AirDive scores <b>96.6%</b>, RoboFoundry 91.5% and K9D-v2 97.0%. Both systems lead AirDive on the six-condition mean. <a href="#spatialProfile">Compare tasks ↗</a> · <a href="#allBenchmarks">All benchmarks ↗</a> · <a href="#queryResults">Review policies ↗</a> · <a href="#targetChoice">Bowl choice ↗</a> · <a href="#refitChoice">Missing targets ↗</a> · <a href="#stopChoice">When to look overhead ↗</a> · <a href="#pairedView">Paired rescues ↗</a> · <a href="#matchedDepth">Matched masks ↗</a> · <a href="#rimChoice">Rim visibility ↗</a> · <a href="#viewSwap">Two views each ↗</a></p></div>
-<p class="note"><a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/transfer.md">Reproduce on a new server ↗</a> · <a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/models.md">Model guide ↗</a> · <a href="https://modelscope.ai/models/songziying/AirDive">ModelScope weights ↗</a> · <a href="https://github.com/modaxiansheng/AirDive/tree/main/results">Evaluation logs ↗</a></p>
-<details class="labFold" open><summary><strong>All benchmarks and pilots</strong><span>Earlier runs · 7 evaluations · 3 small pilots</span></summary>
-<section id="allBenchmarks" class="newResults" aria-labelledby="allBenchTitle">
-<div class="tag">Coverage &nbsp; / &nbsp; Scoring protocols</div>
-<h3 id="allBenchTitle">Earlier runs</h3>
-<p><a href="#finalResults">The final results</a> replace the LIBERO-90, LIBERO-Plus, RoboTwin and RoboCasa365 Target50 rows below.</p>
-<p>Four LIBERO evaluations, RoboTwin, RoboCasa365 and RoboDojo make seven. Three small pilots check individual behaviors. Joint runs on Base, PRO and the Plus development panel.</p>
-<p class="note"><a href="paper/AirDive-20261221.pdf" data-paper-page="7">Table 6 · Natural depth ↗</a> · <a href="paper/AirDive-20261221.pdf" data-paper-page="83">Table 16 · Drawer policies ↗</a> · <a href="paper/AirDive-TR.pdf" data-paper-page="9">Full inventory · p. 9 ↗</a> · <a href="paper/AirDive-TR.pdf" data-paper-page="10">Failure analysis · p. 10 ↗</a></p>
-<div class="pickView" id="benchControls" hidden><label for="benchScope">Show</label><select id="benchScope"><option value="all">All evaluations</option><option>Full</option><option>Subset</option><option>Incomplete</option><option>Pilot</option></select><span role="status" id="benchCount">18 rows</span></div>
-<div class="benchScroll" tabindex="0" role="region" aria-label="Benchmark results"><table id="benchMatrix"><thead><tr><th scope="col">Benchmark</th><th scope="col">Controller and coverage</th><th scope="col">Result</th></tr></thead>
-<tbody>
-<tr data-scope="Full"><th scope="row">LIBERO Base</th><td>Joint · 40 tasks</td><td>1,905/2,000 · 95.25%</td></tr>
-<tr data-scope="Full"><th scope="row">LIBERO Base</th><td>Replay · same starts</td><td>1,906/2,000 · 95.30%</td></tr>
-<tr data-scope="Full"><th scope="row">LIBERO-PRO</th><td>Joint · four changes</td><td>6,483/8,000 · 81.04%</td></tr>
-<tr data-scope="Full"><th scope="row">LIBERO-90</th><td>Earlier system · 262 interruptions counted as unsuccessful</td><td>1,341/4,500 · 29.80%</td></tr>
-<tr data-scope="Subset"><th scope="row">LIBERO-Plus</th><td>Joint · development panel</td><td>164/280 · 58.57%</td></tr>
-<tr data-scope="Subset"><th scope="row">LIBERO-Plus</th><td>Q4 · same panel</td><td>227/280 · 81.07%</td></tr>
-<tr data-scope="Subset"><th scope="row">LIBERO-Plus</th><td>Q4 · second panel, 240 shared source states</td><td>223/280 · 79.64%</td></tr>
-<tr data-scope="Subset"><th scope="row">RoboTwin 2.0</th><td>Clean · one seed, one setup error</td><td>11/49 · 22.45%</td></tr>
-<tr data-scope="Subset"><th scope="row">RoboTwin 2.0</th><td>Clean · two earlier seeds, seven setup errors</td><td>22/93 · 23.66%</td></tr>
-<tr data-scope="Subset"><th scope="row">RoboTwin 2.0</th><td>Randomized · 329 candidates, 225 valid</td><td>39/225 · 17.33%</td></tr>
-<tr data-scope="Subset"><th scope="row">RoboCasa365</th><td>Target50 · 50 tasks, five seeds</td><td>0/250 · 0.00%</td></tr>
-<tr data-scope="Subset"><th scope="row">RoboDojo</th><td>Development P · raw count, five-capability mean 63.33%</td><td>35/54 · 64.81%</td></tr>
-<tr data-scope="Incomplete"><th scope="row">RoboDojo</th><td><a href="https://github.com/modaxiansheng/AirDive/tree/main/results/robodojo-snapshot">Stopped · 6,300 planned</a></td><td>6,182 verified · 118 unresolved</td></tr>
-<tr data-scope="Pilot"><th scope="row">RoboCasa365</th><td>Feedback pilot</td><td>3/9</td></tr>
-<tr data-scope="Pilot"><th scope="row">RoboCasa365</th><td>Extra pilot</td><td>0/4</td></tr>
-<tr data-scope="Pilot"><th scope="row">robosuite</th><td>Lift and Stack</td><td>6/6</td></tr>
-<tr data-scope="Pilot"><th scope="row">Gym ALOHA</th><td>Two episodes</td><td>1/2</td></tr>
-<tr data-scope="Pilot"><th scope="row">dm_control</th><td>Three episodes · mean reward</td><td>0.28 reward</td></tr>
-</tbody></table></div>
-<p class="note">Clean RoboTwin trials use custom instructions without expert screening. The randomized run excludes 50 expert rejections and 54 technical exceptions. The Target50 pilots have their own inputs. The final RoboDojo score counts the 118 unresolved starts as failures. Development and supplemental attempts stay separate. <a href="archive.html">Earlier protocols ↗</a></p>
-<details class="studyFold" id="skillCoverage"><summary>LIBERO-90 · Which skills add 23 successes?</summary>
-<p>On one previously seen start per task, expanding four skills raises native success from <strong>28/90 to 51/90</strong>. Both versions use the same initial state and image without online ranking. The first 29 pairs account for all gains. The other 61 keep every command.</p>
-<p>Drawers add six successes and books add eight, all without an extra view. Trays add nine while using 12 new images across ten trials. Seven expanded successes occur before the gripper opens.</p>
-<h3>Hold the tray skill fixed</h3>
-<p>We sampled two new layouts for each of ten tray tasks. Projecting the first image solved <b>12/20</b>. Selective acquisition solved <b>17/20 with six extra views</b>. Taking all 24 views solved <b>20/20</b>. The goal held throughout withdrawal on 11, 14 and 16 layouts respectively.</p>
-<p>Two selective views found a missing item. Four followed a stacking attempt. Of the three misses, two involved regions incorrectly merged under one name. The third came after a stack check found no bowl rim. A fixed schedule copied from one familiar start per task predicts all 20 request patterns. See <a href="paper/AirDive-20261221.pdf#nameddest=appendix.Y">Appendix Y of the December 21 draft</a> and report Appendix M.</p>
-<h3>Which action changes the outcome?</h3>
-<p>A fixed schedule and a visual check agree at 39 of 40 decisions on 36 further starts. One missing ketchup proposal accounts for the difference. On 24 starts with both branches executed, seven views assigned to missing proposals solve all 24. Reserving one view per pair of layouts caps success at 21 even with twelve views. With seven pooled views the selector scores 24 native successes, 21 stable placements over the last 20 steps and 17 uninterrupted goals over all 50. In hindsight, nine views suffice to maximize all three counts at 24, 22 and 19.</p>
-<p>On 16 other can transfers the cameras stay fixed. Lowering the release target keeps the goal true throughout withdrawal on <b>16/16 versus 13/16</b>. After aligning to final hand contact, two soup placements account for the gain from 14 to 16 stable outcomes. See <a href="paper/AirDive-20261221.pdf#nameddest=appendix.Z">Appendix Z of the December 21 draft</a> and Appendix N in the report.</p>
-<p><a href="libero90-pairs.csv">Download 90 paired development results</a> · Separate from the 4,500-start benchmark.</p>
-</details>
-<details class="studyFold"><summary>Where did the 65 lost Plus successes go?</summary>
-<p>On the same 280 starts, Joint gained two and lost 65 relative to Q4. Of the losses, <b>22</b> had no task command, <b>16</b> had a command without a progress timestamp and <b>27</b> showed progress before failing. Lighting changes accounted for 12 of the 22 cases without a task command.</p>
-<p class="note">Run <code>python3 -IBS roster/check.py</code> in the report archive to verify the breakdown.</p></details>
-<details class="studyFold"><summary>What can the 118 missing outcomes change?</summary>
-<p>Pooling gives 3,844/6,182. Counting missing outcomes as failures and weighting the five capabilities equally gives <b>62.29%</b> over all 6,300 slots. Even if every missing time and outcome were early, only <b>5,839</b> could have moved before five seconds. With 6,300 times, the audit would interpolate between ranks 5,985 and 5,986. A P95 below five seconds needs at least <b>5,985</b> early times, a shortfall of 146.</p>
-<p class="note">Recompute the bounds with <code>python3 -IBS incomplete/check.py</code> and the 54 configuration totals with <code>python3 -IBS dojogroups/check.py</code> in the <a href="paper/AirDive-TR-sources.zip" download>report archive ↓</a>.</p></details>
-</section></details>
-<details class="labFold"><summary><strong>AirDive and six large models</strong><span>10 long tasks · 100 starts per system</span></summary>
-<section id="longModels" class="newResults" aria-labelledby="longModelsTitle">
-<div class="tag">LIBERO Base &nbsp; / &nbsp; Long</div>
-<h3 id="longModelsTitle">Which tasks account for the gap?</h3>
-<p>AirDive solved <b>85/100</b> starts. Two tasks account for 20 of the 41 extra successes over GPT-6 Astra. AirDive solved every start on the book and the mug with pudding. Astra led by one each on tasks 1 and 8. They tied on tasks 2 and 7.</p>
-<div class="benchScroll" tabindex="0" role="region" aria-label="Successes by task and system">
-<table>
-<caption>Successes out of ten per task · darker cells indicate more successes</caption>
-<thead><tr><th scope="col">Task ID and goal</th><th scope="col">AirDive Joint</th><th scope="col">GPT-6 Astra</th><th scope="col">Gemini-4 Argon</th><th scope="col">GPT-6.1 Sol</th><th scope="col">Claude Opus 5.5</th><th scope="col">Claude Opus 5</th><th scope="col">GPT-6 Luna</th></tr></thead>
-<tbody>
-<tr><th scope="row">0 · Soup and sauce in basket</th><td class="many">10</td><td class="many">9</td><td class="many">10</td><td class="many">9</td><td class="many">8</td><td class="few">1</td><td>0</td></tr>
-<tr><th scope="row">1 · Cheese and butter in basket</th><td class="many">9</td><td class="many">10</td><td class="many">10</td><td class="many">9</td><td class="many">9</td><td class="few">2</td><td>0</td></tr>
-<tr><th scope="row">2 · Stove on, then moka pot</th><td class="many">8</td><td class="many">8</td><td class="some">6</td><td class="some">4</td><td class="many">8</td><td class="few">1</td><td>0</td></tr>
-<tr><th scope="row">3 · Stow bowl and shut drawer</th><td class="many">10</td><td class="few">2</td><td class="few">2</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
-<tr><th scope="row">4 · Two mugs on separate plates</th><td class="some">6</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
-<tr><th scope="row">5 · Book at back of caddy</th><td class="many">10</td><td>0</td><td class="few">2</td><td class="few">2</td><td>0</td><td>0</td><td>0</td></tr>
-<tr><th scope="row">6 · Mug on plate, pudding right</th><td class="many">10</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
-<tr><th scope="row">7 · Soup and cheese in basket</th><td class="many">9</td><td class="many">9</td><td class="many">10</td><td class="some">5</td><td class="many">8</td><td class="few">1</td><td>0</td></tr>
-<tr><th scope="row">8 · Two moka pots on stove</th><td class="some">5</td><td class="some">6</td><td class="few">2</td><td class="some">4</td><td>0</td><td class="few">1</td><td>0</td></tr>
-<tr><th scope="row">9 · Mug in microwave, door shut</th><td class="many">8</td><td>0</td><td class="few">1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
-</tbody>
-<tfoot><tr><th scope="row">All tasks</th><td>85/100</td><td>44/100</td><td>43/100</td><td>33/100</td><td>33/100</td><td>6/100</td><td>0/100</td></tr></tfoot>
-</table></div>
-<p class="note"><a href="https://arxiv.org/html/2610.30051v1#S3">Published results, Tables 3–8</a> · High reasoning effort, two RGB views and robot state, up to 900 steps. AirDive uses RGB-D skills and up to 520 steps. Both studies use initial-state indices 0–9. AirDive used the returned skill order only once, on a failed start.</p>
-<p><b>Tasks 4 and 6.</b> Across all 18 model and effort settings, each mug task had <b>0/180</b> successes. The settings repeat the same ten starts. AirDive solved <b>16/20</b> across these tasks. <a href="paper/AirDive-TR-sources.zip" download>All settings in <code>models/long.csv</code> ↓</a></p>
-<p><b>Does asking for images help?</b> On a separate set of 200 LIBERO-PRO instances, <a href="https://arxiv.org/html/2610.01939v2#A7">PyRUA-Lean, Table 14</a> held GPT-6 Astra and π<sub>0.5</sub> fixed. Tools with images after each move solved <b>166/200</b>. With images on request, tools solved <b>137/200</b> and code solved <b>188/200</b>.</p>
-</section></details>
-<details class="labFold"><summary><strong>Choosing between two black bowls</strong><span>26 overhead views · 0 changes</span></summary>
-<section id="targetChoice" class="newResults" aria-labelledby="choiceTitle">
-<div class="tag">LIBERO-PRO Spatial &nbsp; / &nbsp; 27 paired development layouts</div>
-<h3 id="choiceTitle">Did the second view change the grasp?</h3>
-<p>The robot checked overhead on <b>26 of 27</b> layouts. It found <b>20 unique matches</b> to existing candidates and made <b>0 switches</b>. All four policies with extra rim proposals issued identical commands.</p>
-<div class="pickView" id="choiceControls" hidden>
-<label>Axis <select id="choiceAxis"><option value="all">All layouts</option><option value="object">Object</option><option value="lan">Lan</option><option value="swap">Swap</option></select></label>
-<label>Measure <select id="choiceMetric"><option value="0">Target proposed</option><option value="1">Correct choice</option><option value="2">Correct lift</option><option value="3" selected>Native success</option><option value="4">Stable withdrawal</option><option value="5">Final frame</option></select></label>
-</div>
-<div id="choicePanel">
-<table id="choiceTable" aria-label="Six policies on matched layouts">
-<thead><tr><th scope="col">Policy</th><th scope="col" id="choiceGroups">Native success</th><th scope="col">Pass</th><th scope="col">Reads</th></tr></thead>
-<tbody>
-<tr data-mode="original"><th scope="row">Original</th><td><span></span></td><td>21/27</td><td>45</td></tr>
-<tr data-mode="frame"><th scope="row">Frame</th><td><span></span></td><td>18/27</td><td>27</td></tr>
-<tr data-mode="height"><th scope="row">Height</th><td><span></span></td><td>23/27</td><td>27</td></tr>
-<tr data-mode="support"><th scope="row">Support</th><td><span></span></td><td>23/27</td><td>27</td></tr>
-<tr data-mode="gated"><th scope="row">Gated</th><td><span></span></td><td>23/27</td><td>53</td></tr>
-<tr data-mode="wait"><th scope="row">Wait</th><td><span></span></td><td>23/27</td><td>27</td></tr>
-</tbody></table>
-<div id="choiceKey" hidden><span>Pass</span><span>Gain over Original</span><span>Loss from Original</span><span>Miss</span></div>
-<p id="choiceAnswer" role="status">Height gained two native successes over Original, both in the top drawer. It lost none.</p>
-</div>
-<p class="note">Each colored column tracks one layout across policies. Proposals come from the first image. Reads include repeated captures. The simulator allowed 220 steps. Stable withdrawal requires uninterrupted success, hand separation and limited drift over 32 more steps. Only the native verdict counts for task success.</p>
-<details class="studyFold"><summary>What did the six policies change?</summary>
-<p>Original kept dispatch and previews. The others fixed the bowl skill. Frame used the original selector on one image. Height added rim candidates and ranked them by the height of the surface named in the instruction. Support overrode Frame only for a unique visual match. On all six box layouts it fell back to Frame and still chose correctly.</p>
-<p>Gated added an overhead check when two feasible candidates implied different first commands. It could only switch between existing candidates. Wait ran Support with the same delay and no extra image. The check took a median 336.76 ms when triggered in offline CPU simulation.</p>
-<p>Height gained two native successes over Original and five over Frame, with no losses (exact two-sided sign tests, p = 0.50 and 0.0625). The five gains over Frame occur in just two of nine task and perturbation groups (grouped p = 0.50). Applying the height rule offline to the old proposals reproduces all 27 Frame choices. Expansion adds five targets and three distractors. No queried layout starts with the wrong bowl selected. These 162 runs add no benchmark scores. <a href="paper/AirDive-TR-sources.zip" download>Get the records and checks ↗</a></p>
-</details>
-<details class="studyFold"><summary>Why did four transfers still fail?</summary>
-<p><b>Object S5.</b> A rim fit near the drawer target measured 106.82 mm in radius, outside the allowed 46–62 mm range. Only the distractor remained, so the gate never opened. All six policies lifted it.</p>
-<p><b>Swap S4.</b> Every policy chose correctly on all three layouts. Two approaches stalled and one descent stalled. The hand never closed.</p>
-<p><b>After success.</b> On Object S10, Height briefly lost success during withdrawal on one cabinet layout. The last frame passed. The same interruption affected every policy on one Swap S5 layout.</p>
-</details>
-</section></details>
-<details class="labFold"><summary><strong>Finding a missing bowl</strong><span>41 new layouts · 5 policies</span></summary>
-<section id="refitChoice" class="newResults" aria-labelledby="refitTitle">
-<div class="tag">LIBERO-PRO Spatial &nbsp; / &nbsp; 205 development runs</div>
-<h3 id="refitTitle">Does the robot need a second camera?</h3>
-<p>Refitting the original image corrected <b>both wrong choices in 24 natural layouts</b>. The overhead camera found six targets that refitting missed, all in a stress test with depth deliberately removed from the first image.</p>
-<div class="pickView" id="refitControls" hidden>
-<div role="group" aria-label="Layout group">
-<button type="button" data-layer="natural" aria-pressed="true">Natural · 24</button>
-<button type="button" data-layer="support" aria-pressed="false">Nearly level · 8</button>
-<button type="button" data-layer="sensor" aria-pressed="false">Depth removed · 9</button>
-</div>
-<label>Measure <select id="refitMetric"><option value="outcome">Success and stability</option><option value="choice">Target and first command</option><option value="cost">Extra images and delay</option></select></label>
-</div>
-<div id="refitPanel">
-<table id="refitTable" aria-label="Natural layouts" aria-describedby="refitScale">
-<thead><tr><th scope="col">Policy</th><th scope="col">Native success</th><th scope="col">Stable withdrawal</th></tr></thead>
-<tbody>
-<tr data-policy="height"><th scope="row">Height</th><td>21/24</td><td>21/24</td></tr>
-<tr data-policy="wait"><th scope="row">Matched wait</th><td>21/24</td><td>21/24</td></tr>
-<tr data-policy="rank"><th scope="row">Overhead rerank</th><td>21/24</td><td>21/24</td></tr>
-<tr data-policy="add"><th scope="row">Overhead add</th><td>23/24</td><td>23/24</td></tr>
-<tr data-policy="refit"><th scope="row">Same-frame refit</th><td>23/24</td><td>23/24</td></tr>
-</tbody></table>
-<p id="refitScale">Stable withdrawal requires continuous success, hand separation and limited drift for 32 extra steps.</p>
-<p id="refitAnswer" role="status">Both missing bowls were in drawers on Object S5. All five policies chose correctly on a cabinet layout where the gripper came up empty.</p>
-</div>
-<p class="note">These groups use separate layouts. The two stress tests cannot tell us how often natural errors occur. The <a href="#targetChoice">earlier 27 layouts</a> tested a camera that could only choose among existing candidates. <a href="paper/AirDive-TR-sources.zip" download>Download the trial records ↓</a></p>
-<details class="studyFold"><summary>What changed across the five policies?</summary>
-<p>Task numbers here and in the earlier bowl study start at one. Drawer S5 corresponds to S4 in zero-based comparisons.</p>
-<p>Height ranks rims by the named surface’s height. Matched wait adds the delay of the overhead check without reading another image. Both overhead policies see the same extra image. Rerank can reorder existing candidates. Add can also insert missing rims. Refit looks for missing rims with the same fitter on the original image.</p>
-<p>Matching overhead commands in replay took two extra natural views. Matching success required none. Under depth removal both required six. An initial error rule selected the same branches as a rule using refit feedback. We devised and compared those rules offline after the 205 runs. We then <a href="#stopChoice">executed both rules on 36 new layouts</a>.</p>
-<p>The target was absent from the list in every wrong choice. Reranking never had a chance to correct a ranking error. On natural layouts, Refit and Add each gained two successes over Height and lost none (paired two-sided exact p = 0.50). Neither improved on the other. The 205 executions contribute no benchmark scores.</p>
-</details>
-</section></details>
-<details class="labFold"><summary><strong>When to look overhead</strong><span>22 extra refits · 0 command changes</span></summary>
-<section id="stopChoice" class="newResults" aria-labelledby="stopTitle">
-<div class="tag">LIBERO-PRO Spatial &nbsp; / &nbsp; 432 development runs</div>
-<h3 id="stopTitle">Does refitting first change the decision?</h3>
-<p>We ran six policies on <b>36 new layouts</b>, each with the original image and with depth removed 40–240 mm above the table. The two stopping rules requested the same 22 overhead views. A used refit feedback and made <b>23 refits</b>. B used the initial height error and made <b>one</b>. Their complete command sequences matched on all 72 inputs, including seven where neither issued a command.</p>
-<div class="pickView" id="stopControls" hidden>
-<div role="group" aria-label="Layout group">
-<button type="button" data-layer="natural" aria-pressed="true">Natural · 22</button>
-<button type="button" data-layer="support" aria-pressed="false">Nearly level · 6</button>
-<button type="button" data-layer="transfer" aria-pressed="false">Transfer · 8</button>
-</div>
-<label>Measure <select id="stopMetric"><option value="success">Native success</option><option value="predicate_held">Continuous success</option><option value="stable">Stable withdrawal</option><option value="extra_reads">Overhead views</option><option value="refit_called">Same-frame refits</option></select></label>
-</div>
-<div id="stopPanel">
-<table id="stopTable" aria-label="Natural layouts · Native success" aria-describedby="stopScale">
-<thead><tr><th scope="col">Policy</th><th scope="col">Original</th><th scope="col">Depth removed</th></tr></thead>
-<tbody>
-<tr data-policy="height"><th scope="row">Height</th><td>20/22</td><td>3/22</td></tr>
-<tr data-policy="wait"><th scope="row">Matched wait</th><td>20/22</td><td>3/22</td></tr>
-<tr data-policy="refit"><th scope="row">Always refit</th><td>21/22</td><td>3/22</td></tr>
-<tr data-policy="add"><th scope="row">Always add</th><td>21/22</td><td>22/22</td></tr>
-<tr data-policy="A"><th scope="row">A · Feedback</th><td>21/22</td><td>21/22</td></tr>
-<tr data-policy="B"><th scope="row">B · Initial error</th><td>21/22</td><td>21/22</td></tr>
-</tbody></table>
-<p id="stopScale">Native success must occur within 220 steps. The denominator includes starts with no command.</p>
-<p id="stopAnswer" role="status">With depth removed, both rules recovered 18 native successes over always refitting. Fifteen of those gains held through withdrawal.</p>
-</div>
-<details class="studyFold"><summary>Why did the robot still stop on three nearly level layouts?</summary>
-<p>On three masked layouts of the same cookie-box task, the extra view found both bowls. The correct rim passed the height check but lacked support evidence. Only the other bowl had that cue. Raising the tolerance from 12 to 13 mm would admit the distractor in all three. These are offline selection checks.</p>
-<p>In replay, using the unconditional camera run only for B’s seven empty lists reproduces every native and stable verdict of always checking, with 29 extra reads on masked inputs and none on clean inputs. This combination has no measured runtime.</p>
-</details>
-<p class="note"><b>When no candidate remained,</b> both rules stopped. Always adding an overhead view recovered <b>4/7</b> of those depth-masked cases, all stable through withdrawal. These paired inputs share 36 layouts. Agreement here does not establish equivalence. <a href="paper/AirDive-TR-sources.zip" download>Download the trial records ↓</a></p>
-<details class="studyFold"><summary>How did each policy decide when to stop?</summary>
-<p>Height ranks candidates by the expected surface height. Matched wait delays Height by the longer of the two rules’ extra processing times on that input. Always refit searches the same image again. Always add searches a fixed overhead view with intact depth.</p>
-<p>With one feasible candidate, A refits when the absolute height error exceeds 12 mm and looks overhead only if the refit fails to add a candidate. B uses Height up to 15 mm, refits above 15 through 67.5 mm and goes straight overhead above 67.5 mm. We fixed the rules before screening. The <a href="#refitChoice">earlier study</a> compared them only in replay.</p>
-<p>Only one drawer layout had a single feasible candidate under both inputs. Its error rose from 66.36 to 68.59 mm, crossing B’s cutoff. This comparison cannot isolate the benefit of feedback. The transfer tasks have prior evaluation history. These development runs do not change benchmark scores.</p>
-</details>
-</section></details>
-<details class="labFold"><summary><strong>Same first view, different grasps</strong><span>2 rescues · 1 loss during withdrawal</span></summary>
-<section id="pairedView" class="newResults" aria-labelledby="pairedTitle">
-<div class="tag">LIBERO-PRO &nbsp; / &nbsp; 16 paired drawer layouts</div>
-<h3 id="pairedTitle">What if the second search still misses the bowl?</h3>
-<p>We hid depth in a fixed window. Both trials in a pair started with the same single candidate and height error. A second search could use the original depth (<b>full</b>) or only the masked image (<b>local</b>). A looks overhead if refitting finds no new candidate. B refits for errors above 15 through 67.5 mm and looks overhead for larger errors. Add always looks overhead.</p>
-<div id="pairedPanel" hidden>
-<div class="pairedKey"><label>Inspect layout <select id="pairedPick"></select></label><span><b>✓</b> Stable &nbsp; <b>~</b> Unstable on withdrawal &nbsp; <b>×</b> Wrong bowl &nbsp; <u>Underlined</u> = overhead view</span></div>
-<div id="pairedGrid" role="group" aria-label="Choose a column to inspect all six outcomes">
-<div class="pairAxis"><b>Layout</b><span>Full · A</span><span>Full · B</span><span>Full · Add</span><span>Local · A</span><span>Local · B</span><span>Local · Add</span></div>
-<div id="pairedCols"></div>
-<div class="pairAxis"><b>Stable</b><span>13/16</span><span>14/16</span><span>14/16</span><span>14/16</span><span>12/16</span><span>14/16</span></div>
-</div>
-<div id="pairedRead" role="status" aria-atomic="true"><b id="pairedError"></b><span id="pairedStory"></span><small id="pairedTimes"></small></div>
-</div>
-<p><b>Only layouts 6 and 10</b> fell in the prespecified band above 15 through 67.5 mm. Both came from one task, within 0.125 mm of the cutoff. With depth still missing, A recovered both with an overhead view. B lifted the wrong bowl in both. On full inputs both rules succeeded. The paired interaction has exact <i>p</i> = 0.50.</p>
-<details class="studyFold"><summary>Why can one bit match all 60 camera choices?</summary>
-<p>At 16 overhead reads, choosing the same recorded branch for both inputs solves at most eight pairs (24 of 32 trials). Only Add wins with depth still missing. A solves all 16 pairs by checking the second input. In replay, keeping A’s trigger and calling Add when that array contains any zero matches all 60 command sequences. The other triggered cases still need 18 fits to locate the bowl. This intervention leaves a visible cue to the choice of camera.</p></details>
-<p class="note"><b>Fewer views cost more time.</b> Across both interventions A, B and Add took <b>16, 28 and 32</b> overhead views. The first simulation steps took a total of <b>17.28, 16.19 and 16.73 s</b> respectively, measured from image availability. On layout 9 with full depth restored, A saved one view but lost placement on withdrawal step 1. It recovered on step 2. B held throughout.</p>
-<details class="studyFold"><summary>What happened without masking or with no candidate?</summary>
-<p>On unmodified drawer images, both rules solved 16/16, held 13/16 through withdrawal and took no overhead views. In a separate stress test on four changed supports, masking removed every candidate. Both rules stopped. Calling Add on empty lists recovered the same two stove placements in each condition. Both cookie-box layouts lacked the support cue for the target.</p>
-<p>These 368 development runs cover 20 independent layouts. None contributes to benchmark scores. <a href="paper/AirDive-TR-sources.zip" download>Download the paired records ↓</a></p>
-</details>
-</section></details>
-<details class="labFold"><summary><strong>Did the mask reach the bowl rim?</strong><span>28/32 stable trials · 12 vs. 14 stable pairs</span></summary>
-<section id="matchedDepth" class="newResults" aria-labelledby="depthTitle">
-<div class="tag">LIBERO-PRO &nbsp; / &nbsp; 20 new layouts · 7 policies</div>
-<h3 id="depthTitle">Same number of missing pixels. Which ones matter?</h3>
-<p>The first search saw the same image in each pair. For a second search we removed depth in a narrow height band or placed the same number of holes preferentially outside it. Both masks left the same number of holes in every image region we checked.</p>
-<div class="rimAudit">
-<div><span>Drawers · 16 layouts</span><strong>3 / 3,729</strong> visible rim samples inside the band</div>
-<div><span>Changed supports · 4 layouts</span><strong>296 / 296</strong> visible rim samples inside the band</div>
-</div>
-<p>We measured the visible rim after the runs. The drawer band ended at 213 mm, just below the rim near 215 mm. A found the target by refitting on all 32 masked drawer trials. With changed supports, no initial candidate survived, so A stopped before refitting. <b>A never requested an overhead image.</b></p>
-<div id="depthPanel" hidden>
-<div class="depthKey"><label>Inspect layout <select id="depthPick"></select></label><span>✓ Stable &nbsp; ~ Lost on withdrawal &nbsp; × Wrong bowl &nbsp; – No command &nbsp; <u>Underlined</u> = overhead view</span></div>
-<div class="depthKey">Each column is one layout. The top mark removes the band. The bottom mark removes samples outside the band first.</div>
-<div id="depthGrid" role="group" aria-label="Select a layout to inspect rim coverage and grasp outcomes">
-<div class="depthAxis" id="depthPolicies"><b>Policy</b></div>
-<div id="depthCols"></div>
-<div class="depthAxis" id="depthStable"><b>Stable pairs</b></div>
-<div class="depthAxis" id="depthReads"><b>Views</b></div>
-</div>
-<div id="depthRead" role="status" aria-atomic="true"><b id="depthTask"></b><span id="depthStory"></span></div>
-</div>
-<p><b>28/32 stable trials for both A and the zero rule.</b> With A, four losses fell on four different drawer layouts. With the zero rule, they fell on two. Requiring stability under both masks gives <b>12/16 vs. 14/16</b> (paired exact <i>p</i> = 0.50).</p>
-<details class="studyFold"><summary>What changed when the first list was empty?</summary>
-<p>Always taking an overhead view recovered both stove layouts under both masks. On the cookie box, A stopped. Forcing a refit after removing the band lifted the wrong bowl on both layouts.</p>
-<p>A refits a single candidate with height error above 12 mm, then requests a view if it cannot add a candidate. Zero and Edge use the same trigger. Zero switches cameras for any missing depth. Edge switches if less than 75% of the initially masked edge samples have depth. A replay without the feedback check matched A’s commands on all 60 inputs, including the originals.</p>
-<details class="studyFold"><summary>What went wrong on layouts 19 and 20?</summary>
-<p>The requested bowl had the smaller height error twice, yet only the distractor had a support cue. On the eight empty lists, going overhead immediately cost eight views and yielded four stable placements. In replay, refitting first and switching cameras only when insertion failed halved the cost in views, kept four stable placements and added two wrong lifts. A stop on conflicting cues catches both errors in hindsight. The earlier studies have no such conflicts.</p>
-<p>Keeping A’s initial test and switching when less than 75% of the missing depth returns reproduces all commands in three separate replays (72/72, 60/60 and 60/60). We fixed this threshold only for the last study. Just 89 inputs reached the test and none lay between zero and 79% recovery.</p></details>
-<p>These 420 development runs span 20 layouts and leave benchmark scores unchanged. <a href="paper/AirDive-TR-sources.zip" download>Download the layout records ↓</a></p>
-</details>
-</section></details>
-<details class="labFold"><summary><strong>Three views recovered three placements</strong><span>Two held through withdrawal</span></summary>
-<section id="rimChoice" class="newResults" aria-labelledby="rimTitle">
-<div class="tag">LIBERO-PRO &nbsp; / &nbsp; 16 new layouts · 32 masked inputs</div>
-<h3 id="rimTitle">When does losing the rim change the grasp?</h3>
-<p>We moved the drawer mask to 205–220 mm above the table. Removing depth there left <b>85 of 2,779</b> visible rim samples across 12 drawers. Removing the same number of samples outside the band first left <b>2,463</b>. Both masks restored identical fractions of depth among all initially missing pixels and among the RGB edge pixels in that set.</p>
-<p><b>Online runs.</b> With one candidate and a height error above 12 mm, A refitted and looked overhead if it could not add a candidate. With the same trigger, Area and Edge switched cameras below 75% recovery across all missing pixels or just the RGB edge pixels, respectively. Both lifted the wrong bowl on layouts 1, 2 and 10 with the band masked. A used one view on each and placed all three. Layout 2 lost placement on withdrawal step 1.</p>
-<div id="rimPanel" hidden>
-<div id="rimRescues" role="group" aria-label="Inspect the three placements recovered with an overhead view"></div>
-<div class="depthKey"><label>Inspect layout <select id="rimPick"></select></label><span>Top mark · Band masked &nbsp; Bottom mark · Outside first</span></div>
-<div class="depthKey"><span>✓ Stable &nbsp; ~ Lost on withdrawal &nbsp; × Wrong bowl &nbsp; – No command &nbsp; <u>Underlined</u> = overhead view</span></div>
-<div id="rimGrid" role="group" aria-label="Paired outcomes by layout">
-<div class="rimAxis" id="rimNames"><b>Policy</b></div>
-<div id="rimCols"></div>
-<div class="rimAxis" id="rimWins"><b>Placed</b></div>
-<div class="rimAxis" id="rimStable"><b>Stable</b></div>
-<div class="rimAxis" id="rimViews"><b>Views</b></div>
-</div>
-<div id="rimRead" role="status" aria-atomic="true"><b id="rimTask"></b><span id="rimStory"></span><span id="rimReplay"></span></div>
-</div>
-<p>A placed the target under both masks on <b>12/16</b> layouts versus <b>9/16</b> for Area. Requiring stability throughout withdrawal gives <b>10/16 vs. 8/16</b> (paired exact <i>p</i> = 0.50). Add always looked overhead and held 11/16. A stopped on all eight inputs with no initial candidate.</p>
-<details class="studyFold" open><summary>Could counting visible points explain the three choices?</summary>
-<p><b>Offline replay.</b> We gave each pair A’s view count in advance. Only three pairs had a view to allocate. Giving it to the input with fewer visible points 45–60 mm above the nominal support matched A’s commands on <b>32/32</b> inputs. This requires both inputs and their quota. It leaves open whether a single image can tell us when to request a view.</p>
-<p><b>Without the quota.</b> The three failures rank 7th, 9th and 10th among 24 drawer images ordered by point count. With three views, the best low-count threshold solves 9/12 drawer pairs. The best single interval solves 11/12. A solves 12/12. Both bounds allow choosing the cutoffs in hindsight.</p>
-<p><b>Two counts match all 48 command sequences in replay.</b> Keep A’s first trigger, then switch only when at least 75% of missing edge depths return and at most 460 points remain near rim height. This reverses the Edge test. It needs one image and no quota, but we designed it after seeing these results. Recompute them with <code>python3 -IBS rim/allocation.py</code>.</p>
-</details>
-<p class="note">On unmodified images A used no extra views, placed 16/16 and held 11/16. These 336 development runs add no benchmark credit. <a href="paper/AirDive-TR-sources.zip" download>Download the records ↓</a> and run <code>python3 -IBS rim/check.py</code>.</p>
-</section></details>
-<details class="labFold"><summary><strong>Two extra views each, one different outcome</strong><span>16 independent layouts · 46/48 command sequences matched</span></summary>
-<section id="viewSwap" class="newResults" aria-labelledby="swapTitle">
-<div class="tag">LIBERO-PRO &nbsp; / &nbsp; Prospective comparison · 16 new layouts</div>
-<h3 id="swapTitle">Where did each policy spend its two views?</h3>
-<p>We froze the <a href="#rimChoice">two-count rule</a> before screening a fresh set of layouts. The earlier layouts only informed the design. Numbering starts over here. Both policies ran independently on two matched depth masks and one original image per layout. Commands matched on <b>46/48</b> inputs.</p>
-<p>With one feasible candidate and a height error above 12 mm, <b>A</b> looks overhead if refitting fails to add a unique candidate. The <b>fixed rule</b> goes straight overhead if at least 75% of missing edge depths return and at most 460 points remain near rim height. Otherwise it refits. All four requests came with the band masked.</p>
-<div id="swapPanel" hidden>
-<div id="swapCases" role="group" aria-label="Layouts with overhead views"></div>
-<div class="depthKey"><label>Inspect layout <select id="swapPick"></select></label><span>Band masked · <span id="swapCounts"></span></span></div>
-<div id="swapRead" role="status" aria-atomic="true">
-<div class="swapPaths"><div><b>Refit feedback · A</b><span id="swapA"></span></div><div><b>Fixed rule</b><span id="swapFixed"></span></div></div>
-<span id="swapStory"></span><span id="swapOther"></span>
-</div>
-</div>
-<p>A looked overhead on layouts <b>5 and 10</b>. The fixed rule chose <b>3 and 5</b>. Refitting alone sufficed on 3. Both briefly lost placement on 5. Only on 10 did the choice change success. A avoided a wrong lift.</p>
-<p>Requiring placement under both masks gives <b>11/16 vs. 10/16</b> for A and the fixed rule. Requiring stability throughout withdrawal gives <b>10/16 vs. 9/16</b>. Both differences come from <b>one layout</b> (+6.25 percentage points, conservative 95% interval −23.93 to +37.93, paired exact two-sided <i>p</i> = 1.00). This leaves the general benefit of feedback uncertain.</p>
-<details class="studyFold"><summary>How can matching the stable score still leave a wrong lift?</summary>
-<p>Looking overhead on layout 5 prevents a wrong lift but the placement slips out of the goal for a step. A rule can therefore tie the stable score and still lift the wrong bowl. On the recorded branches, a monotone rule on the two counts needs at least six views to avoid both wrong lifts, versus three for ten stable pairs without truncation. The replay uses the overhead outcome after a failed fit on 10. A nonmonotone rule chosen in hindsight can match both requests.</p>
-<p>After fitting, simply counting proposals before checking support matched all 19 camera choices that reached this decision, including one on an original image. Run <code>python3 -IBS heldout/frontier.py</code> in the full report archive for the bounds and the five-study check.</p></details>
-<p class="note">Both issued no commands on all eight masked inputs with changed supports. Those four layouts count as failures. On original images both placed 16/16 and held 13/16. These development runs add no benchmark credit. <a href="paper/AirDive-TR-sources.zip" download>Download the records ↓</a> and run <code>python3 -IBS heldout/check.py</code>.</p>
-<details class="studyFold"><summary>Did the right bowl stay in place?</summary>
-<p>On original images from four earlier panels, the robot refit only three times. All three corrected a wrong lift on the same drawer task. Only one placement survived withdrawal. Always taking a new view changed all three command sequences and none of the verdicts.</p>
-<p>Only one of the 16 later images triggered a second fit. Both rules briefly lost placement on the first withdrawal step. A separate overhead run stayed stable. One trigger leaves no choice of where to spend one view.</p>
-<p class="note">Check the six tables with <code>python3 -IBS unmodified/check.py</code> in the report archive.</p></details>
-<p><a href="#supportSwap">What if we name the other bowl’s support? ↗</a></p>
-</section></details>
-<details class="labFold"><summary><strong>Move one camera request</strong><span>16 views · Two ways to score the same grasp</span></summary>
-<section id="viewTrade" class="newResults" aria-labelledby="tradeTitle">
-<div class="tag">Full vs. Local · Recorded branches · One drawer task</div>
-<h3 id="tradeTitle">Can more stable placements mean more wrong lifts?</h3>
-<p>One tile represents a layout tested with two depth arrays. A pair passes only if both runs succeed. The outlines mark the two layouts that change.</p>
-<fieldset><legend>Where should the sixteenth view go?</legend>
-<input type="radio" name="view-slot" id="keptView" checked><label for="keptView">4 · Local (observed)</label>
-<input type="radio" name="view-slot" id="movedView"><label for="movedView">9 · Full (replay)</label>
-<div class="scoreRow observed"><div class="counts">16 native pairs · 13 stable</div>
-<ol><li class="stable" aria-label="Layout 1, stable" title="Layout 1, stable">1</li><li class="stable" aria-label="Layout 2, stable" title="Layout 2, stable">2</li><li class="stable" aria-label="Layout 3, stable" title="Layout 3, stable">3</li><li class="passing" aria-label="Layout 4, native only" title="Layout 4, native only">4</li><li class="stable" aria-label="Layout 5, stable" title="Layout 5, stable">5</li><li class="stable" aria-label="Layout 6, stable" title="Layout 6, stable">6</li><li class="stable" aria-label="Layout 7, stable" title="Layout 7, stable">7</li><li class="stable" aria-label="Layout 8, stable" title="Layout 8, stable">8</li><li class="passing" aria-label="Layout 9, native only" title="Layout 9, native only">9</li><li class="stable" aria-label="Layout 10, stable" title="Layout 10, stable">10</li><li class="stable" aria-label="Layout 11, stable" title="Layout 11, stable">11</li><li class="passing" aria-label="Layout 12, native only" title="Layout 12, native only">12</li><li class="stable" aria-label="Layout 13, stable" title="Layout 13, stable">13</li><li class="stable" aria-label="Layout 14, stable" title="Layout 14, stable">14</li><li class="stable" aria-label="Layout 15, stable" title="Layout 15, stable">15</li><li class="stable" aria-label="Layout 16, stable" title="Layout 16, stable">16</li></ol><p>At 4 the camera prevents a wrong lift. At 9 the placement briefly slips during withdrawal.</p></div>
-<div class="scoreRow exchange"><div class="counts">15 native pairs · 14 stable</div>
-<ol><li class="stable" aria-label="Layout 1, stable" title="Layout 1, stable">1</li><li class="stable" aria-label="Layout 2, stable" title="Layout 2, stable">2</li><li class="stable" aria-label="Layout 3, stable" title="Layout 3, stable">3</li><li class="wrong" aria-label="Layout 4, wrong lift" title="Layout 4, wrong lift">4</li><li class="stable" aria-label="Layout 5, stable" title="Layout 5, stable">5</li><li class="stable" aria-label="Layout 6, stable" title="Layout 6, stable">6</li><li class="stable" aria-label="Layout 7, stable" title="Layout 7, stable">7</li><li class="stable" aria-label="Layout 8, stable" title="Layout 8, stable">8</li><li class="stable" aria-label="Layout 9, stable" title="Layout 9, stable">9</li><li class="stable" aria-label="Layout 10, stable" title="Layout 10, stable">10</li><li class="stable" aria-label="Layout 11, stable" title="Layout 11, stable">11</li><li class="passing" aria-label="Layout 12, native only" title="Layout 12, native only">12</li><li class="stable" aria-label="Layout 13, stable" title="Layout 13, stable">13</li><li class="stable" aria-label="Layout 14, stable" title="Layout 14, stable">14</li><li class="stable" aria-label="Layout 15, stable" title="Layout 15, stable">15</li><li class="stable" aria-label="Layout 16, stable" title="Layout 16, stable">16</li></ol><p>At 9 the camera keeps the placement stable. At 4 the robot now lifts the wrong bowl.</p></div>
-</fieldset>
-<p class="note">Green passes both tests. Amber passes only the simulator verdict. Red marks a wrong lift. The replay rearranges recorded branches in hindsight.</p>
-<p><strong>What did the check miss?</strong> Across four panels, 21 requests prevented wrong lifts. On the 20 with a direct overhead run, refitting before looking overhead left all 20 command sequences unchanged. On the other 85 inputs AirDive declined the view. Going overhead instead changed all 85 sequences and no native verdicts. Five placements gained stability and six lost it.</p>
-<p><strong>After lift.</strong> On 34 starts with two different command sequences, eight succeeded either way, 20 only by continuing and six neither way. A retry alone never won. Six more starts had no alternative sequence.</p>
-<p class="note"><a href="paper/AirDive-20261221.pdf#nameddest=appendix.V">Appendix V ↗</a> · <a href="paper/AirDive-TR.pdf#page=110">Report, Appendix J ↗</a> · <code>information/check.py</code> in the <a href="paper/AirDive-TR-sources.zip">report source</a></p>
-</section></details>
-<details class="labFold"><summary><strong>Spend two extra views</strong><span>496 choices · 26 to 30 stable placements</span></summary>
-<section id="twoViews" class="newResults" aria-labelledby="twoViewsTitle">
-<div class="tag">Matched depth · 16 drawer layouts · Offline replay</div>
-<h3 id="twoViewsTitle">Which placements last as the hand moves away?</h3>
-<p>Each layout has two <a href="#matchedDepth">depth masks</a>. Band removes a narrow height range. Off removes the same number of samples outside that range first. AirDive refitted all 32 inputs with no extra views. Placement held on 28 inputs and under both masks on 12 layouts.</p>
-<div id="budgetPanel" hidden>
-<div id="budgetPresets" role="group" aria-label="Example allocations">
-<button type="button" data-views="">AirDive · 0 views</button>
-<button type="button" data-views="9 Off,11 Off">Best</button>
-<button type="button" data-views="9 Off,13 Band">Mixed</button>
-<button type="button" data-views="6 Off,13 Band">Worst</button>
-</div>
-<div class="budgetPicks"><label>View 1 <select id="budgetFirst"></select></label><label>View 2 <select id="budgetSecond"></select></label></div>
-<div id="budgetStatus" role="status" aria-atomic="true"><strong id="budgetScore"></strong><span id="budgetStory"></span></div>
-<div id="budgetMap"></div>
-<div class="note">✓ Stable &nbsp; ~ Brief loss &nbsp; Outlined cells use a direct overhead view.</div>
-</div>
-<p>All 496 ways to assign two views score 32/32 on both the native test and the final frame. Through withdrawal, the best keeps 30 placements stable and the worst keeps 26. A layout counts only when both inputs stay stable.</p>
-<p class="note">These choices recombine recorded actions in hindsight. They add no benchmark trials. <a href="paper/AirDive-TR-sources.zip" download>Get <code>matcheddepth/trials.csv</code> in the report archive ↓</a></p>
-</section></details>
-<details class="labFold"><summary><strong>Same image, different support</strong><span>50 request changes · 0 shared triggers</span></summary>
-<section id="supportSwap" class="newResults" aria-labelledby="supportSwapTitle">
-<div class="tag">Offline replay &nbsp; / &nbsp; Five studies · 108 layouts · 288 paired inputs</div>
-<h3 id="supportSwapTitle">Why did 50 overhead requests change?</h3>
-<p>We kept each image fixed and changed only the support named in the instruction, such as the cookie box or the stove. A single feasible candidate with a height error above 12 mm triggers a refit.</p>
-<div class="swapPaths">
-<div><b>Original instruction only</b><span>132 triggers → 43 requests</span></div>
-<div><b>Reversed instruction only</b><span>7 triggers → 7 requests</span></div>
-</div>
-<p>Neither instruction triggered a refit on <b>149 pairs</b>. Both triggered on <b>0 pairs</b>.</p>
-<p><b>With the fitted count fixed, the initial trigger explains all 50 changes.</b> Both rules require a second fit. A requests a view if it cannot add a unique candidate. Count requests one if the refit yields fewer than two proposals before filtering. They agreed on every input in both directions, so these pairs cannot isolate a contribution from the later support check.</p>
-<p>On every single detection the bowl was on the cabinet. A rule found in hindsight reproduces every request. Look overhead if both lists have one point and the instruction omits the cabinet. This still requires fitting.</p>
-<p>A stopped on all 39 inputs with no initial candidates. Forcing a refit outside the trigger let us compare <a href="#supportUnion">which points each instruction could add ↓</a></p>
-<div id="supportUnion" class="newResults">
-<div class="tag">Offline replay &nbsp; / &nbsp; 495 refit records · Two instructions</div>
-<h3>Can both instructions share one visual support flag?</h3>
-<p>For each point, set a shared flag if either visual support check passes (<b>OR</b>). Keep each instruction’s height and feasibility tests. The winner must still be new and beat any runner-up by more than 3 mm.</p>
-<div class="swapPaths">
-<div><b>990/990 eligibility checks match</b><span>495 records × 2 instructions</span></div>
-<div><b>576/576 insertion decisions match</b><span>288 pairs × 2 instructions</span></div>
-</div>
-<p>Only <b>57/495</b> records fall within 12 mm of both target heights. Of these, 19 passed both visual checks and 38 failed both. Where the flags differed, the point already failed the height test for the instruction with no visual support.</p>
-<table>
-<caption><b>Pair 121 · Forced refit after an empty first list.</b> Both points are new and feasible. The last two rows show height errors.</caption>
-<thead><tr><th scope="col">Point height</th><th scope="col">69.19 mm</th><th scope="col">81.41 mm</th></tr></thead>
-<tbody>
-<tr><th scope="row">Shared flag</th><td>0 OR 0 → 0</td><td>1 OR 1 → 1</td></tr>
-<tr><th scope="row">Cookie box<br>68 mm</th><td>1.19 mm<br>No support</td><td>13.41 mm<br>Too high</td></tr>
-<tr><th scope="row">Stove<br>80 mm</th><td>10.81 mm<br>No support</td><td class="pass">1.41 mm<br><b>Insert</b></td></tr>
-</tbody>
-</table>
-<p>Changing the instruction flipped insertion in <b>13 of 39</b> pairs with an empty first list. Sharing the flag preserved all 13 flips. <b>Removing the visual check</b> changed 30/78 decisions on these forced refits and 0 of 139 at the trigger.</p>
-<p>Separate flags were unnecessary here. The shared rule still uses the instruction and visual evidence from both checks.</p>
-<p class="note">The records reuse fitted points and cannot be counted as independent samples. This replay adds no simulation runs, robot trials or success scores. <a href="paper/AirDive-TR-sources.zip" download>Download the records ↓</a> and run <code>python3 -IBS overlap/check.py</code>, then <code>overlap/remove.py</code>, <code>overlap/factor.py</code> and <code>overlap/union.py</code> with the same options.</p>
-</div>
-</section></details>
-<details class="labFold"><summary><strong>When does another look help?</strong><span>62 → 36 visual queries · 11/16 solved</span></summary>
-<section id="queryResults" class="newResults" aria-labelledby="queryTitle">
-<div class="tag">16 matched layouts &nbsp; / &nbsp; Three review policies</div>
-<h3 id="queryTitle">Which checks changed the next action?</h3>
-<p>Each policy reads the first view and takes a new image after lifting. Extra checks can revisit an existing image or request an overhead view. We count each analysis as one query.</p>
-<div class="pickView" id="queryControls" hidden><label for="queryGroup">Compare</label><select id="queryGroup"><option value="0" data-results="[[16,10,30,0,0],[16,11,62,16,15],[16,11,36,2,3]]">All layouts</option><option value="1" data-results="[[4,3,7,0,0],[4,4,16,4,4],[4,4,9,1,0]]">Negation</option><option value="2" data-results="[[4,3,8,0,0],[4,3,16,4,4],[4,3,8,0,0]]">Adjacency</option><option value="3" data-results="[[4,4,8,0,0],[4,4,16,4,4],[4,4,8,0,0]]">Cabinet</option><option value="4" data-results="[[4,0,7,0,0],[4,0,14,4,3],[4,0,11,1,3]]">Object change</option></select></div>
-<div id="queryBars" aria-live="polite" aria-atomic="true"><div class="qRow"><b>Never</b><div class="qTrack"><span style="width:48.39%"></span></div><span>30 queries</span><b>10/16 solved</b></div>
-<div class="qRow"><b>Always</b><div class="qTrack"><span style="width:100.00%"></span></div><span>62 queries</span><b>11/16 solved</b></div>
-<div class="qRow"><b>Selective</b><div class="qTrack"><span style="width:58.06%"></span></div><span>36 queries</span><b>11/16 solved</b></div>
-<p id="qText">Selective review skipped 14 target checks and 12 lift checks. Both policies requested the same five extra overhead views.</p></div>
-<p class="note">All 26 omitted queries were rereads. Commands matched on every layout, including one empty pair. On one negated instruction an overhead view found a missing target. On three changed-object trials the bowl rose with the hand, but the visual check still stopped the transfer. These counts do not establish a wall-clock speedup or equivalent success on new layouts.</p>
-<figure class="paperPanel"><a href="figures/cost.png" target="_blank" rel="noopener"><img src="figures/cost.png" loading="lazy" width="2556" height="1123" alt="One decision changes with review. Fifteen paired starts reach the first millimeter earlier. Total time varies in both directions."></a><figcaption>First progress came <strong>29.56 ms earlier</strong> at the paired median. Neither controller moved on one start. Only 9/16 episodes ended sooner. The 33-call minimum replays decisions offline.</figcaption></figure>
-<div id="anchorCheck">
-<div class="tag">One shared lift &nbsp; / &nbsp; Two recovery attempts</div>
-<h3>Two cameras agree. Why keep going empty?</h3>
-<figure class="paperPanel"><a href="figures/alignment.png" target="_blank" rel="noopener"><img src="figures/alignment.png" loading="lazy" width="2492" height="794" alt="The hand rose 126.89 mm and the target fell 1.03 mm. Two views agree but miss the old position tolerance. A direct retry reaches only 0.610 opening."></a></figure>
-<p>Six policies solve the same 8/8 normal and 7/8 shifted grasps at both time limits. At the one miss, check how far the two new center estimates can be from the original center.</p>
-<div class="anchorTest" hidden id="anchorSlider"><label for="anchorLimit">Allowed shift from the old center</label><output for="anchorLimit" id="anchorMM">15 mm</output>
-<input type="range" min="10" max="25" step="0.1" value="15" id="anchorLimit">
-<p id="anchorAnswer" role="status"></p><button type="button" id="anchorReset">Reset to 15 mm</button></div>
-<p class="note">The views differ by 0.624 mm. Their midpoint has shifted 18.872 mm. The slider checks one geometric condition. It cannot predict the result of a new grasp.</p>
-</div>
-<div class="clearancePanel">
-<div class="tag">45 mm upward offset &nbsp; / &nbsp; Eight separate starts</div>
-<h3>One lost recovery at a 100 mm cutoff</h3>
-<div class="retryChart" aria-label="Success out of eight after an induced miss">
-<div><b>No retry</b><span aria-hidden="true"></span><b>0/8</b></div>
-<div><b>Original center</b><span aria-hidden="true"></span><b>4/8</b></div>
-<div><b>Review + new center</b><span aria-hidden="true"></span><b>3/8</b></div>
-</div>
-<p>Both policies have 155 steps left on the one start where success changes. The same hand clears the original estimate by <strong>100.043 mm</strong> and the revised estimate by <strong>99.884 mm</strong>. The update prevents a retry that succeeded with the original center.</p>
-<p class="note">Direct invoked four retries. The two-view policy invoked five. The comparison changes both visual confirmation and the target estimate. All unshifted controls succeeded. Repeating these eight starts with 300 steps produced the same verdicts.</p>
-</div>
-<div id="withdrawal">
-<div class="tag">Eight new layouts &nbsp; / &nbsp; 45 mm upward offset</div>
-<h3>Did the placement last when the gripper opened?</h3>
-<p>All four policies saw the same images. We changed whether vision could veto the retry and which center guided clearance and descent. All solved the same four layouts. On one, the task check briefly turned false.</p>
-<div class="releaseTrace" role="img" aria-label="Layout 3. In both original-center policies only step three of opening failed. Both updated-center policies passed all 32 steps.">
-<div class="traceTimes"><span>Layout 3</span><span>1</span><span>8</span><span>16</span><span>24</span><span>32</span></div>
-<div><span>Original center</span><i class="gapStep" data-predicate="11011111111111111111111111111111"></i></div>
-<div><span>Updated center</span><i data-predicate="11111111111111111111111111111111"></i></div>
-</div>
-<p class="note">Each square is one step after native scoring. At step 3, both original-center policies lose the task predicate. It returns at step 4. Continuous success is 3/8 versus 4/8. Final success is 4/8 for all four policies.</p>
-<details class="studyFold"><summary>What changed on the earlier layouts?</summary><p>The original eight shallow grasps were replayed separately. Changing the center blocked one recovery at the clearance cutoff under either confirmation rule. On the single historical radial miss, allowing nine steps to reopen made a direct retry possible. Both cameras still failed the 15 mm check. Relaxing it to 32 mm allowed recovery. On eight further layouts even a 24 mm radial shift triggered no alarm.</p></details>
-</div>
-<div id="naturalLifts" data-lifts="[[4,1,1,1,1],[8,1,1,1,1],[10,1,1,1,1],[10,1,1,1,1],[10,1,1,1,1],[10,1,1,1,1],[10,1,1,1,1],[10,1,1,1,1],[10,1,1,1,1],[4,1,0,0,1],[4,1,0,0,1],[4,1,0,0,1],[5,1,0,0,1],[5,1,0,0,1],[8,1,0,0,1],[8,1,0,0,1],[8,1,0,0,1],[8,1,0,0,1],[10,1,0,0,1],[10,1,0,0,1],[10,1,0,0,1],[10,1,0,0,1],[10,1,0,0,1],[10,1,0,0,1],[10,1,0,0,1],[10,1,0,0,1],[10,1,0,0,1],[10,1,0,0,1],[10,1,0,0,1],[4,0,0,0,0],[4,0,0,0,0],[5,0,0,0,0],[5,0,0,0,0],[5,0,0,0,0],[8,0,0,0,0],[8,0,0,0,0],[8,0,0,0,0],[8,0,0,0,0],[10,0,0,0,0],[10,0,0,0,0]]">
-<div class="tag">40 matched starts &nbsp; / &nbsp; LIBERO-PRO Spatial replays</div>
-<h3>What if the robot simply continued?</h3>
-<p>Confirmation prevented twenty losses against direct retry. It produced the same commands as continuing, at a cost of 80 extra images.</p>
-<div class="pickView" id="naturalControls" hidden><label for="naturalTask">Spatial task</label><select id="naturalTask"><option value="0">All four tasks</option><option value="4">Task 4</option><option value="5">Task 5</option><option value="8">Task 8</option><option value="10">Task 10</option></select></div>
-<div id="naturalGrid" aria-label="Native success on the same layouts">
-<div><strong>Continue</strong><span aria-hidden="true"><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i></span><b>29/40</b></div>
-<div><strong>Direct</strong><span aria-hidden="true"><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i></span><b>9/40</b></div>
-<div><strong>Wait</strong><span aria-hidden="true"><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="lost"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i></span><b>9/40</b></div>
-<div><strong>Confirm</strong><span aria-hidden="true"><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="kept"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i></span><b>29/40</b></div>
-</div>
-<div class="naturalKey"><span>Success</span><span>Lost after retry</span><span>Always failed</span></div>
-<p id="naturalAnswer" role="status">Confirmation preserves 20 successes over direct retry and adds none over continuation.</p>
-<p class="note">Each column is one start. Wait replays the delay without the images. Of eleven baseline failures, eight lifted neither bowl and three lifted the distractor. All policies agreed on 31 matched controls.</p>
-<details class="studyFold"><summary>Could a shorter retry help?</summary><p>With 112 steps reserved and a low-opening alarm, five direct and three visually confirmed retries began on the eight empty lifts. None closed the fingers again. On twelve new layouts of familiar tasks, five policies issued identical commands and each solved 11/12. <a href="paper/AirDive-20261221.pdf">Read the paired study</a>.</p></details>
-</div>
-<div id="retryBudget">
-<div class="tag">Recorded lifts &nbsp; / &nbsp; 735 episodes without forced opening</div>
-<h3>Was there time to recover?</h3>
-<p>Two alarms disagree on 40 lifts. One checks opening above 0.18 and the other checks an absolute change above 0.09. Eleven of those episodes fail. Nine have only 112–114 steps left at lift. A retry requires 120.</p>
-<div id="reserveStrip" role="img" aria-label="29 successes meet the time requirement, 2 failures meet it and 9 failures do not."></div>
-<div class="reserveLegend"><span>Already solved</span><span>Failed with time</span><span>Too late</span></div>
-<div class="anchorTest" id="reserveControls" hidden><label for="reserveLimit">Steps required for a retry</label><output for="reserveLimit" id="reserveValue">120</output>
-<input type="range" min="110" max="120" step="1" value="120" id="reserveLimit" data-remaining="[[112,112,113,113,114,114,114,114,114,141,158],[127,133,138,142,142,144,146,147,148,149,152,152,152,153,154,154,154,154,154,154,154,154,155,155,156,156,156,156,157]]">
-<p id="reserveAnswer" role="status">31 meet the time requirement. At most 2 failures could be recovered.</p><button type="button" id="reserveReset">Reset to 120</button></div>
-<p class="note">Each square is one episode. We only allow changes when the alarms disagree and enough steps remain. The shallow-grasp experiment also uses a low-opening alarm, which is separate from this comparison. Lowering the reserve changes eligibility. In the replay, both failures meeting the standard reserve lifted a distractor.</p>
-</div>
-<div id="faultComparison">
-<div class="tag">Controlled gripper faults &nbsp; / &nbsp; Development only</div>
-<h3>Can the robot stop an empty transfer?</h3>
-<div class="pickView" id="faultControls" hidden><label for="faultScope">Compare</label><select id="faultScope"><option value="all">All 8 diagnostic layouts</option><option value="stable">7 stable layouts with table contact</option></select></div>
-<div class="faultRead" aria-live="polite" aria-atomic="true">
-<div><span>Policy</span><span>Extra frames</span><span>Continued empty</span><span>Then released</span></div>
-<div class="faultLine"><strong>Both checks</strong><span>40</span><span>0</span><span>0</span></div>
-<div class="faultLine"><strong>Lift only</strong><span>24</span><span>8</span><span>8</span></div>
-<div class="faultLine"><strong>No checks</strong><span>0</span><span>16</span><span>16</span></div>
-<div class="faultLine"><strong>State alarm</strong><span>16</span><span>0</span><span>0</span></div>
-<div class="faultLine"><strong>Random</strong><span>16</span><span>9</span><span>5</span></div>
-<p id="faultNote">Every schedule solved 8/24. Only the unmodified cases succeeded.</p></div>
-<p class="note">All eight layouts missed the original region or stability screen. We retain them as diagnostics. Opening alone reproduced every alarm. The controller never retried here.</p>
-<details class="studyFold"><summary>What changed when the robot could try again?</summary><p>On three different forced misses, review alone solved none. A retry recovered one placement at step 191. With the limit increased from 220 to 300 steps, a second placement succeeded at step 225. The remaining start missed the 100 mm clearance requirement by 0.61 mm.</p></details>
-</div>
-<details class="studyFold"><summary>Reversing instructions and checking a missed grasp</summary><p>On eight separate layouts, reversing the instruction changed the first movement on 48/48 pairs. A constructed reverse goal kept the two directions separate. The ranking and geometry tests found no competing skills or conflicting geometric choices.</p><p>In a 12-layout cabinet test, the hand rose 113.78 mm while the bowl moved down 0.55 mm. The check detected the miss with 112 steps left. A retry required 120. All four conditions solved 11/12 and none retried.</p><p>These three studies include 192 executions on 36 independent development layouts. We excluded all 60 attempts affected by a cabinet setup error and used separately registered replacement layouts. <a href="paper/AirDive-evidence.zip">Download the checks and tables ↗</a></p></details>
-</section></details>
-<details class="labFold"><summary><strong>A can with two names</strong><span>RGB-D and motion</span></summary>
-<figure id="canOverview" aria-labelledby="canTitle">
-<div class="canTop"><h3 id="canTitle">One can, two names, two decisions</h3><a href="figures/overview.png" target="_blank" rel="noopener">Full resolution ↗</a></div>
-<a class="canImage" href="figures/overview.png" target="_blank" rel="noopener" aria-label="Open the full-size trajectory and RGB-D figure in a new tab"><img src="figures/overview.png" width="2888" height="1366" alt="LIBERO-Plus pair 12. Both controllers clear the view through step 15. Only the recovery controller approaches at step 16, raises the hand and reaches a successful verdict at step 159. The line traces the measured hand position."></a>
-<figcaption><strong>LIBERO-Plus · pair 12.</strong> The detector had a position for “alphabet soup”. The instruction asked for tomato sauce. Testing the lid and side in the same frame added the requested entry just <strong>0.521 mm</strong> from the earlier estimate in the horizontal plane. The robot could now approach the can.
-<p class="note">An offline check across three sauce recoveries found the same <strong>1,007</strong> side and lid samples at both estimates. The test compares estimates without a ground-truth pose. The runs also changed the dispatch rule, so they cannot establish whether a name change alone would suffice. <a href="#vision">Explore all 12 pairs ↓</a></p></figcaption>
-</figure>
-</details>
-<details class="labFold"><summary><strong>Across systems</strong><span>LIBERO-PRO</span></summary>
-<section id="external" aria-labelledby="externalTitle">
-<div class="tag">LIBERO-PRO &nbsp; / &nbsp; Published comparisons</div>
-<h2 class="sectionhead" id="externalTitle">Where does AirDive stand?</h2>
-<div class="comparisonGrid">
-<figure class="externalChart">
-<figcaption>Mean success on six LIBERO-PRO conditions</figcaption>
-<ul>
-<li><a href="https://arxiv.org/html/2612.08663v1">K9D-v2</a><span style="--rate:97.57%" aria-hidden="true"></span><b>97.57%</b></li>
-<li><a href="https://arxiv.org/html/2609.32862">RoboFoundry</a><span style="--rate:91.92%" aria-hidden="true"></span><b>91.92%</b></li>
-<li class="ours"><strong>AirDive Joint</strong><span style="--rate:86.10%" aria-hidden="true"></span><b>86.10%</b></li>
-<li><a href="https://arxiv.org/html/2612.09399v1">EVA · Opus 5.5</a><span style="--rate:83.20%" aria-hidden="true"></span><b>83.20%</b></li>
-<li><a href="https://arxiv.org/html/2612.09399v1">EVA · Qwen3.5-4B</a><span style="--rate:54.53%" aria-hidden="true"></span><b>54.53%</b></li>
-</ul>
-<p class="note">Object, Goal and Spatial each contribute two conditions. Each tests 10 tasks with 50 starts per task under position or task changes.</p>
-</figure>
-<div class="comparisonText">
-<p><strong>Spatial tasks account for the lead over EVA with Opus 5.5.</strong> AirDive solves 907 of 1,000 Spatial starts against EVA’s reported 790. It trails EVA by 24 successes on Object and six on Goal. The totals are 2,583 and 2,496 successes over 3,000 starts (<strong>+2.90 pp</strong>).</p>
-<p>With Qwen3.5-4B, AirDive leads EVA in all six conditions (<strong>+31.57 pp</strong> overall). AirDive ranks skills using text and executes them with simulator depth. EVA plans poses with depth estimated by FoundationStereo.</p>
-<p class="note">We recomputed means from published results without rerunning the other systems. RoboFoundry updates its programs from the first scored rollout. K9D-v2 plans offline before executing its skills. <a href="#spatialProfile">Compare the ten Spatial tasks ↓</a> · <a href="#decisionEvidence">Inspect skill order and lift feedback ↓</a></p>
-</div>
-</div>
-<div id="drawerStudy">
-<h3>Which gains set AirDive apart on the same task indices?</h3>
-<p class="drawerIntro">Across 8,000 LIBERO-PRO starts, Joint gained 404 successes over Original and lost three. How often did those gains occur where K9D-v2 failed?</p>
-<div class="drawerPanels">
-<figure>
-<figcaption><b>(a)</b> The 404 gains over Original</figcaption>
-<div class="gainLabels"><span><strong>371</strong> K9D-v2 also solved</span><span><strong>33</strong> K9D-v2 missed</span></div>
-<div class="gainStrip" aria-hidden="true"><i style="flex:371"></i><i style="flex:33"></i></div>
-<div class="gainBreakdown">
-<div class="gainLabels"><span><strong>23</strong> Upper drawer</span><span><strong>10</strong> Other tasks</span></div>
-<div class="gainStrip" aria-hidden="true"><i style="flex:23"></i><i style="flex:10"></i></div>
-</div>
-<p class="note">Of the 170 indices where Joint succeeded and K9D-v2 failed, Original had already solved 137. The remaining <strong>33</strong> appear above. K9D-v2 succeeded where Joint failed on 1,198 indices.</p>
-</figure>
-<figure>
-<figcaption><b>(b)</b> Goal 3 · Fill the upper drawer</figcaption>
-<table id="drawerCounts">
-<caption>Native successes over 50 starts per change</caption>
-<thead><tr><th scope="col">Change</th><th scope="col">Original</th><th scope="col">Joint</th><th scope="col">K9D-v2</th></tr></thead>
-<tbody>
-<tr><th scope="row">Semantic</th><td>46</td><td>46</td><td>49</td></tr>
-<tr><th scope="row">Object</th><td>0</td><td><strong>34</strong></td><td>25</td></tr>
-<tr><th scope="row">Position</th><td>50</td><td>50</td><td>50</td></tr>
-<tr><th scope="row">Task</th><td>0</td><td><strong>46</strong></td><td>41</td></tr>
-</tbody>
-<tfoot><tr><th scope="row">Total / 200</th><td>96</td><td><strong>176</strong></td><td>165</td></tr></tfoot>
-</table>
-</figure>
-</div>
-<details class="comparisonMethods">
-<summary>Inspect the two drawer routines and all 100 terminal outcomes</summary>
-<div class="drawerPanels">
-<figure>
-<figcaption><b>(c)</b> Object change · Larger bowl</figcaption>
-<p class="note">Original issued no task command on any start. Joint checked the bowl rim and handle geometry. It issued a task command in 45 trials.</p>
-<div class="outcomeStrip" aria-hidden="true"><i style="flex:34"></i><i style="flex:11"></i><i style="flex:5"></i></div>
-<ul><li><b>34</b> Success during placement</li><li><b>11</b> Unsuccessful at the lift</li><li><b>5</b> No applicable skill</li></ul>
-<p class="note">K9D-v2 failed on <strong>17 of the 34</strong> successes. All 34 verdicts came before the first release command. We cannot verify stable placement.</p>
-</figure>
-<figure>
-<figcaption><b>(d)</b> Task change · Cream cheese packet</figcaption>
-<p class="note">Original stopped after the pull sequence at step 106 on every start. Joint checked pull distance and gripper opening, then located the packet again.</p>
-<div class="outcomeStrip" aria-hidden="true"><i style="flex:46"></i><i style="flex:3"></i><i style="flex:1"></i></div>
-<ul><li><b>46</b> Success during release</li><li><b>3</b> Stalls on descent</li><li><b>1</b> Stall during the lift</li></ul>
-<p class="note">K9D-v2 failed on <strong>6 of the 46</strong> successes. The four stalls left the hand 151–217 mm from the commanded point.</p>
-</figure>
-</div>
-<div class="drawerLimits">
-<p><strong>When did ranking matter?</strong> On all 80 drawer gains, Joint dispatched the unique RGB-D match. It still requested a ranking. The versions differ in more than one routine, so these records cannot isolate the benefit of an individual check.</p>
-<p><strong>What was already working?</strong> On the three Position tasks where Joint exceeds both references below, Original and Joint achieved the same 146/150 successes. The two versions also share all four zero scores.</p>
-</div>
-<p class="note">We matched instructions and initial-state indices in the <a href="https://github.com/Aarav-111/Humanoid-Operating-System/blob/main/Benchmarks/LIBERO-PRO/K9D-v2/results/official_eval.jsonl">K9D-v2 records</a>. Settled states and camera views may differ across systems. RoboFoundry reports percentages, so we compare those separately. Its Task column matches only the parent task. <a href="paper/AirDive-evidence.zip" download>Download the counts and checks ↓</a></p>
-</details>
-</div>
-<div id="positionStudy">
-<h3>Why does AirDive lead on more tasks but trail on average?</h3>
-<div class="positionPanels">
-<figure>
-<figcaption><b>(a)</b> AirDive minus RoboFoundry</figcaption>
-<p class="note">Position changes · success gap in percentage points</p>
-<table id="positionMap" aria-label="AirDive minus RoboFoundry by suite and task number, in percentage points">
-<thead><tr><th scope="col">Task</th><th scope="col">0</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th><th scope="col">9</th></tr></thead>
-<tbody>
-<tr><th scope="row">Object</th><td class="higher">+2</td><td class="higher">+2</td><td class="zero">−100</td><td class="higher">+3</td><td class="higher">+4</td><td class="higher">+12</td><td class="higher">+3</td><td class="lower">−2</td><td class="higher">+12</td><td class="lower">−24</td></tr>
-<tr><th scope="row">Goal</th><td class="higher">+29</td><td class="zero">−99</td><td class="higher">+5</td><td class="higher">+10</td><td class="tie">0</td><td class="zero">−71</td><td class="lower">−22</td><td class="higher">+5</td><td class="lower">−50</td><td class="higher">+29</td></tr>
-<tr><th scope="row">Spatial</th><td class="higher">+2</td><td class="higher">+5</td><td class="higher">+11</td><td class="zero">−88</td><td class="higher">+10</td><td class="higher">+2</td><td class="lower">−3</td><td class="higher">+12</td><td class="higher">+3</td><td class="lower">−26</td></tr>
-</tbody>
-</table>
-<div class="mapKey"><span>19 higher</span><span>1 tie</span><span>10 lower</span></div>
-</figure>
-<figure>
-<figcaption><b>(b)</b> Mean success on the same 30 tasks</figcaption>
-<p class="note">Each task has equal weight.</p>
-<ul>
-<li><span>K9D-v2</span><i style="--pct:98.47%" aria-hidden="true"></i><b>98.47%</b></li>
-<li><span>RoboFoundry</span><i style="--pct:92.00%" aria-hidden="true"></i><b>92.00%</b></li>
-<li><span>AirDive Joint</span><i style="--pct:81.20%" aria-hidden="true"></i><b>81.20%</b></li>
-</ul>
-<p class="note">The four tasks with zero successes contribute −11.93 points to the gap with RoboFoundry. The other 26 contribute +1.13 points, leaving a <strong>10.80-point deficit</strong>.</p>
-</figure>
-</div>
-<details class="comparisonMethods">
-<summary>See the three tasks where AirDive leads both systems and the four it never solves</summary>
-<div class="comparisonGrid">
-<div>
-<table id="positionCases" aria-describedby="positionSource">
-<caption>Success under position changes</caption>
-<thead><tr><th scope="col">Task</th><th scope="col">AirDive</th><th scope="col">RoboFoundry</th><th scope="col">K9D-v2</th></tr></thead>
-<tbody>
-<tr><th scope="row">Goal 0 · Open the middle drawer</th><td>50/50</td><td>71%</td><td>49/50</td></tr>
-<tr><th scope="row">Spatial 1 · Bowl beside the ramekin to plate</th><td>47/50</td><td>89%</td><td>45/50</td></tr>
-<tr><th scope="row">Spatial 4 · Bowl in the upper drawer to plate</th><td>49/50</td><td>88%</td><td>38/50</td></tr>
-</tbody>
-<tbody>
-<tr><th scope="row">Object 2 · Salad dressing to basket</th><td>0/50</td><td>100%</td><td>50/50</td></tr>
-<tr><th scope="row">Goal 1 · Bowl to stove</th><td>0/50</td><td>99%</td><td>50/50</td></tr>
-<tr><th scope="row">Goal 5 · Push plate to front of stove</th><td>0/50</td><td>71%</td><td>45/50</td></tr>
-<tr><th scope="row">Spatial 3 · Bowl on the cookie box to plate</th><td>0/50</td><td>88%</td><td>50/50</td></tr>
-</tbody>
-</table>
-<p id="positionSource" class="note">We match the base task descriptions to the Position columns in <a href="https://arxiv.org/html/2609.32862">RoboFoundry, Tables 10–12</a>. We keep the reported percentages without privileged poses. AirDive and <a href="https://arxiv.org/html/2612.08663v1">K9D-v2</a> report counts out of 50. Inputs and adaptation rules differ across systems.</p>
-</div>
-<div class="comparisonText">
-<strong>Where did the four unsuccessful tasks stop?</strong>
-<p>AirDive made progress toward a waypoint on all 200 starts. The controller recorded a stall on <strong>196/200</strong>. Only <strong>2/200</strong> reached the step limit. K9D-v2 solved <strong>195/200</strong> at the corresponding indices.</p>
-<ul>
-<li><strong>Salad dressing.</strong> All 50 stalled while lowering the hand.</li>
-<li><strong>Bowl to stove.</strong> All 50 stalled during transport.</li>
-<li><strong>Plate push.</strong> 29 stalls occurred in the table-touch phase and 21 in the plate-slide phase.</li>
-<li><strong>Bowl on the cookie box.</strong> 36 stalled while lowering the hand and 10 on approach. Four ended in the retraction phase without success.</li>
-</ul>
-<p class="note">The last recorded stage identifies where to inspect the trajectory. Earlier errors in localization or grasping could explain the same stop.</p>
-</div>
-</div>
-</details>
-</div>
-<div class="comparisonGrid spatialStudy">
-<div>
-<table id="spatialBounds" aria-describedby="boundNote">
-<caption>Can one task explain the Spatial lead?</caption>
-<thead><tr><th scope="col">Change</th><th scope="col">AirDive</th><th scope="col">EVA<br>Opus 5.5</th><th scope="col">Extra<br>successes</th><th scope="col">Omit one<br>task</th></tr></thead>
-<tbody>
-<tr><th scope="row">Position</th><td>424/500</td><td>363/500</td><td>+61</td><td>≥ +11</td></tr>
-<tr><th scope="row">Task</th><td>483/500</td><td>427/500</td><td>+56</td><td>≥ +6</td></tr>
-<tr class="ours"><th scope="row">Both</th><td>907/1,000</td><td>790/1,000</td><td>+117</td><td>≥ +17</td></tr>
-</tbody>
-</table>
-<p class="note" id="boundNote">Each task contributes at most 50 successes per condition. Dropping the same task from both systems leaves AirDive at least 17 successes ahead over 900 starts. We derive these bounds from EVA’s published rates without access to its individual trials.</p>
-</div>
-<figure class="earlyProgress">
-<figcaption>Does early motion advance the task?</figcaption>
-<p class="note">AirDive successes with the indicated event by 100 ms, per 500 starts</p>
-<ul>
-<li><span>Object · position</span><i style="--motion:87.2%;--progress:0%" aria-hidden="true"></i><b>436 motion</b></li>
-<li><span>Object · task</span><i style="--motion:97.8%;--progress:0%" aria-hidden="true"></i><b>489 motion</b></li>
-<li><span>Spatial · position</span><i style="--motion:63%;--progress:63%" aria-hidden="true"></i><b>315 progress</b></li>
-<li><span>Spatial · task</span><i style="--motion:94.8%;--progress:94.8%" aria-hidden="true"></i><b>474 progress</b></li>
-</ul>
-<p class="note">From policy entry, 925/1,000 Object starts show 1 mm of hand motion by the deadline and eventual success. None make 1 mm of progress toward an active waypoint that quickly. In Spatial, all 789/1,000 timely motions that end in success also meet the progress deadline.</p>
-</figure>
-</div>
-<details class="comparisonMethods">
-<summary>Inspect the six conditions and other evaluation sets</summary>
-<div class="comparisonGrid">
-<div>
-<table id="externalCells">
-<caption>Position / task success (%) by suite</caption>
-<thead><tr><th scope="col">System</th><th scope="col">Object</th><th scope="col">Goal</th><th scope="col">Spatial</th></tr></thead>
-<tbody>
-<tr><th scope="row">K9D-v2</th><td>100 / 100</td><td>98.8 / 93</td><td>96.6 / 97</td></tr>
-<tr><th scope="row">RoboFoundry</th><td>96 / 98</td><td>88 / 86</td><td>92 / 91.5</td></tr>
-<tr class="ours"><th scope="row">AirDive Joint</th><td>87.2 / 97.8</td><td>71.6 / 78.6</td><td>84.8 / 96.6</td></tr>
-<tr><th scope="row">EVA · Opus 5.5</th><td>91.6 / 98.2</td><td>71.4 / 80</td><td>72.6 / 85.4</td></tr>
-<tr><th scope="row">EVA · Qwen3.5-4B</th><td>70.4 / 71.4</td><td>32.4 / 33.4</td><td>54.4 / 65.2</td></tr>
-</tbody>
-</table>
-<p class="note">Across the two Spatial conditions, AirDive requests a skill ranking on every start. It succeeds on 861/1,000 starts without using the returned order for dispatch. This count overlaps the progress results. It cannot predict performance if we disable ranking.</p>
-</div>
-<div class="comparisonText">
-<p><strong>Does a different order change the choice?</strong> On 24 separate development starts, a fixed order changed the candidate sequence 16 times. In all 24 cases the robot selected the same skill or exhausted the list in both runs. One command trace changed. Final outcomes stayed the same, with 11 successes per controller. <a href="archive.html#rk-title">Inspect both panels</a>.</p>
-<p><strong>LIBERO Base.</strong> AirDive solves 95.25% of 2,000 starts. <a href="https://arxiv.org/html/2612.09399v1">EVA</a> reports 89.75% without training on LIBERO demonstrations. <a href="https://arxiv.org/html/2610.12099v1">Unitas</a> reports 99.8% after training on them.</p>
-<p><strong>Four PRO perturbations.</strong> Across 8,000 common task and start indices, AirDive solves 6,483 and <a href="https://github.com/Aarav-111/Humanoid-Operating-System/tree/main/Benchmarks/LIBERO-PRO/K9D-v2">K9D-v2</a> solves 7,511. Only AirDive succeeds on 170 indices and only K9D-v2 on 1,198. The indices cover language, object, position and task changes. Matching indices do not guarantee the same observations.</p>
-<p><strong>One task can reverse the result against K9D-v2.</strong> AirDive leads in one of 16 suite and perturbation combinations, Spatial under semantic changes (486/500 vs. 469/500). Only AirDive succeeds on 25 indices and only K9D-v2 on eight. Omitting the largest contributor, task 4 (50/50 vs. 29/50), reverses the lead to 436/450 vs. 440/450.</p>
-<p><strong><a href="https://github.com/yanglei18/EmboDive">EmboDive 27B</a>.</strong> On its <a href="https://github.com/yanglei18/EmboDive/blob/f96f2e5fd1b59612189674348385152980548333/embodive/benchmarks/catalog.json">published subsets</a>, AirDive solves 73/80 against 58/80 on Base (scaled80) and 127/160 against 108/160 on PRO (full160). We matched tasks, instructions and start indices. Base uses states 0 and 1 per task. PRO uses state 0 for each task and perturbation. Settled-state hashes agree on 58/80 and 116/160 inputs respectively. The runs lack a shared timing protocol.</p>
-</div>
-</div>
-</details>
-</section>
-</details>
-<details class="labFold"><summary><strong>Spatial instructions</strong><span>Breakdown by task</span></summary>
-<section id="spatialProfile" aria-labelledby="spatialTitle">
-<div class="tag">LIBERO-PRO &nbsp; / &nbsp; Spatial task changes</div>
-<h3 id="spatialTitle">Who does best on the hardest tasks?</h3>
-<p>AirDive solves <strong>483/500</strong> starts and K9D-v2 solves <strong>485/500</strong>. Their lowest task scores tell a different story. Each row sorts its own ten rates from low to high. The same rank can refer to different tasks.</p>
-<div class="rankBox">
-<div class="rankControl" id="spatialControl" hidden>
-<label for="spatialK">Number of lowest rates to average</label>
-<span>1</span><input id="spatialK" type="range" min="1" max="10" step="1" value="4" aria-describedby="spatialNote"><span>10</span>
-</div>
-<table id="spatialRates">
-<caption>Success by rank (%) <span>Mean of the lowest <output id="spatialCount" for="spatialK">4</output></span></caption>
-<thead><tr><th scope="col">System</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th><th scope="col">9</th><th scope="col">10</th><th scope="col">Mean</th></tr></thead>
-<tbody>
-<tr class="rank-joint"><th scope="row">AirDive Joint</th><td class="inMean">92</td><td class="inMean">92</td><td class="inMean">94</td><td class="inMean">94</td><td>94</td><td>100</td><td>100</td><td>100</td><td>100</td><td>100</td><td><output for="spatialK">93.0%</output></td></tr>
-<tr class="rank-foundry"><th scope="row">RoboFoundry</th><td class="inMean">88</td><td class="inMean">88</td><td class="inMean">88</td><td class="inMean">88</td><td>88</td><td>88</td><td>96</td><td>96</td><td>96</td><td>99</td><td><output for="spatialK">88.0%</output></td></tr>
-<tr class="rank-k9d"><th scope="row">K9D-v2</th><td class="inMean">76</td><td class="inMean">96</td><td class="inMean">98</td><td class="inMean">100</td><td>100</td><td>100</td><td>100</td><td>100</td><td>100</td><td>100</td><td><output for="spatialK">92.5%</output></td></tr>
-</tbody>
-</table>
-<p id="spatialNote" role="status" aria-atomic="true">Across the lowest 4 rates, AirDive leads K9D-v2 by 0.5 percentage points.</p>
-</div>
-<p class="note">AirDive leads for the lowest one through four rates. K9D-v2 leads from five through ten. AirDive exceeds RoboFoundry at each rank. Gaps use unrounded means. We chose these summaries after seeing the results. AirDive and K9D-v2 each have 50 starts per task. RoboFoundry provides published percentages. <a href="figures/frontier.png" target="_blank" rel="noopener">All ten means and 30 Position comparisons ↗</a></p>
-<div class="spatialCases">
-<p><strong>S0 · Which bowl?</strong> AirDive solves <b>46/50</b> against K9D-v2’s <b>38/50</b>. The instruction excludes the bowl between two dishes. The ranker orders skills. When several rims and both dishes are visible, the bowl skill selects the rim farthest from the midpoint of the dishes.</p>
-<p><strong>S3, S4 and S7 · From the cabinet top</strong> AirDive solves <b>140/150</b> against <b>150/150</b>. All ten failures show waypoint progress within 81 ms and reach the 220-step limit. Nine end during release and one during retraction. The final phase alone cannot identify the cause.</p>
-</div>
-<details class="studyFold">
-<summary>Inspect all 500 outcomes and the 150 cabinet transfers</summary>
-<figure class="paperPanel"><a href="figures/spatial.png" target="_blank" rel="noopener"><img src="figures/spatial.png" width="2376" height="856" loading="lazy" alt="Across the ten Spatial tasks, AirDive alone succeeds on 11 starts and K9D-v2 alone on 13. Ten of the latter are cabinet transfers."></a>
-<figcaption>On the other six tasks, each system solves 297 of 300 starts. Matching instructions and start indices cannot establish equal camera views. AirDive Original and Joint agree on all 500 verdicts.</figcaption></figure>
-</details>
-</section>
-</details>
-<details class="labFold"><summary><strong>Skill order and grasp feedback</strong><span>Interactive thresholds</span></summary>
-<section id="decisionEvidence" aria-labelledby="decisionTitle">
-<div class="tag">LIBERO &nbsp; / &nbsp; Decisions inside a skill</div>
-<h3 id="decisionTitle">Which bowl did the robot choose? Did it come along?</h3>
-<p>The ranking model orders skills. The bowl skill chooses a rim from the image. After the hand rises, its position tells us where the arm went. Finger opening gives a second clue about the grasp.</p>
-<figure class="paperPanel">
-<a href="figures/readout.png" target="_blank" rel="noopener"><img src="figures/readout.png" width="2400" height="1040" loading="lazy" alt="On 18 bowl starts, 17 commands and one measured movement precede the model reply. Finger openings separate outcomes on 57 cabinet lifts but overlap across the wider sample."></a>
-<figcaption>AirDive Original. Left, timing on 18 negated instructions. Center, 57 cabinet transfers. Right, 735 lifts including those 57. These records are separate from the skill-order replay.</figcaption>
-</figure>
-<div class="spatialCases">
-<p><strong>Change the skill order</strong>Of 452 historical inputs that used a ranking, 451 took that route again. With hold steps fixed, replaying scores in place of the registry order changed the attempt order in <b>451/451</b> pairs. The preview found no proposal in 307 and just one in 144. Skill selection matched in every pair. So did the 396 nonempty and 55 empty traces. Both orders solved <b>64/451</b>.</p>
-<p><strong>After lifting · Check the fingers</strong>In 57 archived cabinet transfers, the hand always finished within <b>6.86 mm</b> of its lift target. Finger openings overlapped at grasp. After lift, the six failures had smaller openings than all 51 successes, with <b>112–114 steps</b> left. The records cannot tell us whether the bowl slipped.</p>
-</div>
-<div class="rankBox">
-<div class="rankControl" id="liftControl" hidden>
-<div><label for="liftGate">Flag lifts with an opening below</label> <output id="liftCutoff" for="liftGate">0.03</output></div>
-<span>0.01</span><input id="liftGate" type="range" min="1" max="10" step="1" value="3" aria-describedby="liftExplanation"><span>0.10</span>
-</div>
-<table id="liftTable">
-<caption>Which transfers would the check flag?</caption>
-<thead><tr><th scope="col">Recorded lifts</th><th scope="col">Failures flagged</th><th scope="col">Successes flagged</th></tr></thead>
-<tbody>
-<tr><th scope="row">Cabinet top · 57</th><td><b id="cabCaught">6</b> / 6</td><td><b id="cabFalse">0</b> / 51</td></tr>
-<tr><th scope="row">All Spatial · 735</th><td><b id="allCaught">8</b> / 66</td><td><b id="allFalse">0</b> / 669</td></tr>
-</tbody>
-</table>
-<p id="liftNote" role="status" aria-atomic="true">Across all 735 lifts, this check misses <strong id="liftMissed">58</strong> of the 66 failures.</p>
-</div>
-<p class="note" id="liftExplanation">Opening is finger separation divided by 80 mm. We chose 0.03 after seeing the results. The 735 lifts include the 57 cabinet cases. Sixteen other starts ended before lift. Changing the cutoff only reclassifies these records. Testing a regrasp requires new trials.</p>
-<details class="studyFold">
-<summary>Separate the effects of skill order, waiting and target choice</summary>
-<p><b>Target choice.</b> In 18 of the 451 pairs, the instruction excludes the bowl between two dishes. The fixed order tried groceries first and score replay tried a compound skill first. Both initial skills declined. Each order then selected the bowl skill and solved 16/18. All 2,448 aligned steps matched. A direct test would swap positive and negated requests on the same scene and score the selected bowl against independent labels.</p>
-<p><b>Waiting.</b> Keeping skill order fixed and removing holds on the 238 inputs with waits changed success from 48/238 to 51/238, with seven gains and four losses. These simulations used recorded scores without live inference or wall-clock pacing. Settled states matched within each local pair and differed from the historical runs.</p>
-</details>
-<details class="studyFold">
-<summary>What do the external systems tell us?</summary>
-<p>RoboFoundry can revise skills across scored trials. K9D-v2 checks the held object before release under a plan fixed in advance. Among ten S0 starts only AirDive Joint solved, K9D-v2 reported six completed plans with the goal unmet, three exhausted budgets and one failed grasp. Two starts favored K9D-v2. The records leave the first bowl touched unknown.</p>
-<p>On the upper drawer, K9D-v2 exhausted its budget in all 35 failures across 200 starts. AirDive Joint solved 24 of those indices and lost 13 others. Matching indices cannot establish equal camera views or control budgets.</p>
-</details>
-</section>
-</details>
-<details class="labFold"><summary><strong>What does grasp error predict?</strong><span>735 recorded lifts</span></summary>
-<section id="sourceReview" class="newResults" aria-labelledby="sourceTitle">
-<div class="tag">Archived lifts &nbsp; / &nbsp; Retrospective analysis</div>
-<h3 id="sourceTitle">Can position error alone identify a missed grasp?</h3>
-<figure class="paperPanel"><a href="figures/support.png" target="_blank" rel="noopener"><img width="2392" height="1115" src="figures/support.png" loading="lazy" alt="At 36 grasp steps, 16 of 41 cabinet transfers fail and one of 30 transfers from other sources fails."></a>
-<figcaption>A 36-step grasp and an error above 7 mm select the same records. The two signals cannot be separated here.</figcaption></figure>
-<div class="spatialCases"><p><strong>Keep task counts fixed</strong>Among 113 cabinet transfers, 41 checks at the grasp limit cover 16 failures. Choosing the smallest post-lift openings covers 12. Uniform selection within groups covers 6.57 in expectation. Removing Position 9 leaves both rules at eight failures in 32 checks.</p>
-<p><strong>Let all 735 lifts compete</strong>The 41 largest grasp errors cover 17 failures, including all 16 found by the cabinet rule. Forty selections overlap. At this budget we find no advantage from using the source label. The global ranking requires seeing all trials.</p></div>
-<p class="note">These are retrospective selections. Acting on the 41 cabinet warnings could also disrupt 25 successful transfers.</p>
-</section></details>
-<details id="paper-guide">
-<summary><strong>Inside the December 21 draft</strong><span>Main text, references and appendices A–Z</span></summary>
-<div class="paperContents">
-<div><h3>Main text</h3>
-<a href="paper/AirDive-20261221.pdf" data-dest="section.1"><span>1</span>Introduction</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="section.2"><span>2</span>Related work</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="section.3"><span>3</span>Method</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="section.4"><span>4</span>Selective observation experiments</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="section.5"><span>5</span>Execution feedback and recovery</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="section.6"><span>6</span>Spatial grounding ablations</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="section.7"><span>7</span>Action and observation on natural depth</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="section.8"><span>8</span>Transfer across tasks and endpoints</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="section.9"><span>9</span>Conclusion</a>
-</div>
-<div><h3>Appendices A–I</h3>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.A"><span>A</span>Timing and missed deadlines</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.B"><span>B</span>Wrist camera consistency</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.C"><span>C</span>Inputs and prior exposure</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.D"><span>D</span>Weights and sample composition</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.E"><span>E</span>Reproduction and pairing</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.F"><span>F</span>Targeted repairs</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.G"><span>G</span>Motion and wrist pose</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.H"><span>H</span>Shared moves, different decisions</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.I"><span>I</span>Comparing development runs</a>
-</div>
-<div><h3>Appendices J–Z</h3>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.J"><span>J</span>Parallel task assignment</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.K"><span>K</span>One controller at two sites</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.L"><span>L</span>Deadlines and event definitions</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.M"><span>M</span>Which actions does vision support?</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.N"><span>N</span>Testing a single edit</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.O"><span>O</span>Matching before attribution</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.P"><span>P</span>Blockage and release</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.Q"><span>Q</span>24 runs and the direction check</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.R"><span>R</span>Separate 12-run follow-up</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.S"><span>S</span>Action criteria and attribution across controllers</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.T"><span>T</span>From the right bowl to a stable placement</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.U"><span>U</span>What the 118 missing RoboDojo outcomes could change</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.V"><span>V</span>What changes when one view moves?</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.W"><span>W</span>Observation value at a fixed camera budget</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.X"><span>X</span>What two visibility statistics can predict</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.Y"><span>Y</span>Tray manipulation with a fixed skill</a>
-<a href="paper/AirDive-20261221.pdf" data-dest="appendix.Z"><span>Z</span>Tray budgets and release height</a>
-</div>
-</div>
-<p class="note">After Appendix Z · <a href="paper/AirDive-20261221.pdf" data-paper-page="114">Allocating five more views</a> · <a href="paper/AirDive-20261221.pdf" data-paper-page="115">Predicting requests and stopping in order</a> · <a href="paper/AirDive-20261221.pdf" data-paper-page="116">Outcomes after a second grasp</a></p>
-<p class="note">Links open the December 21 draft, which holds the earlier studies on this page. The current paper has a different structure. If your PDF viewer opens at the beginning, use the numbered sections or lettered appendices in its outline.</p>
-<p class="note">Earlier draft · <a href="https://github.com/modaxiansheng/AirDive/blob/171202d10383ad1a0b21bcd45999bbae59728682/docs/paper/AirDive.pdf">Archived four-page summary ↗</a></p>
-</details>
-<details class="labFold"><summary><strong>Benchmark tables</strong><span>Base and PRO</span></summary>
-<section class="part" id="benchmarks" aria-labelledby="benchTitle">
-<div class="tag">LIBERO-PRO &nbsp; / &nbsp; 40 tasks × 50 starts per change</div>
-<h2 class="sectionhead" id="benchTitle">Where does Joint improve?</h2>
-<p class="lead">Joint gains 404 successes and loses 3 across 8,000 paired starts. Object changes show the largest increase, <strong>+9.75 percentage points</strong>. They account for 195 of the 401 additional successes.</p>
-<div class="benchControls">
-<h3 id="proCaption">Native success by perturbation</h3>
-<div id="benchUnits" class="presets" role="group" aria-label="Display native success as" hidden><button type="button" aria-pressed="true">Rates</button><button type="button" aria-pressed="false">Counts</button></div>
-</div>
-<table id="proTable" aria-labelledby="proCaption" aria-describedby="proNote">
-<thead><tr><th scope="col">Change</th><th scope="col">Original</th><th scope="col">Joint</th><th scope="col">Δ (pp)</th><th scope="col">Gained</th><th scope="col">Lost</th></tr></thead>
-<tbody>
-<tr><th scope="row">Language</th><td data-n="1,833">91.65%</td><td data-n="1,910">95.50%</td><td style="--gain:38.5%">+3.85</td><td>78</td><td>1</td></tr>
-<tr><th scope="row">Object</th><td data-n="1,206">60.30%</td><td data-n="1,401">70.05%</td><td style="--gain:97.5%">+9.75</td><td>195</td><td>0</td></tr>
-<tr><th scope="row">Swap</th><td data-n="1,513">75.65%</td><td data-n="1,546">77.30%</td><td style="--gain:16.5%">+1.65</td><td>35</td><td>2</td></tr>
-<tr><th scope="row">Task</th><td data-n="1,530">76.50%</td><td data-n="1,626">81.30%</td><td style="--gain:48%">+4.80</td><td>96</td><td>0</td></tr>
-</tbody>
-<tfoot><tr><th scope="row">All PRO</th><td data-n="6,082">76.03%</td><td data-n="6,483">81.04%</td><td style="--gain:50.125%">+5.01</td><td>404</td><td>3</td></tr></tfoot>
-</table>
-<p class="note" id="proNote">Each perturbation covers 2,000 starts. A gain means Original failed and Joint succeeded. A loss is the reverse. Blue bars show the rate change on a 0–10 percentage point scale. Only <strong>7 of 40 tasks</strong> improved on balance. The other 33 had equal success counts.</p>
-<p class="note">On Base, Joint solved <strong>1,905/2,000</strong> versus 1,843 for Original, with 65 gains and 3 losses. We paired instructions, settled states and step budgets. The original archive cannot establish pixel equality. Development included benchmark examples.</p>
-<p class="note"><a href="archive.html#base-compare">Compare Base controllers ↗</a> &nbsp; · &nbsp; <a href="archive.html#pro-run">Explore all 40 PRO tasks ↗</a> &nbsp; · &nbsp; <a href="#transfer">Joint vs. Replay ↓</a></p>
-</section>
-</details>
-<details class="labFold"><summary><strong>Object identity</strong><span>12 layouts</span></summary>
-<section class="part" id="vision">
-<div class="visionOpening"><div><div class="tag">LIBERO-Plus &nbsp; / &nbsp; Target recovery</div>
-<h2 class="sectionhead">When can the robot recover the requested object?</h2>
-<p class="lead">Joint trails the Q4 controller on a 280-start development panel. Q4 solved <strong>227/280</strong> starts and Joint solved <strong>164/280</strong>. Joint gained two cases and lost 65 relative to Q4.</p>
-<p>In a separate experiment on <strong>12 paired layouts</strong>, recovery raised success from <strong>2 to 8</strong>. A and B share a localizer and a frozen ranker. B checks the same frame when the list lacks an entry for the requested item. An earlier estimate can exist under a different name. It needs a visible basket and one candidate at least 140 mm from the basket center. Butter needs a flat red top. A sauce can needs a red side and an exposed lid.</p>
-</div>
-<figure class="cameraHero">
-<p class="note">On the development panel, 13 entries from four source states pass the text filter. With rankings held fixed, recovery raises success from <b>3/13 to 7/13</b>. Seven separate controls keep identical commands and solve 5/7 with either policy.</p>
-<div class="cameraTitle"><span>LIBERO-Plus</span> RGB-D observations · step 15</div>
-<div class="cameraPair">
-<a href="#layouts" data-pick="12"><span class="rgb"><img src="paper/plus12.png" width="256" height="256" alt="Tomato sauce scene"><i style="left:45.71%;top:50.73%"></i></span>12 &nbsp; Tomato sauce ↘</a>
-<a href="#layouts" data-pick="5"><span class="rgb"><img src="paper/plus05.png" width="256" height="256" alt="Butter scene"><i style="left:25.48%;top:49.9%"></i></span>05 &nbsp; Butter ↘</a>
-</div>
-<figcaption>Recorded simulator frames. Rings mark the projected centers of the estimated top surfaces.</figcaption>
-</figure>
-</div>
-<div class="layoutGrid" id="layouts" role="group" aria-label="Choose a paired layout"></div>
-<div class="pairView">
-<figure><div class="rgb"><img id="viewFrame" width="256" height="256" src="paper/plus12.png" alt="Pair 12 simulator image"><i id="viewPoint"></i></div>
-<figcaption id="viewCaption"></figcaption></figure>
-<div class="traceArea">
-<div class="topline"><h3 id="pairName"></h3><span id="pairOrder"></span></div>
-<p id="pairFinding" role="status"></p>
-<div id="outcomes"></div>
-<div class="cameraTitle">Measured hand height <span>mm above table</span></div>
-<svg id="heightPlot" viewBox="0 0 520 168" role="img" aria-label="Measured hand height by simulation step"></svg>
-<div class="scrubRow"><button type="button" id="toFrame" class="tracebtn">Frame</button><input type="range" aria-label="Inspect recorded step" id="pairStep" min="1" value="16" max="159"><button type="button" class="tracebtn" id="toEnd">End</button></div>
-<output for="pairStep" id="phaseReadout"></output>
-</div>
-</div>
-<p class="note" id="pairTotals"></p>
-<p class="note">The still shows B’s last source frame before its first approach. The slider reads measured hand positions, with phases from the controller. A grasp label does not confirm contact. Later grasp and release images were unavailable on recovery runs. Only the simulator determines success.</p>
-<p class="note"><strong>Could one fixed point reproduce the commands?</strong> All three butter recoveries shared one planar approach target. The two most distant sauce can targets were 85.152&nbsp;mm apart. Any fixed point must lie at least <strong>42.576&nbsp;mm</strong> from one of them. This bound describes the recorded targets alone. It cannot establish grasp accuracy or predict success.</p>
-<p class="note">Each task has three A-first and three B-first pairs. Ranking scores matched within pairs. The butter target coincided with an earlier estimate. On the three sauce recoveries, the earlier soup center and the new sauce center were less than 1 mm apart in the horizontal plane. No recovered sauce can needed a yaw change, so these trials cannot isolate its effect. <a href="paper/AirDive-evidence.zip" download>Download evidence ↓</a></p>
-</section>
-</details>
-<details class="labFold"><summary><strong>Finding the next action</strong><span>Controller checks</span></summary>
-<section class="part" id="matching" aria-labelledby="matchTitle">
-<div class="tag">Decision timing &nbsp; / &nbsp; Independent checks</div>
-<h2 class="sectionhead" id="matchTitle">Can the robot choose before the ranker replies?</h2>
-<figure class="paperPanel" id="actionChecks">
-<a href="figures/method.png" target="_blank" rel="noopener"><img src="figures/method.png" width="2800" height="1016" loading="lazy" alt="The controller checks a candidate in RGB-D, measures progress toward an approach point and checks the scene again after pulling a drawer."></a>
-<figcaption>Three separate examples show how the next command depends on a visible target, the measured hand position and a fresh view after the drawer moves. The controller can start a unique approach while a ranking request is pending.</figcaption>
-</figure>
-<div class="matchStudy">
-<div>
-<table>
-<caption>LIBERO Goal · Six starts with prior waits, each run A–B–B–A</caption>
-<thead><tr><th scope="col">Measurement</th><th scope="col">A · Wait</th><th scope="col">B · Check once</th></tr></thead>
-<tbody>
-<tr><th scope="row">Decision before reply</th><td>0/12</td><td>12/12</td></tr>
-<tr><th scope="row">First task command before reply</th><td>0/12</td><td>3/12</td></tr>
-<tr><th scope="row">Neutral hold steps, total</th><td>37</td><td>0</td></tr>
-<tr class="progressRow"><th scope="row">Progress by 100 ms and eventual success</th><td>0/12</td><td>10/12</td></tr>
-<tr><th scope="row">Eventual success</th><td>10/12</td><td>10/12</td></tr>
-</tbody>
-</table>
-<p class="note">Progress requires a 1 mm gain toward an active waypoint. Time starts at policy entry. <a href="dispatch.html">Explore the 24 trials ↗</a></p>
-</div>
-<div class="matchText">
-<h3>Same first target, different commands</h3>
-<p>A waited for the ranking. B checked once and chose a fixed skill order while the reply was pending. The first target matched within all six groups, even as skill order and the first task command differed. We could verify that match only after the runs.</p>
-<h3>Same reset label, different images</h3>
-<p>We tested two RoboDojo packing layouts in opposite orders, ABBA and BAAB. All eight runs moved within five seconds and failed. Each layout produced four distinct head-camera RGB digests at reset. On the first layout, the seventh state-changing request already differed before the edited retreat. Neither group isolates its effect.</p>
-</div>
-</div>
-<section id="brush" aria-labelledby="brushTitle">
-<h3 id="brushTitle">Can a blocked move still reach its target?</h3>
-<p>On the randomized packing layout, we counted 27 moves with the gripper commanded closed where the next state-changing request opened the same gripper. Of 12 blocked moves, <strong>four reached the target</strong> and eight fell short. All 15 unblocked moves reached it.</p>
-<div class="brushGrid">
-<div>
-<div class="brushLabel">Brush placement · Select a run</div>
-<div id="brushChoices" role="group" aria-label="Select a brush descent to inspect"></div>
-<p class="note">Bars show distance to the requested position. Arrival requires at most 10 mm (line) and 5° of orientation error. With steps left, the controller flags a move as blocked if the hand stops more than 5 mm from the planned endpoint.</p>
-</div>
-<div id="brushReading" aria-live="polite" aria-atomic="true">
-<div id="brushStatus"></div>
-<dl>
-<div><dt>Open command</dt><dd id="brushOpen"></dd></div>
-<div><dt id="brushReclose">After reclosure</dt><dd id="brushGrip"></dd></div>
-<div><dt>Holding and width &gt; 6 mm</dt><dd id="brushCarry"></dd></div>
-<div><dt>Native score and verdict</dt><dd id="brushScore"></dd></div>
-</dl>
-</div>
-</div>
-<p class="note">All four descents led to an open command. Only run 1 passed the carry check. Run 4 reached the target yet scored zero. The controller used hand position to choose the opening width. It never required arrival before opening. These runs cannot tell us whether adding that check helps.</p>
-</section>
-<section id="descent" aria-labelledby="descentTitle">
-<h3 id="descentTitle">Is the next move still a 30 mm descent?</h3>
-<p>The left hand missed the high waypoint in all eight laptop trials. Each time, the next target lay farther sideways than down. Select a trial to see the displacement needed from the measured hand position.</p>
-<div class="lidGrid">
-<figure>
-<svg viewBox="0 0 410 184" role="img" aria-labelledby="lidGeometry">
-<title id="lidGeometry">Required motion to the next target</title>
-<path id="lidSide" stroke="var(--blue)" stroke-width="2.5"/>
-<path id="lidDown" stroke="var(--ember)" stroke-width="2.5"/>
-<path id="lidDirect" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 5"/>
-<circle cx="25" cy="49" r="5" fill="var(--ink)"/>
-<text x="9" y="80">Hand</text>
-<text id="lidSideText" y="31" text-anchor="middle" fill="var(--blue)"></text>
-<g id="lidPlan">
-<rect x="-4" y="-4" width="8" height="8" fill="white" stroke="var(--ember)" stroke-width="2"/>
-<text x="12" y="4">High waypoint</text>
-<text x="12" y="24" fill="var(--muted)">30 mm</text>
-<circle cx="0" cy="39" r="5" fill="var(--ember)"/>
-<text x="12" y="44">Target</text>
-</g>
-<text id="lidDownText" x="15" y="136" fill="var(--ember)"></text>
-<text id="lidAngle" x="15" y="159"></text>
+<a class="skip" href="#content">Skip to content</a>
+<svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="out" viewBox="0 0 20 20"><path d="M5 15 15 5M5 5h10v10"/></symbol>
+ <symbol id="paper" viewBox="0 0 20 20"><path d="M4 2h8l4 4v12H4zM11 2v5h5M7 11h6m-6 3h4"/></symbol>
+ <symbol id="git" viewBox="0 0 24 24"><path d="M8.3 21.2c-4.2 1.2-3.9-2-5.5-2.7M14.9 22v-3.5a3 3 0 0 0-.8-2.3c2.8-.3 5.9-1.4 5.9-6a4.9 4.9 0 0 0-1.3-3.5 4.7 4.7 0 0 0-.2-3.5s-1-.3-3.6 1.4a12 12 0 0 0-6.2 0C6.2 3 5.1 3.2 5.1 3.2a4.7 4.7 0 0 0-.1 3.5 5 5 0 0 0-1.3 3.5c0 4.7 3 5.7 5.8 6a3 3 0 0 0-.8 2.3V22"/></symbol>
+ <symbol id="icon-copy" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="11" rx="2"/><path d="M4 13H3V2h10v2"/></symbol>
+ <symbol id="film" viewBox="0 0 20 20"><path d="M5 3v14l11-7Z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="pause" viewBox="0 0 20 20"><path d="M6 4v12M14 4v12" stroke-width="3"/></symbol>
+ <symbol id="spin" viewBox="0 0 22 22"><path d="M6 16C.8 15-1 9 6 7m10 0c7 2 5 8-1 9M8 3h6v6H8zm6 5v6H8V8M6 13l2 3-3 2M14 3c8 1 7 8 4 10"/></symbol>
+ <symbol id="top-icon" viewBox="0 0 20 20"><path d="M3 3h14v14H3zM10 1v5m0 8v5M1 10h5m8 0h5"/><circle cx="10" cy="10" r="2"/></symbol>
+ <symbol id="play" viewBox="0 0 20 20"><path d="m16.5 6.5.5-4M16.5 6.5h-4M16.5 6.5A7.5 7.5 0 1 0 17 12"/></symbol>
 </svg>
-<figcaption>Required displacement from the recorded endpoint. The dashed line connects the hand to the target. It does not trace an executed path.</figcaption>
-</figure>
-<div>
-<div class="lidPicker" role="group" aria-label="Select a laptop trial by layout, program and period">
-<div id="lidStandard"><span>Standard</span></div>
-<div id="lidRandom"><span>Randomized</span></div>
-</div>
-<div id="lidReading" aria-live="polite" aria-atomic="true">
-<strong id="lidBranch"></strong>
-<dl>
-<div><dt>High waypoint miss</dt><dd id="lidMiss"></dd></div>
-<div><dt>Steps before home request</dt><dd id="lidLocal"></dd></div>
-<div><dt>Full episode</dt><dd id="lidEpisode"></dd></div>
-<div><dt>Native score and verdict</dt><dd id="lidOutcome"></dd></div>
-</dl>
-</div>
-</div>
-</div>
-<p><strong>Standard A1 and B2</strong> both needed 190.264 mm sideways and 73.031 mm down. From the end of the high move to the first left-arm home request, A took <strong>48 steps</strong> and B took <strong>5</strong>. Both failed. On the randomized layout, the interval fell from 47 to 5 steps, yet mean episode length rose from 746.5 to 776 steps.</p>
-<p class="note"><strong>When does B exit?</strong> If the hand misses the waypoint and the move reports a block or an inverse kinematics error, B checks the remaining displacement. It exits the lid routine if forward travel is nonpositive or sideways travel exceeds forward travel. All four B runs logged this exit. The same test would reject all four A approaches offline.</p>
-<aside aria-label="RoboDojo development sample">
-<strong>Original 24 RoboDojo runs · 7 successes</strong>
-<p>Six familiar inputs each ran four times in ABBA or BAAB order. A used the original program. B changed one task-specific behavior. All 24 moved within five seconds (P95 2.090 s). A succeeded in 4/12 and B in 3/12. These counts exclude the <a href="#follow-up">separate 12-run follow-up</a>.</p>
-<ul><li>Packing <b>0/8</b></li><li>Laptop storage <b>0/8</b></li><li>Language sorting <b>4/4</b></li><li>Equation solving <b>3/4</b></li></ul>
-<p><strong>No block passed the strict reset check.</strong> Within each block, four reset RGB digests differed while the other nine fields matched. The first 16 runs have original receipts. Only audit records were available for the last eight. These counts cannot establish a causal effect. <a href="paper/AirDive-20261221.pdf" data-dest="appendix.Q">Appendix Q ↗</a></p>
-</aside>
-</section>
-<section id="follow-up" aria-labelledby="followTitle">
-<div>
-<h3 id="followTitle">A separate 12-run development follow-up</h3>
-<p>We revisited the two packing layouts and added a mug-hanging task. All 12 runs moved within five seconds (P95 3.981 s). On standard packing, B, W and R reached a retreat target. Only B completed the task. Each mug trial scored 15 points and failed.</p>
-<p class="note">Each group had four different reset RGB digests and four different controller RGB digests. The other nine reset fields matched. No group passed the strict reset check. We cannot rank the programs or pool these counts with the original 24.</p>
-</div>
-<div>
-<table aria-describedby="followKey">
-<caption>Follow-up only · 1 success in 12 runs</caption>
-<thead><tr><th scope="col">Input</th><th scope="col">Order</th><th scope="col">Verdicts</th><th scope="col">First motion (ms)</th></tr></thead>
-<tbody>
-<tr><th scope="row">Standard packing</th><td>CBWR</td><td>0100</td><td>1928–1974</td></tr>
-<tr><th scope="row">Randomized packing</th><td>RWBC</td><td>0000</td><td>1909–2313</td></tr>
-<tr><th scope="row">Randomized mug hanging</th><td>ABBA</td><td>0000</td><td>3870–4041</td></tr>
-</tbody>
-</table>
-<p id="followKey" class="note">Letters label programs within each task in this follow-up. The digits give native verdicts in the same order (1 = success). <a href="paper/AirDive-20261221.pdf" data-dest="appendix.R">Appendix R ↗</a></p>
-</div>
-</section>
-<div class="scoreDemo" id="score-example">
-<div>
-<h3>When can we skip a calculation?</h3>
-<p>In a separate mug-rack fit, contrast adds at most 1.5 to a pose’s edge score. If even that maximum falls below the best score so far, the pose cannot win. The controller evaluates ties.</p>
-<p class="note">Illustrative scores. The bound applies to this calculation alone. We have no equivalent guarantee for the pending ranking.</p>
-</div>
-<div>
-<label for="edgeScore">Edge score <output id="edgeValue" for="edgeScore">1.2</output></label>
-<input id="edgeScore" type="range" min="0" max="3" value="1.2" step="0.1" aria-describedby="scoreResult">
-<div class="scoreMeter" aria-hidden="true"><span id="scoreEdge"></span><span class="scoreExtra"></span></div>
-<div class="scoreScale"><span>0</span><span>Best so far 3.0</span><span>4.5</span></div>
-<output for="edgeScore" id="scoreResult" aria-live="polite">1.2 + 1.5 = 2.7 · Skip contrast</output>
-</div>
-</div>
-<p class="area">The <a href="#vision">six Plus gains</a> followed matched camera frames and command prefixes. These studies tested separate changes. We did not evaluate a combined controller.</p>
-</section>
-</details>
-<details class="labFold"><summary><strong>Time to first motion</strong><span>RoboDojo</span></summary>
-<section class="part" id="finding">
-<div class="tag">01 &nbsp; / &nbsp; RoboDojo timing</div>
-<h2 class="sectionhead">A deadline can change the winner.</h2>
-<p class="lead">Count a trial if the robot moves before the deadline and ultimately succeeds. At five seconds, P leads B by three. At two seconds, B leads P by two.</p>
-<div class="finder">
-<div class="finder-a"><div class="settings"><label for="limit">Response deadline</label><output id="limitval" for="limit">5.0 s</output></div>
-<input id="limit" type="range" min="0" max="6" step=".1" value="5" aria-describedby="rule">
-<div class="axis"><span>0 s</span><span>3 s</span><span>6 s</span></div>
-<div class="presets"><button data-time="2">2 seconds</button><button data-time="4">4 seconds</button><button data-time="5" aria-pressed="true">5 seconds</button></div>
-<div id="rule">Motion must occur strictly before the cutoff. The task can finish later.</div>
-</div>
-<div class="chart"><div class="topline"><h3>Timely motion and success</h3><span>54 starts per run</span></div>
-<div id="stripes"></div><div class="key"><span><i class="blue"></i>Both</span><span><i class="peach"></i>Early motion, then failure</span><span><i class="gray"></i>Late or missing</span></div></div>
-</div>
-<div class="net"><strong id="winner"></strong><span id="why" role="status"></span></div>
-<p class="area"><b id="area"></b> <span id="meaning"></span></p>
-<section id="developmentBlock" aria-labelledby="blockTitle">
-<div class="tag">RoboDojo &nbsp; / &nbsp; Separate 20-run development study</div>
-<h3 id="blockTitle">Earlier feedback on four successes. The same tasks solved.</h3>
-<p>Five tasks, one layout each, two runs per version. Here A is the local reference and B uses a task-specific edit. These labels are independent of the 54-input comparison above. Median time to first feedback fell from 2.907 to 1.950 seconds. The 95th percentile fell from 53.962 to 2.141 seconds. With ten runs per version, each percentile estimate depends on the two slowest runs.</p>
-<dl class="blockStats">
-<div><dt>Feedback before 5 s</dt><dd>6/10 <span>→</span> 10/10</dd></div>
-<div><dt>Early feedback and success</dt><dd>0/10 <span>→</span> 4/10</dd></div>
-<div><dt>Eventual success</dt><dd>4/10 <span>→</span> 4/10</dd></div>
-</dl>
-<figure class="paperPanel">
-<a href="figures/block.png" target="_blank" rel="noopener"><img src="figures/block.png" width="2376" height="950" loading="lazy" alt="In the tile game and conveyor task, both versions always succeed but only B responds before five seconds. All twelve other attempts respond in time and fail."></a>
-<figcaption>The tile game and conveyor account for all four successes in each version. Every toolbox, pickup and packing attempt responds before five seconds and fails. Median first feedback falls from 2.907 s to 1.950 s.</figcaption>
-</figure>
-<p class="note">In a separate pickup study all four runs responded within five seconds and failed. The first C and B responses took 1.776 and 1.747 seconds. C reached its lift target within 0.6 mm. At step 101, with 99 steps left, three wrist queries returned no detection. The reset images differed. A later pickup retained an earlier hold flag through five unsuccessful searches and three empty closures. In a separate toolbox study all four attempts responded within two seconds and all failed. Neither development block contributes to the full evaluation.</p>
-<p class="note">All five blocks have four distinct reset RGB images and four distinct RGB images at controller entry. No block is strictly paired. These 20 runs contribute <strong>zero benchmark starts</strong>. <a href="paper/AirDive-TR.pdf">Read the development analysis ↗</a></p>
-</section>
-</section>
-</details>
-<details class="labFold"><summary><strong>Gripper and transfer</strong><span>Replay and methods</span></summary>
-<section class="part" id="replay">
-<div class="tag">02 &nbsp; / &nbsp; Recorded replay</div>
-<h2 class="sectionhead">The gripper targets diverge at step 47.</h2>
-<p class="lead">Both versions moved within a second on a size-sorting task. One program accepted a wrist detection. The other exhausted eight prompts. Their left gripper targets diverged on the next step.</p>
-<div class="scope">
-<div class="topline"><h3>Left gripper opening</h3><span>1.0 = fully open</span></div>
-<div id="jaws"></div>
-<div class="scope-bottom"><button class="tracebtn" id="traceplay" aria-label="Play recorded steps">▶ Play</button><input type="range" min="0" max="652" step="1" value="47" id="step" aria-label="Simulation step"><output for="step" id="steplabel">Step 47</output><button class="tracebtn" id="goto47">Jump to 47</button></div>
-</div>
-<p class="note">The diagrams use measured openings at each recorded step. Playback advances at 12 steps per second. It ends at the shorter run’s final step. This selected retest is separate from the three full development runs.</p>
-</section>
-<section class="part" id="method">
-<div class="tag">03 &nbsp; / &nbsp; Measurement</div>
-<h2 class="sectionhead">Three events on one clock.</h2>
-<p class="lead">In a mug-hanging retest, the controller beat five seconds twice. The robot missed the deadline by 248 milliseconds.</p>
-<div class="protocol">
-<div class="clockcard"><div class="ruler"><span style="left:0">0 s</span><span style="left:33.333%">2 s</span><span style="left:66.66%">4 s</span><span style="left:100%">6 s</span><i><b>5 s</b></i></div>
-<div class="clockrow"><span>Command</span><div><i style="width:8.517%"></i></div><b>0.511 s</b></div>
-<div class="clockrow"><span>New target</span><div><i style="width:82.326%"></i></div><b>4.940 s</b></div>
-<div class="clockrow late"><span>Motion</span><div><i style="width:87.474%"></i></div><b>5.248 s</b></div></div>
-<div class="protocoltext"><h3>What qualifies as motion?</h3><p>On the same step, the command and the sensor must both cross a threshold on the same coordinate. We measure each against its own reset value.</p><p>The threshold is 0.001 rad for a joint or 1% of the gripper range. The clock starts after setup. A small movement alone says nothing about whether the grasp worked.</p></div>
-</div>
-<p class="note">The simulator recorded failure after 678 steps. This is one warm-session diagnostic. It contributes no additional benchmark credit.</p>
-</section>
-<section class="part" id="results">
-<div class="tag">04 &nbsp; / &nbsp; Results</div>
-<h2 class="sectionhead">Explore the development runs.</h2>
-<div id="study"></div>
-</section>
-<section class="part" id="transfer">
-<div class="tag">05 &nbsp; / &nbsp; LIBERO Base</div>
-<h2 class="sectionhead">Did the hand move toward the goal?</h2>
-<p class="lead">Replay is a separate Base controller. It solved <strong>1,906/2,000 (95.30%)</strong> versus Joint’s 1,905 (95.25%). First-motion P95 fell to <strong>74.72 ms</strong> while waypoint-progress P95 rose by 16.72 ms. Moving to clear the camera can precede task progress.</p>
-<div class="compare">
-<div><div class="topline"><h3>First motion</h3><span>95th percentile</span></div><div class="values">101.83 <span>→</span> <b>74.72</b> ms</div><p>Replay moved earlier on 431 of 2,000 pairs. The median paired difference was +0.778 ms.</p></div>
-<div><div class="topline"><h3>Waypoint progress</h3><span>95th percentile</span></div><div class="values">1.521 <span>→</span> <b>1.538</b> s</div><p>Of 1,892 Replay starts with motion by 100 ms and eventual success, 641 had no progress by 100 ms.</p></div>
-</div>
-<p class="note">Joint → Replay, in separate sessions on the same starts. LIBERO uses a 1 mm displacement threshold and an inclusive deadline from policy entry. Three missing progress events in each run sort last. We keep these measurements separate from RoboDojo.</p>
-<div class="actions"><a href="replay.html" class="cta">Explore all 2,000 pairs ↗</a><a class="actionlink" href="archive.html">Earlier benchmark studies ↗</a></div>
-</section>
-</details>
-<section class="part end" id="cite">
-<div class="tag">Resources</div>
-<h2 class="sectionhead">Downloads</h2>
-<div class="actions"><a class="cta dark" href="paper/AirDive-study.zip" download>Download code &amp; data ↓</a><a class="cta" href="paper/AirDive-sources.zip" download>ICML sources, December 21 ↓</a><a class="cta" href="paper/AirDive-TR-sources.zip" download>TR sources ↓</a><a class="cta" href="paper/AirDive-evidence.zip" download>Evidence ↓</a></div>
-<details class="labFold"><summary><strong>Reproduce and cite</strong><span>Code and BibTeX</span></summary>
-<p class="note">Extract the evidence archive. From its parent directory, check the recorded targets, ranking times and RoboDojo trials with Python 3.10 or later.</p>
-<pre class="shell"><code>python3 -IBS AirDive-Evidence/check.py</code></pre>
-<div class="bib"><div class="topline"><h3>Software citation</h3><button id="copy" class="tracebtn">Copy BibTeX</button></div><pre id="citation">@software{airdive,
+<header class="nav">
+ <div class="frame bar">
+  <a class="brand" href="#content" aria-label="AirDive home"><span class="signature" aria-hidden="true"></span>AirDive</a>
+  <nav aria-label="Sections" id="site-menu">
+   <a href="#findings">Finding</a><a href="#exchange">Policy exchange</a><a href="#benchmark-results">Benchmarks</a><a href="#recordings">Replays</a><a href="#reproduce">Reproduce</a>
+  </nav>
+  <div class="actions"><a class="repo" href="https://github.com/modaxiansheng/AirDive"><svg class="icon" aria-hidden="true"><use href="#git"/></svg> GitHub <svg class="icon out" aria-hidden="true"><use href="#out"/></svg></a>
+  <button type="button" id="toggle-menu" aria-controls="site-menu" aria-expanded="false">Menu</button></div>
+ </div>
+</header>
+<main id="content">
+ <div class="sky">
+  <div class="frame hero">
+   <section class="pitch" aria-labelledby="title">
+    <p class="question"><span class="signature"></span>Who needs a second look?</p>
+    <h1 id="title"><img src="img/logo.svg" class="hero-word" width="366" height="122" alt="AirDive"><span>When Do Corrective Schedules Transfer Across Robot Policies?</span></h1>
+    <p class="lead">Across 48 requests, a second view rescues <strong>32</strong> failures for one policy and only <strong>four</strong> for another. They choose targets differently in the first image.</p>
+    <div class="downloads">
+     <a class="action primary" href="papers/AirDive_ICML2027.pdf"><svg class="icon" aria-hidden="true"><use href="#paper"/></svg>Paper<span> + appendix</span></a>
+     <a class="action" href="#recordings"><svg class="icon" aria-hidden="true"><use href="#film"/></svg>Paired videos</a>
+    </div>
+    <div class="sub-links"><a href="papers/AirDive_TR.pdf">Technical report</a><span>·</span><a href="papers/AirDive_Archive.pdf">Archive</a><span>·</span><a href="https://www.modelscope.ai/models/songziying/AirDive">ModelScope</a><span>·</span><a href="#cite-airdive">Cite</a></div>
+   </section>
+   <figure class="instrument" aria-labelledby="grasp-title">
+    <div class="grasp-top"><div><p class="signal">LIBERO-90 <span>/</span> Simulated grasp</p><strong id="grasp-title">“Pick up the soup.”</strong></div>
+     <div class="view-tools needs-3d">
+      <button type="button" aria-label="Switch to a top view" title="Top view" id="top-view" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#top-icon"/></svg><span>Top</span></button>
+      <button type="button" aria-label="Reset camera" title="Reset camera" id="reset-view"><svg class="icon" aria-hidden="true"><use href="#play"/></svg><span>Reset</span></button>
+     </div>
+    </div>
+    <div class="visualizer">
+     <canvas id="grasp-cloud" class="needs-3d" aria-describedby="orbit-help" aria-label="Rotate the measured RGB-D point cloud. Use arrow keys to orbit, Home to reset the view or Space to play." tabindex="0" role="group"></canvas>
+     <div class="data-stamp needs-3d"><b>RGB-D</b> · 5,483 points</div>
+     <div class="height-read needs-3d">Target gap <b>108.2 mm</b></div>
+     <div class="orbit-prompt needs-3d" id="orbit-help"><svg class="icon" aria-hidden="true"><use href="#spin"/></svg>Drag to rotate</div>
+     <div class="static-grasp">
+      <img width="530" height="328" src="img/cans.png" alt="Tomato sauce at left, soup at right. Local picks the sauce. Joint and Overhead pick the requested soup.">
+      <span>Grasp points 108.2 mm apart</span>
+     </div>
+    </div>
+    <div class="playback needs-3d">
+     <button type="button" class="play-key" id="replay-path" aria-label="Play the measured hand trajectory"><svg class="icon" aria-hidden="true"><use href="#film"/></svg></button>
+     <input id="time" aria-label="Hand trajectory step" type="range" min="1" max="85" step="1" value="85">
+     <span id="height-read">Z 56.5 mm</span><output for="time" id="step">Step 85 / 85</output>
+    </div>
+    <div role="group" class="switch needs-3d" id="grasp-options" aria-label="Choose the policy or the overhead view">
+     <button type="button" data-arm="N" aria-pressed="true"><i></i>Local</button>
+     <button type="button" data-arm="K" aria-pressed="false"><i></i>Joint</button>
+     <button type="button" data-arm="D" aria-pressed="false"><i></i>Overhead</button>
+    </div>
+    <figcaption>
+     <div class="outcome" aria-live="polite"><span id="grasp-result">Local picks the sauce.</span><span><strong id="total">12</strong> / 48 solved</span></div>
+     <div class="strips needs-3d" id="series" aria-hidden="true"></div>
+     <span class="fine">The hand moves over a fixed cloud to first contact. Colored ticks mark successes.</span>
+    </figcaption>
+    <script type="application/json" id="can-results">{"N":"010010000100100001001100000010000100100001001000","K":"111111111111111111111111000010101111111110101111","D":"111111111111111111111111000011111111111111111111"}</script>
+   </figure>
+  </div>
+ </div>
+ <section id="findings" class="frame section">
+  <div class="pair">
+   <div><p class="kicker">01 <span class="slash">/</span> Key finding</p><h2>The first grasp changes what a second look can fix.</h2></div>
+   <div class="copy"><p>We ask for soup or sauce with the cans in both positions. Across 12 resets, the two policies see the same 48 requests. Local picks the largest region with the requested label. Joint expects one can of each kind and assigns soup to the redder lid.</p>
+   <p>Local succeeds 12 times, Joint 40. The same overhead view succeeds 44 times. Only <strong>three requests</strong> are rescued for both policies. A simple rule that ranks lids by green intensity also reaches 44 from the first image.</p>
+   <a class="inline" href="replays.html#taskChanges">See the can study and controls <svg class="icon out" aria-hidden="true"><use href="#out"/></svg></a></div>
+  </div>
+  <div class="together needs-3d" id="paired-grasps">
+   <div class="paired-title"><div><p class="aside">One start · same initial image</p><h3>Follow both approaches.</h3></div>
+    <button class="play-both" id="run-pair" type="button"><svg class="icon" aria-hidden="true"><use href="#film"/></svg><span>Play both</span></button>
+   </div>
+   <div class="duet">
+    <figure><div class="duet-label"><strong>Local</strong><span>Wrong can · step 85</span></div><canvas id="local-cloud" aria-label="Local reaches for tomato sauce."></canvas>
+     <figcaption><strong>32</strong> failures rescued by the overhead view</figcaption>
+     <div class="tiles" data-arm="N" aria-hidden="true"></div>
+    </figure>
+    <figure><div class="duet-label"><strong>Joint</strong><span>Correct can · step 80</span></div><canvas id="joint-cloud" aria-label="Joint reaches for alphabet soup."></canvas>
+     <figcaption><strong>4</strong> failures rescued by the overhead view</figcaption>
+     <div class="tiles" data-arm="K" aria-hidden="true"></div>
+    </figure>
+   </div>
+   <div class="pair-timeline"><label for="pair-time">Same step</label><input type="range" id="pair-time" min="1" max="85" value="85" step="1"><output for="pair-time" id="pair-step">85 / 85</output></div>
+   <p class="fine">The paths stop at first contact. Each square represents one of 48 requests in the same order. Teal marks a failure the extra view rescues. The three outlined requests are rescued for both policies.</p>
+  </div>
+  <div class="budget" id="two-views">
+   <h3>Four requests. Two extra views.</h3>
+   <p>In a separate comparison, giving the views to A and C puts Local ahead of Green, 4 to 3. Move the first view to B and they tie at 4. Both choices maximize Local’s score.</p>
+   <figure class="plate">
+    <a href="img/pipeline.png"><img loading="lazy" src="img/pipeline.png" width="1944" height="708" alt="The two-branch experiment compares schedules on held-out starts. A fixed budget of two extra views. Local needs a view on C. Green needs views on B and C. Scoring four requests at five seconds yields a 4 to 3 lead on A and C and a 4 to 4 tie on B and C."></a>
+    <figcaption class="fine"><a href="img/pipeline.png">Open the full-size diagram ↗</a></figcaption>
+   </figure>
+   <div class="allocation js-only">
+    <div>
+     <p class="aside">Choose the two requests</p>
+     <div class="switch" id="allocations" role="group" aria-label="Requests that receive the two extra views">
+      <button type="button" data-pair="AC" aria-pressed="true">AC</button><button type="button" data-pair="BC" aria-pressed="false">BC</button>
+      <button type="button" data-pair="AB" aria-pressed="false">AB</button><button type="button" data-pair="AD" aria-pressed="false">AD</button>
+      <button type="button" data-pair="BD" aria-pressed="false">BD</button><button type="button" data-pair="CD" aria-pressed="false">CD</button>
+     </div>
+     <p id="allocation-desc" aria-live="polite"></p>
+     <p class="fine">Each score counts successes by five seconds. We combine recorded branches from the same starts. No policy runs in the browser.</p>
+    </div>
+    <table id="assign"><caption class="sr">Results of allocating two overhead views. Selected requests are underlined.</caption>
+     <thead><tr><th>Policy</th><th>A</th><th>B</th><th>C</th><th>D</th><th>Solved</th></tr></thead>
+     <tbody></tbody>
+    </table>
+    <script type="application/json" id="alloc-data">{"Local":["1101","1111"],"Green":["1001","1111"],"Joint":["0001","1111"],"Visual":["0001","1111"]}</script>
+   </div>
+  </div>
+ </section>
+ <section id="exchange" class="tint">
+  <div class="frame section">
+   <p class="kicker">02 <span class="slash">/</span> Held-out starts</p>
+   <h2>What if the policy borrows a schedule?</h2>
+   <p class="intro">A schedule chooses which tasks receive a corrective step. We estimate the gain from past runs, give the step to tasks that gain most, and test that choice on other starts of the same tasks.</p>
+   <div class="switch js-only" role="group" id="study-options" aria-label="Select an exchange experiment">
+    <button type="button" data-study="pro" aria-pressed="true">PRO · Look</button>
+    <button type="button" data-study="look" aria-pressed="false">Plus · Look</button>
+    <button type="button" data-study="restart" aria-pressed="false">Plus · Restart</button>
+   </div>
+   <div class="exchange-box">
+    <div class="experiment" id="experiment-info" aria-live="polite">
+     <p class="aside" id="experiment-title">LIBERO-PRO · Look</p>
+     <div class="headline"><strong id="effect">13.9</strong><span>fewer successes<br>per 100 requests</span></div>
+     <p id="uncertainty">95% interval · 6.8 to 21.4</p>
+     <p id="context">π0.5 and OpenVLA-OFT agree on only two of their seven tasks. Commands that name a different object account for 12.8 points of the loss.</p>
+     <p class="fine" id="design">27 tasks · 12 past and 18 held-out starts per task · at most seven tasks selected</p>
+    </div>
+    <div class="grid-study js-only">
+     <p class="aside">Who supplies the schedule?</p>
+     <div id="matrix"></div>
+     <div class="key"><span>Own</span><span>Fewer successes</span><span>More successes</span></div>
+     <p class="readout" id="readout" aria-live="polite"></p>
+    </div>
+    <noscript><p>In LIBERO-Plus, the 20 ordered exchanges across five policies lose 2.6 successes per 100 with Look and 2.9 with Restart. The <a href="papers/AirDive_ICML2027.pdf">paper</a> contains all individual scores.</p></noscript>
+   </div>
+   <p class="fine js-only">Select a cell to compare it with the running policy’s own schedule. Scores are successes per 100, averaged over ties. The diagonal uses each policy’s own choices. The intervals resample whole tasks.</p>
+   <script type="application/json" id="exchange-data">{"pro":{"names":["Geometry","π0.5","OpenVLA-OFT"],"never":[68.3127572016461,57.818930041152264,20.16460905349794],"cell":[[75.92592592592592,72.01646090534979,68.3127572016461],[55.55555555555556,78.18930041152264,61.111111111111114],[23.45679012345679,26.954732510288064,37.65432098765432]],"even":[70.39323273891175,61.33973479652492,24.325560128029263]},"look":{"names":["π0.5","OpenVLA-OFT","OFT-S","X-VLA","SmolVLA"],"never":[81.25,52.25,55.00000000000001,83.0,69.25],"cell":[[89.5,89.5,90.0,85.0,89.07142857142857],[66.2,70.5,71.0,61.75,67.03571428571428],[69.60000000000001,71.75,75.375,61.50000000000001,70.21428571428572],[85.2,84.25,84.625,83.5,84.71428571428571],[69.6,73.25,73.625,67.5,73.0]],"pooled":[90.625,70.25,75.41666666666667,84.75,74.25]},"restart":{"names":["π0.5","OpenVLA-OFT","OFT-S","X-VLA","SmolVLA"],"never":[81.25,52.25,55.00000000000001,83.0,69.25],"cell":[[87.21428571428571,88.75,86.25,82.75,84.69444444444444],[64.57142857142857,67.625,68.5,55.25,63.611111111111114],[66.89285714285715,70.125,72.0,58.00000000000001,66.16666666666667],[83.03571428571429,83.125,82.75,83.5,82.0],[72.78571428571429,72.125,71.25,70.0,72.13888888888889]],"pooled":[87.0,66.125,69.25,83.0,72.16666666666667]}}</script>
+   <div class="notes">
+    <details open><summary>What does the step change?</summary>
+     <p><strong>Look</strong> clears the arm, takes an overhead image and moves the gripper above the target before the learned policy resumes. In a 240-start check, the two policies solve 91 without intervention, 124 when positioned using the first image and 129 with the overhead view. Most of the gain here comes from moving the arm.</p>
+     <p><strong>Restart</strong> opens the gripper after 150 or 190 steps and returns the arm to its usual start without a new image. Episodes can run to 1.5 times the usual limit. At the usual limit, Restart lowers success and the exchange loss is −0.1 (−0.4 to 0.2).</p>
+     <figure class="plate"><a href="img/steps.png"><img loading="lazy" src="img/steps.png" alt="The same command on two starts. OpenVLA-OFT succeeds at step 102 with Look. OFT-S succeeds at step 276 with Restart. Both uncorrected branches time out."></a><figcaption class="fine">Recorded-action replays of two separate starts. Images are brightened for display.</figcaption></figure>
+    </details>
+    <details><summary>Does the effect generalize?</summary>
+     <p>The same two policies lose 2.2 (−0.8 to 5.6) when exchanging Look schedules on LIBERO-Plus. Across five policies, the observed loss is concentrated in displaced-arm starts. Two policies are versions of OpenVLA-OFT.</p>
+     <p>X-VLA missed the trial entry criterion. We retained it as planned. Only its schedules have a loss interval above zero as a source. Without X-VLA, the mean loss is 2.0 (0.1 to 3.9) for Look and 1.8 (−0.1 to 3.8) for Restart.</p>
+     <p>A rule based on the first image alone gained 0.46 (−0.80 to 1.71) over evenly spreading the budget. We did not test the transfer of this rule.</p>
+    </details>
+    <details><summary>Can one schedule work for several policies?</summary>
+     <p>For each policy we rank tasks using the other four policies’ summed gains. The pooled schedule shows no detectable loss against its own schedule, −0.7 (−2.9 to 1.4) for Look and 1.0 (−1.2 to 3.4) for Restart. We planned pooling without a decision criterion and compared it with borrowing after seeing the results.</p>
+     <p>In a separate exploratory check, we use eight calibration pairs per group. Four policies contribute two pairs each, sampled independently, or one policy contributes eight. Pooling gains 1.95 (0.72 to 3.38) over a single source for Look and 1.65 (0.78 to 2.58) for Restart. Starts may overlap across sources.</p>
+     <p>In the exact finite problem, schedules that tie for one policy can put another ahead or behind. Rankings flip for five of 34 ordered program pairs. The reversal did not recur for the pair fixed in advance.</p>
+     <figure class="plate"><a href="img/five.png"><img loading="lazy" src="img/five.png" alt="Five policy schedules for Look and Restart on 400 held-out starts per policy. The pooled intervals include zero."></a><figcaption class="fine">Columns indicate the schedule source. The pool uses the other four policies’ past gains.</figcaption></figure>
+     <a href="https://github.com/modaxiansheng/AirDive/tree/main/experiments/camera_schedules">Inspect the sharing criterion and score bounds</a>
+    </details>
+    <details><summary>How do the two studies fit together?</summary>
+     <figure class="plate"><a href="img/first.png"><img loading="lazy" src="img/first.png" alt="Two grasps 108.2 millimetres apart, two tasks where the same step helps different learned policies, and the loss when these policies exchange schedules."></a><figcaption class="fine">The can study uses hand-written policies. The exchange tests two learned policies on separate tasks. Open the figure to enlarge it.</figcaption></figure>
+    </details>
+   </div>
+  </div>
+ </section>
+ <section id="benchmark-results" class="frame section">
+  <div class="pair">
+   <div><p class="kicker">03 <span class="slash">/</span> Controller results</p><h2>Seven benchmarks in simulation.</h2></div>
+   <div class="copy"><p>These experiments evaluate AirDive’s task programs separately from the schedule exchange. The programs use calibrated RGB-D, frozen models and hand-written skills. Each benchmark contributed tasks or starts to development.</p></div>
+  </div>
+  <table class="scores"><caption class="sr">Successes, starts and reported rates for AirDive programs</caption>
+   <thead><tr><th>Benchmark</th><th>Solved / starts</th><th>Score</th><th>Setting</th></tr></thead>
+   <tbody><tr><th scope="row">LIBERO</th><td>1,905 / 2,000</td><td><span class="meter"><i style="width:95.25%"></i></span><strong>95.25%</strong></td><td>40 tasks × 50 starts</td></tr>
+<tr><th scope="row">LIBERO-PRO</th><td>6,483 / 8,000</td><td><span class="meter"><i style="width:81.04%"></i></span><strong>81.04%</strong></td><td>Language, object, position and task changes</td></tr>
+<tr><th scope="row">LIBERO-90</th><td>4,197 / 4,500</td><td><span class="meter"><i style="width:93.27%"></i></span><strong>93.27%</strong></td><td>90 tasks × 50 starts</td></tr>
+<tr><th scope="row">LIBERO-Plus</th><td>9,446 / 10,030</td><td><span class="meter"><i style="width:94.18%"></i></span><strong>94.18%</strong></td><td>One run per variant. Simulator depth and true camera pose.</td></tr>
+<tr><th scope="row">RoboTwin 2.0</th><td>188 / 250</td><td><span class="meter"><i style="width:75.20%"></i></span><strong>75.20%</strong></td><td>Randomized development set. Five public starts per task.</td></tr>
+<tr><th scope="row">RoboCasa365 atomic</th><td>62 / 90</td><td><span class="meter"><i style="width:68.89%"></i></span><strong>68.89%</strong></td><td>Target50 · 18 atomic tasks</td></tr>
+<tr><th scope="row">RoboCasa365 composite</th><td>20 / 160</td><td><span class="meter"><i style="width:12.50%"></i></span><strong>12.50%</strong></td><td>Target50 · 32 composite tasks</td></tr>
+<tr><th scope="row">RoboDojo</th><td>3,844 / 6,300</td><td><span class="meter"><i style="width:62.29%"></i></span><strong>62.29%</strong></td><td>Five capability rates, averaged. 118 unresolved starts count as failures.</td></tr></tbody>
+  </table>
+  <div class="bench-notes"><p>For RoboDojo, pooling the starts gives 61.02%. The displayed 62.29% weights the five capabilities equally. The programs derive from PyRUA-RSI, with 34 of 54 unchanged. PyRUA-RSI reports 82.82% on one seed.</p>
+  <p>Protocols, inputs and training vary across systems. K9D-v2 reports 93.89% on LIBERO-PRO. RoboTwin uses five starts per task in place of the official 100. RoboCasa365 covers the Target50 subset.</p></div>
+  <a href="https://github.com/modaxiansheng/AirDive/tree/main/results/final" class="inline">Compare settings, published references and counts <svg class="icon out" aria-hidden="true"><use href="#out"/></svg></a>
+ </section>
+ <section id="recordings" class="frame section">
+  <div class="pair">
+   <div><p class="kicker">04 <span class="slash">/</span> Replay lab</p><h2>Same start, different outcomes.</h2></div>
+   <div class="copy"><p>These four LIBERO-PRO examples compare earlier controllers. Within each pair, the starting state and the first image match. Both videos follow the same step counter until one run ends.</p></div>
+  </div>
+  <div class="replay-board needs-3d">
+   <div class="switch" role="group" id="clip-options" aria-label="Choose a paired recording">
+    <button type="button" data-clip="outside" aria-pressed="true">Bowl</button>
+    <button type="button" data-clip="packet" aria-pressed="false">Packet</button>
+    <button type="button" data-clip="close" aria-pressed="false">Drawer</button>
+    <button type="button" data-clip="oven" aria-pressed="false">Microwave</button>
+   </div>
+   <h3 id="movie-task">Pick the akita black bowl not between the plate and the ramekin and place it on the plate.</h3>
+   <div class="dual-films">
+    <figure><video id="reference" aria-label="Reference controller" muted playsinline preload="none"></video><figcaption><strong>Reference</strong><span>Failed · 220 steps</span></figcaption></figure>
+    <figure><video id="combined" aria-label="Combined controller" muted playsinline preload="none"></video><figcaption><strong>Combined</strong><span>Success · 185 steps</span></figcaption></figure>
+   </div>
+   <div class="pair-timeline film-timeline">
+    <button class="play-both" id="run-film" type="button"><svg class="icon" aria-hidden="true"><use href="#film"/></svg><span>Play both</span></button>
+    <input type="range" id="film-time" min="0" max="220" value="0" step="1" aria-label="Seek in both recordings"><output for="film-time" id="film-step">0 / 220</output>
+   </div>
+   <p class="fine" id="film-note">Press play or drag the timeline. The shorter clip holds its final frame.</p>
+  </div>
+  <details class="film-grid"><summary>Three more LIBERO recordings</summary>
+   <div class="films"><figure><video controls playsinline muted preload="none" poster="videos/between.jpg" aria-label="pick up the black bowl between the plate and the ramekin and place it on the plate" src="videos/between.mp4"><a href="videos/between.mp4">Watch the Spatial recording</a></video>
+<figcaption><span class="aside">Spatial · 88 steps</span>Pick the bowl between the plate and the ramekin.</figcaption></figure>
+<figure><video controls playsinline muted preload="none" poster="videos/stove.jpg" aria-label="turn on the stove and put the moka pot on it" src="videos/stove.mp4"><a href="videos/stove.mp4">Watch the Long recording</a></video>
+<figcaption><span class="aside">Long · 228 steps</span>Turn on the stove and set the moka pot on it.</figcaption></figure>
+<figure><video controls playsinline muted preload="none" poster="videos/fill.jpg" aria-label="open the top drawer and put the bowl inside" src="videos/fill.mp4"><a href="videos/fill.mp4">Watch the Goal recording</a></video>
+<figcaption><span class="aside">Goal · 248 steps</span>Open the top drawer and put the bowl inside.</figcaption></figure></div>
+  </details>
+  <a href="replays.html#films" class="inline">Open the complete video and experiment archive <svg class="icon out" aria-hidden="true"><use href="#out"/></svg></a>
+ </section>
+ <section id="reproduce" class="tint">
+  <div class="frame section reproduce">
+   <div>
+    <p class="kicker">05 <span class="slash">/</span> Open research</p>
+    <h2>Recount the results.</h2>
+    <p>From a local checkout, use Bash and Python 3.10 or later. The command reads the released records offline using only the standard library. No model download, API or GPU is required.</p>
+    <div class="command"><code id="command">bash reproduce_paper.sh</code><button type="button" class="copy-btn js-only" data-copy="command"><svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg>Copy</button></div>
+    <p class="fine">For a file report, add <code>--output</code> followed by a new directory name. The recount covers the 7,440 and 10,800 recorded episodes. Pilot and repeat runs stay separate. Benchmark coverage varies by release.</p>
+   </div>
+   <div class="resources">
+    <a href="papers/AirDive-20261226-sources.zip"><strong>LaTeX sources and figures</strong><span>Paper, technical report and research archive · ZIP</span><svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+    <a href="papers/SHA256SUMS"><strong>Publication checksums</strong><span>SHA-256 for all three PDFs and the source ZIP</span><svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+    <a href="https://github.com/modaxiansheng/AirDive/blob/main/experiments/REPRODUCE.md"><strong>Offline reproduction</strong><span>Records, coverage and checks</span><svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+    <a href="https://github.com/modaxiansheng/AirDive/tree/main/controllers"><strong>Run the controllers</strong><span>Separate simulators and model dependencies</span><svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+    <a href="https://www.modelscope.ai/models/songziying/AirDive"><strong>ModelScope</strong><span>Versioned packages and weight licenses</span><svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+    <a href="quickstart.html"><strong>Earlier LIBERO release</strong><span>Installation, recorded scores and simulator checks</span><svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+   </div>
+  </div>
+ </section>
+ <section id="cite-airdive" class="frame section citation">
+  <div><p class="kicker">06 <span class="slash">/</span> Citation</p><h2>Cite AirDive.</h2>
+   <p class="fine">Research draft · 2026</p></div>
+  <div class="bib"><button type="button" class="copy-btn js-only" data-copy="bibtex"><svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg>Copy</button>
+<pre><code id="bibtex">@misc{airdive2026,
   title  = {AirDive: When Do Corrective Schedules Transfer Across Robot Policies?},
-  author = {{AirDive contributors}},
-  url    = {https://github.com/modaxiansheng/AirDive},
-  note   = {Research software, development snapshot}
-}</pre></div>
-<p class="note">Research drafts · December 2026. Cite the exact software version you used. The evidence includes selected simulator frames and recorded signals.</p>
-</details>
-</section>
-<footer><a class="word" href="#overview"><img src="mark.svg" alt="" width="30" height="30">AirDive</a><a href="#overview">Back to top ↑</a></footer>
-</div></main>
-</body></html>
+  author = {{AirDive Contributors}},
+  year   = {2026},
+  url    = {https://github.com/modaxiansheng/AirDive}
+}</code></pre></div>
+ </section>
+</main>
+<footer><div class="frame">
+ <span>AirDive contributors · 2026</span>
+ <div><a href="replays.html">Earlier studies</a><a href="https://github.com/modaxiansheng/AirDive/blob/main/LICENSE">Code license</a><a href="https://github.com/modaxiansheng/AirDive/blob/main/NOTICE">Notice</a><a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/models.md">Model terms</a><a href="#content">Back to top ↑</a></div>
+</div></footer>
+<div class="sr" id="notice" role="status" aria-live="polite"></div>
+</body>
+</html>

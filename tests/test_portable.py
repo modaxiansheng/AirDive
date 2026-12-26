@@ -11,7 +11,7 @@ ZIP = ROOT / "docs/AirDive-start.zip"
 
 def test_portable_release():
     digest = hashlib.sha256(ZIP.read_bytes()).hexdigest()
-    for name in ("README.md", "docs/quickstart.html", "docs/quickstart.zh-CN.md"):
+    for name in ("docs/study-guide.md", "docs/quickstart.html", "docs/quickstart.zh-CN.md"):
         assert digest in (ROOT / name).read_text(encoding="utf-8")
     with ZipFile(ZIP) as z:
         assert z.testzip() is None
