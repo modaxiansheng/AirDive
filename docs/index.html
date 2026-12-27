@@ -42,9 +42,14 @@
 </svg>
 <header class="nav">
  <div class="frame bar">
-  <a class="brand" href="#content" aria-label="AirDive home"><span class="signature" aria-hidden="true"></span>AirDive</a>
+  <a class="brand" href="#content" aria-label="AirDive home"><svg aria-hidden="true" viewBox="0 0 34 36" fill="none" class="hand-mark">
+   <path d="M13 1h8v7h-8zM9 9h16l2 6H7z" fill="currentColor"/>
+   <path d="M9 14 3 23l5 9m17-18 6 9-5 9" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+   <circle cx="17" cy="26" r="6.4" fill="#df214d"/>
+   <circle cx="15.4" cy="24.5" r="1.6" fill="#ffbacc"/>
+  </svg>AirDive</a>
   <nav aria-label="Sections" id="site-menu">
-   <a href="#findings">Finding</a><a href="#exchange">Policy exchange</a><a href="#benchmark-results">Benchmarks</a><a href="#recordings">Replays</a><a href="#reproduce">Reproduce</a>
+   <a href="#content" aria-current="location">Overview</a><a href="#findings">Finding</a><a href="#exchange">Policy exchange</a><a href="#benchmark-results">Benchmarks</a><a href="#recordings">Replays</a><a href="#reproduce">Reproduce</a>
   </nav>
   <div class="actions"><a class="repo" href="https://github.com/modaxiansheng/AirDive"><svg class="icon" aria-hidden="true"><use href="#git"/></svg> GitHub <svg class="icon out" aria-hidden="true"><use href="#out"/></svg></a>
   <button type="button" id="toggle-menu" aria-controls="site-menu" aria-expanded="false">Menu</button></div>
@@ -54,24 +59,29 @@
  <div class="sky">
   <div class="frame hero">
    <section class="pitch" aria-labelledby="title">
-    <p class="question"><span class="signature"></span>Who needs a second look?</p>
+    <p class="question">Who needs a second look?</p>
     <h1 id="title"><img src="img/logo.svg" class="hero-word" width="366" height="122" alt="AirDive"><span>When Do Corrective Schedules Transfer Across Robot Policies?</span></h1>
-    <p class="lead">Across 48 requests, a second view rescues <strong>32</strong> failures for one policy and only <strong>four</strong> for another. They choose targets differently in the first image.</p>
+    <div class="rescue-summary">
+     <p>Failures fixed by a second view <span>48 requests</span></p>
+     <div class="rescue-row local"><span>Local</span><strong>32</strong><span class="raster" data-policy="N" aria-hidden="true"></span></div>
+     <div class="rescue-row joint"><span>Joint</span><strong>4</strong><span class="raster" data-policy="K" aria-hidden="true"></span></div>
+     <span class="sr">Both policies face the same 48 requests. The overhead view fixes 32 failures for Local and four for Joint.</span>
+    </div>
     <div class="downloads">
      <a class="action primary" href="papers/AirDive_ICML2027.pdf"><svg class="icon" aria-hidden="true"><use href="#paper"/></svg>Paper<span> + appendix</span></a>
-     <a class="action" href="#recordings"><svg class="icon" aria-hidden="true"><use href="#film"/></svg>Paired videos</a>
+     <a class="action" href="#recordings"><svg class="icon" aria-hidden="true"><use href="#film"/></svg>Watch replays</a>
     </div>
     <div class="sub-links"><a href="papers/AirDive_TR.pdf">Technical report</a><span>·</span><a href="papers/AirDive_Archive.pdf">Archive</a><span>·</span><a href="https://www.modelscope.ai/models/songziying/AirDive">ModelScope</a><span>·</span><a href="#cite-airdive">Cite</a></div>
    </section>
    <figure class="instrument" aria-labelledby="grasp-title">
-    <div class="grasp-top"><div><p class="signal">LIBERO-90 <span>/</span> Simulated grasp</p><strong id="grasp-title">“Pick up the soup.”</strong></div>
+    <div class="grasp-top"><div><p class="signal">LIBERO-90 <span>/</span> Simulator replay</p><strong id="grasp-title">“Pick up the soup.”</strong></div>
      <div class="view-tools needs-3d">
       <button type="button" aria-label="Switch to a top view" title="Top view" id="top-view" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#top-icon"/></svg><span>Top</span></button>
       <button type="button" aria-label="Reset camera" title="Reset camera" id="reset-view"><svg class="icon" aria-hidden="true"><use href="#play"/></svg><span>Reset</span></button>
      </div>
     </div>
     <div class="visualizer">
-     <canvas id="grasp-cloud" class="needs-3d" aria-describedby="orbit-help" aria-label="Rotate the measured RGB-D point cloud. Use arrow keys to orbit, Home to reset the view or Space to play." tabindex="0" role="group"></canvas>
+     <canvas id="grasp-cloud" class="needs-3d" aria-describedby="orbit-help marker-note" aria-label="Rotate the measured RGB-D point cloud. Use arrow keys to orbit, Home to reset the view or Space to play." tabindex="0" role="group"></canvas>
      <div class="data-stamp needs-3d"><b>RGB-D</b> · 5,483 points</div>
      <div class="height-read needs-3d">Target gap <b>108.2 mm</b></div>
      <div class="orbit-prompt needs-3d" id="orbit-help"><svg class="icon" aria-hidden="true"><use href="#spin"/></svg>Drag to rotate</div>
@@ -85,43 +95,56 @@
      <input id="time" aria-label="Hand trajectory step" type="range" min="1" max="85" step="1" value="85">
      <span id="height-read">Z 56.5 mm</span><output for="time" id="step">Step 85 / 85</output>
     </div>
-    <div role="group" class="switch needs-3d" id="grasp-options" aria-label="Choose the policy or the overhead view">
-     <button type="button" data-arm="N" aria-pressed="true"><i></i>Local</button>
+    <div role="group" class="switch needs-3d" id="grasp-options" aria-label="Choose one recorded grasp or compare two">
+     <button type="button" data-arm="NK" aria-pressed="true"><i></i>Both</button>
+     <button type="button" data-arm="N" aria-pressed="false"><i></i>Local</button>
      <button type="button" data-arm="K" aria-pressed="false"><i></i>Joint</button>
      <button type="button" data-arm="D" aria-pressed="false"><i></i>Overhead</button>
     </div>
     <figcaption>
-     <div class="outcome" aria-live="polite"><span id="grasp-result">Local picks the sauce.</span><span><strong id="total">12</strong> / 48 solved</span></div>
-     <div class="strips needs-3d" id="series" aria-hidden="true"></div>
-     <span class="fine">The hand moves over a fixed cloud to first contact. Colored ticks mark successes.</span>
+     <div class="outcome" aria-live="polite"><span id="grasp-result">Local picks the sauce. Joint picks the soup.</span><span id="solved" hidden><strong id="total">12</strong> / 48 solved</span></div>
+     <div class="strips needs-3d" id="series" aria-hidden="true" hidden></div>
+     <p class="marker-note" id="marker-note">Measured paths · Schematic grippers<span class="sr">. Icons mark hand positions through first contact. Jaw width and orientation are illustrative. The cloud stays fixed. Colored ticks under a single policy count successes.</span></p>
     </figcaption>
     <script type="application/json" id="can-results">{"N":"010010000100100001001100000010000100100001001000","K":"111111111111111111111111000010101111111110101111","D":"111111111111111111111111000011111111111111111111"}</script>
    </figure>
   </div>
  </div>
  <section id="findings" class="frame section">
-  <div class="pair">
-   <div><p class="kicker">01 <span class="slash">/</span> Key finding</p><h2>The first grasp changes what a second look can fix.</h2></div>
-   <div class="copy"><p>We ask for soup or sauce with the cans in both positions. Across 12 resets, the two policies see the same 48 requests. Local picks the largest region with the requested label. Joint expects one can of each kind and assigns soup to the redder lid.</p>
-   <p>Local succeeds 12 times, Joint 40. The same overhead view succeeds 44 times. Only <strong>three requests</strong> are rescued for both policies. A simple rule that ranks lids by green intensity also reaches 44 from the first image.</p>
-   <a class="inline" href="replays.html#taskChanges">See the can study and controls <svg class="icon out" aria-hidden="true"><use href="#out"/></svg></a></div>
+  <div class="pair first-finding">
+   <div><p class="kicker">01 <span class="slash">/</span> Key finding</p><h2>Only three fixes overlap.</h2></div>
+   <div class="copy"><p>At each of 12 resets, we ask for each can in both positions. An overhead view raises Local’s successes from <strong>12 to 44</strong> and Joint’s from <strong>40 to 44</strong>.</p></div>
   </div>
   <div class="together needs-3d" id="paired-grasps">
-   <div class="paired-title"><div><p class="aside">One start · same initial image</p><h3>Follow both approaches.</h3></div>
+   <div class="paired-title"><h3>Same start. Different targets.</h3>
     <button class="play-both" id="run-pair" type="button"><svg class="icon" aria-hidden="true"><use href="#film"/></svg><span>Play both</span></button>
    </div>
    <div class="duet">
-    <figure><div class="duet-label"><strong>Local</strong><span>Wrong can · step 85</span></div><canvas id="local-cloud" aria-label="Local reaches for tomato sauce."></canvas>
-     <figcaption><strong>32</strong> failures rescued by the overhead view</figcaption>
+    <figure class="local"><div class="duet-label"><strong>Local</strong><span>Wrong can · step 85</span></div><canvas aria-describedby="marker-note" id="local-cloud" aria-label="Local reaches for tomato sauce."></canvas>
+     <figcaption>Local picks the largest region labeled soup.</figcaption>
+     <div class="step-gain"><span>First view <b>12</b></span><span>Overhead <b>44</b></span><strong>+32</strong></div>
      <div class="tiles" data-arm="N" aria-hidden="true"></div>
     </figure>
-    <figure><div class="duet-label"><strong>Joint</strong><span>Correct can · step 80</span></div><canvas id="joint-cloud" aria-label="Joint reaches for alphabet soup."></canvas>
-     <figcaption><strong>4</strong> failures rescued by the overhead view</figcaption>
+    <figure class="joint"><div class="duet-label"><strong>Joint</strong><span>Correct can · step 80</span></div><canvas aria-describedby="marker-note" id="joint-cloud" aria-label="Joint reaches for alphabet soup."></canvas>
+     <figcaption>Joint assigns soup to the redder of the two lids.</figcaption>
+     <div class="step-gain"><span>First view <b>40</b></span><span>Overhead <b>44</b></span><strong>+4</strong></div>
      <div class="tiles" data-arm="K" aria-hidden="true"></div>
     </figure>
    </div>
    <div class="pair-timeline"><label for="pair-time">Same step</label><input type="range" id="pair-time" min="1" max="85" value="85" step="1"><output for="pair-time" id="pair-step">85 / 85</output></div>
-   <p class="fine">The paths stop at first contact. Each square represents one of 48 requests in the same order. Teal marks a failure the extra view rescues. The three outlined requests are rescued for both policies.</p>
+   <div class="overlap-panel">
+    <div class="switch" id="overlap-options" role="group" aria-label="Highlight requests rescued by an extra view">
+     <button type="button" data-kind="all" aria-pressed="true">All fixes</button>
+     <button type="button" data-kind="shared" aria-pressed="false">Shared <b>3</b></button>
+     <button type="button" data-kind="local" aria-pressed="false">Local only <b>29</b></button>
+     <button type="button" data-kind="joint" aria-pressed="false">Joint only <b>1</b></button>
+    </div>
+    <p class="fine" id="overlap-caption" aria-live="polite">Each tick is one request. Color marks a rescue. Outlines mark shared fixes.</p>
+   </div>
+  </div>
+  <div class="study-source">
+   <p class="fine">Both paths end at first contact. A third rule ranks lids by green intensity and solves 44 of 48 using only the first image.</p>
+   <a class="inline" href="replays.html#taskChanges">See the can study <svg class="icon out" aria-hidden="true"><use href="#out"/></svg></a>
   </div>
   <div class="budget" id="two-views">
    <h3>Four requests. Two extra views.</h3>

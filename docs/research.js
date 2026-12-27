@@ -16,6 +16,29 @@
   document.documentElement.classList.add("js");
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const menu = id("site-menu");
+  // Mark the section that actually occupies the top of the reading area.
+  const links = [...menu.querySelectorAll("a[href^='#']")];
+  const chapters = links.map(a=>id(a.hash.slice(1)));
+  function highlight() {
+    const edge = Math.max(83, window.innerHeight*.18);
+    let current=0;
+    chapters.forEach((section,i) => {
+      if (section && section.getBoundingClientRect().top<=edge) current=i;
+    });
+    links.forEach((a,i) => {
+      if (i===current) a.setAttribute("aria-current","location");
+      else a.removeAttribute("aria-current");
+    });
+  }
+  let pending=false;
+  function updateNav() {
+    if (pending) return;
+    pending=true;
+    requestAnimationFrame(()=>{pending=false;highlight()});
+  }
+  window.addEventListener("scroll",updateNav,{passive:true});
+  window.addEventListener("resize",updateNav);
+  highlight();
   const toggleMenu = state => {
     menu.classList.toggle("open", state);
     id("toggle-menu").setAttribute("aria-expanded", String(state));

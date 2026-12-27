@@ -19,7 +19,17 @@
     const color = "rgb("+packed.getUint8(pos+6)+","+packed.getUint8(pos+7)+","+packed.getUint8(pos+8)+")";
     return [packed.getInt16(pos,true)/50, packed.getInt16(pos+2,true)/50, packed.getInt16(pos+4,true)/50, color];
   });
-  const colors = {N:"#e35879",K:"#546fcf",D:"#278b81"};
+  const colors = {N:"#df214d",K:"#2f50c5",D:"#087f7b"};
+  const named = {N:"Local",K:"Joint",D:"Overhead"};
+  const rescue = (key, i) => outcomes[key][i] === "0" && outcomes.D[i] === "1";
+  // Each tick retains its original request index, including repeated layouts.
+  for (const row of document.querySelectorAll(".raster")) {
+    for (let i=0; i<recording.tasks.length; i++) {
+      const tick = document.createElement("i");
+      tick.classList.toggle("gain",rescue(row.dataset.policy,i));
+      row.appendChild(tick);
+    }
+  }
   const rad = Math.PI / 180;
   function icon(button,playing) {
     button.querySelector("use").setAttribute("href",playing ? "#pause" : "#film");
@@ -38,9 +48,9 @@
     const cache = document.createElement("canvas");
     const layer = cache.getContext("2d");
     let width, height, factor, base, turns, camera;
-    let azimuth = compact ? -2 : -12;
-    let altitude = compact ? 24 : 23;
-    let order=[], lastAngle, currentArm="N", currentStep=85;
+    let azimuth = compact ? 3 : -8;
+    let altitude = compact ? 50 : 21;
+    let order=[], lastAngle, currentArm=compact?"N":"NK", currentStep=85;
     let px,py,pz;
     const paint = (context,x1,y1,x2,y2,ink,stroke=1,dash=[]) => {
       context.beginPath();context.strokeStyle=ink;context.lineWidth=stroke;context.setLineDash(dash);
@@ -65,7 +75,7 @@
       cache.height=canvas.height=Math.round(height*factor);
       layer.setTransform(factor,0,0,factor,0,0);
       ctx.setTransform(factor,0,0,factor,0,0);
-      base = Math.min(width / (compact ? 244 : 258), height / (compact ? 174 : 198));
+      base = Math.min(width / (compact ? 213 : 240), height / (compact ? 172 : 192));
       turns = ""; lastAngle = "";
       draw(currentArm,currentStep);
     }
@@ -82,22 +92,23 @@
     function depth(point) {
       return point[0]*pz[0]+point[1]*pz[1]+point[2]*pz[2];
     }
-    function setup(pos) {
+    function setup(visible) {
       const yaw=azimuth*rad,pitch=altitude*rad;
       const c=Math.cos(yaw), s=Math.sin(yaw), h=Math.cos(pitch), b=Math.sin(pitch);
       px=[c,s,0]; py=[s*b,-c*b,-h]; pz=[s*h,-c*h,b];
-      const v=px[0]*pos[0]+px[1]*pos[1], w=-py[0]*pos[0]-py[1]*pos[1]-py[2]*pos[2];
-      const maxSpan=Math.abs(s)*Math.abs(b)*span/2;
-      const y0=height*((compact ? .705 : .713)-.19*(1-h));
-      // Keep the static scene and the cursor visible at every step. Do not
-      // infer surfaces behind the original camera, even when rotated.
-      const scale=Math.min(base,(height-42)/(104*h+74*b+2*maxSpan),
-        (height-53)/(Math.max(0,w)+34+maxSpan),
-        (width-50)/(Math.abs(v)+98));
-      const x=width*.5-clamp(Math.abs(v)*scale-width*.5+24,0,width*.41)*Math.sign(v);
-      const rest=Math.min(height-28-(37*b+maxSpan)*scale,
-        Math.max(y0, (98*h+35*b+maxSpan)*scale+32));
-      const y=Math.max(rest,w*scale+20);
+      const maxSpan = Math.abs(s*b)*span/2;
+      const xvalues = visible.map(pos => px[0]*pos[0] + px[1]*pos[1]);
+      const yvalues = visible.map(pos => -py[0]*pos[0]-py[1]*pos[1]-py[2]*pos[2]);
+      // Always retain the can crop and the moving hand positions. The paired
+      // comparison uses the same camera for both paths even after they split.
+      const left=Math.min(-98,...xvalues), right=Math.max(98,...xvalues);
+      const top=Math.max(120*h + 37*b + maxSpan,Math.max(...yvalues)+(altitude>64?0:52));
+      const bottom=Math.min(-37*b - maxSpan,...yvalues);
+      const gap=compact?14:41;
+      const scale=Math.min(base,(height-2*gap)/(top-bottom),(width-2*gap)/(right-left));
+      const x=clamp(width*.5,gap-left*scale,width-gap-right*scale);
+      const rest=height*((compact?.71:.746)-.23*(1-h));
+      const y=clamp(rest,gap+top*scale,height-gap+bottom*scale);
       camera={x,y,scale};
     }
     function tableLine(x,y,u,v,ink,weight) {
@@ -146,7 +157,7 @@
         order=points.map(p=>[p,depth(p)]).sort((a,b)=>a[1]-b[1]);
         lastAngle=angle;
       }
-      const size=clamp(1.04*camera.scale,.8,2.12);
+      const size=clamp(1.08*camera.scale,.75,2.31);
       for (const [point] of order) {
         const [x,y]=project(point);
         shape(layer,x,y,size,point[3]);
@@ -178,7 +189,7 @@
       const p=project([x,0,z]);
       const r=17*camera.scale;
       const h=r*Math.sin(altitude*rad);
-      const emphasis=active?colors[currentArm]:color;
+      const emphasis=active&&currentArm==="D"?colors.D:color;
       ctx.save();
       ctx.globalAlpha=active?1:.72;
       ctx.beginPath();ctx.ellipse(p[0],p[1],r,h,0,0,Math.PI*2);
@@ -190,68 +201,97 @@
       shape(ctx,p[0],p[1],2,emphasis);
       ctx.restore();
       if (compact) return;
-      const dx=side===0?-1:1;
-      const direction=Math.cos(azimuth*rad)>=0?dx:-dx;
-      const anchor=clamp(p[0]+direction*(r+6),18,width-18);
-      const elbow=anchor+direction*16;
-      const ty=clamp(p[1]-h-23,width<475 ? 76 : 65,height-83);
-      const tx=clamp(elbow+direction*10,18,width-18);
-      const ending=direction===-1?Math.max(18,tx-58):Math.min(width-18,tx+58);
+      const dir=((side===0?-1:1)*(Math.cos(azimuth*rad)>=0?1:-1));
+      const anchor=clamp(p[0]+dir*(r+6),18,width-18);
       const yStart=p[1]-h-5;
-      paint(ctx,anchor,yStart,elbow,ty,"#899dca",1.1);
-      paint(ctx,elbow,ty,ending,ty,"#899dca",1.1);
-      shape(ctx,anchor,yStart,2.8,emphasis);
+      const ty=clamp(yStart-24,88,height-68);
+      const textX=clamp(p[0]+dir*(r+42),85,width-85);
+      const edgeX=dir===-1?Math.max(15,textX-61):Math.min(width-15,textX+61);
+      const direction=dir===-1?"right":"left";
+      const ink=dir===-1?"#21336a":"#263866";
+      paint(ctx,anchor,yStart,textX-dir*8,ty,"#91a5d5",1.12);
+      paint(ctx,textX-dir*8,ty,edgeX,ty,"#91a5d5",1.12);
+      shape(ctx,anchor,yStart,3.1,emphasis,"white",1.2);
       const label=side===0?"Sauce":"Soup";
-      const labelX=direction===-1?Math.max(tx,68):Math.min(tx,width-68);
-      const labelY=ty-12, align=direction===-1?"right":"left";
-      ctx.font="600 15px Arial";ctx.textAlign=align;ctx.textBaseline="middle";
-      ctx.lineWidth=4;ctx.strokeStyle="#f9fbff";ctx.strokeText(label,labelX,labelY);
-      write(ctx,label,labelX,labelY,"600 15px Arial","#263865",align);
+      const key=side===0?"N":currentArm==="D"?"D":"K";
+      const line=(txt,y,font,tone)=>{
+        ctx.font=font;ctx.textAlign=direction;ctx.textBaseline="middle";
+        ctx.lineWidth=5;ctx.strokeStyle="#f8fbff";ctx.strokeText(txt,textX,y);
+        write(ctx,txt,textX,y,font,tone,direction);
+      };
+      if (active) line(named[key].toUpperCase(),ty-34,"bold 14px monospace",emphasis);
+      line(label,ty-13,"bold 18px Arial",ink);
     }
-    function pathTrace(key,step,ghost) {
+    // Schematic gripper anchored at a measured hand position. Its width
+    // and orientation are visual conventions, independent of joint state.
+    function handMarker(x,y,ink) {
+      const {scale}=camera;
+      const r=clamp(scale*37,13,Math.min(width/7.2,height/4.25));
+      const bird=Math.sin(altitude*rad);
+      const bridgeY=y-r*(1.01+.34*bird);
+      if (y-r*1.23<4 || altitude>64) {
+        shape(ctx,x,y,10.5,ink+"25",ink,1.3);
+        shape(ctx,x,y,5.1,ink,"white",2);
+        return;
+      }
+      ctx.save();
+      ctx.lineJoin="round";ctx.lineCap="round";
+      // Use slim forks and an inset stroke to separate them from the RGB cloud.
+      for (const d of [-1,1]) {
+        const jaw=x+d*r, joint=x+d*r*.51;
+        ctx.beginPath();
+        ctx.moveTo(joint,bridgeY);ctx.lineTo(jaw,bridgeY+r*.36);
+        ctx.lineTo(jaw,y+r*.02);ctx.lineTo(jaw-d*r*.085,y+r*.02);
+        ctx.strokeStyle="#fff";ctx.lineWidth=clamp(r*.14,4,9);ctx.stroke();
+        ctx.strokeStyle=ink;ctx.lineWidth=clamp(r*.084,2.3,5.5);ctx.stroke();
+        shape(ctx,jaw,bridgeY+r*.36,clamp(.054*r,1.7,3.6),"#fff",ink,1.6);
+      }
+      const stroke=clamp(r*.18,4,12);
+      paint(ctx,x-r*.54,bridgeY,x+r*.54,bridgeY,"white",stroke+3);
+      paint(ctx,x-r*.54,bridgeY,x+r*.54,bridgeY,ink,stroke);
+      paint(ctx,x-r*.14,bridgeY,x+r*.14,bridgeY,"white",Math.max(1,stroke*.22));
+      shape(ctx,x,y,clamp(r*.094,3.6,6),ink,"white",2);
+      ctx.restore();
+    }
+    function pathTrace(key,step,shared) {
       const series=hand[key];
       const trail=series.slice(0,Math.min(step,series.length));
       const end=trail[trail.length-1];
       const [xh,yh]=project(end);
       ctx.save();ctx.lineJoin="round";ctx.lineCap="round";
-      const color=colors[key];
+      const color=shared?"#6547ac":colors[key];
       ctx.beginPath();
       for(const point of trail) { const p=project(point);ctx.lineTo(...p) }
-      if (!ghost) {
-        ctx.strokeStyle="rgba(255,255,255,.73)";ctx.lineWidth=5;ctx.stroke();
-      } else {
-        ctx.globalAlpha=.52;ctx.setLineDash([3.5,6]);
+      ctx.strokeStyle="#ffffffe3";ctx.lineWidth=5.4;ctx.stroke();
+      ctx.lineWidth=compact?2.65:3.1;ctx.strokeStyle=color;ctx.stroke();
+      for (let i=4;i<trail.length-2;i+=5) {
+        const p=project(trail[i]);
+        shape(ctx,...p,1.94,"white",color,1.4);
       }
-      ctx.lineWidth=ghost?1.75:2.9;ctx.strokeStyle=color;ctx.stroke();
-      if (!ghost) {
-        for (let i=4;i<trail.length-2;i+=5) {
-          const p=project(trail[i]);
-          shape(ctx,...p,1.94,"white",color,1.4);
-        }
-        if (step<series.length) {
-          const base=project([end[0],end[1],0]);
-          paint(ctx,xh,yh+7,...base,"rgba(114,135,180,.82)",1,[3,4]);
-          shape(ctx,...base,3.5,"white",color,1.25);
-        }
-        shape(ctx,xh,yh,12,color+"22",color,1);
-        shape(ctx,xh,yh,5.5,color,"white",2);
+      if (step<series.length-12) {
+        const base=project([end[0],end[1],0]);
+        paint(ctx,xh,yh+7,...base,color+"9c",1,[3,4]);
+        shape(ctx,...base,3.5,"white",color,1.25);
       }
+      handMarker(xh,yh,color);
       ctx.restore();
     }
     function draw(arm,step) {
       currentArm=arm;currentStep=step;
       if (!width) return;
-      setup(hand[arm][step-1]);
+      const visible = [...(compact?"NK":arm)].map(key=>hand[key][Math.min(step,hand[key].length)-1]);
+      setup(visible);
       geometry();
       ctx.clearRect(0,0,width,height);
       ctx.drawImage(cache,0,0,width,height);
       if (!compact) orbitAxes();
-      target(0,arm==="N");target(1,arm!=="N");
-      if (!compact) pathTrace(arm==="N"?"K":"N",85,true);
-      pathTrace(arm,step,false);
+      target(0,arm.includes("N"));target(1,arm!=="N");
+      const shared=arm==="NK" && visible[0].every((value,i)=>value===visible[1][i]);
+      if (shared) pathTrace("N",step,true);
+      else for(const key of arm) pathTrace(key,step,false);
       if (!compact) {
         id("top-view").setAttribute("aria-pressed",String(altitude===90));
-        id("height-read").textContent="Z "+hand[arm][step-1][2].toFixed(1)+" mm";
+        id("height-read").textContent=arm==="NK" ? (shared?"Shared":"Paired") : "Z "+visible[0][2].toFixed(1)+" mm";
       }
     }
     const observer=new ResizeObserver(resize);observer.observe(canvas);
@@ -295,44 +335,60 @@
   document.documentElement.classList.add("can-inspect");
   const canvas=id("grasp-cloud");
   const plot=makePlot(canvas);
-  let mainArm="N";
+  let mainArm="NK";
+  const endStep=arm=>Math.max(...[...arm].map(key=>hand[key].length));
   const main=replay(id("time"),id("replay-path"),n=>{
     plot.draw(mainArm,n);
-    id("step").textContent="Step "+n+" / "+hand[mainArm].length;
-  },25);
+    id("step").textContent="Step "+n+" / "+endStep(mainArm);
+  },22);
   const marks=[...outcomes.N].map(()=>id("series").appendChild(document.createElement("i")));
   const result={N:"Local picks the sauce.",K:"Joint picks the soup.",D:"Overhead picks the soup."};
   buttons("grasp-options",({arm})=>{
     main.pause();mainArm=arm;
-    id("time").max=hand[arm].length;
-    main.advance(hand[arm].length);
+    const paired = arm==="NK";
+    const length = endStep(arm);
+    id("time").max=length;
+    main.advance(length);
+    id("series").hidden=id("solved").hidden=paired;
+    if (paired) {
+      id("grasp-result").innerHTML='<b class="local">Local</b> picks the sauce.<span class="together-mark">/</span><b class="joint">Joint</b> picks the soup.';
+      return;
+    }
     id("grasp-result").textContent=result[arm];
     id("total").textContent=[...outcomes[arm]].filter(v=>v==="1").length;
     id("series").dataset.arm=arm;
     marks.forEach((mark,i)=>mark.classList.toggle("solved",outcomes[arm][i]==="1"));
   });
   let start;
-  const home=()=>plot.rotate(-12,23);
+  const home=()=>{cancelAnimationFrame(dragFrame);plot.rotate(-8,21)};
   id("top-view").addEventListener("click",()=>plot.camera[1]===90?home():plot.rotate(0,90));
   id("reset-view").addEventListener("click",home);
   canvas.addEventListener("pointerdown",e=>{
     if (!e.isPrimary||e.button!==0) return;
     start=[e.clientX,e.clientY,...plot.camera];
-    canvas.setPointerCapture(e.pointerId);
-    canvas.classList.add("orbiting");
+    if (e.pointerType!=="touch") {
+      canvas.setPointerCapture(e.pointerId);
+      canvas.classList.add("orbiting");
+    }
   });
   let dragFrame;
   canvas.addEventListener("pointermove",e=>{
     if (!start||!e.isPrimary)return;
     const [x,y,az,al]=start;
+    // Start a touch orbit only after a horizontal gesture. Native vertical
+    // scrolling and pinch zoom stay available throughout the plot.
+    if (e.pointerType==="touch" && !canvas.classList.contains("orbiting")) {
+      if (Math.abs(e.clientX-x)<6 || Math.abs(e.clientY-y)>Math.abs(e.clientX-x)) return;
+      canvas.classList.add("orbiting");
+    }
     const angle=az+(e.clientX-x)*230/canvas.clientWidth;
     const pitch=al+(e.clientY-y)*115/canvas.clientHeight;
     cancelAnimationFrame(dragFrame);
     dragFrame=requestAnimationFrame(()=>plot.rotate(angle,pitch));
   });
-  canvas.addEventListener("lostpointercapture",()=>{
-    canvas.classList.remove("orbiting");start=null;
-  });
+  const stopOrbit=()=>{canvas.classList.remove("orbiting");start=null};
+  for (const event of ["lostpointercapture","pointerup","pointercancel"])
+    canvas.addEventListener(event,stopOrbit);
   canvas.addEventListener("dblclick",home);
   canvas.addEventListener("keydown",event=>{
     const [az,al]=plot.camera;
@@ -354,16 +410,29 @@
   for(const panel of document.querySelectorAll(".tiles")) {
     const {arm}=panel.dataset;
     for(const [i,task] of recording.tasks.entries()) {
-      const fix=outcomes[arm][i]==="0"&&outcomes.D[i]==="1";
+      const fix=rescue(arm,i);
       const both=fix&&outcomes[arm==="N"?"K":"N"][i]==="0";
       const tile=document.createElement("i");
       tile.classList.toggle("rescued",fix);
       tile.classList.toggle("both",both);
       tile.title="Request "+(i+1)+" · "+task.target+" · "+(fix?"rescued":outcomes[arm][i]==="1"?"already solved":"both fail");
+      tile.dataset.category = !fix ? "none" : both ? "shared" : arm==="N" ? "local":"joint";
       panel.appendChild(tile);
     }
   }
 
+  const overlap={
+    all:"Each tick is one request. Color marks a rescue. Outlines mark shared fixes.",
+    shared:"For these three requests both first attempts fail, and the overhead view succeeds.",
+    local:"For 29 requests an overhead view fixes Local’s first choice. Joint already succeeds.",
+    joint:"For one request the overhead view fixes Joint’s first choice. Local already succeeds."
+  };
+  buttons("overlap-options",({kind})=>{
+    document.querySelectorAll(".tiles .rescued").forEach(tile=>{
+      tile.classList.toggle("fade",kind!=="all"&&tile.dataset.category!==kind);
+    });
+    id("overlap-caption").textContent=overlap[kind];
+  });
   const movie=[id("reference"),id("combined")];
   let clip, filmsVisible=false;
   function seekVideo(video,n) {
