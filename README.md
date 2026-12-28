@@ -1,15 +1,30 @@
 <p align="center"><a href="https://modaxiansheng.github.io/AirDive/"><img src="docs/img/airdive-hero.png" width="100%" alt="AirDive. An overhead view corrects 32 failures for Local and 4 for Joint across the same 48 requests. The two selected targets in this scene are 108.2 mm apart."></a></p>
 
-<h1 align="center">AirDive: When Do Corrective Schedules Transfer Across Robot Policies?</h1>
+<h1 align="center">AirDive: Selective Corrections for Frozen Robot Policies</h1>
 
 <p align="center">
-  <a href="https://modaxiansheng.github.io/AirDive/"><strong>Interactive study</strong></a> ·
-  <a href="https://modaxiansheng.github.io/AirDive/papers/AirDive_ICML2027.pdf">Paper + appendix</a> ·
-  <a href="https://modaxiansheng.github.io/AirDive/papers/AirDive_TR.pdf">Technical report</a> ·
-  <a href="https://modaxiansheng.github.io/AirDive/papers/AirDive_Archive.pdf">Research archive</a> ·
-  <a href="https://www.modelscope.ai/models/songziying/AirDive">ModelScope</a> ·
-  <a href="#reproduce">Reproduce</a>
+  Ziying Song<sup>1,*</sup> &nbsp; Wanshui Gan<sup>2,*</sup> &nbsp; Lei Yang<sup>1,*</sup> &nbsp; Lin Liu<sup>3</sup> &nbsp; Zirui Li<sup>1</sup><br>
+  Yangang Ren<sup>1</sup> &nbsp; Haibao Yu<sup>4</sup> &nbsp; Caiyan Jia<sup>5</sup> &nbsp; Chen Lv<sup>1,†</sup>
 </p>
+
+<p align="center">
+  <sup>1</sup> Nanyang Technological University, Singapore &nbsp; <sup>2</sup> Shanghai Artificial Intelligence Laboratory<br>
+  <sup>3</sup> Dalian University of Technology &nbsp; <sup>4</sup> The University of Hong Kong &nbsp; <sup>5</sup> Beijing Jiaotong University<br>
+  <sup>*</sup> Equal contribution &nbsp; · &nbsp; <sup>†</sup> Correspondence to <a href="mailto:lyuchen@ntu.edu.sg">Chen Lv</a>
+</p>
+
+<p align="center">
+  <a href="https://modaxiansheng.github.io/AirDive/papers/AirDive-20261228.pdf"><strong>Preprint + appendix</strong></a> ·
+  <a href="https://modaxiansheng.github.io/AirDive/">Interactive study</a> ·
+  <a href="https://www.modelscope.ai/models/songziying/AirDive">ModelScope</a> ·
+  <a href="https://modaxiansheng.github.io/AirDive/papers/AirDive-20261228-sources.zip">LaTeX</a> ·
+  <a href="#reproduce">Reproduce</a> ·
+  <a href="#citation">Cite</a>
+</p>
+
+**Which tasks need a correction?** On 27 LIBERO-PRO tasks, π0.5 succeeds on **57.8%** of starts on its own. Looking down and reaching toward the target before every handoff raises success to **71.4%**. Applying that correction on just seven tasks reaches **78.2%**.
+
+The choice of seven changes the comparison. When both policies use the list chosen for OpenVLA-OFT, π0.5 leads by **23.5 percentage points**. With the list chosen for π0.5, the lead grows to **51.2 points**. [Compare both lists](https://modaxiansheng.github.io/AirDive/#paper-result) · [Read the paper on GitHub](https://github.com/modaxiansheng/AirDive/blob/main/docs/papers/AirDive-20261228.pdf)
 
 A robot sees two cans and has to pick up the soup. Local calls both cans soup and picks the sauce. Joint compares the two lids and picks the soup. Across 48 requests from 12 resets, an overhead view corrects **32 failures for Local and four for Joint**. [Replay both grasps](https://modaxiansheng.github.io/AirDive/#paired-grasps).
 
@@ -61,7 +76,14 @@ bash reproduce_paper.sh
 
 Use `bash reproduce_paper.sh --output airdive-report` to save the report in a new directory. [Reproduction guide](experiments/REPRODUCE.md) · [Input checksums](experiments/paper.sha256)
 
-[LaTeX and figures for all three documents](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261226-sources.zip) · [PDF and source checksums](https://modaxiansheng.github.io/AirDive/papers/SHA256SUMS)
+[Preprint source and figures](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261228-sources.zip) · [SHA-256 checksums](https://modaxiansheng.github.io/AirDive/papers/SHA256SUMS)
+
+<details>
+<summary>Earlier publications and downloads</summary>
+
+[Previous paper and appendix](https://modaxiansheng.github.io/AirDive/papers/AirDive_ICML2027.pdf) · [Technical report](https://modaxiansheng.github.io/AirDive/papers/AirDive_TR.pdf) · [Research archive](https://modaxiansheng.github.io/AirDive/papers/AirDive_Archive.pdf) · [Previous LaTeX sources](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261226-sources.zip)
+
+</details>
 
 | Study | Records and code |
 |---|---|
@@ -96,12 +118,17 @@ Inputs, training and episode counts vary across systems. [Sources, stronger resu
 
 ## Citation
 
+[Download BibTeX](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261228.bib)
+
 ```bibtex
-@misc{airdive2026,
-  title  = {AirDive: When Do Corrective Schedules Transfer Across Robot Policies?},
-  author = {{AirDive Contributors}},
+@misc{song2026airdive,
+  title  = {{AirDive}: Selective Corrections for Frozen Robot Policies},
+  author = {Song, Ziying and Gan, Wanshui and Yang, Lei and
+            Liu, Lin and Li, Zirui and Ren, Yangang and
+            Yu, Haibao and Jia, Caiyan and Lv, Chen},
   year   = {2026},
-  url    = {https://github.com/modaxiansheng/AirDive}
+  note   = {Preprint},
+  url    = {https://modaxiansheng.github.io/AirDive/}
 }
 ```
 

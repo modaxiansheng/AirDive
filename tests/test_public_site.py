@@ -14,7 +14,8 @@ from zipfile import ZipFile
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 PAPER = DOCS / "paper"
-TITLE = "AirDive: When Do Corrective Schedules Transfer Across Robot Policies?"
+TITLE = "AirDive: Selective Corrections for Frozen Robot Policies"
+ARCHIVE_TITLE = "AirDive: When Do Corrective Schedules Transfer Across Robot Policies?"
 DRAFT = "AirDive-20261221.pdf"  # the earlier draft that the archives and page links describe
 DRAFT_TITLE = "AirDive: When Should a Robot Look Again?"
 
@@ -110,10 +111,17 @@ def test_full_paper_navigation():
 
 
 def test_current_paper():
-    """The first page carries the current title, and the learned-policy numbers follow from the released outcomes."""
+    """Check both preprint titles and reproduce the earlier learned-policy experiment."""
     if shutil.which("pdftotext"):
         first = subprocess.check_output(["pdftotext", "-l", "1", PAPER / "AirDive.pdf", "-"]).decode()
-        assert TITLE in " ".join(first.split())
+        assert ARCHIVE_TITLE in " ".join(first.split())
+        signed = subprocess.check_output(
+            ["pdftotext", "-l", "1", "-raw", DOCS / "papers" / "AirDive-20261228.pdf", "-"]
+        ).decode()
+        assert TITLE in " ".join(signed.split())
+        assert "Project page · GitHub · ModelScope" in signed
+        assert "These authors contributed equally." in signed
+        assert "Corresponding author Chen Lv" in signed
     import sys
     script = DOCS.parent / "experiments" / "learned_policies" / "recount.py"
     out = subprocess.check_output([sys.executable, "-IB", script]).decode()
@@ -2291,7 +2299,7 @@ def test_new_page_table_and_papers():
     front = (DOCS.parent / "README.md").read_text(encoding="utf8")
     for document in (html, front):
         assert TITLE in document and "bash reproduce_paper.sh" in document
-        for filename in ("AirDive_ICML2027.pdf", "AirDive_TR.pdf", "AirDive_Archive.pdf"):
+        for filename in ("AirDive-20261228.pdf", "AirDive_ICML2027.pdf", "AirDive_TR.pdf", "AirDive_Archive.pdf"):
             assert "papers/" + filename in document
             with (DOCS / "papers" / filename).open("rb") as handle:
                 assert handle.read(5) == b"%PDF-"
@@ -2385,3 +2393,38 @@ def test_landing_images_and_downloads():
     with ZipFile(folder / "AirDive-20261226-sources.zip") as files:
         for item in ("FigureCode/overview/banner.py", "FigureCode/overview/pipeline64.py", "AirDive64/pipeline64.pdf"):
             assert files.getinfo(item).file_size > 0
+
+
+def test_signed_preprint_resources():
+    """Keep the preprint, website metadata, citation and PDF links in sync."""
+    papers = DOCS / "papers"
+    home = (DOCS / "index.html").read_text(encoding="utf8")
+    readme = (DOCS.parent / "README.md").read_text(encoding="utf8")
+    cite = (DOCS.parent / "CITATION.cff").read_text(encoding="utf8")
+    bib = (papers / "AirDive-20261228.bib").read_text(encoding="utf8").strip()
+    assert bib in home and bib in readme
+    byline = re.findall(r'<meta name="citation_author" content="([^"]+)">', home)
+    assert len(byline) == 9
+    assert re.findall(r'<meta name="citation_author_institution" content="([^"]+)">', home) == (
+        re.findall(r'affiliation: "([^"]+)"', cite)
+    )
+    assert [last + ", " + given for given, last in (n.split() for n in byline)] == [
+        n.strip() for n in re.split(r"\s+and\s+", re.search(r"author\s*=\s*\{([^}]*)\}", bib)[1])
+    ]
+    for filename in ("AirDive-20261228.pdf", "AirDive-20261228-sources.zip", "AirDive-20261228.bib"):
+        assert "papers/" + filename in Page("index.html").targets
+        assert "papers/" + filename in readme
+    with ZipFile(papers / "AirDive-20261228-sources.zip") as sources:
+        assert sources.testzip() is None
+        main = sources.read("main.tex").decode()
+        assert sources.read("main.bbl").count(rb"\bibitem") == 40
+        assert re.findall(r"\\icmlauthor\{([^}]+)\}", main) == byline
+        for target in ("https://modaxiansheng.github.io/AirDive/",
+                       "https://github.com/modaxiansheng/AirDive",
+                       "https://www.modelscope.ai/models/songziying/AirDive"):
+            assert "\\href{" + target + "}" in main
+    chart = _release_data("exchange-data")["pro"]["cell"]
+    result = home.split('id="paper-result"', 1)[1].split("</section>", 1)[0]
+    for i in (1, 2):
+        a, b = chart[1][i], chart[2][i]
+        assert f"<td>{a:.1f}%</td><td>{b:.1f}%</td><td><strong>{a-b:.1f}</strong></td>" in result

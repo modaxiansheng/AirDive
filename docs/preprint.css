@@ -1,0 +1,107 @@
+/* Signed preprint. Keep the recorded simulator and its controls in the first view. */
+.hero .pitch {min-width:0}
+.hero h1 span {max-width:17em}
+.hero .hero-word {margin-bottom:12px}
+.paper-people {color:#35476e;margin:18px 0 0;max-width:32em;font-size:15px;line-height:1.62;font-weight:540}
+.paper-people a {display:block;text-wrap:balance;color:inherit}
+.paper-people a span,.paper-people p span {display:inline-block;white-space:nowrap}
+.paper-people a span:not(:last-child) {margin-right:.44em}
+.paper-people a:hover span {text-decoration:underline;text-underline-offset:3px;text-decoration-color:#a3b4e2}
+.paper-people sup {font-weight:650;font-size:.67em;margin-left:1.5px;line-height:0;color:#475fa3}
+.paper-people p {display:flex;flex-wrap:wrap;gap:1px 1.1em;font-size:12px;line-height:1.45;margin-top:5px;color:#515d7d}
+.paper-people b,.paper-affiliations b {color:var(--ruby)}
+.hero .rescue-summary {margin-block:20px 23px}
+.result-note,.paper-affiliations {display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(36px,6vw,88px);align-items:center;padding-block:clamp(52px,5.7vw,84px)}
+.result-note {border-bottom:1px solid var(--edge)}
+.result-note>* {min-width:0}
+.paper-copy h2 {margin-bottom:17px}
+.paper-copy p:not(.kicker) {color:var(--slate);line-height:1.6}
+.paper-copy strong,.paper-comparison strong {font-weight:680;color:var(--ink)}
+.paper-copy .inline,.citation .inline {margin-top:18px;font-size:15px}
+.paper-comparison {background:linear-gradient(125deg,#f9fbff,#f1f5ff);border:1px solid #d8e1f5;border-radius:19px;padding:clamp(19px,2.2vw,31px)}
+.paper-comparison>p:first-child {font-weight:640;font-size:clamp(18px,1.48vw,21px);line-height:1.24;letter-spacing:-.02em;text-wrap:balance}
+.paper-comparison table {width:100%;margin:20px 0 14px;border-collapse:collapse;text-align:right;line-height:1.25;font-variant-numeric:tabular-nums}
+.paper-comparison tr {border-bottom:1px solid #d3dcf0}
+.paper-comparison th,.paper-comparison td {padding:10px 5px;font-weight:550}
+.paper-comparison tr>th:first-child {text-align:left;padding-left:0}
+.paper-comparison thead th {font-size:13px;color:var(--muted)}
+.paper-comparison tbody th {font-size:15px}
+.paper-comparison td {font-size:17px}
+.paper-comparison td strong {display:inline-block;min-width:3.55em;text-align:center;background:#fbe7ee;color:#9f2046;border-radius:5px;padding:4px 7px}
+.paper-comparison .fine {font-size:14px;line-height:1.55;color:var(--muted)}
+.previous-work {margin-top:30px;border-top:1px solid #d3dcf0;padding-top:21px}
+.previous-work h3 {font-size:16px;font-weight:610;margin-bottom:8px}
+.previous-work>div {display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px}
+.previous-work a,.paper-affiliations a {text-decoration:underline;text-decoration-color:#b9c7e7}
+.citation .bib {font-size:13px;line-height:1.55}
+.citation pre,.citation code {font-size:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+.paper-affiliations {border-top:1px solid var(--edge);align-items:start}
+.paper-affiliations h2 {font-size:clamp(26px,2.4vw,34px);margin-bottom:18px}
+.paper-affiliations p {font-size:15px;line-height:1.5;color:var(--slate);margin-top:8px}
+.paper-affiliations ol {margin:0;padding-left:1.32em;font-size:15px}
+.paper-affiliations li::marker {font-family:var(--mono);font-weight:600;color:#425a9f}
+.paper-affiliations li {padding-inline-start:7px}
+.paper-affiliations li+li {margin-top:12px}
+.paper-affiliations li strong,.paper-affiliations li span {display:block}
+.paper-affiliations li strong {font-weight:610}
+.paper-affiliations li span {font-size:14px;color:#526284}
+#authors,#paper-result {scroll-margin-top:12px}
+@media(max-width:1130px){
+ .paper-people {font-size:14px;line-height:1.55;margin-top:14px}
+ .hero .rescue-summary {margin-block:16px 19px}
+ .hero .hero-word {width:min(86%,292px)}
+ .paper-comparison thead th {font-size:12px}
+ .paper-comparison td,.paper-comparison tbody th {font-size:14px}
+ .citation .bib {font-size:12px}
+}
+@media(max-width:940px){
+ .paper-people {font-size:13px}
+ .paper-people p {font-size:11px}
+ .result-note {grid-template-columns:.84fr 1.16fr;gap:27px}
+ .paper-comparison {padding:16px}
+}
+@media(max-width:800px){
+ .paper-people {margin:14px auto 0;max-width:29em;font-size:14px;line-height:1.65;text-align:center}
+ .paper-people p {justify-content:center;font-size:12px}
+ .hero .hero-word {width:min(68%,270px)}
+ .result-note,.paper-affiliations {grid-template-columns:1fr;gap:25px}
+ .paper-comparison {padding:22px}
+ .paper-comparison td {font-size:16px}
+ .paper-comparison tbody th {font-size:15px}
+ .paper-comparison thead th {font-size:13px}
+ .paper-affiliations {padding-block:44px}
+ .citation .bib {font-size:13px}
+}
+@media(max-width:560px){
+ .hero .hero-word {width:min(62%,215px)}
+ .paper-people {font-size:13px;line-height:1.66;margin-top:11px}
+ .paper-people a span:not(:last-child) {margin-right:.26em}
+ .paper-people p {font-size:11.5px}
+ .hero .rescue-summary {margin-block:16px 17px}
+ .hero .downloads {gap:7px}
+ .hero .action {font-size:13px;padding:11px 12px}
+ .paper-comparison {padding:16px}
+ .paper-comparison table {margin:11px 0}
+ .paper-comparison th,.paper-comparison td {padding:9px 3px;overflow-wrap:normal}
+ .paper-comparison thead th {font-size:11px}
+ .paper-comparison tbody th {font-size:12px}
+ .paper-comparison td {font-size:14px}
+ .paper-comparison td strong {min-width:3em;padding:4px}
+ .paper-comparison p.fine {font-size:13px}
+ .citation .bib {font-size:12px;padding:48px 14px 15px}
+ .paper-affiliations ol {font-size:14px}
+}
+@media(max-width:420px){
+ .hero .downloads .action.primary span {display:none}
+ .hero .downloads .action.primary::after {content:"PDF";font-size:11px;font-weight:520;letter-spacing:.02em}
+}
+@media(max-width:385px){
+ .paper-people {font-size:12.5px}
+ .paper-people p {font-size:11px;gap:1px 9px}
+ .paper-comparison {padding:13px}
+ .paper-comparison tr th,.paper-comparison tr td {font-size:12px;padding-inline:2px}
+ .paper-comparison thead th {font-size:10px}
+}
+@media print {
+ .paper-comparison,.paper-affiliations,.paper-people {break-inside:avoid}
+}

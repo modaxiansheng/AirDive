@@ -1,9 +1,45 @@
 cff-version: 1.2.0
-message: "Use this citation for AirDive software. Include the exact Git commit used for your analysis."
+message: "Please cite the AirDive preprint. For experiments, also record the software commit."
 type: software
-title: "AirDive: When Do Corrective Schedules Transfer Across Robot Policies?"
+title: "AirDive: Selective Corrections for Frozen Robot Policies"
 authors:
   - name: "AirDive contributors"
+url: "https://modaxiansheng.github.io/AirDive/"
+preferred-citation:
+  type: unpublished
+  title: "AirDive: Selective Corrections for Frozen Robot Policies"
+  authors:
+    - family-names: "Song"
+      given-names: "Ziying"
+      affiliation: "Nanyang Technological University, Singapore"
+    - family-names: "Gan"
+      given-names: "Wanshui"
+      affiliation: "Shanghai Artificial Intelligence Laboratory"
+    - family-names: "Yang"
+      given-names: "Lei"
+      affiliation: "Nanyang Technological University, Singapore"
+    - family-names: "Liu"
+      given-names: "Lin"
+      affiliation: "Dalian University of Technology"
+    - family-names: "Li"
+      given-names: "Zirui"
+      affiliation: "Nanyang Technological University, Singapore"
+    - family-names: "Ren"
+      given-names: "Yangang"
+      affiliation: "Nanyang Technological University, Singapore"
+    - family-names: "Yu"
+      given-names: "Haibao"
+      affiliation: "The University of Hong Kong"
+    - family-names: "Jia"
+      given-names: "Caiyan"
+      affiliation: "Beijing Jiaotong University"
+    - family-names: "Lv"
+      given-names: "Chen"
+      affiliation: "Nanyang Technological University, Singapore"
+      email: "lyuchen@ntu.edu.sg"
+  year: 2026
+  notes: "Preprint. Ziying Song, Wanshui Gan and Lei Yang contributed equally. Correspondence to Chen Lv."
+  url: "https://modaxiansheng.github.io/AirDive/papers/AirDive-20261228.pdf"
 repository-code: "https://github.com/modaxiansheng/AirDive"
 license: Apache-2.0
 abstract: "Training-free manipulation with frozen models, code that decides when policies can share a schedule of corrective steps, and paired simulator records."

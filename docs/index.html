@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f6f8fe">
 <meta name="color-scheme" content="light">
-<meta name="description" content="When should a robot look again or restart? AirDive tests whether corrective schedules transfer across robot policies on the same simulated tasks. Explore paired outcomes and reproduce the analysis offline.">
-<meta property="og:title" content="AirDive: When Do Corrective Schedules Transfer Across Robot Policies?">
-<meta property="og:description" content="Across 48 requests, a second view rescues 32 failures for one policy and only four for another. Explore schedule transfer across five robot policies.">
+<meta name="description" content="AirDive tests when a correction helps a frozen robot policy. Compare seven-task selections on LIBERO-PRO, replay paired grasps and read the preprint.">
+<meta property="og:title" content="AirDive: Selective Corrections for Frozen Robot Policies">
+<meta property="og:description" content="On LIBERO-PRO, applying a correction on seven tasks beats using it on all 27. See why the same seven tasks can favor one policy over another.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://modaxiansheng.github.io/AirDive/">
 <meta property="og:image" content="https://modaxiansheng.github.io/AirDive/img/airdive-social.png">
@@ -18,10 +18,32 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://modaxiansheng.github.io/AirDive/img/airdive-social.png">
 <meta name="twitter:image:alt" content="AirDive compares two choices of grasp target 108.2 mm apart in the same scene.">
-<title>AirDive: When Do Corrective Schedules Transfer Across Robot Policies?</title>
+<title>AirDive: Selective Corrections for Frozen Robot Policies</title>
 <link rel="icon" type="image/svg+xml" href="mark.svg">
+<meta name="citation_title" content="AirDive: Selective Corrections for Frozen Robot Policies">
+<meta name="citation_author" content="Ziying Song">
+<meta name="citation_author_institution" content="Nanyang Technological University, Singapore">
+<meta name="citation_author" content="Wanshui Gan">
+<meta name="citation_author_institution" content="Shanghai Artificial Intelligence Laboratory">
+<meta name="citation_author" content="Lei Yang">
+<meta name="citation_author_institution" content="Nanyang Technological University, Singapore">
+<meta name="citation_author" content="Lin Liu">
+<meta name="citation_author_institution" content="Dalian University of Technology">
+<meta name="citation_author" content="Zirui Li">
+<meta name="citation_author_institution" content="Nanyang Technological University, Singapore">
+<meta name="citation_author" content="Yangang Ren">
+<meta name="citation_author_institution" content="Nanyang Technological University, Singapore">
+<meta name="citation_author" content="Haibao Yu">
+<meta name="citation_author_institution" content="The University of Hong Kong">
+<meta name="citation_author" content="Caiyan Jia">
+<meta name="citation_author_institution" content="Beijing Jiaotong University">
+<meta name="citation_author" content="Chen Lv">
+<meta name="citation_author_institution" content="Nanyang Technological University, Singapore">
+<meta name="citation_date" content="2026">
+<meta name="citation_pdf_url" content="https://modaxiansheng.github.io/AirDive/papers/AirDive-20261228.pdf">
 <link rel="canonical" href="https://modaxiansheng.github.io/AirDive/">
 <link rel="stylesheet" href="research.css">
+<link rel="stylesheet" href="preprint.css">
 <script type="application/json" id="legacy-links">["actionChecks","allBenchTitle","allBenchmarks","allCaught","allFalse","anchorAnswer","anchorCheck","anchorLimit","anchorMM","anchorReset","anchorSlider","area","benchControls","benchCount","benchMatrix","benchScope","benchTitle","benchUnits","benchmarks","blockTitle","boundNote","brush","brushCarry","brushChoices","brushGrip","brushOpen","brushReading","brushReclose","brushScore","brushStatus","brushTitle","budgetFirst","budgetMap","budgetPanel","budgetPresets","budgetScore","budgetSecond","budgetStatus","budgetStory","burger","cabCaught","cabFalse","canExchange","canOverview","canTitle","choiceAnswer","choiceAxis","choiceControls","choiceGroups","choiceKey","choiceMetric","choicePanel","choiceTable","choiceTitle","citation","cite","copy","decisionEvidence","decisionTitle","depthCols","depthGrid","depthPanel","depthPick","depthPolicies","depthRead","depthReads","depthStable","depthStory","depthTask","depthTitle","descent","descentTitle","developmentBlock","drawerCounts","drawerStudy","drawerViews","edgeScore","edgeValue","evidence","external","externalCells","externalTitle","faultComparison","faultControls","faultNote","faultScope","filmMotion","films","finalResults","finalTitle","finding","follow-up","followKey","followTitle","gallery","goto47","heightPlot","jaws","keptView","layouts","lidAngle","lidBranch","lidDirect","lidDown","lidDownText","lidEpisode","lidGeometry","lidLocal","lidMiss","lidOutcome","lidPlan","lidRandom","lidReading","lidSide","lidSideText","lidStandard","liftControl","liftCutoff","liftExplanation","liftGate","liftMissed","liftNote","liftTable","limit","limitval","links","longModels","longModelsTitle","main","matchTitle","matchedDepth","matching","meaning","method","movedView","naturalAnswer","naturalControls","naturalGrid","naturalLifts","naturalTask","outcomes","overview","pairFinding","pairName","pairOrder","pairStep","pairTotals","pairedCols","pairedError","pairedGrid","pairedPanel","pairedPick","pairedRead","pairedStory","pairedTimes","pairedTitle","pairedView","pairs","paper-guide","phaseReadout","pipeline","policySchedules","positionCases","positionMap","positionSource","positionStudy","proCaption","proNote","proTable","qText","queryBars","queryControls","queryGroup","queryResults","queryTitle","refitAnswer","refitChoice","refitControls","refitMetric","refitPanel","refitScale","refitTable","refitTitle","replay","reserveAnswer","reserveControls","reserveLimit","reserveReset","reserveStrip","reserveValue","results","retryBudget","rimChoice","rimCols","rimGrid","rimNames","rimPanel","rimPick","rimRead","rimReplay","rimRescues","rimStable","rimStory","rimTask","rimTitle","rimViews","rimWins","rule","score-example","scoreEdge","scoreResult","scoreTitle","skillCoverage","sourceReview","sourceTitle","spatialBounds","spatialControl","spatialCount","spatialK","spatialNote","spatialProfile","spatialRates","spatialTitle","step","steplabel","stopAnswer","stopChoice","stopControls","stopMetric","stopPanel","stopScale","stopTable","stopTitle","stripes","study","supportSwap","supportSwapTitle","supportUnion","swapA","swapCases","swapCounts","swapFixed","swapOther","swapPanel","swapPick","swapRead","swapStory","swapTitle","targetChoice","taskChanges","toEnd","toFrame","traceplay","tradeTitle","transfer","transferTitle","twoViews","twoViewsTitle","viewCaption","viewFrame","viewPoint","viewSwap","viewTrade","vision","why","winner","withdrawal"]</script>
 <script defer src="grasp-data.js"></script>
 <script defer src="research.js"></script>
@@ -60,7 +82,11 @@
   <div class="frame hero">
    <section class="pitch" aria-labelledby="title">
     <p class="question">Who needs a second look?</p>
-    <h1 id="title"><img src="img/logo.svg" class="hero-word" width="366" height="122" alt="AirDive"><span>When Do Corrective Schedules Transfer Across Robot Policies?</span></h1>
+    <h1 id="title"><img src="img/logo.svg" class="hero-word" width="366" height="122" alt="AirDive"><span>Selective Corrections for Frozen Robot Policies</span></h1>
+    <div class="paper-people">
+     <a href="#authors" aria-describedby="paper-roles"><span>Ziying Song<sup>1,*</sup></span> <span>Wanshui Gan<sup>2,*</sup></span> <span>Lei Yang<sup>1,*</sup></span> <span>Lin Liu<sup>3</sup></span> <span>Zirui Li<sup>1</sup></span> <span>Yangang Ren<sup>1</sup></span> <span>Haibao Yu<sup>4</sup></span> <span>Caiyan Jia<sup>5</sup></span> <span>Chen Lv<sup>1,†</sup></span></a>
+     <p id="paper-roles"><span><b>*</b> Equal contribution</span> <span><b>†</b> Corresponding author</span></p>
+    </div>
     <div class="rescue-summary">
      <p>Failures fixed by a second view <span>48 requests</span></p>
      <div class="rescue-row local"><span>Local</span><strong>32</strong><span class="raster" data-policy="N" aria-hidden="true"></span></div>
@@ -68,10 +94,10 @@
      <span class="sr">Both policies face the same 48 requests. The overhead view fixes 32 failures for Local and four for Joint.</span>
     </div>
     <div class="downloads">
-     <a class="action primary" href="papers/AirDive_ICML2027.pdf"><svg class="icon" aria-hidden="true"><use href="#paper"/></svg>Paper<span> + appendix</span></a>
+     <a class="action primary" href="papers/AirDive-20261228.pdf" aria-label="Read the preprint and appendix (PDF, 157 pages)"><svg class="icon" aria-hidden="true"><use href="#paper"/></svg>Preprint<span> + appendix</span></a>
      <a class="action" href="#recordings"><svg class="icon" aria-hidden="true"><use href="#film"/></svg>Watch replays</a>
     </div>
-    <div class="sub-links"><a href="papers/AirDive_TR.pdf">Technical report</a><span>·</span><a href="papers/AirDive_Archive.pdf">Archive</a><span>·</span><a href="https://www.modelscope.ai/models/songziying/AirDive">ModelScope</a><span>·</span><a href="#cite-airdive">Cite</a></div>
+    <div class="sub-links"><a href="papers/AirDive-20261228-sources.zip">LaTeX</a><span>·</span><a href="#authors">Affiliations</a><span>·</span><a href="https://www.modelscope.ai/models/songziying/AirDive">ModelScope</a><span>·</span><a href="#cite-airdive">Cite</a></div>
    </section>
    <figure class="instrument" aria-labelledby="grasp-title">
     <div class="grasp-top"><div><p class="signal">LIBERO-90 <span>/</span> Simulator replay</p><strong id="grasp-title">“Pick up the soup.”</strong></div>
@@ -110,6 +136,26 @@
    </figure>
   </div>
  </div>
+ <section class="frame result-note" id="paper-result" aria-labelledby="paper-heading">
+  <div class="paper-copy">
+   <p class="kicker">Preprint <span class="slash">/</span> LIBERO-PRO</p>
+   <h2 id="paper-heading">Which seven tasks?</h2>
+   <p>On 27 tasks, π0.5 succeeds on <strong>57.8%</strong> of starts. Looking down and reaching toward the target before every handoff raises success to <strong>71.4%</strong>. Using that correction on just seven tasks reaches <strong>78.2%</strong>.</p>
+   <a class="inline" href="papers/AirDive-20261228.pdf#page=1">Read the paper <svg class="icon out" aria-hidden="true"><use href="#out"/></svg></a>
+  </div>
+  <div class="paper-comparison">
+   <p>Changing the list more than doubles the lead.</p>
+   <table aria-describedby="margin-note">
+    <caption class="sr">Success rates by the policy that selected the seven tasks. The lead is measured in percentage points.</caption>
+    <thead><tr><th scope="col">Selected by</th><th scope="col">π0.5</th><th scope="col">OpenVLA-OFT</th><th scope="col">Lead</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">π0.5</th><td>78.2%</td><td>27.0%</td><td><strong>51.2</strong></td></tr>
+      <tr><th scope="row">OpenVLA-OFT</th><td>61.1%</td><td>37.7%</td><td><strong>23.5</strong></td></tr>
+    </tbody>
+   </table>
+   <p class="fine" id="margin-note">Both policies receive the same seven tasks in each row, with 126 corrections each. The last column gives the lead of π0.5 in percentage points.</p>
+  </div>
+ </section>
  <section id="findings" class="frame section">
   <div class="pair first-finding">
    <div><p class="kicker">01 <span class="slash">/</span> Key finding</p><h2>Only three fixes overlap.</h2></div>
@@ -196,7 +242,7 @@
      <div class="key"><span>Own</span><span>Fewer successes</span><span>More successes</span></div>
      <p class="readout" id="readout" aria-live="polite"></p>
     </div>
-    <noscript><p>In LIBERO-Plus, the 20 ordered exchanges across five policies lose 2.6 successes per 100 with Look and 2.9 with Restart. The <a href="papers/AirDive_ICML2027.pdf">paper</a> contains all individual scores.</p></noscript>
+    <noscript><p>In LIBERO-Plus, the 20 ordered exchanges across five policies lose 2.6 successes per 100 with Look and 2.9 with Restart. The <a href="papers/AirDive-20261228.pdf">paper</a> contains all individual scores.</p></noscript>
    </div>
    <p class="fine js-only">Select a cell to compare it with the running policy’s own schedule. Scores are successes per 100, averaged over ties. The diagonal uses each policy’s own choices. The intervals resample whole tasks.</p>
    <script type="application/json" id="exchange-data">{"pro":{"names":["Geometry","π0.5","OpenVLA-OFT"],"never":[68.3127572016461,57.818930041152264,20.16460905349794],"cell":[[75.92592592592592,72.01646090534979,68.3127572016461],[55.55555555555556,78.18930041152264,61.111111111111114],[23.45679012345679,26.954732510288064,37.65432098765432]],"even":[70.39323273891175,61.33973479652492,24.325560128029263]},"look":{"names":["π0.5","OpenVLA-OFT","OFT-S","X-VLA","SmolVLA"],"never":[81.25,52.25,55.00000000000001,83.0,69.25],"cell":[[89.5,89.5,90.0,85.0,89.07142857142857],[66.2,70.5,71.0,61.75,67.03571428571428],[69.60000000000001,71.75,75.375,61.50000000000001,70.21428571428572],[85.2,84.25,84.625,83.5,84.71428571428571],[69.6,73.25,73.625,67.5,73.0]],"pooled":[90.625,70.25,75.41666666666667,84.75,74.25]},"restart":{"names":["π0.5","OpenVLA-OFT","OFT-S","X-VLA","SmolVLA"],"never":[81.25,52.25,55.00000000000001,83.0,69.25],"cell":[[87.21428571428571,88.75,86.25,82.75,84.69444444444444],[64.57142857142857,67.625,68.5,55.25,63.611111111111114],[66.89285714285715,70.125,72.0,58.00000000000001,66.16666666666667],[83.03571428571429,83.125,82.75,83.5,82.0],[72.78571428571429,72.125,71.25,70.0,72.13888888888889]],"pooled":[87.0,66.125,69.25,83.0,72.16666666666667]}}</script>
@@ -285,10 +331,15 @@
     <p>From a local checkout, use Bash and Python 3.10 or later. The command reads the released records offline using only the standard library. No model download, API or GPU is required.</p>
     <div class="command"><code id="command">bash reproduce_paper.sh</code><button type="button" class="copy-btn js-only" data-copy="command"><svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg>Copy</button></div>
     <p class="fine">For a file report, add <code>--output</code> followed by a new directory name. The recount covers the 7,440 and 10,800 recorded episodes. Pilot and repeat runs stay separate. Benchmark coverage varies by release.</p>
+    <div class="previous-work">
+     <h3>Earlier downloads</h3>
+     <div><a href="papers/AirDive_ICML2027.pdf">Previous paper</a><a href="papers/AirDive_TR.pdf">Technical report</a><a href="papers/AirDive_Archive.pdf">Research archive</a><a href="papers/AirDive-20261226-sources.zip">Sources</a></div>
+    </div>
    </div>
    <div class="resources">
-    <a href="papers/AirDive-20261226-sources.zip"><strong>LaTeX sources and figures</strong><span>Paper, technical report and research archive · ZIP</span><svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
-    <a href="papers/SHA256SUMS"><strong>Publication checksums</strong><span>SHA-256 for all three PDFs and the source ZIP</span><svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+    <a href="papers/AirDive-20261228.pdf"><strong>Preprint and appendix</strong><span>December 2026 · 157 pages · PDF</span><svg class="icon" aria-hidden="true"><use href="#paper"/></svg></a>
+    <a href="papers/AirDive-20261228-sources.zip"><strong>LaTeX sources and figures</strong><span>Preprint · Includes the compiled bibliography · ZIP</span><svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+    <a href="papers/SHA256SUMS"><strong>Publication checksums</strong><span>SHA-256 for the PDFs, source archives and BibTeX</span><svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
     <a href="https://github.com/modaxiansheng/AirDive/blob/main/experiments/REPRODUCE.md"><strong>Offline reproduction</strong><span>Records, coverage and checks</span><svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
     <a href="https://github.com/modaxiansheng/AirDive/tree/main/controllers"><strong>Run the controllers</strong><span>Separate simulators and model dependencies</span><svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
     <a href="https://www.modelscope.ai/models/songziying/AirDive"><strong>ModelScope</strong><span>Versioned packages and weight licenses</span><svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
@@ -298,18 +349,37 @@
  </section>
  <section id="cite-airdive" class="frame section citation">
   <div><p class="kicker">06 <span class="slash">/</span> Citation</p><h2>Cite AirDive.</h2>
-   <p class="fine">Research draft · 2026</p></div>
+   <p class="fine">Preprint · 2026</p>
+   <a class="inline" href="papers/AirDive-20261228.bib" download>Download BibTeX <svg class="icon out" aria-hidden="true"><use href="#out"/></svg></a>
+  </div>
   <div class="bib"><button type="button" class="copy-btn js-only" data-copy="bibtex"><svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg>Copy</button>
-<pre><code id="bibtex">@misc{airdive2026,
-  title  = {AirDive: When Do Corrective Schedules Transfer Across Robot Policies?},
-  author = {{AirDive Contributors}},
+<pre><code id="bibtex">@misc{song2026airdive,
+  title  = {{AirDive}: Selective Corrections for Frozen Robot Policies},
+  author = {Song, Ziying and Gan, Wanshui and Yang, Lei and
+            Liu, Lin and Li, Zirui and Ren, Yangang and
+            Yu, Haibao and Jia, Caiyan and Lv, Chen},
   year   = {2026},
-  url    = {https://github.com/modaxiansheng/AirDive}
+  note   = {Preprint},
+  url    = {https://modaxiansheng.github.io/AirDive/}
 }</code></pre></div>
+ </section>
+ <section class="frame paper-affiliations" id="authors" aria-labelledby="authors-title">
+  <div>
+   <h2 id="authors-title">Authors &amp; affiliations</h2>
+   <p><b>*</b> Ziying Song, Wanshui Gan and Lei Yang contributed equally.</p>
+   <p><b>†</b> Correspondence to <a href="mailto:lyuchen@ntu.edu.sg">Chen Lv</a>.</p>
+  </div>
+  <ol>
+    <li><strong>Nanyang Technological University, Singapore</strong><span>Ziying Song, Lei Yang, Zirui Li, Yangang Ren, Chen Lv</span></li>
+    <li><strong>Shanghai Artificial Intelligence Laboratory</strong><span>Wanshui Gan</span></li>
+    <li><strong>Dalian University of Technology</strong><span>Lin Liu</span></li>
+    <li><strong>The University of Hong Kong</strong><span>Haibao Yu</span></li>
+    <li><strong>Beijing Jiaotong University</strong><span>Caiyan Jia</span></li>
+  </ol>
  </section>
 </main>
 <footer><div class="frame">
- <span>AirDive contributors · 2026</span>
+ <span>AirDive · 2026</span>
  <div><a href="replays.html">Earlier studies</a><a href="https://github.com/modaxiansheng/AirDive/blob/main/LICENSE">Code license</a><a href="https://github.com/modaxiansheng/AirDive/blob/main/NOTICE">Notice</a><a href="https://github.com/modaxiansheng/AirDive/blob/main/docs/models.md">Model terms</a><a href="#content">Back to top ↑</a></div>
 </div></footer>
 <div class="sr" id="notice" role="status" aria-live="polite"></div>
