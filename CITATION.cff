@@ -39,10 +39,13 @@ preferred-citation:
       email: "lyuchen@ntu.edu.sg"
   year: 2026
   notes: "Preprint. Ziying Song, Wanshui Gan and Lei Yang contributed equally. Correspondence to Chen Lv."
-  url: "https://modaxiansheng.github.io/AirDive/papers/AirDive-20261228.pdf"
+  url: "https://modaxiansheng.github.io/AirDive/papers/AirDive-20261229.pdf"
 repository-code: "https://github.com/modaxiansheng/AirDive"
 license: Apache-2.0
-abstract: "Training-free manipulation with frozen models, code that decides when policies can share a schedule of corrective steps, and paired simulator records."
+abstract: >-
+  Moving a robot's hand for a better view can make the next grasp harder. Which tasks benefit depends on the policy, so deciding when to intervene can change how two policies compare.
+  We introduce AirDive, a training-free method for selecting and evaluating corrections to frozen robot policies. We run each policy with and without a correction from the same calibration starts. For each policy, we select the task groups with the largest net gains within budget. We then compare both policies under each list on held-out starts.
+  On LIBERO-Plus Goal and Long, four policies average 61.2% success without intervention, 56.1% with intervention on every start and 69.9% with AirDive. In a post hoc analysis of 400 shared starts on 20 new tasks, swapping equal-length lists shifts the signed score gap by 8.65 percentage points on average across six policy pairs.
 keywords:
   - robot manipulation
   - simulation

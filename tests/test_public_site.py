@@ -116,7 +116,7 @@ def test_current_paper():
         first = subprocess.check_output(["pdftotext", "-l", "1", PAPER / "AirDive.pdf", "-"]).decode()
         assert ARCHIVE_TITLE in " ".join(first.split())
         signed = subprocess.check_output(
-            ["pdftotext", "-l", "1", "-raw", DOCS / "papers" / "AirDive-20261228.pdf", "-"]
+            ["pdftotext", "-l", "1", "-raw", DOCS / "papers" / "AirDive-20261229.pdf", "-"]
         ).decode()
         assert TITLE in " ".join(signed.split())
         assert "Project page · GitHub · ModelScope" in signed
@@ -2299,7 +2299,7 @@ def test_new_page_table_and_papers():
     front = (DOCS.parent / "README.md").read_text(encoding="utf8")
     for document in (html, front):
         assert TITLE in document and "bash reproduce_paper.sh" in document
-        for filename in ("AirDive-20261228.pdf", "AirDive_ICML2027.pdf", "AirDive_TR.pdf", "AirDive_Archive.pdf"):
+        for filename in ("AirDive-20261229.pdf", "AirDive_ICML2027.pdf", "AirDive_TR.pdf", "AirDive_Archive.pdf"):
             assert "papers/" + filename in document
             with (DOCS / "papers" / filename).open("rb") as handle:
                 assert handle.read(5) == b"%PDF-"
@@ -2401,7 +2401,7 @@ def test_signed_preprint_resources():
     home = (DOCS / "index.html").read_text(encoding="utf8")
     readme = (DOCS.parent / "README.md").read_text(encoding="utf8")
     cite = (DOCS.parent / "CITATION.cff").read_text(encoding="utf8")
-    bib = (papers / "AirDive-20261228.bib").read_text(encoding="utf8").strip()
+    bib = (papers / "AirDive-20261229.bib").read_text(encoding="utf8").strip()
     assert bib in home and bib in readme
     byline = re.findall(r'<meta name="citation_author" content="([^"]+)">', home)
     assert len(byline) == 9
@@ -2411,10 +2411,10 @@ def test_signed_preprint_resources():
     assert [last + ", " + given for given, last in (n.split() for n in byline)] == [
         n.strip() for n in re.split(r"\s+and\s+", re.search(r"author\s*=\s*\{([^}]*)\}", bib)[1])
     ]
-    for filename in ("AirDive-20261228.pdf", "AirDive-20261228-sources.zip", "AirDive-20261228.bib"):
+    for filename in ("AirDive-20261229.pdf", "AirDive-20261229-sources.zip", "AirDive-20261229.bib"):
         assert "papers/" + filename in Page("index.html").targets
         assert "papers/" + filename in readme
-    with ZipFile(papers / "AirDive-20261228-sources.zip") as sources:
+    with ZipFile(papers / "AirDive-20261229-sources.zip") as sources:
         assert sources.testzip() is None
         main = sources.read("main.tex").decode()
         assert sources.read("main.bbl").count(rb"\bibitem") == 40
@@ -2428,3 +2428,22 @@ def test_signed_preprint_resources():
     for i in (1, 2):
         a, b = chart[1][i], chart[2][i]
         assert f"<td>{a:.1f}%</td><td>{b:.1f}%</td><td><strong>{a-b:.1f}</strong></td>" in result
+
+
+def test_abstract_and_download_archive():
+    """Make the article the source of truth for the public abstract and retain old links."""
+    home = (DOCS / "index.html").read_text(encoding="utf8")
+    readme = (DOCS.parent / "README.md").read_text(encoding="utf8")
+    cite = (DOCS.parent / "CITATION.cff").read_text(encoding="utf8")
+    with ZipFile(DOCS / "papers" / "AirDive-20261229-sources.zip") as sources:
+        source = sources.read("main.tex").decode()
+    abstract = source.split(r"\begin{abstract}")[1].split(r"\end{abstract}")[0]
+    abstract = re.sub(r"\\textbf\{([^}]+)\}", r"\1", abstract).replace(r"\%", "%")
+    for paragraph in abstract.strip().splitlines():
+        assert paragraph in home and paragraph in readme and paragraph in cite
+    for suffix in (".pdf", "-sources.zip", ".bib"):
+        url = "papers/AirDive-20261228" + suffix
+        assert url in Page("index.html").targets and url in readme and (DOCS / url).is_file()
+    assert 'name="citation_pdf_url" content="https://modaxiansheng.github.io/AirDive/papers/AirDive-20261229.pdf"' in home
+    for rate in ("61.2%", "56.1%", "69.9%"):
+        assert f'<b>{rate}</b>' in home and f'--rate:{rate}' in home

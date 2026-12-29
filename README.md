@@ -14,17 +14,32 @@
 </p>
 
 <p align="center">
-  <a href="https://modaxiansheng.github.io/AirDive/papers/AirDive-20261228.pdf"><strong>Preprint + appendix</strong></a> ·
+  <a href="https://modaxiansheng.github.io/AirDive/papers/AirDive-20261229.pdf"><strong>Preprint + appendix</strong></a> ·
   <a href="https://modaxiansheng.github.io/AirDive/">Interactive study</a> ·
   <a href="https://www.modelscope.ai/models/songziying/AirDive">ModelScope</a> ·
-  <a href="https://modaxiansheng.github.io/AirDive/papers/AirDive-20261228-sources.zip">LaTeX</a> ·
+  <a href="https://modaxiansheng.github.io/AirDive/papers/AirDive-20261229-sources.zip">LaTeX</a> ·
   <a href="#reproduce">Reproduce</a> ·
   <a href="#citation">Cite</a>
 </p>
 
+**When should a robot take another look?** Moving the hand to see a target can spoil a grasp. AirDive tests each frozen policy with and without that move, then spends a fixed correction budget on the task groups that gain the most. No policy weights change.
+
+On LIBERO-Plus Goal and Long, four policies average **61.2%** success with direct control, **56.1%** with the correction on every start and **69.9%** with AirDive. [Explore the comparison](https://modaxiansheng.github.io/AirDive/#selective-results).
+
+<details>
+<summary>Abstract</summary>
+
+Moving a robot's hand for a better view can make the next grasp harder. Which tasks benefit depends on the policy, so deciding when to intervene can change how two policies compare.
+
+We introduce AirDive, a training-free method for selecting and evaluating corrections to frozen robot policies. We run each policy with and without a correction from the same calibration starts. For each policy, we select the task groups with the largest net gains within budget. We then compare both policies under each list on held-out starts.
+
+On LIBERO-Plus Goal and Long, four policies average 61.2% success without intervention, 56.1% with intervention on every start and 69.9% with AirDive. In a post hoc analysis of 400 shared starts on 20 new tasks, swapping equal-length lists shifts the signed score gap by 8.65 percentage points on average across six policy pairs.
+
+</details>
+
 **Which tasks need a correction?** On 27 LIBERO-PRO tasks, π0.5 succeeds on **57.8%** of starts on its own. Looking down and reaching toward the target before every handoff raises success to **71.4%**. Applying that correction on just seven tasks reaches **78.2%**.
 
-The choice of seven changes the comparison. When both policies use the list chosen for OpenVLA-OFT, π0.5 leads by **23.5 percentage points**. With the list chosen for π0.5, the lead grows to **51.2 points**. [Compare both lists](https://modaxiansheng.github.io/AirDive/#paper-result) · [Read the paper on GitHub](https://github.com/modaxiansheng/AirDive/blob/main/docs/papers/AirDive-20261228.pdf)
+The choice of seven changes the comparison. When both policies use the list chosen for OpenVLA-OFT, π0.5 leads by **23.5 percentage points**. With the list chosen for π0.5, the lead grows to **51.2 points**. [Compare both lists](https://modaxiansheng.github.io/AirDive/#paper-result) · [Read the paper on GitHub](https://github.com/modaxiansheng/AirDive/blob/main/docs/papers/AirDive-20261229.pdf)
 
 A robot sees two cans and has to pick up the soup. Local calls both cans soup and picks the sauce. Joint compares the two lids and picks the soup. Across 48 requests from 12 resets, an overhead view corrects **32 failures for Local and four for Joint**. [Replay both grasps](https://modaxiansheng.github.io/AirDive/#paired-grasps).
 
@@ -76,10 +91,12 @@ bash reproduce_paper.sh
 
 Use `bash reproduce_paper.sh --output airdive-report` to save the report in a new directory. [Reproduction guide](experiments/REPRODUCE.md) · [Input checksums](experiments/paper.sha256)
 
-[Preprint source and figures](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261228-sources.zip) · [SHA-256 checksums](https://modaxiansheng.github.io/AirDive/papers/SHA256SUMS)
+[Preprint source and figures](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261229-sources.zip) · [SHA-256 checksums](https://modaxiansheng.github.io/AirDive/papers/SHA256SUMS)
 
 <details>
 <summary>Earlier publications and downloads</summary>
+
+28 December 2026 · [PDF](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261228.pdf) · [LaTeX](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261228-sources.zip) · [BibTeX](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261228.bib)
 
 [Previous paper and appendix](https://modaxiansheng.github.io/AirDive/papers/AirDive_ICML2027.pdf) · [Technical report](https://modaxiansheng.github.io/AirDive/papers/AirDive_TR.pdf) · [Research archive](https://modaxiansheng.github.io/AirDive/papers/AirDive_Archive.pdf) · [Previous LaTeX sources](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261226-sources.zip)
 
@@ -118,7 +135,7 @@ Inputs, training and episode counts vary across systems. [Sources, stronger resu
 
 ## Citation
 
-[Download BibTeX](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261228.bib)
+[Download BibTeX](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261229.bib)
 
 ```bibtex
 @misc{song2026airdive,
