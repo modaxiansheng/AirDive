@@ -11,13 +11,13 @@
 
 ### 下载、校验和快速复算
 
-在 Linux 的空目录执行以下命令。两站提供同一 ZIP，SHA-256 为 `1fa12ef3761a0852f80fe21d1ec4892f54f608969763aa8f24bc4ae8d8f1f518`。macOS 可用 `shasum -a 256` 代替 `sha256sum`。
+在 Linux 的空目录执行以下命令。两站提供同一 ZIP，SHA-256 为 `d348fa10be1d23babba69936715b2d4c00bf4377ae426a43790b353f7c68fc79`。macOS 可用 `shasum -a 256` 代替 `sha256sum`。
 
 ```bash
 set -eu
 file=AirDive-Reproduction-20261229.zip
 curl -fL --retry 3 -o "$file" "https://raw.githubusercontent.com/modaxiansheng/AirDive/main/results/reproduction/$file"
-echo '1fa12ef3761a0852f80fe21d1ec4892f54f608969763aa8f24bc4ae8d8f1f518  AirDive-Reproduction-20261229.zip' | sha256sum -c -
+echo 'd348fa10be1d23babba69936715b2d4c00bf4377ae426a43790b353f7c68fc79  AirDive-Reproduction-20261229.zip' | sha256sum -c -
 unzip -q "$file"
 cd AirDive-Reproduction
 python3 -IBS run.py --quick
@@ -123,7 +123,7 @@ for name, values in sorted(groups.items()):
 
 Provision/Clear 含 20 项指令任务和四个冻结策略。校准集 2,560 条，留出集 3,200 条。`paired-study/prospect/data/calibration.csv.gz` 和 `heldout.csv.gz` 给出逐分支的调用、动作、计时、初态及图像摘要。`numerical-review/scorer/branches.csv.gz` 是同一批记录的精简表。脚本以 `eid` 逐条检查共有的 38 个字段，再按 `pair_id` 检查配对。其中 2,880 对的初态与场景摘要均相同，2,806 对首图摘要相同，另 74 对仍保留在表内。
 
-- `command_bits` 按步记录原生成功判据，`post_bits` 记录首次成功后的保持和撤手。300 步与 450 步、首次达成与连续保持分别计分。读取动作轨迹时，`post[:, -1]` 是判分位，`post[:, 0]` 是动作分量。
+- `command_bits` 按步记录原生成功判据，`post_bits` 记录首次成功后的保持和撤手。300 步与 450 步、首次达成与连续保持分别计分。本节仅针对 Provision/Clear 的 18 列 `trace` 和 16 列 `post` 数组，下标从 0 开始。任务阶段取 `trace[:, 17]`。成功后的 `post[:, 12]` 是环境返回的结束信号，`post[:, 13]` 是即刻成功判据，撤手的 50 步取 `post[20:, 13]`。最后一列 `post[:, 15]` 是夹指间距，单位为米。快速检查会将 64 条数值样例按动作摘要关联到留出记录，逐行验证 19,702 条任务指令和 2,170 步后续诊断。
 - `numerical-review/robot_samples/` 提供 64 条逐步数值示例及检查器。`paired-study/native/README.md` 说明两个原生起点、四个分支的仿真回放要求。`paired-study/prospect/PROTOCOL.md`、`MEASURES.md` 与 `numerical-review/registration/` 保存实验规则与字段定义。
 - `checks/` 提供额外的事后敏感性分析。`archive/results/development-logs/` 保留 2,293 条开发记录，`archive/results/robodojo-snapshot/` 保留早期验收和补测。补测结果不回填正式分数。`archive/reproduction/` 属于更早的计时实验，里面的论文编号仅用于核对相应历史版本。
 
