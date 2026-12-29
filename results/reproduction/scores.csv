@@ -1,0 +1,9 @@
+setting,split,starts,wins,score_pct,aggregation,pooled_pct,measured,no_motion,rank95,p95_s,full_p95_s,moved_lt_5s,wins_lt_5s
+base,all,2000,1905,95.25,pooled,95.25,2000,0,1900,0.102,0.102,2000,1905
+pro,all,8000,6483,81.04,pooled,81.04,7805,195,7415,0.422,0.454,7805,6483
+ninety,all,4500,4197,93.27,pooled,93.27,4442,58,4220,0.409,0.440,4442,4197
+plus,all,10030,9446,94.18,pooled,94.18,10020,10,9519,1.239,1.248,9767,9353
+twin,all,250,188,75.20,pooled,75.20,229,21,218,4.152,Inf,226,185
+atomic,all,90,62,68.89,pooled,68.89,85,5,81,54.391,Inf,60,46
+composite,all,160,20,12.50,pooled,12.50,59,101,57,30.457,Inf,49,16
+dojo,all,6300,3844,62.29,mean_5_capabilities,61.02,6143,157,5836,17.780,34.819,5682,3532

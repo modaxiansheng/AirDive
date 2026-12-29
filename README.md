@@ -83,6 +83,12 @@ A rule using only the first image gained 0.46 (−0.80 to 1.71) over an even all
 
 ## Reproduce
 
+[**中文复现指南**](results/reproduction/README.md) · [**Offline bundle · 40.88 MB**](https://raw.githubusercontent.com/modaxiansheng/AirDive/main/results/reproduction/AirDive-Reproduction-20261229.zip) · [Per-start CSV](results/reproduction/starts.csv) · [Policy pairs](results/reproduction/policy_pairs.csv) · [Checksums](results/reproduction/SHA256SUMS)
+
+The December 29 bundle checks all 31,330 scheduled starts across seven benchmarks, including the 160 composite kitchen starts in the appendix. It also joins 5,760 calibration and test branches by execution ID. After unpacking, run `python3 -IBS run.py --quick` in `AirDive-Reproduction`. With NumPy, `python3 -B run.py --output ../AirDive-report` rebuilds the manuscript tables and paired analyses from recorded logs.
+
+### Earlier offline packages
+
 From a checkout of this repository, run the offline recount with Bash and Python 3.10 or newer. It reads the recorded outcomes on CPU, checks their digests and prints the results. No packages, model weights, network access or simulator are needed.
 
 ```bash
