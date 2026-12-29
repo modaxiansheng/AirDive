@@ -87,6 +87,10 @@ A rule using only the first image gained 0.46 (−0.80 to 1.71) over an even all
 
 The December 29 bundle checks all 31,330 scheduled starts across seven benchmarks, including the 160 composite kitchen starts in the appendix. It also joins 5,760 calibration and test branches by execution ID. After unpacking, run `python3 -IBS run.py --quick` in `AirDive-Reproduction`. With NumPy, `python3 -B run.py --output ../AirDive-report` rebuilds the manuscript tables and paired analyses from recorded logs.
 
+[**逐步动作与计时**](results/provision-clear/README.md) · [All 5,760 numerical traces](https://github.com/modaxiansheng/AirDive/releases/tag/pc-traces-20261229) · [Branch index](results/provision-clear/traces.csv) · [ModelScope](https://www.modelscope.ai/models/songziying/AirDive/resolve/master/AirDive-PC-20261229.zh-CN.md)
+
+The Provision/Clear supplement covers 2,880 paired starts from four frozen policies. The [CPU verifier](results/provision-clear/verify_traces.py) checks 2,177,502 task steps, 98,910 post-hit steps and 214,672 policy requests against the original ledgers. These trajectories belong to the paired study. The seven benchmark runs have their own per-start CSV above.
+
 ### Earlier offline packages
 
 From a checkout of this repository, run the offline recount with Bash and Python 3.10 or newer. It reads the recorded outcomes on CPU, checks their digests and prints the results. No packages, model weights, network access or simulator are needed.
