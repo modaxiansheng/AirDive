@@ -2,7 +2,7 @@
 
 This folder holds the controller that produced the LIBERO-Plus score in the final results table, the list of its 10,030 episodes, and the outcome of each one.
 
-The controller is a set of hand-written skill programs on calibrated RGB-D images. No part of it was trained on demonstrations. A frozen language model rewrites an instruction when no skill recognises it, which happened in 265 of the 10,030 episodes.
+The controller is a set of scripted skill programs on calibrated RGB-D images. No part of it was trained on demonstrations. A frozen language model rewrites an instruction when no skill recognises it, which happened in 265 of the 10,030 episodes.
 
 ## Score
 

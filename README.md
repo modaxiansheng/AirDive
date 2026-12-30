@@ -127,7 +127,7 @@ Use `bash reproduce_paper.sh --output airdive-report` to save the report in a ne
 
 ## Seven simulation benchmarks
 
-These results evaluate AirDive’s task programs separately from the schedule study. The programs use calibrated RGB-D, frozen models and hand-written skills. We trained no new weights. Development used scored tasks or starts on every benchmark.
+These results evaluate AirDive’s task programs separately from the schedule study. The programs use calibrated RGB-D, frozen models and scripted skills. We developed the skills with AI coding agents. On RoboDojo we adapted the PyRUA-RSI programs. We trained no new weights. Development used scored tasks or starts on every benchmark.
 
 | Benchmark | Successes / starts | AirDive (%) | Reference (%) | Higher result (%) |
 |---|---:|---:|---|---|

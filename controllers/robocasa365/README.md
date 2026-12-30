@@ -2,7 +2,7 @@
 
 This folder holds the controller, skills, configuration, list of starts and per-episode outcomes of the final AirDive run on RoboCasa365 Target50 (RoboCasa 1.0.1). The package is called `cp543m6z`.
 
-A fixed text rule sends each instruction to one of 13 hand-written parts, or refuses it. The parts work from RGB-D images, camera calibration and robot state. Some parts ask a frozen Qwen2.5-VL-3B-Instruct on the CPU to match a name to an object. Nothing was trained for this benchmark.
+A fixed text rule sends each instruction to one of 13 scripted parts, or refuses it. The parts work from RGB-D images, camera calibration and robot state. Some parts ask a frozen Qwen2.5-VL-3B-Instruct on the CPU to match a name to an object. Nothing was trained for this benchmark.
 
 ## Score
 

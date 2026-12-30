@@ -60,7 +60,7 @@ The default command remains `python -m scripts.dojo_eval`. To test changes, keep
 
 Match the number of planning attempts across controllers when comparing results.
 
-The feedback paths use hand-designed skills. Keep development cases separate from held-out evaluation. A fast geometric decision is not a model response. Motion timing covers active policy actions, with return-to-home steps recorded separately. The adaptive scripts record their own fingerprints in addition to the base evaluator's schedule. Preserve the full source revision for every run.
+The feedback paths use scripted skills. Keep development cases separate from held-out evaluation. A fast geometric decision is not a model response. Motion timing covers active policy actions, with return-to-home steps recorded separately. The adaptive scripts record their own fingerprints in addition to the base evaluator's schedule. Preserve the full source revision for every run.
 
 ## Check shard results
 

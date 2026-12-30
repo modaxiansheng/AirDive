@@ -1,6 +1,6 @@
 # RoboTwin 2.0 controller (rt764merge)
 
-This folder holds the program behind AirDive's RoboTwin 2.0 score. It reads the instruction, the head camera's RGB-D image with calibration, and the measured arm state. Hand-written skills then move the two arms. A frozen Qwen2.5-VL-3B-Instruct supplies object boxes for the skills that need them. Nothing was trained.
+This folder holds the program behind AirDive's RoboTwin 2.0 score. It reads the instruction, the head camera's RGB-D image with calibration, and the measured arm state. Scripted skills then move the two arms. A frozen Qwen2.5-VL-3B-Instruct supplies object boxes for the skills that need them. Nothing was trained.
 
 ## Score
 

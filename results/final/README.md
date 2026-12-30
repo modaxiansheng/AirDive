@@ -15,7 +15,7 @@ Higher rates than those in the last column have been published for five rows. LI
 
 Sources: [EVA](https://arxiv.org/abs/2612.09399) · [RAX](https://arxiv.org/abs/2610.22496) · [PyRUA-Coder](https://arxiv.org/abs/2612.17172) · [K9D-v2](https://arxiv.org/abs/2612.08663) · [PyRUA-Lean](https://arxiv.org/abs/2610.01939) · [RACaP](https://arxiv.org/abs/2609.29394) · [RLinf-VLA](https://arxiv.org/abs/2510.06710) · [RALLY](https://arxiv.org/abs/2611.37676) · [Motubrain 2.0](https://huggingface.co/GensPI/Motubrain2.0-LIBERO-Plus) · [Auriga](https://arxiv.org/abs/2611.01112) · [PyRUA-RSI](https://github.com/DAGroup-PKU/PyRUA-Lean/blob/ef8fe6c570445f99156707b451555f14b755f1d0/integrations/xpolicylab/evaluation/robodojo_summary_rsi.md).
 
-- The controllers differ between benchmarks. All run skill programs on calibrated RGB-D with frozen models. We wrote the skills by hand, except that the RoboDojo programs derive from PyRUA-RSI. Development used scored tasks or starts on every benchmark.
+- The controllers differ between benchmarks. All run skill programs on calibrated RGB-D with frozen models. We developed the skills with AI coding agents. On RoboDojo we adapted the PyRUA-RSI programs. Development used scored tasks or starts on every benchmark.
 - Inputs, training and episode counts differ between systems.
 - **LIBERO-PRO.** The 0.4-point difference from PyRUA-Coder is not significant (p ≈ 0.78).
 - **LIBERO-Plus.** The controller receives metric depth and the true pose of a displaced camera.
