@@ -31,16 +31,14 @@
 <meta name="citation_author_institution" content="Dalian University of Technology">
 <meta name="citation_author" content="Zirui Li">
 <meta name="citation_author_institution" content="Nanyang Technological University, Singapore">
-<meta name="citation_author" content="Yangang Ren">
-<meta name="citation_author_institution" content="Nanyang Technological University, Singapore">
-<meta name="citation_author" content="Haibao Yu">
-<meta name="citation_author_institution" content="The University of Hong Kong">
+<meta name="citation_author" content="Zhuoran Xu">
+<meta name="citation_author_institution" content="PsiBot">
 <meta name="citation_author" content="Caiyan Jia">
 <meta name="citation_author_institution" content="Beijing Jiaotong University">
 <meta name="citation_author" content="Chen Lv">
 <meta name="citation_author_institution" content="Nanyang Technological University, Singapore">
 <meta name="citation_date" content="2026">
-<meta name="citation_pdf_url" content="https://modaxiansheng.github.io/AirDive/papers/AirDive-20261229.pdf">
+<meta name="citation_pdf_url" content="https://modaxiansheng.github.io/AirDive/papers/AirDive-20261230.pdf">
 <link rel="canonical" href="https://modaxiansheng.github.io/AirDive/">
 <link rel="stylesheet" href="research.css">
 <link rel="stylesheet" href="preprint.css">
@@ -84,7 +82,7 @@
     <p class="question">Who needs a second look?</p>
     <h1 id="title"><img src="img/logo.svg" class="hero-word" width="366" height="122" alt="AirDive"><span>Selective Corrections for Frozen Robot Policies</span></h1>
     <div class="paper-people">
-     <a href="#authors" aria-describedby="paper-roles"><span>Ziying Song<sup>1,*</sup></span> <span>Wanshui Gan<sup>2,*</sup></span> <span>Lei Yang<sup>1,*</sup></span> <span>Lin Liu<sup>3</sup></span> <span>Zirui Li<sup>1</sup></span> <span>Yangang Ren<sup>1</sup></span> <span>Haibao Yu<sup>4</sup></span> <span>Caiyan Jia<sup>5</sup></span> <span>Chen Lv<sup>1,†</sup></span></a>
+     <a href="#authors" aria-describedby="paper-roles"><span>Ziying Song<sup>1,*</sup></span> <span>Wanshui Gan<sup>2,*</sup></span> <span>Lei Yang<sup>1,*</sup></span> <span>Lin Liu<sup>3</sup></span> <span>Zirui Li<sup>1</sup></span> <span>Zhuoran Xu<sup>4</sup></span> <span>Caiyan Jia<sup>5</sup></span> <span>Chen Lv<sup>1,†</sup></span></a>
      <p id="paper-roles"><span><b>*</b> Equal contribution</span> <span><b>†</b> Corresponding author</span></p>
     </div>
     <div class="rescue-summary">
@@ -94,10 +92,10 @@
      <span class="sr">Both policies face the same 48 requests. The overhead view fixes 32 failures for Local and four for Joint.</span>
     </div>
     <div class="downloads">
-     <a class="action primary" href="papers/AirDive-20261229.pdf" aria-label="Read the preprint and appendix (PDF, 157 pages)"><svg class="icon" aria-hidden="true"><use href="#paper"/></svg>Preprint<span> + appendix</span></a>
+     <a class="action primary" href="papers/AirDive-20261230.pdf" aria-label="Read the preprint and appendix (PDF, 183 pages)"><svg class="icon" aria-hidden="true"><use href="#paper"/></svg>Preprint<span> + appendix</span></a>
      <a class="action" href="#recordings"><svg class="icon" aria-hidden="true"><use href="#film"/></svg>Watch replays</a>
     </div>
-    <div class="sub-links"><a href="papers/AirDive-20261229-sources.zip">LaTeX</a><span>·</span><a href="#authors">Affiliations</a><span>·</span><a href="https://www.modelscope.ai/models/songziying/AirDive">ModelScope</a><span>·</span><a href="#cite-airdive">Cite</a></div>
+    <div class="sub-links"><a href="papers/AirDive-20261230-numerical.zip">Numerical supplement</a><span>·</span><a href="#authors">Affiliations</a><span>·</span><a href="https://www.modelscope.ai/models/songziying/AirDive">ModelScope</a><span>·</span><a href="#cite-airdive">Cite</a></div>
    </section>
    <figure class="instrument" aria-labelledby="grasp-title">
     <div class="grasp-top"><div><p class="signal">LIBERO-90 <span>/</span> Simulator replay</p><strong id="grasp-title">“Pick up the soup.”</strong></div>
@@ -149,12 +147,10 @@
     <div><span>Correct every start</span><b>56.1%</b><i aria-hidden="true" style="--rate:56.1%"></i></div>
     <div><span>AirDive</span><b>69.9%</b><i aria-hidden="true" style="--rate:69.9%"></i></div>
    </div>
-   <p class="fine">395 held-out starts per policy. Each policy uses its own list of tasks. <a href="papers/AirDive-20261229.pdf#page=6">See Table 4</a></p>
+   <p class="fine">395 held-out starts per policy. Each policy uses its own list of tasks. <a href="papers/AirDive-20261230.pdf#page=6">See Table 4</a>. On these tasks, returning the hand home on every start reaches 75.8%. On LIBERO-PRO and 20 new tasks, reaching toward the target wins. <a href="papers/AirDive-20261230.pdf#page=7">See Table 5</a></p>
   </figure>
   <details id="paper-abstract"><summary>Read the abstract</summary>
-   <p>Moving a robot's hand for a better view can make the next grasp harder. Which tasks benefit depends on the policy, so deciding when to intervene can change how two policies compare.</p>
-   <p>We introduce AirDive, a training-free method for selecting and evaluating corrections to frozen robot policies. We run each policy with and without a correction from the same calibration starts. For each policy, we select the task groups with the largest net gains within budget. We then compare both policies under each list on held-out starts.</p>
-   <p>On LIBERO-Plus Goal and Long, four policies average 61.2% success without intervention, 56.1% with intervention on every start and 69.9% with AirDive. In a post hoc analysis of 400 shared starts on 20 new tasks, swapping equal-length lists shifts the signed score gap by 8.65 percentage points on average across six policy pairs.</p>
+   <p>A second view or a reach toward the target can rescue a frozen robot policy on one task and disrupt it on another. Which tasks deserve help also depends on the policy, so a list fitted to one policy can decide how it compares with another. We introduce AirDive, a training-free protocol that finds where a correction helps each policy and how this choice shapes a comparison. Our idea is to run each policy with and without the correction from the same start, rank tasks by rescues minus disruptions, and score every policy under its own list, a peer's and a shared one. On LIBERO-PRO, helping π0.5 on seven of 27 tasks raises success from 57.8% to 78.2%, above the 71.4% from helping on all 27. Its lead over OpenVLA-OFT is 23.5 points when both use OpenVLA-OFT's list and 51.2 when both use its own. The shift recurs from shared starts with new seeds. On 20 new tasks, swapping equal-length lists shifts the margin by 8.65 points on average. The motion matters too: a return home outscores a reach to the target on some tasks and trails it on others.</p>
   </details>
  </section>
  <section class="frame result-note" id="paper-result" aria-labelledby="paper-heading">
@@ -162,7 +158,7 @@
    <p class="kicker">Preprint <span class="slash">/</span> LIBERO-PRO</p>
    <h2 id="paper-heading">Which seven tasks?</h2>
    <p>On 27 tasks, π0.5 succeeds on <strong>57.8%</strong> of starts. Looking down and reaching toward the target before every handoff raises success to <strong>71.4%</strong>. Using that correction on just seven tasks reaches <strong>78.2%</strong>.</p>
-   <a class="inline" href="papers/AirDive-20261229.pdf#page=1">Read the paper <svg class="icon out" aria-hidden="true"><use href="#out"/></svg></a>
+   <a class="inline" href="papers/AirDive-20261230.pdf#page=1">Read the paper <svg class="icon out" aria-hidden="true"><use href="#out"/></svg></a>
   </div>
   <div class="paper-comparison">
    <p>Changing the list more than doubles the lead.</p>
@@ -175,6 +171,27 @@
     </tbody>
    </table>
    <p class="fine" id="margin-note">Both policies receive the same seven tasks in each row, with 126 corrections each. The last column gives the lead of π0.5 in percentage points.</p>
+  </div>
+ </section>
+ <section class="frame result-note" id="second-run" aria-labelledby="second-heading">
+  <div class="paper-copy">
+   <p class="kicker">Second run <span class="slash">/</span> New seeds</p>
+   <h2 id="second-heading">Does the shift come back?</h2>
+   <p>We ran the same test starts again with new policy seeds. On LIBERO-PRO, both policies now share every start. The choice of list moves the lead about as far as before.</p>
+   <p>Published scores show a similar pull. <a href="https://arxiv.org/abs/2611.27646">MoHA</a>, <a href="https://arxiv.org/abs/2606.17546">SEAGym</a> and <a href="https://arxiv.org/abs/2512.01420">PromptBridge</a> run several language or video models with an agent harness or a prompt fitted to one of them. The lead moves toward that model in <strong>21 of 22</strong> comparisons, and the leader changes in six. We computed the margins from printed scores.</p>
+   <a class="inline" href="papers/AirDive-20261230.pdf#page=168">See the published comparisons <svg class="icon out" aria-hidden="true"><use href="#out"/></svg></a>
+  </div>
+  <div class="paper-comparison">
+   <p>How far does the list move the lead?</p>
+   <table aria-describedby="second-note">
+    <caption class="sr">Change of the lead between two policies when both switch lists, in percentage points, for two runs.</caption>
+    <thead><tr><th scope="col">Tasks</th><th scope="col">First run</th><th scope="col">Second run</th><th scope="col">95% interval</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">27 PRO tasks</th><td>27.78</td><td><strong>27.57</strong></td><td>13.37 to 42.39</td></tr>
+      <tr><th scope="row">20 new tasks</th><td>8.65</td><td><strong>9.28</strong></td><td>5.41 to 13.53</td></tr>
+    </tbody>
+   </table>
+   <p class="fine" id="second-note">Percentage points. LIBERO-PRO compares π0.5 with OpenVLA-OFT. The new tasks average six pairs of four policies at equal list lengths. Intervals are for the second run and resample tasks. <a href="papers/AirDive-20261230.pdf#page=132">See Appendix Y.4</a></p>
   </div>
  </section>
  <section id="findings" class="frame section">
@@ -263,13 +280,13 @@
      <div class="key"><span>Own</span><span>Fewer successes</span><span>More successes</span></div>
      <p class="readout" id="readout" aria-live="polite"></p>
     </div>
-    <noscript><p>In LIBERO-Plus, the 20 ordered exchanges across five policies lose 2.6 successes per 100 with Look and 2.9 with Restart. The <a href="papers/AirDive-20261229.pdf">paper</a> contains all individual scores.</p></noscript>
+    <noscript><p>In LIBERO-Plus, the 20 ordered exchanges across five policies lose 2.6 successes per 100 with Look and 2.9 with Restart. The <a href="papers/AirDive-20261230.pdf">paper</a> contains all individual scores.</p></noscript>
    </div>
    <p class="fine js-only">Select a cell to compare it with the running policy’s own schedule. Scores are successes per 100, averaged over ties. The diagonal uses each policy’s own choices. The intervals resample whole tasks.</p>
    <script type="application/json" id="exchange-data">{"pro":{"names":["Geometry","π0.5","OpenVLA-OFT"],"never":[68.3127572016461,57.818930041152264,20.16460905349794],"cell":[[75.92592592592592,72.01646090534979,68.3127572016461],[55.55555555555556,78.18930041152264,61.111111111111114],[23.45679012345679,26.954732510288064,37.65432098765432]],"even":[70.39323273891175,61.33973479652492,24.325560128029263]},"look":{"names":["π0.5","OpenVLA-OFT","OFT-S","X-VLA","SmolVLA"],"never":[81.25,52.25,55.00000000000001,83.0,69.25],"cell":[[89.5,89.5,90.0,85.0,89.07142857142857],[66.2,70.5,71.0,61.75,67.03571428571428],[69.60000000000001,71.75,75.375,61.50000000000001,70.21428571428572],[85.2,84.25,84.625,83.5,84.71428571428571],[69.6,73.25,73.625,67.5,73.0]],"pooled":[90.625,70.25,75.41666666666667,84.75,74.25]},"restart":{"names":["π0.5","OpenVLA-OFT","OFT-S","X-VLA","SmolVLA"],"never":[81.25,52.25,55.00000000000001,83.0,69.25],"cell":[[87.21428571428571,88.75,86.25,82.75,84.69444444444444],[64.57142857142857,67.625,68.5,55.25,63.611111111111114],[66.89285714285715,70.125,72.0,58.00000000000001,66.16666666666667],[83.03571428571429,83.125,82.75,83.5,82.0],[72.78571428571429,72.125,71.25,70.0,72.13888888888889]],"pooled":[87.0,66.125,69.25,83.0,72.16666666666667]}}</script>
    <div class="notes">
     <details open><summary>What does the step change?</summary>
-     <p><strong>Look</strong> clears the arm, takes an overhead image and moves the gripper above the target before the learned policy resumes. In a 240-start check, the two policies solve 91 without intervention, 124 when positioned using the first image and 129 with the overhead view. Most of the gain here comes from moving the arm.</p>
+     <p><strong>Look</strong> clears the arm, takes an overhead image and moves the gripper above the target before the learned policy resumes. In a check of 120 starts per policy, the two policies solve 91 of 240 cases without intervention, 124 when positioned using the first image and 129 with the overhead view. Most of the gain here comes from moving the arm.</p>
      <p><strong>Restart</strong> opens the gripper after 150 or 190 steps and returns the arm to its usual start without a new image. Episodes can run to 1.5 times the usual limit. At the usual limit, Restart lowers success and the exchange loss is −0.1 (−0.4 to 0.2).</p>
      <figure class="plate"><a href="img/steps.png"><img loading="lazy" src="img/steps.png" alt="The same command on two starts. OpenVLA-OFT succeeds at step 102 with Look. OFT-S succeeds at step 276 with Restart. Both uncorrected branches time out."></a><figcaption class="fine">Recorded-action replays of two separate starts. Images are brightened for display.</figcaption></figure>
     </details>
@@ -354,14 +371,15 @@
     <p class="fine">For a file report, add <code>--output</code> followed by a new directory name. The recount covers the 7,440 and 10,800 recorded episodes. Pilot and repeat runs stay separate. Benchmark coverage varies by release.</p>
     <div class="previous-work">
      <h3>Earlier downloads</h3>
+     <div><a href="papers/AirDive-20261229.pdf">29 Dec 2026 · Preprint</a><a href="papers/AirDive-20261229-sources.zip">LaTeX</a><a href="papers/AirDive-20261229.bib">BibTeX</a></div>
      <div><a href="papers/AirDive-20261228.pdf">28 Dec 2026 · Preprint</a><a href="papers/AirDive-20261228-sources.zip">LaTeX</a><a href="papers/AirDive-20261228.bib">BibTeX</a></div>
      <div><a href="papers/AirDive_ICML2027.pdf">Previous paper</a><a href="papers/AirDive_TR.pdf">Technical report</a><a href="papers/AirDive_Archive.pdf">Research archive</a><a href="papers/AirDive-20261226-sources.zip">Sources</a></div>
     </div>
    </div>
    <div class="resources">
-    <a href="papers/AirDive-20261229.pdf"><strong>Preprint and appendix</strong><span>29 December 2026 · 157 pages · PDF</span><svg class="icon" aria-hidden="true"><use href="#paper"/></svg></a>
-    <a href="papers/AirDive-20261229-sources.zip"><strong>LaTeX sources and figures</strong><span>Preprint · Includes the compiled bibliography · ZIP</span><svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
-    <a href="papers/SHA256SUMS"><strong>Publication checksums</strong><span>SHA-256 for the PDFs, source archives and BibTeX</span><svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+    <a href="papers/AirDive-20261230.pdf"><strong>Preprint and appendix</strong><span>30 December 2026 · 183 pages · PDF</span><svg class="icon" aria-hidden="true"><use href="#paper"/></svg></a>
+    <a href="papers/AirDive-20261230-numerical.zip"><strong>Numerical supplement</strong><span>Recorded outcomes and the code that rebuilds the main tables · ZIP</span><svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+    <a href="papers/SHA256SUMS"><strong>Publication checksums</strong><span>SHA-256 for the PDFs, archives and BibTeX</span><svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
     <a href="https://github.com/modaxiansheng/AirDive/blob/main/experiments/REPRODUCE.md"><strong>Offline reproduction</strong><span>Records, coverage and checks</span><svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
     <a href="https://github.com/modaxiansheng/AirDive/tree/main/controllers"><strong>Run the controllers</strong><span>Separate simulators and model dependencies</span><svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
     <a href="https://www.modelscope.ai/models/songziying/AirDive"><strong>ModelScope</strong><span>Versioned packages and weight licenses</span><svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
@@ -372,14 +390,14 @@
  <section id="cite-airdive" class="frame section citation">
   <div><p class="kicker">06 <span class="slash">/</span> Citation</p><h2>Cite AirDive.</h2>
    <p class="fine">Preprint · 2026</p>
-   <a class="inline" href="papers/AirDive-20261229.bib" download>Download BibTeX <svg class="icon out" aria-hidden="true"><use href="#out"/></svg></a>
+   <a class="inline" href="papers/AirDive-20261230.bib" download>Download BibTeX <svg class="icon out" aria-hidden="true"><use href="#out"/></svg></a>
   </div>
   <div class="bib"><button type="button" class="copy-btn js-only" data-copy="bibtex"><svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg>Copy</button>
 <pre><code id="bibtex">@misc{song2026airdive,
   title  = {{AirDive}: Selective Corrections for Frozen Robot Policies},
   author = {Song, Ziying and Gan, Wanshui and Yang, Lei and
-            Liu, Lin and Li, Zirui and Ren, Yangang and
-            Yu, Haibao and Jia, Caiyan and Lv, Chen},
+            Liu, Lin and Li, Zirui and Xu, Zhuoran and
+            Jia, Caiyan and Lv, Chen},
   year   = {2026},
   note   = {Preprint},
   url    = {https://modaxiansheng.github.io/AirDive/}
@@ -392,10 +410,10 @@
    <p><b>†</b> Correspondence to <a href="mailto:lyuchen@ntu.edu.sg">Chen Lv</a>.</p>
   </div>
   <ol>
-    <li><strong>Nanyang Technological University, Singapore</strong><span>Ziying Song, Lei Yang, Zirui Li, Yangang Ren, Chen Lv</span></li>
+    <li><strong>Nanyang Technological University, Singapore</strong><span>Ziying Song, Lei Yang, Zirui Li, Chen Lv</span></li>
     <li><strong>Shanghai Artificial Intelligence Laboratory</strong><span>Wanshui Gan</span></li>
     <li><strong>Dalian University of Technology</strong><span>Lin Liu</span></li>
-    <li><strong>The University of Hong Kong</strong><span>Haibao Yu</span></li>
+    <li><strong>PsiBot</strong><span>Zhuoran Xu</span></li>
     <li><strong>Beijing Jiaotong University</strong><span>Caiyan Jia</span></li>
   </ol>
  </section>

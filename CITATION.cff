@@ -24,12 +24,9 @@ preferred-citation:
     - family-names: "Li"
       given-names: "Zirui"
       affiliation: "Nanyang Technological University, Singapore"
-    - family-names: "Ren"
-      given-names: "Yangang"
-      affiliation: "Nanyang Technological University, Singapore"
-    - family-names: "Yu"
-      given-names: "Haibao"
-      affiliation: "The University of Hong Kong"
+    - family-names: "Xu"
+      given-names: "Zhuoran"
+      affiliation: "PsiBot"
     - family-names: "Jia"
       given-names: "Caiyan"
       affiliation: "Beijing Jiaotong University"
@@ -39,13 +36,11 @@ preferred-citation:
       email: "lyuchen@ntu.edu.sg"
   year: 2026
   notes: "Preprint. Ziying Song, Wanshui Gan and Lei Yang contributed equally. Correspondence to Chen Lv."
-  url: "https://modaxiansheng.github.io/AirDive/papers/AirDive-20261229.pdf"
+  url: "https://modaxiansheng.github.io/AirDive/papers/AirDive-20261230.pdf"
 repository-code: "https://github.com/modaxiansheng/AirDive"
 license: Apache-2.0
 abstract: >-
-  Moving a robot's hand for a better view can make the next grasp harder. Which tasks benefit depends on the policy, so deciding when to intervene can change how two policies compare.
-  We introduce AirDive, a training-free method for selecting and evaluating corrections to frozen robot policies. We run each policy with and without a correction from the same calibration starts. For each policy, we select the task groups with the largest net gains within budget. We then compare both policies under each list on held-out starts.
-  On LIBERO-Plus Goal and Long, four policies average 61.2% success without intervention, 56.1% with intervention on every start and 69.9% with AirDive. In a post hoc analysis of 400 shared starts on 20 new tasks, swapping equal-length lists shifts the signed score gap by 8.65 percentage points on average across six policy pairs.
+  A second view or a reach toward the target can rescue a frozen robot policy on one task and disrupt it on another. Which tasks deserve help also depends on the policy, so a list fitted to one policy can decide how it compares with another. We introduce AirDive, a training-free protocol that finds where a correction helps each policy and how this choice shapes a comparison. Our idea is to run each policy with and without the correction from the same start, rank tasks by rescues minus disruptions, and score every policy under its own list, a peer's and a shared one. On LIBERO-PRO, helping π0.5 on seven of 27 tasks raises success from 57.8% to 78.2%, above the 71.4% from helping on all 27. Its lead over OpenVLA-OFT is 23.5 points when both use OpenVLA-OFT's list and 51.2 when both use its own. The shift recurs from shared starts with new seeds. On 20 new tasks, swapping equal-length lists shifts the margin by 8.65 points on average. The motion matters too: a return home outscores a reach to the target on some tasks and trails it on others.
 keywords:
   - robot manipulation
   - simulation

@@ -11,6 +11,8 @@
 | RoboCasa365 composite | 20/160 | **12.50** | 20.0 PyRUA-Lean | 62.5 Auriga |
 | RoboDojo | 3,844/6,300 | **62.29** | 52.91 PyRUA-Lean RGB-D | 82.82 PyRUA-RSI (RGB, seed 0) |
 
+Higher rates than those in the last column have been published for five rows. LIBERO has 99.90 from [LaST-R1](https://arxiv.org/abs/2604.28192), LIBERO-Plus 99.4 and RoboCasa365 atomic 93.6 from [InteractVLA + RSI](https://arxiv.org/abs/2611.22584), RoboTwin 2.0 96.80 and RoboDojo 85.00 from [HexaShell](https://hexafuture.ai/blog/hexashell-universal/assets/HexaShell-Universal-20261104.pdf). See Table 72 of the [30 December preprint](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261230.pdf#page=55).
+
 Sources: [EVA](https://arxiv.org/abs/2612.09399) · [RAX](https://arxiv.org/abs/2610.22496) · [PyRUA-Coder](https://arxiv.org/abs/2612.17172) · [K9D-v2](https://arxiv.org/abs/2612.08663) · [PyRUA-Lean](https://arxiv.org/abs/2610.01939) · [RACaP](https://arxiv.org/abs/2609.29394) · [RLinf-VLA](https://arxiv.org/abs/2510.06710) · [RALLY](https://arxiv.org/abs/2611.37676) · [Motubrain 2.0](https://huggingface.co/GensPI/Motubrain2.0-LIBERO-Plus) · [Auriga](https://arxiv.org/abs/2611.01112) · [PyRUA-RSI](https://github.com/DAGroup-PKU/PyRUA-Lean/blob/ef8fe6c570445f99156707b451555f14b755f1d0/integrations/xpolicylab/evaluation/robodojo_summary_rsi.md).
 
 - The controllers differ between benchmarks. All run skill programs on calibrated RGB-D with frozen models. We wrote the skills by hand, except that the RoboDojo programs derive from PyRUA-RSI. Development used scored tasks or starts on every benchmark.

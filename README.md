@@ -4,42 +4,42 @@
 
 <p align="center">
   Ziying Song<sup>1,*</sup> &nbsp; Wanshui Gan<sup>2,*</sup> &nbsp; Lei Yang<sup>1,*</sup> &nbsp; Lin Liu<sup>3</sup> &nbsp; Zirui Li<sup>1</sup><br>
-  Yangang Ren<sup>1</sup> &nbsp; Haibao Yu<sup>4</sup> &nbsp; Caiyan Jia<sup>5</sup> &nbsp; Chen Lv<sup>1,†</sup>
+  Zhuoran Xu<sup>4</sup> &nbsp; Caiyan Jia<sup>5</sup> &nbsp; Chen Lv<sup>1,†</sup>
 </p>
 
 <p align="center">
   <sup>1</sup> Nanyang Technological University, Singapore &nbsp; <sup>2</sup> Shanghai Artificial Intelligence Laboratory<br>
-  <sup>3</sup> Dalian University of Technology &nbsp; <sup>4</sup> The University of Hong Kong &nbsp; <sup>5</sup> Beijing Jiaotong University<br>
+  <sup>3</sup> Dalian University of Technology &nbsp; <sup>4</sup> PsiBot &nbsp; <sup>5</sup> Beijing Jiaotong University<br>
   <sup>*</sup> Equal contribution &nbsp; · &nbsp; <sup>†</sup> Correspondence to <a href="mailto:lyuchen@ntu.edu.sg">Chen Lv</a>
 </p>
 
 <p align="center">
-  <a href="https://modaxiansheng.github.io/AirDive/papers/AirDive-20261229.pdf"><strong>Preprint + appendix</strong></a> ·
+  <a href="https://modaxiansheng.github.io/AirDive/papers/AirDive-20261230.pdf"><strong>Preprint + appendix</strong></a> ·
   <a href="https://modaxiansheng.github.io/AirDive/">Interactive study</a> ·
   <a href="https://www.modelscope.ai/models/songziying/AirDive">ModelScope</a> ·
-  <a href="https://modaxiansheng.github.io/AirDive/papers/AirDive-20261229-sources.zip">LaTeX</a> ·
+  <a href="https://modaxiansheng.github.io/AirDive/papers/AirDive-20261230-numerical.zip">Numerical supplement</a> ·
   <a href="#reproduce">Reproduce</a> ·
   <a href="#citation">Cite</a>
 </p>
 
 **When should a robot take another look?** Moving the hand to see a target can spoil a grasp. AirDive tests each frozen policy with and without that move, then spends a fixed correction budget on the task groups that gain the most. No policy weights change.
 
-On LIBERO-Plus Goal and Long, four policies average **61.2%** success with direct control, **56.1%** with the correction on every start and **69.9%** with AirDive. [Explore the comparison](https://modaxiansheng.github.io/AirDive/#selective-results).
+On LIBERO-Plus Goal and Long, four policies average **61.2%** success with direct control, **56.1%** with the correction on every start and **69.9%** with AirDive. [Explore the comparison](https://modaxiansheng.github.io/AirDive/#selective-results). The motion matters too. On these tasks, returning the hand home on every start reaches **75.8%**. On LIBERO-PRO and 20 new tasks, reaching toward the target wins.
 
 <details>
 <summary>Abstract</summary>
 
-Moving a robot's hand for a better view can make the next grasp harder. Which tasks benefit depends on the policy, so deciding when to intervene can change how two policies compare.
-
-We introduce AirDive, a training-free method for selecting and evaluating corrections to frozen robot policies. We run each policy with and without a correction from the same calibration starts. For each policy, we select the task groups with the largest net gains within budget. We then compare both policies under each list on held-out starts.
-
-On LIBERO-Plus Goal and Long, four policies average 61.2% success without intervention, 56.1% with intervention on every start and 69.9% with AirDive. In a post hoc analysis of 400 shared starts on 20 new tasks, swapping equal-length lists shifts the signed score gap by 8.65 percentage points on average across six policy pairs.
+A second view or a reach toward the target can rescue a frozen robot policy on one task and disrupt it on another. Which tasks deserve help also depends on the policy, so a list fitted to one policy can decide how it compares with another. We introduce AirDive, a training-free protocol that finds where a correction helps each policy and how this choice shapes a comparison. Our idea is to run each policy with and without the correction from the same start, rank tasks by rescues minus disruptions, and score every policy under its own list, a peer's and a shared one. On LIBERO-PRO, helping π0.5 on seven of 27 tasks raises success from 57.8% to 78.2%, above the 71.4% from helping on all 27. Its lead over OpenVLA-OFT is 23.5 points when both use OpenVLA-OFT's list and 51.2 when both use its own. The shift recurs from shared starts with new seeds. On 20 new tasks, swapping equal-length lists shifts the margin by 8.65 points on average. The motion matters too: a return home outscores a reach to the target on some tasks and trails it on others.
 
 </details>
 
 **Which tasks need a correction?** On 27 LIBERO-PRO tasks, π0.5 succeeds on **57.8%** of starts on its own. Looking down and reaching toward the target before every handoff raises success to **71.4%**. Applying that correction on just seven tasks reaches **78.2%**.
 
-The choice of seven changes the comparison. When both policies use the list chosen for OpenVLA-OFT, π0.5 leads by **23.5 percentage points**. With the list chosen for π0.5, the lead grows to **51.2 points**. [Compare both lists](https://modaxiansheng.github.io/AirDive/#paper-result) · [Read the paper on GitHub](https://github.com/modaxiansheng/AirDive/blob/main/docs/papers/AirDive-20261229.pdf)
+The choice of seven changes the comparison. When both policies use the list chosen for OpenVLA-OFT, π0.5 leads by **23.5 percentage points**. With the list chosen for π0.5, the lead grows to **51.2 points**. [Compare both lists](https://modaxiansheng.github.io/AirDive/#paper-result) · [Read the paper on GitHub](https://github.com/modaxiansheng/AirDive/blob/main/docs/papers/AirDive-20261230.pdf)
+
+**Does the shift come back?** We ran the same test starts again with new policy seeds, now with both policies on shared starts. The choice of list moves the LIBERO-PRO lead by **27.57 points** (95% interval 13.37 to 42.39), against 27.78 in the first run. On 20 new tasks, swapping equal-length lists moves the lead by **9.28 points** on average over six policy pairs (5.41 to 13.53), against 8.65.
+
+**What about published scores?** [MoHA](https://arxiv.org/abs/2611.27646), [SEAGym](https://arxiv.org/abs/2606.17546) and [PromptBridge](https://arxiv.org/abs/2512.01420) run several language or video models with an agent harness or a prompt fitted to one of them. From their printed scores, the lead moves toward that model in **21 of 22 comparisons**, and the leader changes in six. The subtractions are ours. [Paper, Appendix Z.8](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261230.pdf#page=168).
 
 A robot sees two cans and has to pick up the soup. Local calls both cans soup and picks the sauce. Joint compares the two lids and picks the soup. Across 48 requests from 12 resets, an overhead view corrects **32 failures for Local and four for Joint**. [Replay both grasps](https://modaxiansheng.github.io/AirDive/#paired-grasps).
 
@@ -61,7 +61,7 @@ When a robot has time to look again on only a few requests, can a new policy reu
 
 Loss compares each policy’s own schedule with a schedule selected using another policy’s past gains. Intervals resample whole tasks. The pooled estimates show no detectable loss. [Explore every policy pair](https://modaxiansheng.github.io/AirDive/#exchange) or [check when a schedule can be shared](experiments/camera_schedules/README.md).
 
-- **Look** takes an overhead image and moves the gripper above the target. We test both learned policies on the same 120 starts. Of 240 cases, they solve 91 without intervention, 124 when positioned using the first image and 129 with the overhead image.
+- **Look** takes an overhead image and moves the gripper above the target. We test both learned policies on the same 120 start indices. Of 240 cases, they solve 91 without intervention, 124 when positioned using the first image and 129 with the overhead image.
 - **Restart** opens the gripper and returns the arm to its usual start. It helps with 1.5 times the usual step limit. At the usual limit it lowers success, and the exchange loss is −0.1 (−0.4 to 0.2).
 
 <details>
@@ -85,7 +85,9 @@ A rule using only the first image gained 0.46 (−0.80 to 1.71) over an even all
 
 [**中文复现指南**](results/reproduction/README.md) · [**Offline bundle · 40.88 MB**](https://raw.githubusercontent.com/modaxiansheng/AirDive/main/results/reproduction/AirDive-Reproduction-20261229.zip) · [Per-start CSV](results/reproduction/starts.csv) · [Policy pairs](results/reproduction/policy_pairs.csv) · [Checksums](results/reproduction/SHA256SUMS)
 
-The December 29 bundle checks all 31,330 scheduled starts across seven benchmarks, including the 160 composite kitchen starts in the appendix. It also joins 5,760 calibration and test branches by execution ID. After unpacking, run `python3 -IBS run.py --quick` in `AirDive-Reproduction`. With NumPy, `python3 -B run.py --output ../AirDive-report` rebuilds the manuscript tables and paired analyses from recorded logs.
+The December 29 bundle checks all 31,330 scheduled starts across seven benchmarks, including the 160 composite kitchen starts in the appendix. It also joins 5,760 calibration and test branches by execution ID. After unpacking, run `python3 -IBS run.py --quick` in `AirDive-Reproduction`. With NumPy, `python3 -B run.py --output ../AirDive-report` rebuilds the tables and paired analyses of the 29 December preprint from recorded logs.
+
+The [numerical supplement](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261230-numerical.zip) (5.2 MB) recomputes the main tables of the 30 December preprint and adds the second run and the published scores. Its README maps each file to its table. After unpacking, run `python3 -B verify.py` with NumPy in `numerical-review`.
 
 [**逐步动作与计时**](results/provision-clear/README.md) · [All 5,760 numerical traces](https://github.com/modaxiansheng/AirDive/releases/tag/pc-traces-20261229) · [Branch index](results/provision-clear/traces.csv) · [ModelScope](https://www.modelscope.ai/models/songziying/AirDive/resolve/master/AirDive-PC-20261229.zh-CN.md)
 
@@ -101,10 +103,12 @@ bash reproduce_paper.sh
 
 Use `bash reproduce_paper.sh --output airdive-report` to save the report in a new directory. [Reproduction guide](experiments/REPRODUCE.md) · [Input checksums](experiments/paper.sha256)
 
-[Preprint source and figures](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261229-sources.zip) · [SHA-256 checksums](https://modaxiansheng.github.io/AirDive/papers/SHA256SUMS)
+[SHA-256 checksums](https://modaxiansheng.github.io/AirDive/papers/SHA256SUMS)
 
 <details>
 <summary>Earlier publications and downloads</summary>
+
+29 December 2026 · [PDF](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261229.pdf) · [LaTeX](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261229-sources.zip) · [BibTeX](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261229.bib)
 
 28 December 2026 · [PDF](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261228.pdf) · [LaTeX](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261228-sources.zip) · [BibTeX](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261228.bib)
 
@@ -127,14 +131,14 @@ These results evaluate AirDive’s task programs separately from the schedule st
 
 | Benchmark | Successes / starts | AirDive (%) | Reference (%) | Higher result (%) |
 |---|---:|---:|---|---|
-| LIBERO | 1,905/2,000 | **95.25** | 89.75 EVA | 98.50 RAX |
+| LIBERO | 1,905/2,000 | **95.25** | 89.75 EVA | 99.90 LaST-R1 (demonstrations and RL) |
 | LIBERO-PRO | 6,483/8,000 | **81.04** | 80.6 PyRUA-Coder (800 starts) | 93.89 K9D-v2 (same start indices) |
 | LIBERO-90 | 4,197/4,500 | **93.27** | 54.4 RACaP (90 starts) | 98.12 RLinf-VLA (reinforcement learning) |
-| LIBERO-Plus | 9,446/10,030 | **94.18** | 90.5 RALLY | 95.1 Motubrain 2.0 (trained) |
-| RoboTwin 2.0 | 188/250 | **75.20** | 68.8 PyRUA-Lean | 80.5 RALLY (14 tasks) |
-| RoboCasa365 atomic | 62/90 | **68.89** | 65.6 PyRUA-Lean | 92.2 Auriga |
+| LIBERO-Plus | 9,446/10,030 | **94.18** | 90.5 RALLY | 99.4 InteractVLA + RSI |
+| RoboTwin 2.0 | 188/250 | **75.20** | 68.8 PyRUA-Lean | 96.80 HexaShell (15 starts per task) |
+| RoboCasa365 atomic | 62/90 | **68.89** | 65.6 PyRUA-Lean | 93.6 InteractVLA + RSI |
 | RoboCasa365 composite | 20/160 | **12.50** | 20.0 PyRUA-Lean | 62.5 Auriga |
-| RoboDojo | 3,844/6,300 | **62.29** | 52.91 PyRUA-Lean RGB-D | 82.82 PyRUA-RSI (RGB, seed 0) |
+| RoboDojo | 3,844/6,300 | **62.29** | 52.91 PyRUA-Lean RGB-D | 85.00 HexaShell |
 
 Inputs, training and episode counts vary across systems. [Sources, stronger results and evaluation conditions](results/final/README.md) · [Per-task records](results/README.md)
 
@@ -145,14 +149,14 @@ Inputs, training and episode counts vary across systems. [Sources, stronger resu
 
 ## Citation
 
-[Download BibTeX](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261229.bib)
+[Download BibTeX](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261230.bib)
 
 ```bibtex
 @misc{song2026airdive,
   title  = {{AirDive}: Selective Corrections for Frozen Robot Policies},
   author = {Song, Ziying and Gan, Wanshui and Yang, Lei and
-            Liu, Lin and Li, Zirui and Ren, Yangang and
-            Yu, Haibao and Jia, Caiyan and Lv, Chen},
+            Liu, Lin and Li, Zirui and Xu, Zhuoran and
+            Jia, Caiyan and Lv, Chen},
   year   = {2026},
   note   = {Preprint},
   url    = {https://modaxiansheng.github.io/AirDive/}

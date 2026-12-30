@@ -1,5 +1,6 @@
 """Verify that a fresh checkout includes the public study and its linked resources."""
 import csv
+import hashlib
 import re
 import zlib
 import unicodedata
@@ -116,7 +117,7 @@ def test_current_paper():
         first = subprocess.check_output(["pdftotext", "-l", "1", PAPER / "AirDive.pdf", "-"]).decode()
         assert ARCHIVE_TITLE in " ".join(first.split())
         signed = subprocess.check_output(
-            ["pdftotext", "-l", "1", "-raw", DOCS / "papers" / "AirDive-20261229.pdf", "-"]
+            ["pdftotext", "-l", "1", "-raw", DOCS / "papers" / "AirDive-20261230.pdf", "-"]
         ).decode()
         assert TITLE in " ".join(signed.split())
         assert "Project page · GitHub · ModelScope" in signed
@@ -2299,7 +2300,7 @@ def test_new_page_table_and_papers():
     front = (DOCS.parent / "README.md").read_text(encoding="utf8")
     for document in (html, front):
         assert TITLE in document and "bash reproduce_paper.sh" in document
-        for filename in ("AirDive-20261229.pdf", "AirDive_ICML2027.pdf", "AirDive_TR.pdf", "AirDive_Archive.pdf"):
+        for filename in ("AirDive-20261230.pdf", "AirDive-20261229.pdf", "AirDive_ICML2027.pdf", "AirDive_TR.pdf", "AirDive_Archive.pdf"):
             assert "papers/" + filename in document
             with (DOCS / "papers" / filename).open("rb") as handle:
                 assert handle.read(5) == b"%PDF-"
@@ -2401,28 +2402,33 @@ def test_signed_preprint_resources():
     home = (DOCS / "index.html").read_text(encoding="utf8")
     readme = (DOCS.parent / "README.md").read_text(encoding="utf8")
     cite = (DOCS.parent / "CITATION.cff").read_text(encoding="utf8")
-    bib = (papers / "AirDive-20261229.bib").read_text(encoding="utf8").strip()
+    bib = (papers / "AirDive-20261230.bib").read_text(encoding="utf8").strip()
     assert bib in home and bib in readme
     byline = re.findall(r'<meta name="citation_author" content="([^"]+)">', home)
-    assert len(byline) == 9
+    assert len(byline) == 8
     assert re.findall(r'<meta name="citation_author_institution" content="([^"]+)">', home) == (
         re.findall(r'affiliation: "([^"]+)"', cite)
     )
     assert [last + ", " + given for given, last in (n.split() for n in byline)] == [
         n.strip() for n in re.split(r"\s+and\s+", re.search(r"author\s*=\s*\{([^}]*)\}", bib)[1])
     ]
-    for filename in ("AirDive-20261229.pdf", "AirDive-20261229-sources.zip", "AirDive-20261229.bib"):
+    for filename in ("AirDive-20261230.pdf", "AirDive-20261230-numerical.zip", "AirDive-20261230.bib"):
         assert "papers/" + filename in Page("index.html").targets
         assert "papers/" + filename in readme
-    with ZipFile(papers / "AirDive-20261229-sources.zip") as sources:
-        assert sources.testzip() is None
-        main = sources.read("main.tex").decode()
-        assert sources.read("main.bbl").count(rb"\bibitem") == 40
-        assert re.findall(r"\\icmlauthor\{([^}]+)\}", main) == byline
-        for target in ("https://modaxiansheng.github.io/AirDive/",
-                       "https://github.com/modaxiansheng/AirDive",
-                       "https://www.modelscope.ai/models/songziying/AirDive"):
-            assert "\\href{" + target + "}" in main
+    if shutil.which("pdfinfo"):
+        meta = subprocess.check_output(["pdfinfo", papers / "AirDive-20261230.pdf"]).decode("utf8")
+        assert re.search(r"(?m)^Author:\s+(.+)$", meta)[1].strip() == ", ".join(byline)
+        pages = re.search(r"(?m)^Pages:\s+(\d+)", meta)[1]
+        assert home.count(pages + " pages") == 2
+    with ZipFile(papers / "AirDive-20261230-numerical.zip") as numbers:
+        assert numbers.testzip() is None
+        root = "numerical-review/"
+        for line in numbers.read(root + "SHA256SUMS").decode().splitlines():
+            digest, name = line.split(maxsplit=1)
+            assert hashlib.sha256(numbers.read(root + name.lstrip("*./"))).hexdigest() == digest, name
+    for line in (papers / "SHA256SUMS").read_text(encoding="utf8").splitlines():
+        digest, name = line.split()
+        assert hashlib.sha256((papers / name).read_bytes()).hexdigest() == digest, name
     chart = _release_data("exchange-data")["pro"]["cell"]
     result = home.split('id="paper-result"', 1)[1].split("</section>", 1)[0]
     for i in (1, 2):
@@ -2435,15 +2441,20 @@ def test_abstract_and_download_archive():
     home = (DOCS / "index.html").read_text(encoding="utf8")
     readme = (DOCS.parent / "README.md").read_text(encoding="utf8")
     cite = (DOCS.parent / "CITATION.cff").read_text(encoding="utf8")
-    with ZipFile(DOCS / "papers" / "AirDive-20261229-sources.zip") as sources:
-        source = sources.read("main.tex").decode()
-    abstract = source.split(r"\begin{abstract}")[1].split(r"\end{abstract}")[0]
-    abstract = re.sub(r"\\textbf\{([^}]+)\}", r"\1", abstract).replace(r"\%", "%")
-    for paragraph in abstract.strip().splitlines():
-        assert paragraph in home and paragraph in readme and paragraph in cite
-    for suffix in (".pdf", "-sources.zip", ".bib"):
-        url = "papers/AirDive-20261228" + suffix
-        assert url in Page("index.html").targets and url in readme and (DOCS / url).is_file()
-    assert 'name="citation_pdf_url" content="https://modaxiansheng.github.io/AirDive/papers/AirDive-20261229.pdf"' in home
+    abstract = re.search(r'<details id="paper-abstract">.*?<p>([^<]+)</p>', home, re.S)[1]
+    assert abstract in readme and abstract in cite
+    if shutil.which("pdftotext"):
+        first = subprocess.check_output(
+            ["pdftotext", "-l", "1", DOCS / "papers" / "AirDive-20261230.pdf", "-"]
+        ).decode("utf8")
+        letters = lambda text: re.sub(r"[^a-z]", "", text.lower().replace("ﬁ", "fi").replace("ﬂ", "fl"))
+        # The abstract runs over two columns, so compare the text on each side of the break.
+        assert letters(abstract)[:560] in letters(first)
+        assert letters(abstract)[-200:] in letters(first)
+    for day in ("20261228", "20261229"):
+        for suffix in (".pdf", "-sources.zip", ".bib"):
+            url = "papers/AirDive-" + day + suffix
+            assert url in Page("index.html").targets and url in readme and (DOCS / url).is_file()
+    assert 'name="citation_pdf_url" content="https://modaxiansheng.github.io/AirDive/papers/AirDive-20261230.pdf"' in home
     for rate in ("61.2%", "56.1%", "69.9%"):
         assert f'<b>{rate}</b>' in home and f'--rate:{rate}' in home

@@ -16,6 +16,7 @@
 .result-note>* {min-width:0}
 .paper-copy h2 {margin-bottom:17px}
 .paper-copy p:not(.kicker) {color:var(--slate);line-height:1.6}
+.paper-copy p+p {margin-top:13px}
 .paper-copy strong,.paper-comparison strong {font-weight:680;color:var(--ink)}
 .paper-copy .inline,.citation .inline {margin-top:18px;font-size:15px}
 .paper-comparison {background:linear-gradient(125deg,#f9fbff,#f1f5ff);border:1px solid #d8e1f5;border-radius:19px;padding:clamp(19px,2.2vw,31px)}
