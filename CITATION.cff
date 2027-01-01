@@ -1,12 +1,12 @@
 cff-version: 1.2.0
-message: "Please cite the AirDive preprint. For experiments, also record the software commit."
+message: "Please cite the AirDive preprint on arXiv (2612.47757). For experiments, also record the software commit."
 type: software
 title: "AirDive: Selective Corrections for Frozen Robot Policies"
 authors:
   - name: "AirDive contributors"
 url: "https://modaxiansheng.github.io/AirDive/"
 preferred-citation:
-  type: unpublished
+  type: generic
   title: "AirDive: Selective Corrections for Frozen Robot Policies"
   authors:
     - family-names: "Song"
@@ -35,8 +35,9 @@ preferred-citation:
       affiliation: "Nanyang Technological University, Singapore"
       email: "lyuchen@ntu.edu.sg"
   year: 2026
-  notes: "Preprint. Ziying Song, Wanshui Gan and Lei Yang contributed equally. Correspondence to Chen Lv."
-  url: "https://modaxiansheng.github.io/AirDive/papers/AirDive-20261230.pdf"
+  doi: "10.48550/arXiv.2612.47757"
+  notes: "arXiv:2612.47757 [cs.RO]. Ziying Song, Wanshui Gan and Lei Yang contributed equally. Correspondence to Chen Lv."
+  url: "https://arxiv.org/abs/2612.47757"
 repository-code: "https://github.com/modaxiansheng/AirDive"
 license: Apache-2.0
 abstract: >-

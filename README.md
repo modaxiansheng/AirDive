@@ -14,7 +14,8 @@
 </p>
 
 <p align="center">
-  <a href="https://modaxiansheng.github.io/AirDive/papers/AirDive-20261230.pdf"><strong>Preprint + appendix</strong></a> ·
+  <a href="https://arxiv.org/abs/2612.47757"><strong>arXiv:2612.47757</strong></a> ·
+  <a href="https://modaxiansheng.github.io/AirDive/papers/AirDive-20261230.pdf">PDF + appendix</a> ·
   <a href="https://modaxiansheng.github.io/AirDive/">Interactive study</a> ·
   <a href="https://www.modelscope.ai/models/songziying/AirDive">ModelScope</a> ·
   <a href="https://modaxiansheng.github.io/AirDive/papers/AirDive-20261230-numerical.zip">Numerical supplement</a> ·
@@ -149,7 +150,7 @@ Inputs, training and episode counts vary across systems. [Sources, stronger resu
 
 ## Citation
 
-[Download BibTeX](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261230.bib)
+[arXiv:2612.47757](https://arxiv.org/abs/2612.47757) · [DOI](https://doi.org/10.48550/arXiv.2612.47757) · [Download BibTeX](https://modaxiansheng.github.io/AirDive/papers/AirDive-20261230.bib)
 
 ```bibtex
 @misc{song2026airdive,
@@ -158,8 +159,11 @@ Inputs, training and episode counts vary across systems. [Sources, stronger resu
             Liu, Lin and Li, Zirui and Xu, Zhuoran and
             Jia, Caiyan and Lv, Chen},
   year   = {2026},
-  note   = {Preprint},
-  url    = {https://modaxiansheng.github.io/AirDive/}
+  eprint = {2612.47757},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.RO},
+  doi    = {10.48550/arXiv.2612.47757},
+  url    = {https://arxiv.org/abs/2612.47757}
 }
 ```
 

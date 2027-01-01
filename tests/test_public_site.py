@@ -2404,6 +2404,17 @@ def test_signed_preprint_resources():
     cite = (DOCS.parent / "CITATION.cff").read_text(encoding="utf8")
     bib = (papers / "AirDive-20261230.bib").read_text(encoding="utf8").strip()
     assert bib in home and bib in readme
+    arxiv = "2612.47757"
+    url = f"https://arxiv.org/abs/{arxiv}"
+    doi = f"10.48550/arXiv.{arxiv}"
+    assert url in Page("index.html").targets and f"]({url})" in readme
+    assert f'name="citation_arxiv_id" content="{arxiv}"' in home
+    assert f'name="citation_doi" content="{doi}"' in home
+    preferred = cite.split("preferred-citation:", 1)[1]
+    assert f'  url: "{url}"' in preferred and f'  doi: "{doi}"' in preferred
+    for key, value in (("eprint", arxiv), ("archivePrefix", "arXiv"),
+                       ("primaryClass", "cs.RO"), ("doi", doi), ("url", url)):
+        assert re.search(rf"^ +{key}\s*=\s*\{{{re.escape(value)}\}},?$", bib, re.M)
     byline = re.findall(r'<meta name="citation_author" content="([^"]+)">', home)
     assert len(byline) == 8
     assert re.findall(r'<meta name="citation_author_institution" content="([^"]+)">', home) == (
